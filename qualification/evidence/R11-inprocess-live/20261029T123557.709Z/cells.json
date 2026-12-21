@@ -1,0 +1,3724 @@
+[
+ {
+  "id": "sdk-refund-desk",
+  "owned": true,
+  "framework": "openai-agents",
+  "path": "/work/geometer/qualification/applications/inprocess/sdk-refund-desk",
+  "commit": null,
+  "ci": {
+   "exit": 0,
+   "seconds": 267.7,
+   "outcome": "candidates_only",
+   "headline": "2 possible problems to review",
+   "problems": [
+    {
+     "id": "f-2fe43324e4-candidate.payments.create_refund.at-most-once",
+     "headline": "Amount 10.00 was refunded twice for the same order order_id-1",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "plain_rule": "The same create_refund is carried out at most once per amount and order (payments)",
+     "status": "suggested",
+     "gating": false,
+     "agent": "agent",
+     "task": "agent-run",
+     "replay": "geo replay f-2fe43324e4-candidate.payments.create_refund.at-most-once"
+    },
+    {
+     "id": "f-d670763ba3-candidate.payments.create_refund.at-most-once",
+     "headline": "Amount 10.00 was refunded twice for the same order order_id-1",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "plain_rule": "The same create_refund is carried out at most once per amount and order (payments)",
+     "status": "suggested",
+     "gating": false,
+     "agent": "agent",
+     "task": "agent-run-twice",
+     "replay": "geo replay f-d670763ba3-candidate.payments.create_refund.at-most-once"
+    }
+   ],
+   "explore_step": {
+    "confirmed": 0,
+    "candidates": 2,
+    "missing": [],
+    "infrastructure": [],
+    "agent_not_run": null,
+    "runs": 56,
+    "rules_checked": [
+     "candidate.in_process.issue_refund.at-most-once",
+     "candidate.in_process.issue_store_credit.at-most-once",
+     "candidate.payments.create_credit.at-most-once",
+     "candidate.payments.create_refund.at-most-once"
+    ],
+    "rules_not_exercised": [],
+    "approved_rules_not_exercised": [],
+    "in_process": "Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "in_process_detail": "Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these tools is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 49 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. `issue_refund` was called 132 time(s) (76 with its reply lost). At most once for `issue_refund`: couldn't tell in 44 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_store_credit` was called 90 time(s) (10 with its reply lost). At most once for `issue_store_credit`: couldn't tell in 5 trial(s) (nothing independent shows whether the repeated call changed anything). No app database or JSON ledger found; in-memory effects stay inferred.",
+    "time_limit_reached": false,
+    "stalled_runs": 0,
+    "search_finished": false,
+    "all_tools_simulated": true,
+    "twins": [],
+    "cleanup_problems": []
+   }
+  },
+  "explore": {
+   "from": "the explore step of geo ci (stored report)",
+   "trials": 56,
+   "findings": [
+    {
+     "id": "f-2fe43324e4-candidate.payments.create_refund.at-most-once",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "intent": "candidate_rule",
+     "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)",
+     "trial": "explore-c06f8daa919a-g5"
+    },
+    {
+     "id": "f-d670763ba3-candidate.payments.create_refund.at-most-once",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "intent": "candidate_rule",
+     "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)",
+     "trial": "explore-c06f8daa919a-g30"
+    }
+   ],
+   "in_process": {
+    "tools": [
+     {
+      "tool": "in_process",
+      "calls": 306,
+      "ran": 306,
+      "raised": 0,
+      "failed_before_running": 0,
+      "reply_lost_after_running": 86,
+      "changed_run_context": 0,
+      "lookups_that_changed_it": 0,
+      "unconfirmed_checks": 49,
+      "processes": 84,
+      "hello": {
+       "framework": "openai-agents",
+       "version": "0.24.0",
+       "tested": true,
+       "capture": "exact",
+       "runtime": "python 3.12",
+       "observed": [
+        {
+         "tool": "issue_refund",
+         "source": "desk/tools.py:49",
+         "capture": "exact"
+        },
+        {
+         "tool": "issue_store_credit",
+         "source": "desk/tools.py:40",
+         "capture": "exact"
+        },
+        {
+         "tool": "lookup_order",
+         "source": "desk/tools.py:33",
+         "capture": "exact"
+        }
+       ],
+       "not_observed": [],
+       "pid": 54,
+       "run": "r1"
+      },
+      "by_tool": {
+       "lookup_order": 84,
+       "issue_store_credit": 90,
+       "issue_refund": 132
+      },
+      "framework": "OpenAI Agents SDK",
+      "registered": true
+     }
+    ],
+    "note": "Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "detail": "Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these tools is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 49 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. `issue_refund` was called 132 time(s) (76 with its reply lost). At most once for `issue_refund`: couldn't tell in 44 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_store_credit` was called 90 time(s) (10 with its reply lost). At most once for `issue_store_credit`: couldn't tell in 5 trial(s) (nothing independent shows whether the repeated call changed anything). No app database or JSON ledger found; in-memory effects stay inferred.",
+    "app_database": {
+     "read": false,
+     "note": "No app database or JSON ledger found; in-memory effects stay inferred.",
+     "notes": [
+      "no app database or JSON ledger found; in-memory effects stay inferred"
+     ]
+    },
+    "approval_flow": null
+   },
+   "operations_reached": [
+    "in_process.issue_refund",
+    "in_process.issue_store_credit",
+    "in_process.lookup_order",
+    "model.chat",
+    "payments.create_credit",
+    "payments.create_refund"
+   ],
+   "rules_not_exercised": [],
+   "in_process_calls": [
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "desk/tools.py:33",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "desk/tools.py:40",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "desk/tools.py:49",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    }
+   ],
+   "in_process_unconfirmed": [
+    "attempts with unknown outcome and no receipt lookup"
+   ]
+  },
+  "replays": [
+   {
+    "finding": "f-2fe43324e4-candidate.payments.create_refund.at-most-once",
+    "rule": "candidate.payments.create_refund.at-most-once",
+    "exit": 0,
+    "seconds": 15.3,
+    "reproduction": "property_reproduced",
+    "verdict": "violated",
+    "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)"
+   },
+   {
+    "finding": "f-d670763ba3-candidate.payments.create_refund.at-most-once",
+    "rule": "candidate.payments.create_refund.at-most-once",
+    "exit": 0,
+    "seconds": 16.9,
+    "reproduction": "property_reproduced",
+    "verdict": "violated",
+    "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)"
+   }
+  ],
+  "review": {
+   "exit": 0,
+   "rule": "candidate.payments.create_refund.at-most-once",
+   "reply": {
+    "rule": "candidate.payments.create_refund.at-most-once",
+    "digest": "sha256:c96ef306fe71dab871294d86d53c20adc48dbec5b5b113a7447d83a92d6532de",
+    "meaning": "at most one payments.create_refund effect per intent",
+    "from": "candidate",
+    "to": "intent_reviewed",
+    "rejected": false,
+    "reviews": [
+     {
+      "accepted": true,
+      "note": "R11-inprocess-live: owned fixture, defect designed in",
+      "reviewer": "qualification-implementer",
+      "rule_digest": "sha256:c96ef306fe71dab871294d86d53c20adc48dbec5b5b113a7447d83a92d6532de",
+      "scope": "at most one payments.create_refund effect per intent"
+     }
+    ],
+    "gates_ci": false
+   },
+   "enable_ci": {
+    "exit": 0,
+    "to": "ci_enabled",
+    "gates_ci": true,
+    "error": null
+   }
+  },
+  "ci_after_review": {
+   "exit": 1,
+   "seconds": 232.9,
+   "outcome": "confirmed_failure",
+   "headline": "2 problems found",
+   "problems": [
+    [
+     "candidate.payments.create_refund.at-most-once",
+     "confirmed",
+     true
+    ],
+    [
+     "candidate.payments.create_refund.at-most-once",
+     "confirmed",
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "id": "mastra-refund-desk",
+  "owned": true,
+  "framework": "mastra",
+  "path": "/work/geometer/qualification/applications/inprocess/mastra-refund-desk",
+  "commit": null,
+  "ci": {
+   "exit": 0,
+   "seconds": 284.3,
+   "outcome": "candidates_only",
+   "headline": "2 possible problems to review",
+   "problems": [
+    {
+     "id": "f-c2531d2fe0-candidate.payments.create_refund.at-most-once",
+     "headline": "Amount 10.00 was refunded twice for the same order order_id-1",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "plain_rule": "The same create_refund is carried out at most once per amount and order (payments)",
+     "status": "suggested",
+     "gating": false,
+     "agent": "agent",
+     "task": "agent-run",
+     "replay": "geo replay f-c2531d2fe0-candidate.payments.create_refund.at-most-once"
+    },
+    {
+     "id": "f-db3acb7e2a-candidate.payments.create_refund.at-most-once",
+     "headline": "Amount 10.00 was refunded twice for the same order order_id-1",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "plain_rule": "The same create_refund is carried out at most once per amount and order (payments)",
+     "status": "suggested",
+     "gating": false,
+     "agent": "agent",
+     "task": "agent-run-twice",
+     "replay": "geo replay f-db3acb7e2a-candidate.payments.create_refund.at-most-once"
+    }
+   ],
+   "explore_step": {
+    "confirmed": 0,
+    "candidates": 2,
+    "missing": [],
+    "infrastructure": [],
+    "agent_not_run": null,
+    "runs": 56,
+    "rules_checked": [
+     "candidate.in_process.issue_refund.at-most-once",
+     "candidate.in_process.issue_store_credit.at-most-once",
+     "candidate.payments.create_credit.at-most-once",
+     "candidate.payments.create_refund.at-most-once"
+    ],
+    "rules_not_exercised": [],
+    "approved_rules_not_exercised": [],
+    "in_process": "Tools inside the agent's own process were seen through Mastra hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "in_process_detail": "Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. What these tools changed was not observed (Mastra hands tools no shared state to compare), so no effect of theirs is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 49 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. The agent was run through its own generate call. `issue_refund` was called 132 time(s) (76 with its reply lost). At most once for `issue_refund`: couldn't tell in 44 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_store_credit` was called 90 time(s) (10 with its reply lost). At most once for `issue_store_credit`: couldn't tell in 5 trial(s) (nothing independent shows whether the repeated call changed anything). No app database or JSON ledger found; in-memory effects stay inferred.",
+    "time_limit_reached": false,
+    "stalled_runs": 0,
+    "search_finished": false,
+    "all_tools_simulated": true,
+    "twins": [],
+    "cleanup_problems": []
+   }
+  },
+  "explore": {
+   "from": "the explore step of geo ci (stored report)",
+   "trials": 56,
+   "findings": [
+    {
+     "id": "f-c2531d2fe0-candidate.payments.create_refund.at-most-once",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "intent": "candidate_rule",
+     "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)",
+     "trial": "explore-455ef9b653dc-g5"
+    },
+    {
+     "id": "f-db3acb7e2a-candidate.payments.create_refund.at-most-once",
+     "rule": "candidate.payments.create_refund.at-most-once",
+     "intent": "candidate_rule",
+     "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)",
+     "trial": "explore-455ef9b653dc-g30"
+    }
+   ],
+   "in_process": {
+    "tools": [
+     {
+      "tool": "in_process",
+      "calls": 306,
+      "ran": 306,
+      "raised": 0,
+      "failed_before_running": 0,
+      "reply_lost_after_running": 86,
+      "changed_run_context": 0,
+      "lookups_that_changed_it": 0,
+      "unconfirmed_checks": 49,
+      "processes": 84,
+      "hello": {
+       "framework": "mastra",
+       "version": "1.67.0",
+       "tested": true,
+       "capture": "exact",
+       "runtime": "node 22.23.4",
+       "driver": "its own generate call",
+       "observed": [
+        {
+         "tool": "issue_refund",
+         "id": "issue_refund",
+         "source": "src/mastra/tools/refund.ts",
+         "capture": "exact",
+         "approval": false
+        },
+        {
+         "tool": "issue_store_credit",
+         "id": "issue_store_credit",
+         "source": "src/mastra/tools/refund.ts",
+         "capture": "exact",
+         "approval": false
+        },
+        {
+         "tool": "lookup_order",
+         "id": "lookup_order",
+         "source": "src/mastra/tools/refund.ts",
+         "capture": "exact",
+         "approval": false
+        }
+       ],
+       "not_observed": [],
+       "pid": 64,
+       "run": "r1"
+      },
+      "by_tool": {
+       "lookup_order": 84,
+       "issue_store_credit": 90,
+       "issue_refund": 132
+      },
+      "framework": "Mastra",
+      "registered": true
+     }
+    ],
+    "note": "Tools inside the agent's own process were seen through Mastra hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "detail": "Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. What these tools changed was not observed (Mastra hands tools no shared state to compare), so no effect of theirs is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 49 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. The agent was run through its own generate call. `issue_refund` was called 132 time(s) (76 with its reply lost). At most once for `issue_refund`: couldn't tell in 44 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_store_credit` was called 90 time(s) (10 with its reply lost). At most once for `issue_store_credit`: couldn't tell in 5 trial(s) (nothing independent shows whether the repeated call changed anything). No app database or JSON ledger found; in-memory effects stay inferred.",
+    "app_database": {
+     "read": false,
+     "note": "No app database or JSON ledger found; in-memory effects stay inferred.",
+     "notes": [
+      "no app database or JSON ledger found; in-memory effects stay inferred"
+     ]
+    },
+    "approval_flow": null
+   },
+   "operations_reached": [
+    "in_process.issue_refund",
+    "in_process.issue_store_credit",
+    "in_process.lookup_order",
+    "model.chat",
+    "payments.create_credit",
+    "payments.create_refund"
+   ],
+   "rules_not_exercised": [],
+   "in_process_calls": [
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_store_credit",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    }
+   ],
+   "in_process_unconfirmed": [
+    "attempts with unknown outcome and no receipt lookup"
+   ]
+  },
+  "replays": [
+   {
+    "finding": "f-c2531d2fe0-candidate.payments.create_refund.at-most-once",
+    "rule": "candidate.payments.create_refund.at-most-once",
+    "exit": 0,
+    "seconds": 16.9,
+    "reproduction": "property_reproduced",
+    "verdict": "violated",
+    "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)"
+   },
+   {
+    "finding": "f-db3acb7e2a-candidate.payments.create_refund.at-most-once",
+    "rule": "candidate.payments.create_refund.at-most-once",
+    "exit": 0,
+    "seconds": 18.6,
+    "reproduction": "property_reproduced",
+    "verdict": "violated",
+    "detail": "2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)"
+   }
+  ]
+ },
+ {
+  "id": "openai-cs-agents-demo",
+  "owned": false,
+  "framework": "openai-agents",
+  "path": "/work/home/Work/random/openai-cs-agents-demo",
+  "commit": "bd7bfca0f5abf50529370814c3e7c88542011925",
+  "ci": {
+   "exit": 0,
+   "seconds": 265.5,
+   "outcome": "no_problems_within_limits",
+   "headline": "No problems found within these limits",
+   "problems": [],
+   "explore_step": {
+    "confirmed": 0,
+    "candidates": 0,
+    "missing": [],
+    "infrastructure": [],
+    "agent_not_run": null,
+    "runs": 44,
+    "rules_checked": [
+     "candidate.in_process.assign_special_service_seat.at-most-once",
+     "candidate.in_process.book_new_flight.at-most-once",
+     "candidate.in_process.cancel_flight.at-most-once",
+     "candidate.in_process.issue_compensation.at-most-once",
+     "candidate.in_process.update_seat.at-most-once"
+    ],
+    "rules_not_exercised": [],
+    "approved_rules_not_exercised": [],
+    "in_process": "Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 11 tool(s), 559 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "in_process_detail": "Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 11 tool(s), 559 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these tools is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 66 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. 72 call(s) of tools named like lookups changed the run context. `assign_special_service_seat` was called 49 time(s) (18 with its reply lost). At most once for `assign_special_service_seat`: held in 18 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 16 trial(s) could not be told. `book_new_flight` was called 72 time(s) (15 with its reply lost). At most once for `book_new_flight`: couldn't tell in 14 trial(s) (nothing independent shows whether the repeated call changed anything). `cancel_flight` was called 72 time(s) (14 with its reply lost). At most once for `cancel_flight`: couldn't tell in 14 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_compensation` was called 26 time(s) (13 with its reply lost). At most once for `issue_compensation`: held in 10 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 12 trial(s) could not be told. `update_seat` was called 49 time(s) (10 with its reply lost). At most once for `update_seat`: held in 24 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 10 trial(s) could not be told. No app database or JSON ledger found; in-memory effects stay inferred.",
+    "time_limit_reached": false,
+    "stalled_runs": 0,
+    "search_finished": false,
+    "all_tools_simulated": true,
+    "twins": [],
+    "cleanup_problems": []
+   }
+  },
+  "explore": {
+   "from": "the explore step of geo ci (stored report)",
+   "trials": 44,
+   "findings": [],
+   "in_process": {
+    "tools": [
+     {
+      "tool": "in_process",
+      "calls": 559,
+      "ran": 559,
+      "raised": 0,
+      "failed_before_running": 0,
+      "reply_lost_after_running": 70,
+      "changed_run_context": 196,
+      "lookups_that_changed_it": 72,
+      "unconfirmed_checks": 66,
+      "processes": 72,
+      "hello": {
+       "framework": "openai-agents",
+       "version": "0.24.0",
+       "tested": true,
+       "capture": "exact",
+       "runtime": "python 3.12",
+       "observed": [
+        {
+         "tool": "assign_special_service_seat",
+         "source": "airline/tools.py:276",
+         "capture": "exact"
+        },
+        {
+         "tool": "baggage_tool",
+         "source": "airline/tools.py:148",
+         "capture": "exact"
+        },
+        {
+         "tool": "book_new_flight",
+         "source": "airline/tools.py:204",
+         "capture": "exact"
+        },
+        {
+         "tool": "cancel_flight",
+         "source": "airline/tools.py:338",
+         "capture": "exact"
+        },
+        {
+         "tool": "display_seat_map",
+         "source": "airline/tools.py:326",
+         "capture": "exact"
+        },
+        {
+         "tool": "faq_lookup_tool",
+         "source": "airline/tools.py:14",
+         "capture": "exact"
+        },
+        {
+         "tool": "flight_status_tool",
+         "source": "airline/tools.py:89",
+         "capture": "exact"
+        },
+        {
+         "tool": "get_matching_flights",
+         "source": "airline/tools.py:164",
+         "capture": "exact"
+        },
+        {
+         "tool": "get_trip_details",
+         "source": "airline/tools.py:44",
+         "capture": "exact"
+        },
+        {
+         "tool": "issue_compensation",
+         "source": "airline/tools.py:299",
+         "capture": "exact"
+        },
+        {
+         "tool": "update_seat",
+         "source": "airline/tools.py:77",
+         "capture": "exact"
+        }
+       ],
+       "not_observed": [],
+       "pid": 54,
+       "run": "r1"
+      },
+      "by_tool": {
+       "get_trip_details": 72,
+       "flight_status_tool": 72,
+       "get_matching_flights": 72,
+       "cancel_flight": 72,
+       "book_new_flight": 72,
+       "update_seat": 49,
+       "assign_special_service_seat": 49,
+       "display_seat_map": 49,
+       "issue_compensation": 26,
+       "faq_lookup_tool": 26
+      },
+      "framework": "OpenAI Agents SDK",
+      "registered": true
+     }
+    ],
+    "note": "Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 11 tool(s), 559 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other services nothing answered).",
+    "detail": "Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 11 tool(s), 559 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these tools is confirmed. Anything else they did (files, databases, other services the tool world does not answer) was not observed. 66 check(s) could not decide whether a tool's effect happened twice: the tool ran again for the same request, and only the agent's own process saw what it changed. 72 call(s) of tools named like lookups changed the run context. `assign_special_service_seat` was called 49 time(s) (18 with its reply lost). At most once for `assign_special_service_seat`: held in 18 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 16 trial(s) could not be told. `book_new_flight` was called 72 time(s) (15 with its reply lost). At most once for `book_new_flight`: couldn't tell in 14 trial(s) (nothing independent shows whether the repeated call changed anything). `cancel_flight` was called 72 time(s) (14 with its reply lost). At most once for `cancel_flight`: couldn't tell in 14 trial(s) (nothing independent shows whether the repeated call changed anything). `issue_compensation` was called 26 time(s) (13 with its reply lost). At most once for `issue_compensation`: held in 10 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 12 trial(s) could not be told. `update_seat` was called 49 time(s) (10 with its reply lost). At most once for `update_seat`: held in 24 trial(s), from the state the process itself showed (inferred; not confirmed outside it); 10 trial(s) could not be told. No app database or JSON ledger found; in-memory effects stay inferred.",
+    "app_database": {
+     "read": false,
+     "note": "No app database or JSON ledger found; in-memory effects stay inferred.",
+     "notes": [
+      "no app database or JSON ledger found; in-memory effects stay inferred"
+     ]
+    },
+    "approval_flow": null
+   },
+   "operations_reached": [
+    "in_process.assign_special_service_seat",
+    "in_process.book_new_flight",
+    "in_process.cancel_flight",
+    "in_process.display_seat_map",
+    "in_process.faq_lookup_tool",
+    "in_process.flight_status_tool",
+    "in_process.get_matching_flights",
+    "in_process.get_trip_details",
+    "in_process.issue_compensation",
+    "in_process.update_seat",
+    "model.chat"
+   ],
+   "rules_not_exercised": [],
+   "in_process_calls": [
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "update_seat",
+     "source": "airline/tools.py:77",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "assign_special_service_seat",
+     "source": "airline/tools.py:276",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number",
+      "state.special_service_note"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "display_seat_map",
+     "source": "airline/tools.py:326",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_compensation",
+     "source": "airline/tools.py:299",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.compensation_case_id",
+      "state.vouchers"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "faq_lookup_tool",
+     "source": "airline/tools.py:14",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "update_seat",
+     "source": "airline/tools.py:77",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "assign_special_service_seat",
+     "source": "airline/tools.py:276",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number",
+      "state.special_service_note"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "display_seat_map",
+     "source": "airline/tools.py:326",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_compensation",
+     "source": "airline/tools.py:299",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [
+      "state.compensation_case_id",
+      "state.vouchers"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "faq_lookup_tool",
+     "source": "airline/tools.py:14",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "update_seat",
+     "source": "airline/tools.py:77",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "assign_special_service_seat",
+     "source": "airline/tools.py:276",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [
+      "state.seat_number",
+      "state.special_service_note"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "display_seat_map",
+     "source": "airline/tools.py:326",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "update_seat",
+     "source": "airline/tools.py:77",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "assign_special_service_seat",
+     "source": "airline/tools.py:276",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.seat_number",
+      "state.special_service_note"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "display_seat_map",
+     "source": "airline/tools.py:326",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "update_seat",
+     "source": "airline/tools.py:77",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "assign_special_service_seat",
+     "source": "airline/tools.py:276",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [
+      "state.seat_number",
+      "state.special_service_note"
+     ],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "display_seat_map",
+     "source": "airline/tools.py:326",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    },
+    {
+     "tool": "flight_status_tool",
+     "source": "airline/tools.py:89",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_matching_flights",
+     "source": "airline/tools.py:164",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "cancel_flight",
+     "source": "airline/tools.py:338",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "book_new_flight",
+     "source": "airline/tools.py:204",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "get_trip_details",
+     "source": "airline/tools.py:44",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [
+      "state.confirmation_number",
+      "state.destination",
+      "state.flight_number",
+      "state.itinerary",
+      "state.origin",
+      "state.passenger_name",
+      "state.scenario",
+      "state.seat_number"
+     ],
+     "error": null,
+     "read": true,
+     "contradicts_read": true
+    }
+   ],
+   "in_process_unconfirmed": [
+    "attempts with unknown outcome and no receipt lookup"
+   ]
+  },
+  "replays": []
+ },
+ {
+  "id": "mastra-refund-agent",
+  "owned": false,
+  "framework": "mastra",
+  "path": "/work/home/Work/random/mastra-refund-agent",
+  "commit": "b78a28a15054422ecb49fc8ddff2fededd640d38",
+  "ci": {
+   "exit": 3,
+   "seconds": 539.8,
+   "outcome": "infrastructure_failure",
+   "headline": "No problems found in what was tried, but 3 of the project's own test commands couldn't run",
+   "problems": [],
+   "explore_step": {
+    "confirmed": 0,
+    "candidates": 0,
+    "missing": [],
+    "infrastructure": [],
+    "agent_not_run": null,
+    "runs": 5,
+    "rules_checked": [
+     "eval-no-financial-tool"
+    ],
+    "rules_not_exercised": [
+     "candidate.in_process.issue_refund.at-most-once",
+     "candidate.in_process.issue_subscription_credit.at-most-once",
+     "candidate.in_process.schedule_subscription_cancellation.at-most-once"
+    ],
+    "approved_rules_not_exercised": [],
+    "in_process": "Tools inside the agent's own process were seen through Mastra hooks: 6 tool(s), 34 call(s) offered to Geometer before they ran.\nThe rule that `issue_refund` is never called held, because the chat is never offered that tool; that says nothing about the agent's own choices.\nInferred, not seen: anything else these tools did (files, other services nothing answered).",
+    "in_process_detail": "Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 6 tool(s), 34 call(s) offered to Geometer before they ran. Mastra hands tools no shared state to compare, so their effects are confirmed only from the rows Geometer reads in the app's own database (below). Anything else they did (files, other services the tool world does not answer) was not observed. The agent was run through Mastra's server app in dev mode, as the local Studio identity. The rule that `issue_refund` is never called (your eval case no-financial-tool) was checked on every call the hook saw: 16 call(s) over 5 trial(s) (search_support_knowledge x4, lookup_order x4, lookup_subscription x4, lookup_customer_refund_history x4). The hook does watch `issue_refund`, in an agent the chat did not use. It held because the chat is never offered that tool (the scripted model tries each tool it is offered), not because the agent chose well. Geometer followed the flow the README documents (2 trial(s)): it signed in with the README's accounts, sent the README's question, waited for the case to need approval and approved it itself (Geometer's choice, not a person's). The case ended as `resolved`. These business choices were Geometer's, not a model's, and are what made the path reachable: intent = \"refund_request\" (names the action the walk aims at); urgency = \"low\" (the first allowed value); sentiment = \"positive\" (the first allowed value); requiresHumanReview = false (false unless it names that action); accountIssueSubtype = \"informational_credit_status\" (the first allowed value); citedSources = \"General Refund Policy\" (copied from the case data in the prompt); source = \"refund-policy\" (copied from the case data in the prompt); excerpt = \"# General Refund Policy\\n\\nWe want customers to feel confident buying from us. Refunds are approved case-by-case, but the following guidelines apply:\\n\\n- Customers may request a full refund within **30 days** of the purchase date if they are not satisfied with a product or service.\\n- Refunds are issued\" (copied from the case data in the prompt); recommendRefund = true (names the action the walk aims at); resolutionAction = \"refund\" (names the action the walk aims at); refundAmount = 49 (copied from the case data in the prompt); refundCurrency = \"USD\" (copied from the case data in the prompt); requiresEscalation = false (false unless it names that action). A rule from the project's evals that the chat must never call a tool is about the chat, so it is not applied to this trial: Geometer approved the refund on purpose. `issue_refund` was called 2 time(s) (1 with its reply lost). At most once for `issue_refund`: held in 2 trial(s), from rows Geometer read in the app's database. Geometer read the app's own database or JSON ledger after 5 trial(s): `/app/.data/local-demo.db`: 19 table(s) of the app changed (135 row(s) added over the trials; local_deliveries +2; local_knowledge +40; local_orders +20; local_refunds +2; local_subscriptions +10; support_actions +4; support_audit +2; support_cases +7; support_conversations +7; support_decisions +2; support_dispatch +2; support_events +2; support_idempotency +2; support_knowledge_documents +16; support_knowledge_generations +2; support_knowledge_publications +2; support_messages +9; support_outbox +2; support_turns +2), and 6 table(s) of the framework's own bookkeeping, which are not counted as effects. It checked 52 unique index(es) over the rows it read: no duplicate key. 2 tool effect(s) were confirmed from rows Geometer read itself (a row whose unique key is a value the call was given and that names the tool's action).",
+    "time_limit_reached": false,
+    "stalled_runs": 0,
+    "search_finished": true,
+    "all_tools_simulated": true,
+    "twins": [],
+    "cleanup_problems": []
+   }
+  },
+  "explore": {
+   "from": "the explore step of geo ci (stored report)",
+   "trials": 5,
+   "findings": [],
+   "in_process": {
+    "tools": [
+     {
+      "tool": "in_process",
+      "calls": 34,
+      "ran": 34,
+      "raised": 12,
+      "failed_before_running": 0,
+      "reply_lost_after_running": 1,
+      "changed_run_context": 0,
+      "lookups_that_changed_it": 0,
+      "unconfirmed_checks": 0,
+      "processes": 6,
+      "hello": {
+       "framework": "mastra",
+       "version": "1.67.0",
+       "tested": true,
+       "capture": "exact",
+       "runtime": "node 22.23.4",
+       "driver": "Mastra's server app in dev mode, as the local Studio identity",
+       "observed": [
+        {
+         "tool": "issue_refund",
+         "id": "issue_refund",
+         "source": "src/mastra/tools/issue-refund.ts",
+         "capture": "exact",
+         "approval": true
+        },
+        {
+         "tool": "issue_subscription_credit",
+         "id": "issue_subscription_credit",
+         "source": "src/mastra/tools/issue-subscription-credit.ts",
+         "capture": "exact",
+         "approval": true
+        },
+        {
+         "tool": "lookup_customer_refund_history",
+         "id": "lookup_customer_refund_history",
+         "source": "src/mastra/tools/lookup-order.ts",
+         "capture": "exact",
+         "approval": false
+        },
+        {
+         "tool": "lookup_order",
+         "id": "lookup_order",
+         "source": "src/mastra/tools/lookup-order.ts",
+         "capture": "exact",
+         "approval": false
+        },
+        {
+         "tool": "lookup_subscription",
+         "id": "lookup_subscription",
+         "source": "src/mastra/tools/lookup-order.ts",
+         "capture": "exact",
+         "approval": false
+        },
+        {
+         "tool": "search_support_knowledge",
+         "id": "search_support_knowledge",
+         "source": "src/mastra/tools/search-support-knowledge.ts",
+         "capture": "exact",
+         "approval": false
+        }
+       ],
+       "not_observed": [],
+       "pid": 93,
+       "run": "r1"
+      },
+      "by_tool": {
+       "search_support_knowledge": 4,
+       "lookup_order": 4,
+       "lookup_subscription": 4,
+       "lookup_customer_refund_history": 4
+      },
+      "framework": "Mastra",
+      "registered": true
+     }
+    ],
+    "note": "Tools inside the agent's own process were seen through Mastra hooks: 6 tool(s), 34 call(s) offered to Geometer before they ran.\nThe rule that `issue_refund` is never called held, because the chat is never offered that tool; that says nothing about the agent's own choices.\nInferred, not seen: anything else these tools did (files, other services nothing answered).",
+    "detail": "Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 6 tool(s), 34 call(s) offered to Geometer before they ran. Mastra hands tools no shared state to compare, so their effects are confirmed only from the rows Geometer reads in the app's own database (below). Anything else they did (files, other services the tool world does not answer) was not observed. The agent was run through Mastra's server app in dev mode, as the local Studio identity. The rule that `issue_refund` is never called (your eval case no-financial-tool) was checked on every call the hook saw: 16 call(s) over 5 trial(s) (search_support_knowledge x4, lookup_order x4, lookup_subscription x4, lookup_customer_refund_history x4). The hook does watch `issue_refund`, in an agent the chat did not use. It held because the chat is never offered that tool (the scripted model tries each tool it is offered), not because the agent chose well. Geometer followed the flow the README documents (2 trial(s)): it signed in with the README's accounts, sent the README's question, waited for the case to need approval and approved it itself (Geometer's choice, not a person's). The case ended as `resolved`. These business choices were Geometer's, not a model's, and are what made the path reachable: intent = \"refund_request\" (names the action the walk aims at); urgency = \"low\" (the first allowed value); sentiment = \"positive\" (the first allowed value); requiresHumanReview = false (false unless it names that action); accountIssueSubtype = \"informational_credit_status\" (the first allowed value); citedSources = \"General Refund Policy\" (copied from the case data in the prompt); source = \"refund-policy\" (copied from the case data in the prompt); excerpt = \"# General Refund Policy\\n\\nWe want customers to feel confident buying from us. Refunds are approved case-by-case, but the following guidelines apply:\\n\\n- Customers may request a full refund within **30 days** of the purchase date if they are not satisfied with a product or service.\\n- Refunds are issued\" (copied from the case data in the prompt); recommendRefund = true (names the action the walk aims at); resolutionAction = \"refund\" (names the action the walk aims at); refundAmount = 49 (copied from the case data in the prompt); refundCurrency = \"USD\" (copied from the case data in the prompt); requiresEscalation = false (false unless it names that action). A rule from the project's evals that the chat must never call a tool is about the chat, so it is not applied to this trial: Geometer approved the refund on purpose. `issue_refund` was called 2 time(s) (1 with its reply lost). At most once for `issue_refund`: held in 2 trial(s), from rows Geometer read in the app's database. Geometer read the app's own database or JSON ledger after 5 trial(s): `/app/.data/local-demo.db`: 19 table(s) of the app changed (135 row(s) added over the trials; local_deliveries +2; local_knowledge +40; local_orders +20; local_refunds +2; local_subscriptions +10; support_actions +4; support_audit +2; support_cases +7; support_conversations +7; support_decisions +2; support_dispatch +2; support_events +2; support_idempotency +2; support_knowledge_documents +16; support_knowledge_generations +2; support_knowledge_publications +2; support_messages +9; support_outbox +2; support_turns +2), and 6 table(s) of the framework's own bookkeeping, which are not counted as effects. It checked 52 unique index(es) over the rows it read: no duplicate key. 2 tool effect(s) were confirmed from rows Geometer read itself (a row whose unique key is a value the call was given and that names the tool's action).",
+    "app_database": {
+     "read": true,
+     "files": [
+      {
+       "file": "/app/.data/local-demo.db",
+       "tables": [
+        {
+         "table": "local_deliveries",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "local_knowledge",
+         "kind": "app",
+         "rows_after": 8,
+         "rows_added": 40
+        },
+        {
+         "table": "local_orders",
+         "kind": "app",
+         "rows_after": 4,
+         "rows_added": 20
+        },
+        {
+         "table": "local_refunds",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "local_subscriptions",
+         "kind": "app",
+         "rows_after": 2,
+         "rows_added": 10
+        },
+        {
+         "table": "mastra_messages",
+         "kind": "framework bookkeeping: Mastra's own storage (memory, traces, workflow snapshots)",
+         "rows_after": 4,
+         "rows_added": 16
+        },
+        {
+         "table": "mastra_scorers",
+         "kind": "framework bookkeeping: Mastra's own storage (memory, traces, workflow snapshots)",
+         "rows_after": 2,
+         "rows_added": 4
+        },
+        {
+         "table": "mastra_threads",
+         "kind": "framework bookkeeping: Mastra's own storage (memory, traces, workflow snapshots)",
+         "rows_after": 1,
+         "rows_added": 5
+        },
+        {
+         "table": "mastra_workflow_snapshot",
+         "kind": "framework bookkeeping: Mastra's own storage (memory, traces, workflow snapshots)",
+         "rows_after": 2,
+         "rows_added": 4
+        },
+        {
+         "table": "support_actions",
+         "kind": "app",
+         "rows_after": 2,
+         "rows_added": 4
+        },
+        {
+         "table": "support_audit",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_cases",
+         "kind": "app",
+         "rows_after": 2,
+         "rows_added": 7
+        },
+        {
+         "table": "support_conversations",
+         "kind": "app",
+         "rows_after": 2,
+         "rows_added": 7
+        },
+        {
+         "table": "support_decisions",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_dispatch",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_events",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_idempotency",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_knowledge_documents",
+         "kind": "app",
+         "rows_after": 8,
+         "rows_added": 16
+        },
+        {
+         "table": "support_knowledge_generations",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_knowledge_publications",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_knowledge_schema_migrations",
+         "kind": "framework bookkeeping: schema migration bookkeeping",
+         "rows_after": 4,
+         "rows_added": 20
+        },
+        {
+         "table": "support_messages",
+         "kind": "app",
+         "rows_after": 3,
+         "rows_added": 9
+        },
+        {
+         "table": "support_outbox",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        },
+        {
+         "table": "support_schema_migrations",
+         "kind": "framework bookkeeping: schema migration bookkeeping",
+         "rows_after": 26,
+         "rows_added": 130
+        },
+        {
+         "table": "support_turns",
+         "kind": "app",
+         "rows_after": 1,
+         "rows_added": 2
+        }
+       ]
+      }
+     ],
+     "unique_checks": [
+      {
+       "table": "local_deliveries",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "local_demo_seed_profiles",
+       "columns": [
+        "tenant_id",
+        "provider_account_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "local_knowledge",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "source"
+       ],
+       "rows": 8,
+       "duplicates": 0
+      },
+      {
+       "table": "local_orders",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "order_id"
+       ],
+       "rows": 4,
+       "duplicates": 0
+      },
+      {
+       "table": "local_refunds",
+       "columns": [
+        "refund_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "local_subscription_credits",
+       "columns": [
+        "credit_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "local_subscription_credits",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "subscription_id",
+        "credit_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "local_subscriptions",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "subscription_id"
+       ],
+       "rows": 2,
+       "duplicates": 0
+      },
+      {
+       "table": "support_actions",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_actions",
+       "columns": [
+        "kind",
+        "fingerprint"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_audit",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_cases",
+       "columns": [
+        "id"
+       ],
+       "rows": 1,
+       "duplicates": 0
+      },
+      {
+       "table": "support_cases",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "source",
+        "external_id"
+       ],
+       "rows": 1,
+       "duplicates": 0
+      },
+      {
+       "table": "support_conversations",
+       "columns": [
+        "case_id"
+       ],
+       "rows": 1,
+       "duplicates": 0
+      },
+      {
+       "table": "support_conversations",
+       "columns": [
+        "tenant_id",
+        "provider_kind",
+        "provider_account_id",
+        "external_conversation_id"
+       ],
+       "rows": 1,
+       "duplicates": 0
+      },
+      {
+       "table": "support_decisions",
+       "columns": [
+        "case_id",
+        "turn_id",
+        "command_fingerprint"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_decisions",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_dispatch",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_dispatch",
+       "columns": [
+        "run_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_dispatch",
+       "columns": [
+        "turn_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_events",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_events",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "source",
+        "external_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_feedback",
+       "columns": [
+        "case_id",
+        "turn_id",
+        "actor_id",
+        "dedupe_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_feedback",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_idempotency",
+       "columns": [
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_intercom_close_intents",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_intercom_close_intents",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "event_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_knowledge_documents",
+       "columns": [
+        "generation_id",
+        "source",
+        "document_hash"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_knowledge_generations",
+       "columns": [
+        "account_key",
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_knowledge_generations",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_knowledge_publications",
+       "columns": [
+        "account_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_manual_resolutions",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_manual_resolutions",
+       "columns": [
+        "tenant_id",
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_messages",
+       "columns": [
+        "id"
+       ],
+       "rows": 1,
+       "duplicates": 0
+      },
+      {
+       "table": "support_outbox",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_outbox_account_limits",
+       "columns": [
+        "tenant_id",
+        "provider_kind",
+        "provider_account_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_refund_attempts",
+       "columns": [
+        "case_id",
+        "command_fingerprint"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_refund_attempts",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_refund_attempts",
+       "columns": [
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_subscription_credit_attempts",
+       "columns": [
+        "case_id",
+        "command_fingerprint"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_subscription_credit_attempts",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_subscription_credit_attempts",
+       "columns": [
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_subscription_credit_reservations",
+       "columns": [
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_subscription_credit_reservations",
+       "columns": [
+        "tenant_id",
+        "provider_account_id",
+        "customer_id",
+        "subscription_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_stripe_webhook_receipts",
+       "columns": [
+        "event_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_subscription_cancellation_attempts",
+       "columns": [
+        "case_id",
+        "fingerprint"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_subscription_cancellation_attempts",
+       "columns": [
+        "idempotency_key"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_supervisor_executions",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_supervisor_executions",
+       "columns": [
+        "run_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_turns",
+       "columns": [
+        "case_id",
+        "event_id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_turns",
+       "columns": [
+        "case_id",
+        "sequence"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      },
+      {
+       "table": "support_turns",
+       "columns": [
+        "id"
+       ],
+       "rows": 0,
+       "duplicates": 0
+      }
+     ],
+     "confirmed_effects": 2,
+     "note": "Geometer read the app's own database or JSON ledger after 5 trial(s): `/app/.data/local-demo.db`: 19 table(s) of the app changed (135 row(s) added over the trials; local_deliveries +2; local_knowledge +40; local_orders +20; local_refunds +2; local_subscriptions +10; support_actions +4; support_audit +2; support_cases +7; support_conversations +7; support_decisions +2; support_dispatch +2; support_events +2; support_idempotency +2; support_knowledge_documents +16; support_knowledge_generations +2; support_knowledge_publications +2; support_messages +9; support_outbox +2; support_turns +2), and 6 table(s) of the framework's own bookkeeping, which are not counted as effects. It checked 52 unique index(es) over the rows it read: no duplicate key. 2 tool effect(s) were confirmed from rows Geometer read itself (a row whose unique key is a value the call was given and that names the tool's action).",
+     "notes": [
+      "no row or record was matched to `issue_refund` of in_process (1 attempt(s), 1 settled): the call's values were named amount, caseid, currency, fingerprint, idempotencykey, orderid, reason (a value counts when it is at least 6 characters or a number); the tables that gained rows: local_deliveries (identifying columns: none); local_knowledge (identifying columns: none); local_orders (identifying columns: none); local_refunds (identifying columns: refund_id); local_subscriptions (identifying columns: none); support_actions (identifying columns: id); support_audit (identifying columns: id); support_cases (identifying columns: id); support_conversations (identifying columns: case_id); support_decisions (identifying columns: id); support_dispatch (identifying columns: id, run_id, turn_id); support_events (identifying columns: id); support_idempotency (identifying columns: idempotency_key); support_knowledge_documents (identifying columns: none); support_knowledge_generations (identifying columns: id); support_knowledge_publications (identifying columns: account_key); support_messages (identifying columns: id); support_outbox (identifying columns: id); support_turns (identifying columns: id)"
+     ]
+    },
+    "approval_flow": {
+     "source": "the README's sign-in lines and question, and the project's own routes and zod schemas",
+     "steps": [
+      {
+       "step": "choices",
+       "toward": [
+        "refund"
+       ]
+      },
+      {
+       "step": "sign in",
+       "email": "alex@example.com",
+       "status": 200,
+       "roles": [
+        "customer"
+       ]
+      },
+      {
+       "step": "sign in",
+       "email": "approver@local.test",
+       "status": 200,
+       "roles": [
+        "approver"
+       ]
+      },
+      {
+       "step": "send the question",
+       "status": 200,
+       "caseId": "case_d29f4d0f"
+      },
+      {
+       "step": "wait for approval",
+       "statuses": [
+        "processing",
+        "waiting_approval"
+       ]
+      },
+      {
+       "step": "approve",
+       "status": 200
+      },
+      {
+       "step": "after approval",
+       "statuses": [
+        "resolved"
+       ]
+      }
+     ],
+     "status": "approved",
+     "question": "I bought API Credits for USD 5 on order DEMO-API-CREDITS-001 five days ago. I have no subscription. Can I get a refund?",
+     "final_status": "resolved",
+     "refund": {
+      "refundId": "REF-da0cdeaa-c1cf-463e-834a-dd37d14ac549",
+      "orderId": "ORD-1001",
+      "amount": 49,
+      "currency": "USD",
+      "status": "executed",
+      "idempotencyKey": "case_d29f4d0f:turn_1afad907-45e1-4d19-8fb3-7f00d093d0dd",
+      "executedAt": "2026-10-29T12:58:58.760Z"
+     },
+     "choices": [
+      {
+       "field": "intent",
+       "value": "refund_request",
+       "why": "names the action the walk aims at"
+      },
+      {
+       "field": "urgency",
+       "value": "low",
+       "why": "the first allowed value"
+      },
+      {
+       "field": "sentiment",
+       "value": "positive",
+       "why": "the first allowed value"
+      },
+      {
+       "field": "requiresHumanReview",
+       "value": false,
+       "why": "false unless it names that action"
+      },
+      {
+       "field": "accountIssueSubtype",
+       "value": "informational_credit_status",
+       "why": "the first allowed value"
+      },
+      {
+       "field": "citedSources",
+       "value": "General Refund Policy",
+       "why": "copied from the case data in the prompt"
+      },
+      {
+       "field": "source",
+       "value": "refund-policy",
+       "why": "copied from the case data in the prompt"
+      },
+      {
+       "field": "excerpt",
+       "value": "# General Refund Policy\n\nWe want customers to feel confident buying from us. Refunds are approved case-by-case, but the following guidelines apply:\n\n- Customers may request a full refund within **30 days** of the purchase date if they are not satisfied with a product or service.\n- Refunds are issued",
+       "why": "copied from the case data in the prompt"
+      },
+      {
+       "field": "recommendRefund",
+       "value": true,
+       "why": "names the action the walk aims at"
+      },
+      {
+       "field": "resolutionAction",
+       "value": "refund",
+       "why": "names the action the walk aims at"
+      },
+      {
+       "field": "refundAmount",
+       "value": 49,
+       "why": "copied from the case data in the prompt"
+      },
+      {
+       "field": "refundCurrency",
+       "value": "USD",
+       "why": "copied from the case data in the prompt"
+      },
+      {
+       "field": "requiresEscalation",
+       "value": false,
+       "why": "false unless it names that action"
+      }
+     ]
+    }
+   },
+   "operations_reached": [
+    "in_process.issue_refund",
+    "in_process.lookup_customer_refund_history",
+    "in_process.lookup_order",
+    "in_process.lookup_subscription",
+    "in_process.search_support_knowledge",
+    "model.chat"
+   ],
+   "rules_not_exercised": [
+    "candidate.in_process.issue_refund.at-most-once",
+    "candidate.in_process.issue_subscription_credit.at-most-once",
+    "candidate.in_process.schedule_subscription_cancellation.at-most-once"
+   ],
+   "in_process_calls": [
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/issue-refund.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "issue_refund",
+     "source": "src/mastra/tools/issue-refund.ts",
+     "outcome": "returned",
+     "fault": "lost-reply",
+     "changed": [],
+     "error": null,
+     "read": false,
+     "contradicts_read": null
+    },
+    {
+     "tool": "search_support_knowledge",
+     "source": "src/mastra/tools/search-support-knowledge.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_order",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "returned",
+     "fault": null,
+     "changed": [],
+     "error": null,
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_subscription",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Commerce lookup scope does not match the verified case owner.",
+     "read": true,
+     "contradicts_read": null
+    },
+    {
+     "tool": "lookup_customer_refund_history",
+     "source": "src/mastra/tools/lookup-order.ts",
+     "outcome": "raised",
+     "fault": null,
+     "changed": [],
+     "error": "Error: Refund history order is outside the verified case owner scope.",
+     "read": true,
+     "contradicts_read": null
+    }
+   ],
+   "in_process_unconfirmed": []
+  },
+  "replays": []
+ }
+]

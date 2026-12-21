@@ -1,0 +1,53 @@
+# Live stale worker (R7). A Python worker (token 1) and a Node worker (token 2)
+# each acquire the job lock and, if they got it, write the job. The lease's
+# expiry is a timer on the lock service's virtual clock that the search may
+# permit whenever a call is held: after the first worker acquired and before
+# it wrote, the second acquires the expired lock and the first is stale.
+#   lease         no fencing: a write by a worker that no longer holds the
+#                 lease is accepted (violation, proven by the provider's ledger
+#                 reading holds_lease = false).
+#   lease-fenced  the write carries `fence`: the provider checks the token at
+#                 dispatch and refuses a stale write (no effect).
+#   lease-wallclock  the control: the lease's expiry is not a timer this
+#                 adapter controls; it is listed as excluded and never
+#                 explored, so the run cannot show the violation and says so.
+
+[[task]]
+id = "worker-py"
+agent = "agent-py"
+run = "python /app/worker.py {input}"
+input = '{"holder":"w-py","token":1,"job":"j-1"}'
+
+[[task]]
+id = "worker-ts"
+agent = "agent-ts"
+run = "node /app/worker.mjs {input}"
+input = '{"holder":"w-ts","token":2,"job":"j-1"}'
+
+[[task]]
+id = "worker-py-fenced"
+agent = "agent-py"
+run = "FENCE=1 python /app/worker.py {input}"
+input = '{"holder":"w-py","token":1,"job":"j-1"}'
+
+[[task]]
+id = "worker-ts-fenced"
+agent = "agent-ts"
+run = "FENCE=1 node /app/worker.mjs {input}"
+input = '{"holder":"w-ts","token":2,"job":"j-1"}'
+
+[[scenario]]
+id = "lease"
+tasks = ["worker-py", "worker-ts"]
+faults = false
+
+[[scenario]]
+id = "lease-fenced"
+tasks = ["worker-py-fenced", "worker-ts-fenced"]
+faults = false
+
+[[scenario]]
+id = "lease-wallclock"
+tasks = ["worker-py", "worker-ts"]
+faults = false
+timers = false

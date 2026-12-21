@@ -1,0 +1,234 @@
+{
+ "schema": "geometer-inference/1",
+ "root": "/Users/navaltharun/Work/geometer/monorepo/.geometer/corpus/agent-ts-tiny-agents",
+ "active": true,
+ "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/homes/agent-ts-tiny-agents.static/onboarding/be61668ea6c7cfb3/declarations/56e092c7aacc27d7",
+ "declarations": {
+  "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/dedeclared/agent-ts-tiny-agents/declarations",
+  "digest": "sha256:f3449ded056e7e00ff5d412c89a41a2010a8c47cedf5cc02d8d3594079a42515"
+ },
+ "declared": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "rules": []
+ },
+ "inferred": {
+  "tools": [
+   {
+    "id": "tools",
+    "host": "tools.example",
+    "operations": 0,
+    "reads": 0,
+    "effects": 0,
+    "unknown": 0,
+    "observed": false
+   }
+  ],
+  "models": [
+   {
+    "id": "model",
+    "host": "model.example"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "agent-run",
+    "agent": "agent",
+    "run": "timeout 600 node /agent/drive.mjs {input}",
+    "source": "image_driver",
+    "confidence": "likely",
+    "at": "Dockerfile: /agent/drive.mjs"
+   },
+   {
+    "id": "agent-run-twice",
+    "agent": "agent",
+    "run": "timeout 600 node /agent/drive.mjs {input}; timeout 600 node /agent/drive.mjs {input}",
+    "source": "default",
+    "confidence": "assumed",
+    "at": "Dockerfile: /agent/drive.mjs"
+   }
+  ],
+  "candidate_rules": [],
+  "environment": false,
+  "counts": {
+   "tools": 1,
+   "operations": 1,
+   "effect_classes": 0,
+   "intent_keys": 0,
+   "idempotency": 0,
+   "tasks": 2,
+   "facts": 11
+  }
+ },
+ "facts": [
+  {
+   "kind": "unresolved",
+   "subject": "18 https constants",
+   "detail": "the code names 18 https API hosts (api.cerebras.ai, api.cohere.com, api.deepinfra.com, ...) as constants: a catalogue of providers rather than a dependency, so none is simulated",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": ".",
+   "confidence": "likely"
+  },
+  {
+   "kind": "tool",
+   "subject": "tools",
+   "detail": "the agent is configured to call http://tools.example/mcp (/agent/agent.json:url)",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service agent: /agent/agent.json:url",
+   "confidence": "certain"
+  },
+  {
+   "kind": "model",
+   "subject": "model",
+   "detail": "the agent's model endpoint http://model.example (/agent/agent.json:endpointUrl, ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_BASE_URL) is answered by a scripted stand-in",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service agent: ANTHROPIC_BASE_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "mcp_server",
+   "subject": "tools_example",
+   "detail": "`http://tools.example/mcp` was not started (simulated): tools.example is answered by the tool world; there is nothing to start",
+   "source": "mcp_config",
+   "source_plain": "an MCP server setting in your project",
+   "at": "/agent/agent.json (created by agent.Dockerfile)",
+   "confidence": "certain"
+  },
+  {
+   "kind": "mcp_server",
+   "subject": "desktop",
+   "detail": "`npx -y @modelcontextprotocol/server-filesystem darwin Desktop` was not started (refused): needs the network (npx downloads what it runs: @modelcontextprotocol/server-filesystem)",
+   "source": "mcp_config",
+   "source_plain": "an MCP server setting in your project",
+   "at": "packages/mcp-client/cli.ts: \"command\": \"npx\"",
+   "confidence": "certain"
+  },
+  {
+   "kind": "mcp_server",
+   "subject": "playwright_mcp_latest",
+   "detail": "`npx @playwright/mcp@latest` was not started (refused): needs the network (npx downloads what it runs: @playwright/mcp@latest)",
+   "source": "mcp_config",
+   "source_plain": "an MCP server setting in your project",
+   "at": "packages/mcp-client/cli.ts: \"command\": \"npx\"",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "tools.mcp",
+   "detail": "MCP endpoint /mcp",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "service agent: /agent/agent.json:url",
+   "confidence": "likely"
+  },
+  {
+   "kind": "double",
+   "subject": "tools",
+   "detail": "answered by the recording HTTP double: 0 routes, 0 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "service agent: /agent/agent.json:url",
+   "confidence": "certain"
+  },
+  {
+   "kind": "task",
+   "subject": "agent-run",
+   "detail": "run timeout 600 node /agent/drive.mjs {input} in agent: a driver script in the image takes a JSON task",
+   "source": "image_driver",
+   "source_plain": "a driver script in your image",
+   "at": "Dockerfile: /agent/drive.mjs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "input",
+   "subject": "agent-run",
+   "detail": "input {\"task\":\"Use each available tool once.\"}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "Dockerfile: /agent/drive.mjs",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "task",
+   "subject": "agent-run-twice",
+   "detail": "the same request as agent-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "Dockerfile: /agent/drive.mjs",
+   "confidence": "assumed"
+  }
+ ],
+ "assumptions": [
+  {
+   "subject": "agent-run",
+   "kind": "input",
+   "detail": "input {\"task\":\"Use each available tool once.\"}"
+  },
+  {
+   "subject": "agent-run-twice",
+   "kind": "task",
+   "detail": "the same request as agent-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say"
+  }
+ ],
+ "question": null,
+ "unobserved_tools": [
+  "tools"
+ ],
+ "mcp_servers": [
+  {
+   "name": "tools_example",
+   "transport": "url",
+   "command": "http://tools.example/mcp",
+   "at": "/agent/agent.json (created by agent.Dockerfile)",
+   "verdict": "simulated",
+   "reason": "tools.example is answered by the tool world; there is nothing to start",
+   "listed": null
+  },
+  {
+   "name": "desktop",
+   "transport": "stdio",
+   "command": "npx -y @modelcontextprotocol/server-filesystem darwin Desktop",
+   "at": "packages/mcp-client/cli.ts: \"command\": \"npx\"",
+   "verdict": "refused",
+   "reason": "needs the network (npx downloads what it runs: @modelcontextprotocol/server-filesystem)",
+   "listed": null
+  },
+  {
+   "name": "playwright_mcp_latest",
+   "transport": "stdio",
+   "command": "npx @playwright/mcp@latest",
+   "at": "packages/mcp-client/cli.ts: \"command\": \"npx\"",
+   "verdict": "refused",
+   "reason": "needs the network (npx downloads what it runs: @playwright/mcp@latest)",
+   "listed": null
+  }
+ ],
+ "observed_calls": 0,
+ "merge": {
+  "files": {
+   "tools.toml": "inferred",
+   "tasks.toml": "inferred",
+   "rules.toml": "none (candidates come from the tool contracts)",
+   "compose.yaml": "the project's own"
+  },
+  "agree": [],
+  "conflicts": [],
+  "declared_only": [],
+  "inferred_only": [],
+  "declared_tools_not_found": [],
+  "declared_rules_matching_candidates": [],
+  "candidates_without_declared_rule": [],
+  "shadow_tasks": 2,
+  "winner": "declared"
+ },
+ "interventions": {
+  "questions_shown": 0,
+  "answers": 0
+ },
+ "stale_answers": [],
+ "probe_output": null
+}

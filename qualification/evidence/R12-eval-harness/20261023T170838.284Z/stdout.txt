@@ -1,0 +1,9 @@
+harness-unit-tests                       pass  OK
+harness-run                              pass  exit 0
+wrote /work/geometer/qualification/evidence/R12-eval-harness/20261023T170838.284Z/r12report/report.json and report.md
+denominator-complete                     pass  27 rows of 27 enrolled; rejected listed
+held-out-not-run                         pass  0 held-out rows, none run
+subset-ran                               pass  {'py-itsdangerous': 'ready', 'agent-py-pr-agent': 'ready', 'owned-r7-refund-lost-ack': 'ready'}
+tests-arm-recorded                       pass  {'target_runs': 1, 'cases': 297, 'passed': 297, 'failed': 0, 'complete_runs': 1, 'skipped_targets': 0}
+banner-not-independent                   pass  labels flagged non-independent
+no-images-left                           pass  no geo images left behind

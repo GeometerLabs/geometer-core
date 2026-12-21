@@ -1,0 +1,11 @@
+
+running 6 tests
+test a_refused_page_load_says_what_happened_and_what_to_do_not_raw_json ... ok
+test a_request_budget_stops_the_server_and_removes_its_credential_file ... ok
+test certificate_link_routes_send_nothing_without_a_digest_or_while_no_service_is_set_up ... ok
+test practice_situation_and_clip_routes_answer_in_words ... ok
+test a_link_on_another_site_opens_the_workspace_and_signs_in_but_nothing_else_from_there_is_allowed ... ok
+test requests_need_this_host_this_origin_and_this_launch_secret ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.40s
+

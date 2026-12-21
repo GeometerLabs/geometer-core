@@ -1,0 +1,29 @@
+# Declarations for the R4 refund agents (qualification/applications/r4/refund-agent,
+# the project directory): the same agents, with an explicit tool client
+# timeout, a SIGTERM-aware idle process and a trivial healthcheck so the
+# reset barrier does not wait out a stop timeout per trial.
+services:
+  agent-ts:
+    build: ./ts
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-py:
+    build: ./py
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

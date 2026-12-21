@@ -1,0 +1,1 @@
+otel/opentelemetry-collector-contrib:0.163.1 1175b0300305

@@ -1,0 +1,9 @@
+# Approved rule (the platform team's reviewed business intent): a job write is
+# dispatched only while its writer holds the lease.
+
+[[rule]]
+id = "work-needs-the-lease"
+family = "effect_requires_reading"
+tool = "jobs"
+operation = "work"
+reading = "holds_lease"

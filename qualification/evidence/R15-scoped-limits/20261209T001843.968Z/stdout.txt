@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_limit_that_cannot_be_enforced_atomically_is_an_unsupported_binding ... ok
+test a_limit_refusal_has_its_own_reason_code_real_numbers_and_leaves_the_general_code_alone ... ok
+test a_released_reservation_returns_capacity_and_an_unknown_one_keeps_it ... ok
+test parallel_agents_across_replicas_never_exceed_the_cap ... ok
+test shadow_counts_would_be_overspend_without_touching_enforcement_state ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+

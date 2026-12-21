@@ -1,0 +1,8 @@
+
+running 3 tests
+test the_reader_and_tenant_scopes_cannot_change_the_profile ... ok
+test re_signing_an_old_head_carries_the_new_time_and_key_log_position ... ok
+test rotation_revocation_compromise_and_recovery_work_under_the_hybrid_profile ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 3.00s
+

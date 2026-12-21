@@ -1,0 +1,3 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.04s
+     Running tests/ops.rs (target/debug/deps/ops-74a4c864ae91dfbd)

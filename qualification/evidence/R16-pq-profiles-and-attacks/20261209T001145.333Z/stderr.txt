@@ -1,0 +1,11 @@
+   Compiling getrandom v0.4.3
+   Compiling module-lattice v0.2.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling getrandom v0.3.4
+   Compiling ml-dsa v0.1.1
+   Compiling tempfile v3.27.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling geo-verify v0.1.0 (/work/geometer/crates/geo-verify)
+   Compiling geo-evidence v0.1.0 (/work/geometer/crates/geo-evidence)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.24s
+     Running tests/pq.rs (target/debug/deps/pq-64d241564c0bb553)

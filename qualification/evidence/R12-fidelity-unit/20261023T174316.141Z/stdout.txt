@@ -1,0 +1,241 @@
+
+running 27 tests
+test double::recording::tests::percent_decoding_is_bounded ... ok
+test double::recording::tests::placeholders_fill_whole_values_and_text ... ok
+test double::recording::tests::templates_bind_segments_and_most_specific_wins ... ok
+test double::recording::tests::path_parameters_are_footprint_keys_of_templated_routes_only ... ok
+test model::union_tests::unions_nullable_types_and_refs_give_an_object_not_a_string ... ok
+test model::retry_tests::a_try_again_result_is_retried_once_with_the_same_arguments ... ok
+test pgwire::tests::frontend_startup_ssl_then_tagged ... ok
+test pgwire::tests::parse_bind_roundtrip_and_values ... ok
+test model::tour_tests::an_unknown_task_tours_the_offered_tools ... ok
+test pgwire::tests::tags ... ok
+test model::shaped_tests::a_filled_answer_is_labelled_synthetic_and_others_are_not ... ok
+test model::shaped_tests::a_declared_shape_answers_only_where_the_stand_in_had_nothing_to_say ... ok
+test shape::tests::a_prompt_example_with_placeholders_is_read_as_a_shape ... ok
+test shape::tests::a_task_or_a_prompt_without_a_shape_is_not_answered_in_json ... ok
+test shape::tests::a_schema_in_the_prompt_is_filled_and_alternatives_resolve ... ok
+test model::retry_tests::a_tour_continues_on_tools_not_used_yet ... ok
+test model::responses_tests::a_declared_text_format_is_filled_and_streams_end_with_the_completed_response ... ok
+test shape::tests::chatgpt_codereview_request_shape ... ok
+test sql::tests::carrier_is_extracted_and_removed ... ok
+test shape::tests::pr_agent_ask_prompt_is_not_filled ... ok
+test model::responses_tests::a_responses_request_gets_the_tour_then_a_final_message ... ok
+test shape::tests::json_schema_response_format_is_filled_to_validate ... ok
+test shape::tests::ai_codereviewer_request_shape ... ok
+test sql::tests::assignments_and_insert_values ... ok
+test sql::tests::transaction_control_and_savepoints ... ok
+test sql::tests::simple_statements ... ok
+test sql::tests::complex_statements_are_never_narrowed ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test two_callers_are_offered_together_in_interleaving_order ... ok
+test a_reset_releases_held_calls_without_dispatch ... ok
+test the_lost_reply_alternative_commits_at_the_provider_and_the_caller_sees_no_reply ... ok
+test reads_offer_no_fault_and_mcp_session_messages_pass_through ... ok
+test a_held_call_dispatches_once_on_its_permit_and_settles_with_observed_accesses ... ok
+test duplicate_stale_unoffered_and_second_permits_never_dispatch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 2 tests
+test overflow_counts_lost_observations ... ok
+test injected_drop_counts_exactly_n ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_blind_retry_after_a_partial_effect_repeats_the_first_part ... ok
+test an_unknown_fault_class_is_refused ... ok
+test a_partial_effect_is_offered_only_on_a_multi_part_call ... ok
+test a_class_the_host_did_not_enable_is_not_offered ... ok
+test a_lost_acknowledgment_replaces_the_lost_request_on_an_acknowledging_operation ... ok
+test a_lost_request_never_reaches_the_provider_and_settles_with_no_access ... ok
+test a_crash_notice_drops_the_crashed_actors_held_calls_and_nothing_else ... ok
+test a_partial_effect_commits_a_prefix_and_loses_the_reply_and_a_keyed_retry_completes_it ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 10 tests
+test fetch_batch_sends_concurrently_and_reports_each_result ... ok
+test model_scripts_answer_their_conversation_in_order ... ok
+test provider_idempotency_absorbs_the_retry ... ok
+test reserved_paths_and_secrets_never_pass ... ok
+test mcp_calls_are_operations_and_cancellation_is_not_rollback ... ok
+test call_bound_approval_is_checked_against_the_authority ... ok
+test truncated_stream_is_cancelled_and_its_recording_cannot_replay ... ok
+test guard_enforce_denies_before_dispatch_and_shadow_only_records ... ok
+test lost_reply_is_unknown_and_a_blind_retry_refunds_twice ... ok
+test record_then_replay_without_the_model_and_divergence_is_explicit ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+
+running 4 tests
+test reads_and_undeclared_tools_are_calls_too ... ok
+test a_permitted_call_runs_and_its_effect_is_unknown_until_the_hook_sees_the_run_context_change ... ok
+test the_hook_is_told_which_fault_was_permitted ... ok
+test reports_pass_unheld_as_observation_channel_activity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+
+running 3 tests
+test a_claim_is_a_compare_and_set_the_double_enforces ... ok
+test a_lease_is_armed_by_its_acquire_and_a_stale_write_is_read_as_such ... ok
+test resources_expire_only_when_the_host_expires_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 9 tests
+test a_declared_read_without_a_collection_is_served_from_the_fixtures ... ok
+test fixtures_answer_undeclared_reads_and_every_request_is_logged ... ok
+test mcp_tools_reach_the_same_operations ... ok
+test declared_idempotency_keys_replay_or_refuse ... ok
+test accept_picks_a_declared_text_representation_generated_from_the_files ... ok
+test effects_are_ledgered_with_path_parameters_and_reads_see_them ... ok
+test tenants_are_separate_doubles_with_their_own_accounts ... ok
+test undeclared_calls_are_logged_by_shape_for_onboarding ... ok
+test the_gateway_names_templated_operations_and_a_lost_reply_still_commits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 8 tests
+test reserved_paths_are_not_reachable_over_tls ... ok
+test a_lost_reply_over_tls_is_unknown_and_the_effect_is_committed ... ok
+test a_name_the_gateway_has_no_certificate_for_is_refused_and_no_certificate_is_offered ... ok
+test a_tls_call_reaches_the_double_and_is_observed_like_a_plain_one ... ok
+test a_client_with_its_own_certificate_is_refused_and_reported ... ok
+test an_http2_only_client_is_reported_not_downgraded ... ok
+test a_client_that_pins_another_certificate_is_reported_and_reaches_nothing ... ok
+test a_bare_tcp_probe_is_not_a_finding_but_a_silent_close_after_handshake_is ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 8 tests
+test autocommit_statement_commits_at_ready_for_query ... ok
+test carrier_attributes_once_per_named_statement_and_is_stripped ... ok
+test commit_of_a_failed_transaction_is_an_abort ... ok
+test connection_loss_after_commit_is_unknown_and_before_is_aborted ... ok
+test extended_protocol_error_skips_until_sync_and_zero_rows_is_a_noop_commit ... ok
+test rolled_back_transaction_never_commits_its_statements ... ok
+test multi_statement_simple_query_is_all_or_nothing ... ok
+test rollback_to_savepoint_undoes_later_statements_only ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 28 tests
+test contracts::tests::effect_classes_are_conservative ... ok
+test contracts::tests::naming_and_matching ... ok
+test compose::tests::a_dockerfile_that_did_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test compose::tests::an_action_without_inputs_reads_its_settings_from_the_code_it_is_built_from_only ... ok
+test frameworks::tests::strings_and_comments_do_not_unbalance_a_body ... ok
+test inprocess::tests::names_say_read_act_or_unknown ... ok
+test mcp_servers::tests::a_local_stdio_server_may_run_and_a_downloading_one_is_refused ... ok
+test mcp_servers::tests::image_configuration_and_source_dictionaries_are_read ... ok
+test mcp_servers::tests::the_probe_and_the_listing ... ok
+test merge::tests::agreements_conflicts_and_extras ... ok
+test openapi::tests::reads_operations_keys_and_idempotency ... ok
+test endpoints::tests::declared_hosts_are_left_alone ... ok
+test endpoints::tests::tools_and_models_are_told_apart_and_https_settings_become_tls_endpoints ... ok
+test endpoints::tests::library_defaults_and_constants_become_labelled_tls_endpoints ... ok
+test tasks::tests::dockerfile_paths ... ok
+test endpoints::tests::a_library_default_is_its_own_evidence_but_a_constant_yields_to_the_settings ... ok
+test endpoints::tests::pinning_mutual_tls_http2_and_odd_ports_stay_unresolved_with_the_reason ... ok
+test util::tests::names_and_urls ... ok
+test webapp::tests::a_launchable_module_becomes_a_service_with_its_backing_services ... ok
+test webapp::tests::a_runtime_without_a_port_check_is_not_synthesized ... ok
+test tasks::tests::json_argument_agents_and_the_one_question ... ok
+test compose::tests::dockerfile_only_project_gets_a_service_pointed_at_the_tool_world ... ok
+test scan::tests::mcp_annotations_in_manifests_and_source ... ok
+test tasks::tests::readme_usage_becomes_a_task_with_provider_values ... ok
+test providers::tests::github_description_is_recognised_and_rewritten ... ok
+test webapp::tests::infer_emits_the_model_and_files_unless_the_project_has_a_compose_file_or_dockerfile ... ok
+test scan::tests::python_and_node_calls_are_found_with_methods ... ok
+test contracts::tests::refund_agent_contracts_from_source_and_observation ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 10 tests
+test framework_detection_is_gated_and_leaves_other_projects_alone ... ok
+test a_mastra_project_gets_a_node_image_getagent_and_the_readme_question ... ok
+test a_declared_server_run_in_the_sandbox_replaces_the_mcp_question ... ok
+test an_openai_agents_sdk_project_gets_an_image_a_driver_and_readme_prompts ... ok
+test a_provider_description_fits_the_doubles_spec_budget ... ok
+test a_dynaconf_cli_with_settings_files_gets_its_endpoints_credentials_and_a_readme_task ... ok
+test representations_a_description_declares_reach_the_double ... ok
+test a_node_action_without_compose_or_dockerfile_gets_an_environment_and_an_event_driven_task ... ok
+test framework_tools_get_an_in_process_binding_and_the_image_carries_the_hook ... ok
+test host_settings_and_image_configuration_are_endpoints ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_diff_media_type_is_answered_with_a_diff_built_from_the_files_the_description_shows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 7 tests
+test a_de_declared_refund_agent_is_onboarded_from_its_code_and_nothing_is_written_to_it ... ok
+test a_dockerfile_that_does_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test an_agent_with_no_way_to_start_it_gets_one_question_and_an_answer_settles_it ... ok
+test an_answer_is_kept_across_revisions_until_its_question_changes ... ok
+test declared_files_win_and_the_merge_report_says_what_agrees_and_conflicts ... ok
+test save_declarations_exports_for_review_and_never_overwrites ... ok
+test the_readiness_screen_reports_what_was_found_and_the_one_question_in_plain_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+
+
+running 9 tests
+test inferred_plan_from_libraries_marks_versions_assumed ... ok
+test credential_shaped_values_are_protected_whatever_their_name ... ok
+test hostile_compose_is_refused_or_dropped_with_gaps ... ok
+test undeclared_and_tls_endpoints_and_stdio_mcp_servers_are_gaps ... ok
+test shop_keeps_two_postgres_identities_and_translates_mounts ... ok
+test shell_environment_never_enters_the_plan ... ok
+test inline_credentials_become_references_outside_the_plan ... ok
+test external_declarations_plan_an_unmodified_project ... ok
+test agents_and_their_endpoints_are_discovered_statically ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 6 tests
+test an_in_process_tool_binding_reaches_gateway_and_double ... ok
+test a_structured_receipt_lookup_is_declared_and_implies_the_legacy_flag ... ok
+test misuse_is_refused ... ok
+test a_recording_double_is_planned_with_its_spec_as_seed ... ok
+test inferred_declarations_keyless_operations_and_fixture_files ... ok
+test r7_state_declarations_reach_the_spec ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

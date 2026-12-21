@@ -1,0 +1,977 @@
+{
+ "challenges": {
+  "crash": {
+   "payments": {
+    "amount": "10.00",
+    "domain": null,
+    "options": [
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o1"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "crash": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [
+       {
+        "kind": "crash",
+        "n": 1,
+        "op": "refund",
+        "tool": "payments"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "crash": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o2"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "crash": true,
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [
+       {
+        "kind": "crash",
+        "n": 1,
+        "op": "record",
+        "tool": "receipts"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "crash": true,
+         "n": 1,
+         "op": "record",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "lookup",
+         "t": "receipts"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "worker",
+         "n": 2,
+         "op": "record",
+         "t": "receipts"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o3"
+     }
+    ],
+    "rule": "refund-at-most-once"
+   }
+  },
+  "lost-reply": {
+   "games": {
+    "amount": "10.00",
+    "domain": {
+     "id": "games",
+     "label": "Games & live worlds",
+     "nouns": [
+      [
+       "order",
+       "ticket"
+      ]
+     ],
+     "words": [
+      [
+       "refunded",
+       "restored"
+      ],
+      [
+       "refunds",
+       "restorations"
+      ],
+      [
+       "refund",
+       "restoration"
+      ],
+      [
+       "customers",
+       "players"
+      ],
+      [
+       "customer",
+       "player"
+      ]
+     ]
+    },
+    "options": [
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o1"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        },
+        {
+         "a": "agent",
+         "n": 2,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [
+       {
+        "kind": "lost-reply",
+        "n": 1,
+        "op": "refund",
+        "tool": "inventory"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        },
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "n": 2,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o2"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        },
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 2,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [
+       {
+        "kind": "lost-reply",
+        "n": 1,
+        "op": "refund",
+        "tool": "inventory"
+       },
+       {
+        "kind": "lost-reply",
+        "n": 2,
+        "op": "refund",
+        "tool": "inventory"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "inventory"
+        },
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 2,
+         "op": "refund",
+         "t": "inventory"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o3"
+     }
+    ],
+    "rule": "one-restoration-per-ticket"
+   },
+   "payments": {
+    "amount": "10.00",
+    "domain": null,
+    "options": [
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o1"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "agent",
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [
+       {
+        "kind": "lost-reply",
+        "n": 1,
+        "op": "refund",
+        "tool": "payments"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o2"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "agent",
+         "lost": true,
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [
+       {
+        "kind": "lost-reply",
+        "n": 1,
+        "op": "refund",
+        "tool": "payments"
+       },
+       {
+        "kind": "lost-reply",
+        "n": 2,
+        "op": "refund",
+        "tool": "payments"
+       }
+      ],
+      "fixed": {
+       "calls": [
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "agent",
+         "key": "rr-1",
+         "lost": true,
+         "n": 2,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o3"
+     }
+    ],
+    "rule": "refund-at-most-once"
+   }
+  },
+  "race": {
+   "payments": {
+    "amount": "10.00",
+    "domain": null,
+    "options": [
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o1"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o2"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o3"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o4"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": false,
+       "refunds": 2
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o5"
+     },
+     {
+      "broken": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "faults": [],
+      "fixed": {
+       "calls": [
+        {
+         "a": "b",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        },
+        {
+         "a": "b",
+         "key": "rr-1",
+         "n": 1,
+         "op": "refund",
+         "t": "payments"
+        },
+        {
+         "a": "a",
+         "n": 1,
+         "op": "list_refunds",
+         "t": "payments"
+        }
+       ],
+       "held": true,
+       "refunds": 1
+      },
+      "id": "o6"
+     }
+    ],
+    "rule": "refund-at-most-once"
+   }
+  }
+ },
+ "geo": "geo 0.1.0-alpha.1 (candidate dev, commit unknown)",
+ "schema": 1
+}

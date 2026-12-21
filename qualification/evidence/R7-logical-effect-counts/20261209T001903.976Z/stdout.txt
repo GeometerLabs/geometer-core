@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_handled_fault_is_not_a_violation ... ok
+test retry_after_a_partial_effect_counts_logical_effects_per_part ... ok
+test an_approval_is_used_once_per_provider_effect_not_per_observation ... ok
+test the_same_provider_effect_observed_twice_is_one_logical_effect ... ok
+test logical_counts_differential_against_reference_with_duplicated_observations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

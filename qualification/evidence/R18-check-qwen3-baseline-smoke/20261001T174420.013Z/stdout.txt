@@ -1,0 +1,6 @@
+
+running 1 test
+test a_local_model_as_the_current_model_is_recorded_as_the_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 88.79s
+

@@ -1,0 +1,86 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R18-live-check-hosted-baseline",
+    "gate": "R18",
+    "title": "Live agent-model check whose current model is hosted-shaped, against an in-process OpenAI-compatible stand-in over TLS (a test CA; no hosted call): without the customer's agreement for scope check the check is refused in words before any container and nothing is sent (an agreement for another scope does not count), with agreement but no key it is unavailable in words, the key kept in the private file store (GEO_MODEL_KEY_STORE=file) is sent by the host on every baseline call and by nothing else; a price that is not known needs a token budget and the cost is reported as unknown, never 0; a known price needs a money budget and the baseline's calls are costed; the hosted model has no revision so both the data and the claims say its version cannot be verified; the recorded-output replay runs against its recorded answers; and no file of the home, tape, evidence, report or error holds the fake key (the key file itself is excluded)",
+    "scenarios": [
+      "Q56"
+    ],
+    "automation": [
+      "A40"
+    ],
+    "class": "live_owned",
+    "run": "cargo test -p geo-host --locked --test live_upgrade_hosted -- --include-ignored --test-threads=1",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-search",
+      "crates/geo-replay",
+      "crates/geo-gateway-embed",
+      "adapters/boundaries/gateway",
+      "adapters/models",
+      "crates/geo-tls",
+      "crates/geo-rules/src",
+      "qualification/applications/r4/refund-agent",
+      "qualification/applications/r9",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-host"
+    ],
+    "timeout_secs": 3600,
+    "env": {
+      "CARGO_INCREMENTAL": "0",
+      "GEO_MODEL_KEY_STORE": "file"
+    }
+  },
+  "run_id": "20261209T001334.405Z",
+  "started_unix_ms": 1796775214405,
+  "duration_ms": 56845,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "8afec8850ac38293fe5c6f38e6efc72ce79c9806bd4b2883a87f14a9731eb55d",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "2eaca2d5f52bcfcaca63323b8d636b14fb57db348c36f6f9c270a432a1d6554c",
+      "bytes": 234
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "6f9394e52d51b27b7d499efac44ebaa65d47570f6a7a46ee481698ce6040e3fa",
+      "bytes": 213
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

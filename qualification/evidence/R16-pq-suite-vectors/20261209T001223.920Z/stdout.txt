@@ -1,0 +1,15 @@
+
+running 4 tests
+test profiles_require_every_suite_they_name ... ok
+test malformed_keys_and_signatures_are_invalid_and_unknown_suites_are_unsupported ... ok
+test the_suite_fixes_its_context_so_a_vector_with_another_context_does_not_verify_under_it ... ok
+test acvp_ml_dsa_65_signature_verification_vectors_agree ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 1 test
+test acvp_ml_dsa_65_key_generation_vectors_through_the_signing_side ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.28s
+

@@ -1,0 +1,102 @@
+{
+  "collections": {
+    "charges": [
+      {
+        "amount": 4999,
+        "amount_captured": 4999,
+        "amount_refunded": 0,
+        "created": 1699990001,
+        "currency": "usd",
+        "customer": "cus_sim0001",
+        "id": "ch_sim0001",
+        "livemode": false,
+        "object": "charge",
+        "paid": true,
+        "payment_intent": "pi_sim0001",
+        "refunded": false,
+        "status": "succeeded"
+      },
+      {
+        "amount": 12000,
+        "amount_captured": 12000,
+        "amount_refunded": 0,
+        "created": 1699990002,
+        "currency": "usd",
+        "customer": "cus_sim0002",
+        "id": "ch_sim0002",
+        "livemode": false,
+        "object": "charge",
+        "paid": true,
+        "payment_intent": "pi_sim0002",
+        "refunded": false,
+        "status": "succeeded"
+      },
+      {
+        "amount": 2550,
+        "amount_captured": 2550,
+        "amount_refunded": 0,
+        "created": 1699990003,
+        "currency": "usd",
+        "customer": "cus_sim0003",
+        "id": "ch_sim0003",
+        "livemode": false,
+        "object": "charge",
+        "paid": true,
+        "payment_intent": "pi_sim0003",
+        "refunded": false,
+        "status": "succeeded"
+      }
+    ],
+    "payment_intents": [
+      {
+        "amount": 4999,
+        "amount_received": 4999,
+        "created": 1699990001,
+        "currency": "usd",
+        "customer": "cus_sim0001",
+        "description": "Order 1234",
+        "id": "pi_sim0001",
+        "latest_charge": "ch_sim0001",
+        "livemode": false,
+        "metadata": {
+          "order_id": "1234"
+        },
+        "object": "payment_intent",
+        "status": "succeeded"
+      },
+      {
+        "amount": 12000,
+        "amount_received": 12000,
+        "created": 1699990002,
+        "currency": "usd",
+        "customer": "cus_sim0002",
+        "description": "Order 1235",
+        "id": "pi_sim0002",
+        "latest_charge": "ch_sim0002",
+        "livemode": false,
+        "metadata": {
+          "order_id": "1235"
+        },
+        "object": "payment_intent",
+        "status": "succeeded"
+      },
+      {
+        "amount": 2550,
+        "amount_received": 2550,
+        "created": 1699990003,
+        "currency": "usd",
+        "customer": "cus_sim0003",
+        "description": "Order 1236",
+        "id": "pi_sim0003",
+        "latest_charge": "ch_sim0003",
+        "livemode": false,
+        "metadata": {
+          "order_id": "1236"
+        },
+        "object": "payment_intent",
+        "status": "succeeded"
+      }
+    ],
+    "refunds": []
+  }
+}

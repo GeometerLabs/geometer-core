@@ -1,0 +1,5 @@
+# RFC 8032's published TEST 1 public key (section 7.1), the key fleet's test vectors are signed with
+# (apps/fleet/test/fixtures/licence-vectors.json, kid 21fe31dfa154a261). Anyone can sign with it: never a production key.
+# The tests that run a Guard on a lease are built with it:
+#   GEO_GUARD_LICENCE_KEYS=$PWD/adapters/boundaries/guard/tests/fixtures/licence-test-key.txt cargo test -p geo-guard --test licence
+d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a  # RFC 8032 TEST 1

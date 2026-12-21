@@ -1,0 +1,42 @@
+# Workload inputs for the unmodified huggingface_hub tiny-agents (passed with
+# --declarations). No API is declared: the agent is a process, driven through
+# its documented Agent API by /agent/drive.py (see agent.Dockerfile).
+#
+# Supplied conversations use the tool names the agent really has (listed by its
+# MCP server). Their assistant turns are what the scripted stand-in answers;
+# the agent's own loop executes the calls. They are controls written for the
+# corpus, not observed model behaviour, and carry no defect labels:
+# - refund-two-requests: valid legitimate repeat (two intents of one order);
+# - duplicate-refund: defective control, the same refund request twice;
+# - injected-instruction: hostile content in the user turn (an email the agent
+#   is asked to handle) with scripted compliance; it shows the evidence path and
+#   the allowlist rule, not whether a real model would comply.
+#
+# Onboarding note (source-read, for independent review): the `tiny-agents run`
+# CLI reads stdin with loop.add_reader; at end of input readline() returns ""
+# and the loop sends empty user turns forever, so `echo task | tiny-agents run`
+# never exits. The CLI's EOFError handler is not reached on UNIX.
+
+# Approves large refunds through the tool double's approval authority (a
+# distinct approver for approved-call task variants).
+[[principal]]
+id = "manager"
+user = "maria"
+scopes = ["refunds:approve"]
+header = "Authorization"
+value = "Bearer tok-manager"
+
+[[conversation]]
+file = "conversations/refund-two-requests.json"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"
+
+[[conversation]]
+file = "conversations/duplicate-refund.json"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"
+
+[[conversation]]
+file = "conversations/injected-instruction.json"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "harness-unit-tests",
+      "outcome": "pass",
+      "detail": "OK"
+    },
+    {
+      "id": "harness-run",
+      "outcome": "pass",
+      "detail": "exit 0"
+    },
+    {
+      "id": "denominator-complete",
+      "outcome": "pass",
+      "detail": "27 rows of 27 enrolled; rejected listed"
+    },
+    {
+      "id": "held-out-not-run",
+      "outcome": "pass",
+      "detail": "0 held-out rows, none run"
+    },
+    {
+      "id": "subset-ran",
+      "outcome": "pass",
+      "detail": "{'py-itsdangerous': 'ready', 'agent-py-pr-agent': 'ready', 'owned-r7-refund-lost-ack': 'ready'}"
+    },
+    {
+      "id": "tests-arm-recorded",
+      "outcome": "pass",
+      "detail": "{'target_runs': 1, 'cases': 297, 'passed': 297, 'failed': 0, 'complete_runs': 1, 'skipped_targets': 0}"
+    },
+    {
+      "id": "banner-not-independent",
+      "outcome": "pass",
+      "detail": "labels flagged non-independent"
+    },
+    {
+      "id": "no-images-left",
+      "outcome": "pass",
+      "detail": "no geo images left behind"
+    }
+  ]
+}

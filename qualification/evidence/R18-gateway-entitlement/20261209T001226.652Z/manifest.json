@@ -1,0 +1,68 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R18-gateway-entitlement",
+    "gate": "R18",
+    "title": "The gateway refuses a missing, unknown, revoked or disabled-account bearer token with OpenAI-shaped errors and stores only a token hash (the secret is in no file or log); a model outside the plan is refused and an unknown model is not found; /v1/models lists only the plan's models with their USD-per-million pricing and token caps; max_tokens above the model's cap, streaming and n > 1 are refused and a missing max_tokens becomes the cap; a call whose worst case (prompt estimate plus max_tokens at the model's price) could exceed the monthly cap is refused before the upstream is called, and two concurrent calls cannot jointly pass a cap that fits one; metering takes the upstream's usage numbers at the model's price to the micro-dollar, marks usage it had to estimate, and /v1/usage reports spend, cap, remaining, tokens and per-model totals; the per-account rate limit refuses the next call with Retry-After without affecting another account; tool definitions and tool calls pass through",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-model-gateway --locked --test gateway -- auth_ok cap_refusal concurrent_calls metering_uses rate_limit_is models_plan tool_calling",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/model-gateway"
+    ],
+    "crates": [
+      "geo-model-gateway"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001226.652Z",
+  "started_unix_ms": 1796775146652,
+  "duration_ms": 902,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "3362754596b39f1e61e05577cec830892218ee33adf12343b6559530e99d5f8e",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "578f2320bc57472f1623ee830a5dc7863b1dd3d8d64396ce9a57a068be2a15e4",
+      "bytes": 148
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "4f6bc65bc5ab095f6de6214c3e72b2b7b7157f05acce4eca25122c5d5489ed02",
+      "bytes": 449
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 7,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,9 @@
+test_codec_vectors (tests.test_assessment.Assessments.test_codec_vectors) ... ok
+test_manifests (tests.test_assessment.Assessments.test_manifests) ... ok
+test_schema_and_id_refusals (tests.test_assessment.Assessments.test_schema_and_id_refusals) ... ok
+test_validation_only_vectors_decode_here (tests.test_assessment.Assessments.test_validation_only_vectors_decode_here) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.322s
+
+OK

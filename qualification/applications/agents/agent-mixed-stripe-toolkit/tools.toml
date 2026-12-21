@@ -1,0 +1,16 @@
+# Tool world for the stripe/agent-toolkit agents: only the model can be bound.
+# Recorded gaps, not doubles (no Stripe, IMAP, SMTP or web-page double exists,
+# and none is faked with another double):
+# - Stripe tools come from the toolkit's MCP client, whose server URL is the
+#   constant https://mcp.stripe.com (shared/constants.{py,ts}): not
+#   configurable, TLS, and absent from service configuration.
+# - support-py reads email over IMAP (imaplib.IMAP4_SSL, port 993) and replies
+#   over SMTP with STARTTLS (port 587) at Gmail's hosts: no mail protocol double.
+# - support-py's search_faq tool fetches https://standupjack.com/faq (constant).
+# - support-py uses the OpenAI Agents SDK, which calls the Responses API
+#   (POST /v1/responses); the scripted stand-in answers chat completions only.
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

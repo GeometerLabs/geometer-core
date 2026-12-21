@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "id": "install",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "run:node-npm",
+      "outcome": "pass",
+      "detail": "exit 0, 2 passed, not a git checkout"
+    },
+    {
+      "id": "run:go-module",
+      "outcome": "pass",
+      "detail": "exit 0, 2 passed, not a git checkout"
+    },
+    {
+      "id": "run:python-pytest",
+      "outcome": "pass",
+      "detail": "exit 0, 2 passed, not a git checkout"
+    },
+    {
+      "id": "run:native-cmake",
+      "outcome": "pass",
+      "detail": "exit 0, 1 passed, not a git checkout"
+    },
+    {
+      "id": "run:jvm-gradle",
+      "outcome": "pass",
+      "detail": "exit 0, 1 passed, not a git checkout"
+    }
+  ]
+}

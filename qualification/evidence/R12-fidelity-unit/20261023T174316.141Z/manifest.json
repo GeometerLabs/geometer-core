@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.1",
+  "case": {
+    "id": "R12-fidelity-unit",
+    "gate": "R12",
+    "title": "Fidelity of the tool world without containers: the recording double serves the representation an Accept header names among those the provider description declares (versioned vendor media types, q-values, wildcards and undeclared types staying JSON; diff and patch text generated from the files data, from a sibling operation or a response's own files) and logs which; the pinned GitHub description carries its declared and prose-named media types (vendoring script); inference emits them and an offline end-to-end test serves a diff from what inference wrote; the model stand-in answers a declared JSON shape (response_format json_schema, a schema or an example with placeholders in the prompt, the real request shapes of ai-codereviewer and ChatGPT-CodeReview) with a deterministic answer labelled synthetic, only where it had nothing else to say; declared MCP servers get verdicts (a local stdio program runs in the sandbox, package launchers, external URLs and credentials are refused with the reason, tool-world URLs need nothing), the sandbox probe and the tools/list parser, and a listing replaces the tool question while a probe that listed nothing keeps it; an answer settles its question for later revisions until the question's facts change",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-gateway --locked && cargo test -p geo-infer --locked && cargo test -p geo-host --locked --test fidelity --test onboarding && cargo test -p geo-env --locked --test recording_tools --test plan",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/gateway",
+      "adapters/discovery/infer",
+      "crates/geo-host",
+      "crates/geo-env",
+      "tools/vendor_api_descriptions.py",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 3600,
+    "env": {
+      "CARGO_INCREMENTAL": "0"
+    }
+  },
+  "run_id": "20261023T174316.141Z",
+  "started_unix_ms": 1792777396141,
+  "duration_ms": 45880,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "25c6007046957420c342f37d12cca1a06f7d91b9",
+  "vcs_dirty": true,
+  "inputs_digest": "4acfa1db365381e422a780a8c55e94206ffc97cde9cc914641ed9db770120493",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7585ea4-1023223443",
+    "source_commit": "7585ea44e3451bdfc9ecf3ed28dc4a80e59026d2",
+    "source_tree": "3aa7ecd2cec15b616a88355e7bc5345cccfcca70"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e29c34b1725a444f2d0bb7f387ccb7ea123a6a8c033ec31873c6fbf0ce84dedf",
+      "bytes": 4034
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "61ed7c65d935b5b6a614673e4eff2a4bc2dc69a52190f6540d21a0021c671bb1",
+      "bytes": 12712
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 146,
+    "failed": 0,
+    "detail": ""
+  }
+}

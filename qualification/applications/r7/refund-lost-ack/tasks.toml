@@ -1,0 +1,29 @@
+# Live lost-ack exit case (R7): each agent refunds once and retries a tool
+# call whose reply was lost. Explored alone, every refund is offered with
+# its lost-reply fault. The -idem tasks send the refund request id as the
+# provider's Idempotency-Key (the handled variant): the fault is explored,
+# no effect is duplicated.
+
+[[task]]
+id = "lost-ack-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "lost-ack-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "lost-ack-ts-idem"
+agent = "agent-ts"
+run = "IDEMPOTENCY=1 node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "lost-ack-py-idem"
+agent = "agent-py"
+run = "IDEMPOTENCY=1 python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'

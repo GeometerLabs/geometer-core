@@ -1,0 +1,11 @@
+✔ positive vectors round-trip to canonical bytes (57.60679ms)
+✔ negative vectors reject with the declared class (8.325461ms)
+✔ geo/1 migration vectors (3.830838ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.287796

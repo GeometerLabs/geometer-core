@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-070060bb6b56a3d5)
+   Compiling geo-host v0.1.0-alpha.1 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.32s
+     Running tests/live_stability.rs (target/debug/deps/live_stability-ce12e21a90612780)
+   Compiling geo-cli v0.1.0-alpha.1 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running tests/stability_cli.rs (target/debug/deps/stability_cli-87483201b284afca)

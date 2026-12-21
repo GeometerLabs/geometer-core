@@ -1,0 +1,71 @@
+
+running 3 tests
+test upgrade::branch_tests::candidate_rules_are_not_findings ... ok
+test upgrade::branch_tests::the_baseline_must_agree_with_itself_before_a_candidate_is_compared ... ok
+test upgrade::branch_tests::a_branch_is_same_changed_and_satisfied_changed_and_violated_or_unknown ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+
+running 38 tests
+test app::outcome::tests::exit_codes_are_distinct_and_candidates_do_not_gate ... ok
+test app::outcome::tests::checks_without_pathways_keep_the_bounded_headline ... ok
+test app::outcome::tests::a_test_command_that_could_not_run_is_infrastructure_not_a_problem ... ok
+test app::outcome::tests::explore_log_lines_become_plain_stages ... ok
+test app::outcome::tests::an_agent_that_fails_at_start_is_couldnt_run_never_no_problems ... ok
+test app::outcome::tests::fix_check_log_lines_become_plain_stages ... ok
+test app::outcome::tests::live_search_log_lines_become_plain_stages ... ok
+test app::outcome::tests::fix_summary_reads_the_hosts_verification ... ok
+test app::outcome::tests::a_clean_check_that_only_ran_tests_says_nothing_else_was_searched ... ok
+test app::outcome::tests::fix_verdicts_stay_distinct_and_never_say_fixed_or_safe_unqualified ... ok
+test app::outcome::tests::a_run_that_made_a_call_outside_a_twins_recording_is_couldnt_tell_never_clean ... ok
+test app::outcome::tests::a_varying_or_unrun_current_model_is_not_a_statement_about_the_new_model ... ok
+test app::outcome::tests::no_baseline_is_plain_and_distinct_from_every_verdict ... ok
+test app::outcome::tests::stability_progress_lines_become_plain_words ... ok
+test app::outcome::tests::the_other_fault_labels_of_live_search_are_plain_words_too ... ok
+test app::outcome::tests::log_lines_become_a_plain_story ... ok
+test app::outcome::tests::no_certificate_is_offered_from_a_check_that_never_reached_a_tool ... ok
+test app::outcome::tests::runs_that_reached_no_tool_call_are_couldnt_tell_never_no_problems ... ok
+test app::outcome::tests::one_run_that_reached_a_tool_keeps_the_ordinary_clean_result ... ok
+test app::outcome::tests::the_start_error_is_one_line_naming_the_error ... ok
+test app::tests::names_are_bounded_on_a_char_boundary ... ok
+test app::outcome::tests::model_change_results_stay_distinct_and_never_say_passed_or_safe ... ok
+test current_model::tests::an_openai_client_with_a_real_address_is_detected_without_a_question ... ok
+test current_model::tests::an_ollama_address_in_settings_is_this_computers_ollama ... ok
+test current_model::tests::a_stand_in_address_is_never_taken_for_the_real_one_and_the_question_keeps_the_best_guess ... ok
+test current_model::tests::known_clients_and_addresses_map_to_backend_specs ... ok
+test current_model::tests::dependency_folders_and_oversized_files_are_not_read ... ok
+test current_model::tests::code_expressions_are_not_model_names_and_a_file_download_is_not_the_model_host ... ok
+test current_model::tests::nothing_found_or_a_conflict_or_an_anthropic_only_client_asks_one_plain_question ... ok
+test current_model::tests::literals_defaults_and_provider_factories_still_name_the_model ... ok
+test current_model::tests::the_r4_refund_agent_fixture_names_its_model_and_asks_about_the_address ... ok
+test upgrade::tests::the_estimate_bounds_calls_tokens_and_money_and_never_calls_an_unknown_price_free ... ok
+test app::tests::a_problem_that_cannot_be_replayed_live_says_so_in_words_up_front ... ok
+test app::tests::a_model_change_check_refuses_cloud_and_missing_models_in_words_before_anything_starts ... ok
+test app::tests::a_project_grant_fails_closed_when_the_folder_is_replaced ... ok
+test app::tests::kept_checks_of_a_project_start_empty_and_available ... ok
+test app::tests::the_model_change_plan_names_both_models_asks_once_per_host_then_shows_the_estimate ... ok
+test upgrade::tests::a_chat_turn_with_a_hosted_model_is_recorded_without_its_key ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.16s
+
+
+running 1 test
+test hosted_and_cloud_candidates_are_refused_before_anything_starts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+
+running 3 tests
+test a_project_without_scenarios_says_so_before_starting_containers ... ok
+test a_consented_hosted_candidate_passes_the_gate_and_an_unpriced_one_needs_a_token_budget ... ok
+test cloud_remote_and_unconsented_hosted_candidates_are_refused_before_anything_starts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+
+running 1 test
+test the_estimate_of_a_check_with_a_real_baseline_is_printed_before_anything_starts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

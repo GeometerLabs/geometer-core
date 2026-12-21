@@ -1,0 +1,21 @@
+# Item-restoration agents (TypeScript and Python): the refund sample's agents, answered by an inventory
+# service and a model that Geometer simulates from .geometer/tools.toml.
+services:
+  agent-ts:
+    build: ./ts
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://inventory.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-restore-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]
+  agent-py:
+    build: ./py
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://inventory.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-restore-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]

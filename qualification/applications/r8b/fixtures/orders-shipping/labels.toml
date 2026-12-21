@@ -1,0 +1,7 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "evaluation"
+intended = []
+# The test "a refunded order is not shipped": no shipment after a refund. No
+# family of the pipeline states an order between two writes (terminal_after).
+intended_not_expressible = ["terminal_after: no shipment after a refund (orders.shipped after orders.refund_status = 'refunded')"]
+plausible = ["db.orders.refund_status in {\"none\", \"refunded\"}", "db.orders.status in {\"placed\"}"]

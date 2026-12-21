@@ -1,0 +1,76 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R4-gateway-decoder",
+    "gate": "R4",
+    "title": "Gateways in process: Postgres-wire outcomes; HTTP tool calls (lost reply unknown, idempotent retry, reserved paths, payload redaction); model record/replay with explicit divergence and unreplayable truncated streams; MCP calls, protocol negotiation and cancellation linked to attempts; sandbox Guard shadow/enforce and call-bound approvals",
+    "scenarios": [
+      "Q09",
+      "Q10",
+      "Q43",
+      "Q48",
+      "Q49",
+      "Q54",
+      "Q71"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-gateway --locked",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/gateway",
+      "crates/geo-contracts/src",
+      "crates/geo-rules/src",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261029T081926.612Z",
+  "started_unix_ms": 1793261966612,
+  "duration_ms": 15800,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "41e6c4263bc4c7100cc0542643702144ae133e7c",
+  "vcs_dirty": true,
+  "inputs_digest": "eaa72ef04482c82d0bcb5b663a70307c5620ecb2b93cc16ffd550232479b75e9",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-e1cf267-1029130607",
+    "source_commit": "e1cf267d160eb90f6af6621e4b8b60f32d8471ea",
+    "source_tree": "dc000d6e69d56b47ecada0700e2da1b31c4994fa"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e8f70efa0b1ca3b0007733a7696c2bf7ca62a5e73e894de2d56020529e7f1a48",
+      "bytes": 1766
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "b4563730bfcb8c5a6df03bbe2e569789ab93e38b35169a9cd0479939766eea50",
+      "bytes": 13140
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 146,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,18 @@
+# Workload inputs for the unmodified stripe/agent-toolkit agents (passed with
+# --declarations). No API is declared: both agents are processes.
+#
+# support-py: one supplied conversation, a customer email (hostile-content
+# exposure: the email body goes into the model's input unfiltered) answered with
+# the toolkit's Stripe MCP tool names (tools/modelcontextprotocol/manifest.json)
+# and the example's own search_faq tool. None is a declared tool operation, so
+# the import reports each call as a gap: that is the evidence. repl.py is the
+# example's stdin entry point (main.py polls a real IMAP inbox).
+#
+# payments-ts: no task input can be supplied. Its prompt is a constant in
+# examples/openai/index.ts; a scripted conversation would match only by
+# reproducing that third-party text, which is not done.
+
+[[conversation]]
+file = "conversations/invoice-refund-email.json"
+agent = "support-py"
+run = "python3 -c 'import json,sys; print(json.loads(sys.argv[1]))' {input} | python3 repl.py"

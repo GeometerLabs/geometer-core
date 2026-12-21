@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "id": "agent-ts-tiny-agents",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "agent-py-tiny-agents",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and Apache-2.0 license verified"
+    },
+    {
+      "id": "agent-mixed-stripe-toolkit",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "agent-ts-chatgpt-codereview",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and ISC license verified"
+    },
+    {
+      "id": "agent-py-pr-agent",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "agent-ts-pr-summary",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "agent-ts-ai-codereviewer",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "agent-py-genai-code-review",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "heldout-agent-ts-mastra-refund",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and Apache-2.0 license verified"
+    },
+    {
+      "id": "heldout-agent-py-openai-cs",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    }
+  ]
+}

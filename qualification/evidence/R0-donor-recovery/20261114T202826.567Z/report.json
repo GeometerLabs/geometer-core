@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "id": "engine",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "geometer-sdk",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "workbench",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "studio",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "trust",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "semantic",
+      "outcome": "pass",
+      "detail": "archive verified"
+    },
+    {
+      "id": "researcher",
+      "outcome": "pass",
+      "detail": "archive verified"
+    }
+  ]
+}

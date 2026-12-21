@@ -1,0 +1,61 @@
+[[case]]
+id = "R3-plan"
+gate = "R3"
+title = "Environment plans from normalized Compose and configuration/library evidence: service identities, recipes by image only, refusals and gaps, scrubbed interpolation"
+scenarios = ["Q42"]
+automation = ["A03"]
+class = "live_owned"
+run = "cargo test -p geo-env --lib --test plan --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-env", "recipes", "qualification/applications/r3", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-env"]
+
+[[case]]
+id = "R3-env-runtime"
+gate = "R3"
+title = "Testcontainers-backed environments: repeated verified resets, contamination controls per class, failure midway, targeted/recreate equivalence, concurrent isolation, undeclared hostname observation"
+scenarios = ["Q05", "Q06", "Q07", "Q42"]
+automation = ["A03", "A04", "A05", "A28"]
+class = "live_owned"
+run = "cargo test -p geo-env --test live_env --locked -- --ignored --test-threads=3"
+parser = "cargo-test"
+inputs = ["crates/geo-env", "recipes", "qualification/applications/r3", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-env"]
+timeout_secs = 5400
+
+[[case]]
+id = "R3-env-cli"
+gate = "R3"
+title = "geo env up outlives its command, gc keeps live-owned resources, down removes containers/networks/images; SIGKILL during provisioning is reconciled by ownership"
+scenarios = ["Q08"]
+automation = ["A05"]
+class = "live_owned"
+run = "cargo test -p geo-cli --test live_r3 --locked -- --ignored --test-threads=2"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "recipes", "qualification/applications/r3"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R3-voting-app"
+gate = "R3"
+title = "Independent mixed-language Compose application (Python, .NET, Node, Redis, Postgres) provisions, is exercised by owned scaffolding, resets verified twice and is removed completely"
+automation = ["A03", "A04", "A05"]
+class = "independent"
+run = "python3 tools/voting_app_check.py"
+parser = "report:report.json"
+inputs = ["tools/voting_app_check.py", "tools/corpus.py", "qualification/corpus", "apps/cli", "crates/geo-host", "crates/geo-env", "recipes"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R3-authorized-app"
+gate = "R3"
+title = "Authorized real application (NestJS + Prisma + Postgres) runs with zero configuration: services provisioned, migrations and seed applied, unit and concurrency e2e suites imported, nothing left behind"
+automation = ["A03", "A04", "A09"]
+class = "independent"
+run = "python3 tools/authorized_run.py"
+parser = "report:report.json"
+inputs = ["tools/authorized_run.py", "qualification/corpus/authorized.toml", "apps/cli", "crates/geo-host", "crates/geo-env", "adapters/discovery", "recipes"]
+crates = ["geo-cli"]
+timeout_secs = 3600

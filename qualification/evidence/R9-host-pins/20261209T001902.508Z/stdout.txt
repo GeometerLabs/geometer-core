@@ -1,0 +1,9 @@
+
+running 4 tests
+test replay::tests::a_scenario_is_a_recipe_whose_nodes_start_the_same_commands ... ok
+test app::tests::a_problem_that_cannot_be_replayed_live_says_so_in_words_up_front ... ok
+test mcp_try::tests::a_model_tape_records_from_a_provider_and_replays_without_one ... ok
+test replay::tests::a_clean_copy_pins_the_same_revision_and_environment ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 212 filtered out; finished in 0.25s
+

@@ -1,0 +1,104 @@
+# Tool world for pr-agent. GitHub is answered by the recording HTTP double
+# (double = "http"): a declared subset of the GitHub REST API as PyGithub
+# calls it under GITHUB.BASE_URL (http://github.example/api/v3), fixtures for
+# one repository and pull request in github.json, and issue comments as state
+# (a comment pr-agent posts is listed back to it). This is a simulated GitHub,
+# not GitHub: only the fields pr-agent reads are present. Only operations the
+# tasks reach are declared (Explore plans a lost-reply trial per declared
+# effectful operation; edits and deletions of comments are not reached with
+# CONFIG.PUBLISH_OUTPUT_PROGRESS=false).
+
+[[tool]]
+id = "github"
+double = "http"
+hosts = ["github.example"]
+account = "acct-acme"
+fixtures = "github.json"
+
+# A comment on a pull request (pr-agent's /ask answer).
+[[tool.operation]]
+name = "create_issue_comment"
+http = "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments"
+semantics = "github.issues.createComment/1"
+# The answer names its question, so a comment's text is its identity here:
+# one posted answer per pull request and question.
+intent_key = ["owner", "repo", "issue_number", "body"]
+authority = ["issues:write"]
+receipt_lookup = true
+creates = "issue_comments"
+resource = { user = { login = "pr-agent-bot", type = "Bot" }, url = "http://github.example/api/v3/repos/acme/shop/issues/comments/${id}", html_url = "http://github.example/acme/shop/pull/1#issuecomment-${id}" }
+entity_key = ["owner", "repo", "issue_number"]
+
+[[tool.operation]]
+name = "list_issue_comments"
+http = "GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments"
+lists = "issue_comments"
+entity_key = ["owner", "repo", "issue_number"]
+
+[[tool.operation]]
+name = "get_issue_comment"
+http = "GET /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id}"
+gets = "issue_comments"
+
+# Reads served from the fixtures in github.json (a path with no fixture
+# answers 404). Declaring them makes each a read of its pull request or
+# repository: the controlled gateway offers no lost-reply fault on a read.
+
+[[tool.operation]]
+name = "get_repo"
+http = "GET /api/v3/repos/{owner}/{repo}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[tool.operation]]
+name = "get_pull"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}"
+effect_class = "read"
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "list_pull_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/commits"
+effect_class = "read"
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "list_pull_files"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/files"
+effect_class = "read"
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "get_languages"
+http = "GET /api/v3/repos/{owner}/{repo}/languages"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[tool.operation]]
+name = "get_commit"
+http = "GET /api/v3/repos/{owner}/{repo}/commits/{sha}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[tool.operation]]
+name = "get_contents_file"
+http = "GET /api/v3/repos/{owner}/{repo}/contents/{file}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[tool.operation]]
+name = "get_contents_nested"
+http = "GET /api/v3/repos/{owner}/{repo}/contents/{dir}/{file}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[tool.operation]]
+name = "compare_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/compare/{range}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

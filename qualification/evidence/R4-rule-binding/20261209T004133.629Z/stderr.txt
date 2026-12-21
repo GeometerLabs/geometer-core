@@ -1,0 +1,12 @@
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.67s
+     Running unittests src/lib.rs (target/debug/deps/geo_rules-fa454781dec09c97)
+     Running tests/assessment_example.rs (target/debug/deps/assessment_example-c190bf5ae8128f76)
+     Running tests/commitments.rs (target/debug/deps/commitments-cbe7383e90b60dbb)
+     Running tests/controls.rs (target/debug/deps/controls-2bd67f728803d084)
+     Running tests/faults.rs (target/debug/deps/faults-2a91e7cba59f3d4a)
+     Running tests/guard.rs (target/debug/deps/guard-668f293558ae9ea7)
+     Running tests/model.rs (target/debug/deps/model-181d1eddac12c475)
+     Running tests/propose.rs (target/debug/deps/propose-5ac1a66613df6b66)
+     Running tests/rules.rs (target/debug/deps/rules-c7d7de31a970e52f)
+   Doc-tests geo_rules

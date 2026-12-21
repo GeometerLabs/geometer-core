@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS timers (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS timer_fires (
+    id SERIAL PRIMARY KEY,
+    timer_id TEXT NOT NULL REFERENCES timers (id)
+);

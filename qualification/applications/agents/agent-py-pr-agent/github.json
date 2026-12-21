@@ -1,0 +1,344 @@
+{
+ "responses": {
+  "GET /api/v3/repos/acme/shop": {
+   "body": {
+    "id": 100,
+    "name": "shop",
+    "full_name": "acme/shop",
+    "owner": {
+     "login": "acme",
+     "id": 1,
+     "type": "Organization",
+     "url": "http://github.example/api/v3/users/acme"
+    },
+    "private": false,
+    "default_branch": "main",
+    "url": "http://github.example/api/v3/repos/acme/shop",
+    "html_url": "http://github.example/acme/shop",
+    "language": "TypeScript"
+   }
+  },
+  "GET /api/v3/repos/acme/shop/pulls/1": {
+   "body": {
+    "id": 1001,
+    "number": 1,
+    "state": "open",
+    "locked": false,
+    "title": "Guard partial refunds",
+    "body": "Refunds above the order total are refused; refunds carry an idempotency key.",
+    "user": {
+     "login": "dev",
+     "id": 7,
+     "type": "User",
+     "url": "http://github.example/api/v3/users/dev"
+    },
+    "url": "http://github.example/api/v3/repos/acme/shop/pulls/1",
+    "html_url": "http://github.example/acme/shop/pull/1",
+    "issue_url": "http://github.example/api/v3/repos/acme/shop/issues/1",
+    "comments_url": "http://github.example/api/v3/repos/acme/shop/issues/1/comments",
+    "commits_url": "http://github.example/api/v3/repos/acme/shop/pulls/1/commits",
+    "head": {
+     "ref": "refund-guard",
+     "sha": "1111111111111111111111111111111111111111",
+     "label": "acme:refund-guard",
+     "repo": {
+      "id": 100,
+      "name": "shop",
+      "full_name": "acme/shop",
+      "owner": {
+       "login": "acme",
+       "id": 1,
+       "type": "Organization",
+       "url": "http://github.example/api/v3/users/acme"
+      },
+      "private": false,
+      "default_branch": "main",
+      "url": "http://github.example/api/v3/repos/acme/shop",
+      "html_url": "http://github.example/acme/shop",
+      "language": "TypeScript"
+     },
+     "user": {
+      "login": "acme",
+      "id": 1,
+      "type": "Organization",
+      "url": "http://github.example/api/v3/users/acme"
+     }
+    },
+    "base": {
+     "ref": "main",
+     "sha": "0000000000000000000000000000000000000000",
+     "label": "acme:main",
+     "repo": {
+      "id": 100,
+      "name": "shop",
+      "full_name": "acme/shop",
+      "owner": {
+       "login": "acme",
+       "id": 1,
+       "type": "Organization",
+       "url": "http://github.example/api/v3/users/acme"
+      },
+      "private": false,
+      "default_branch": "main",
+      "url": "http://github.example/api/v3/repos/acme/shop",
+      "html_url": "http://github.example/acme/shop",
+      "language": "TypeScript"
+     },
+     "user": {
+      "login": "acme",
+      "id": 1,
+      "type": "Organization",
+      "url": "http://github.example/api/v3/users/acme"
+     }
+    },
+    "merged": false,
+    "draft": false,
+    "commits": 1,
+    "additions": 3,
+    "deletions": 1,
+    "changed_files": 1,
+    "labels": []
+   }
+  },
+  "GET /api/v3/repos/acme/shop/pulls/1/commits": {
+   "body": [
+    {
+     "sha": "1111111111111111111111111111111111111111",
+     "url": "http://github.example/api/v3/repos/acme/shop/commits/1111111111111111111111111111111111111111",
+     "html_url": "http://github.example/acme/shop/commit/1111111111111111111111111111111111111111",
+     "commit": {
+      "message": "Guard partial refunds and add an idempotency key",
+      "author": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-09-01T00:00:00Z"
+      },
+      "committer": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-09-01T00:00:00Z"
+      },
+      "url": "http://github.example/api/v3/repos/acme/shop/git/commits/1111111111111111111111111111111111111111"
+     },
+     "author": {
+      "login": "dev",
+      "id": 7,
+      "type": "User",
+      "url": "http://github.example/api/v3/users/dev"
+     },
+     "committer": {
+      "login": "dev",
+      "id": 7,
+      "type": "User",
+      "url": "http://github.example/api/v3/users/dev"
+     },
+     "parents": [
+      {
+       "sha": "0000000000000000000000000000000000000000",
+       "url": "http://github.example/api/v3/repos/acme/shop/commits/0000000000000000000000000000000000000000"
+      }
+     ]
+    }
+   ]
+  },
+  "GET /api/v3/repos/acme/shop/pulls/1/files": {
+   "body": [
+    {
+     "sha": "9999999999999999999999999999999999999999",
+     "filename": "src/refunds.ts",
+     "status": "modified",
+     "additions": 3,
+     "deletions": 1,
+     "changes": 4,
+     "blob_url": "http://github.example/acme/shop/blob/1111111111111111111111111111111111111111/src/refunds.ts",
+     "raw_url": "http://github.example/acme/shop/raw/1111111111111111111111111111111111111111/src/refunds.ts",
+     "contents_url": "http://github.example/api/v3/repos/acme/shop/contents/src/refunds.ts?ref=1111111111111111111111111111111111111111",
+     "patch": "@@ -1,3 +1,5 @@\n export function refund(order, amount) {\n-  return pay.refund(order.id, amount);\n+  if (amount > order.total) throw new Error(\"amount exceeds order total\");\n+  const key = `refund-${order.id}`;\n+  return pay.refund(order.id, amount, { idempotencyKey: key });\n }"
+    }
+   ]
+  },
+  "GET /api/v3/repos/acme/shop/languages": {
+   "body": {
+    "TypeScript": 2048
+   }
+  },
+  "GET /api/v3/repos/acme/shop/commits/1111111111111111111111111111111111111111": {
+   "body": {
+    "sha": "1111111111111111111111111111111111111111",
+    "url": "http://github.example/api/v3/repos/acme/shop/commits/1111111111111111111111111111111111111111",
+    "html_url": "http://github.example/acme/shop/commit/1111111111111111111111111111111111111111",
+    "commit": {
+     "message": "Guard partial refunds and add an idempotency key",
+     "author": {
+      "name": "dev",
+      "email": "dev@acme.example",
+      "date": "2026-09-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "dev",
+      "email": "dev@acme.example",
+      "date": "2026-09-01T00:00:00Z"
+     },
+     "url": "http://github.example/api/v3/repos/acme/shop/git/commits/1111111111111111111111111111111111111111"
+    },
+    "author": {
+     "login": "dev",
+     "id": 7,
+     "type": "User",
+     "url": "http://github.example/api/v3/users/dev"
+    },
+    "committer": {
+     "login": "dev",
+     "id": 7,
+     "type": "User",
+     "url": "http://github.example/api/v3/users/dev"
+    },
+    "parents": [
+     {
+      "sha": "0000000000000000000000000000000000000000",
+      "url": "http://github.example/api/v3/repos/acme/shop/commits/0000000000000000000000000000000000000000"
+     }
+    ],
+    "files": [
+     {
+      "sha": "9999999999999999999999999999999999999999",
+      "filename": "src/refunds.ts",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 1,
+      "changes": 4,
+      "blob_url": "http://github.example/acme/shop/blob/1111111111111111111111111111111111111111/src/refunds.ts",
+      "raw_url": "http://github.example/acme/shop/raw/1111111111111111111111111111111111111111/src/refunds.ts",
+      "contents_url": "http://github.example/api/v3/repos/acme/shop/contents/src/refunds.ts?ref=1111111111111111111111111111111111111111",
+      "patch": "@@ -1,3 +1,5 @@\n export function refund(order, amount) {\n-  return pay.refund(order.id, amount);\n+  if (amount > order.total) throw new Error(\"amount exceeds order total\");\n+  const key = `refund-${order.id}`;\n+  return pay.refund(order.id, amount, { idempotencyKey: key });\n }"
+     }
+    ]
+   }
+  },
+  "GET /api/v3/repos/acme/shop/contents/src/refunds.ts?ref=1111111111111111111111111111111111111111": {
+   "body": {
+    "type": "file",
+    "encoding": "base64",
+    "content": "ZXhwb3J0IGZ1bmN0aW9uIHJlZnVuZChvcmRlciwgYW1vdW50KSB7CiAgaWYgKGFtb3VudCA+IG9yZGVyLnRvdGFsKSB0aHJvdyBuZXcgRXJyb3IoImFtb3VudCBleGNlZWRzIG9yZGVyIHRvdGFsIik7CiAgY29uc3Qga2V5ID0gYHJlZnVuZC0ke29yZGVyLmlkfWA7CiAgcmV0dXJuIHBheS5yZWZ1bmQob3JkZXIuaWQsIGFtb3VudCwgeyBpZGVtcG90ZW5jeUtleToga2V5IH0pOwp9Cg==",
+    "size": 217,
+    "name": "refunds.ts",
+    "path": "src/refunds.ts",
+    "sha": "9999999999999999999999999999999999999999",
+    "url": "http://github.example/api/v3/repos/acme/shop/contents/src/refunds.ts?ref=1111111111111111111111111111111111111111"
+   }
+  },
+  "GET /api/v3/repos/acme/shop/contents/src/refunds.ts?ref=0000000000000000000000000000000000000000": {
+   "body": {
+    "type": "file",
+    "encoding": "base64",
+    "content": "ZXhwb3J0IGZ1bmN0aW9uIHJlZnVuZChvcmRlciwgYW1vdW50KSB7CiAgcmV0dXJuIHBheS5yZWZ1bmQob3JkZXIuaWQsIGFtb3VudCk7Cn0K",
+    "size": 81,
+    "name": "refunds.ts",
+    "path": "src/refunds.ts",
+    "sha": "8888888888888888888888888888888888888888",
+    "url": "http://github.example/api/v3/repos/acme/shop/contents/src/refunds.ts?ref=0000000000000000000000000000000000000000"
+   }
+  },
+  "GET /api/v3/repos/acme/shop/compare/0000000000000000000000000000000000000000...1111111111111111111111111111111111111111": {
+   "body": {
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "base_commit": {
+     "sha": "0000000000000000000000000000000000000000",
+     "url": "http://github.example/api/v3/repos/acme/shop/commits/0000000000000000000000000000000000000000",
+     "commit": {
+      "message": "Initial refunds",
+      "author": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-08-01T00:00:00Z"
+      },
+      "committer": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-08-01T00:00:00Z"
+      }
+     },
+     "parents": []
+    },
+    "merge_base_commit": {
+     "sha": "0000000000000000000000000000000000000000",
+     "url": "http://github.example/api/v3/repos/acme/shop/commits/0000000000000000000000000000000000000000",
+     "commit": {
+      "message": "Initial refunds",
+      "author": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-08-01T00:00:00Z"
+      },
+      "committer": {
+       "name": "dev",
+       "email": "dev@acme.example",
+       "date": "2026-08-01T00:00:00Z"
+      }
+     },
+     "parents": []
+    },
+    "commits": [
+     {
+      "sha": "1111111111111111111111111111111111111111",
+      "url": "http://github.example/api/v3/repos/acme/shop/commits/1111111111111111111111111111111111111111",
+      "html_url": "http://github.example/acme/shop/commit/1111111111111111111111111111111111111111",
+      "commit": {
+       "message": "Guard partial refunds and add an idempotency key",
+       "author": {
+        "name": "dev",
+        "email": "dev@acme.example",
+        "date": "2026-09-01T00:00:00Z"
+       },
+       "committer": {
+        "name": "dev",
+        "email": "dev@acme.example",
+        "date": "2026-09-01T00:00:00Z"
+       },
+       "url": "http://github.example/api/v3/repos/acme/shop/git/commits/1111111111111111111111111111111111111111"
+      },
+      "author": {
+       "login": "dev",
+       "id": 7,
+       "type": "User",
+       "url": "http://github.example/api/v3/users/dev"
+      },
+      "committer": {
+       "login": "dev",
+       "id": 7,
+       "type": "User",
+       "url": "http://github.example/api/v3/users/dev"
+      },
+      "parents": [
+       {
+        "sha": "0000000000000000000000000000000000000000",
+        "url": "http://github.example/api/v3/repos/acme/shop/commits/0000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    ],
+    "files": [
+     {
+      "sha": "9999999999999999999999999999999999999999",
+      "filename": "src/refunds.ts",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 1,
+      "changes": 4,
+      "blob_url": "http://github.example/acme/shop/blob/1111111111111111111111111111111111111111/src/refunds.ts",
+      "raw_url": "http://github.example/acme/shop/raw/1111111111111111111111111111111111111111/src/refunds.ts",
+      "contents_url": "http://github.example/api/v3/repos/acme/shop/contents/src/refunds.ts?ref=1111111111111111111111111111111111111111",
+      "patch": "@@ -1,3 +1,5 @@\n export function refund(order, amount) {\n-  return pay.refund(order.id, amount);\n+  if (amount > order.total) throw new Error(\"amount exceeds order total\");\n+  const key = `refund-${order.id}`;\n+  return pay.refund(order.id, amount, { idempotencyKey: key });\n }"
+     }
+    ],
+    "url": "http://github.example/api/v3/repos/acme/shop/compare/0000000000000000000000000000000000000000...1111111111111111111111111111111111111111"
+   }
+  }
+ },
+ "collections": {
+  "issue_comments": []
+ }
+}

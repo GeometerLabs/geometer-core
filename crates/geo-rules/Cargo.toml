@@ -1,0 +1,13 @@
+[package]
+name = "geo-rules"
+description = "Typed rule evaluation over observations and observer state: effect resolution, entity enrichment, rule families with explicit unknown/unexercised"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+geo-contracts.workspace = true
+
+[dev-dependencies]
+geo-reference = { path = "../geo-reference" }

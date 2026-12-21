@@ -1,0 +1,234 @@
+{
+  "cases": [
+    {
+      "id": "installed-cli-and-desktop-app",
+      "outcome": "pass",
+      "detail": "prefix-ui/bin is on your PATH. Run this once, then open a new terminal:\n  echo 'export PATH=\"/private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/prefix-ui/bin:$PATH\"' >> ~/.zshrc"
+    },
+    {
+      "id": "desktop-app-is-unsigned-adhoc-only",
+      "outcome": "pass",
+      "detail": "ad-hoc signature only (no Developer ID); signing and notarization are a recorded gap"
+    },
+    {
+      "id": "dmg-mounts-and-contains-the-app",
+      "outcome": "pass",
+      "detail": "/private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/out-n1-d/Geometer-0.1.0-rc2.dmg"
+    },
+    {
+      "id": "app-ships-the-same-geo-command",
+      "outcome": "pass",
+      "detail": "app geo 0.1.0-alpha.2 (candidate 0.1.0-rc2, commit 7bb7758b05b5) / installed geo 0.1.0-alpha.2 (candidate 0.1.0-rc2, commit 7bb7758b05b5)"
+    },
+    {
+      "id": "installed-adapter-bundle-verifies",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-rc2 is intact (9 files)."
+    },
+    {
+      "id": "playwright (installed geo): browser",
+      "outcome": "pass",
+      "detail": "chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0 (macOS 26.6.2), Docker 29.8.0 linux/arm64"
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > open the refund agent project: automatic, read-only readiness",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > Check this project runs in the background and survives a server restart",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > the problem reads consequence first",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > Replay it",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > Keep this check waits for a fix that holds",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > Check my fix on the unchanged project: it still happens",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > review a suggested rule",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > restart parity: a new server shows the same checks, problems, replay and review",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 01-refund-agent.spec.ts > the natural order works in place: check, edit the code, Replay says why not, Check my fix, Keep, Replay again",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: suggested-rule problems are reported and do not fail the run (exit 0)",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > the CI run's problems appear in the workspace, and the rule is reviewed there",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > after a restart the review holds, and geo ci enforces exactly that rule (exit 1)",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > a code change marks the evidence stale and replay refuses to call it reproduced (Q32)",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: an unreachable container runtime is an infrastructure failure (exit 3)",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: a project with nothing to check is missing evidence (exit 2)",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 03-store.spec.ts > the store project reads with its own names",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 03-store.spec.ts > its suggested rules come from its schema and API description",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 03-store.spec.ts > a quick check runs to a stated result",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 04-terminal.spec.ts > a terminal runs commands in the project's sandbox and keeps running across reconnects",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 05-empty.spec.ts > an empty folder: one plain request, nothing to run",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 05-empty.spec.ts > an unsupported (Ruby) project says what is missing",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 05-empty.spec.ts > a Python project without tests: no pretend result",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 06-signin-from-another-site.spec.ts > a sign-in link clicked on another website's page signs in",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 06-signin-from-another-site.spec.ts > the same link a second time says it was used, in words, not as JSON",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 06-signin-from-another-site.spec.ts > a link from another site to the API shows a plain page, and nothing was done",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "playwright (installed geo): 06-signin-from-another-site.spec.ts > a form, a frame and a script on another site cannot use the workspace",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "desktop smoke (installed app): built-app-present",
+      "outcome": "pass",
+      "detail": "/private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/prefix-ui/Applications/Geometer.app copied to a temporary folder"
+    },
+    {
+      "id": "desktop smoke (installed app): cli-state-before-launch",
+      "outcome": "pass",
+      "detail": "geo ci exit 2, nothing_to_check"
+    },
+    {
+      "id": "desktop smoke (installed app): loopback-server-in-app",
+      "outcome": "pass",
+      "detail": "127.0.0.1:52603, credential file 0o600"
+    },
+    {
+      "id": "desktop smoke (installed app): webview-signed-in-and-used-the-api",
+      "outcome": "pass",
+      "detail": "codes exchanged 1, page requests 5, web assets embedded, native picker True"
+    },
+    {
+      "id": "desktop smoke (installed app): same-store-cli-to-app",
+      "outcome": "pass",
+      "detail": "1 projects, CLI check check-12866ae935c4 listed: ['check-12866ae935c4']"
+    },
+    {
+      "id": "desktop smoke (installed app): worker-mode-of-the-app",
+      "outcome": "pass",
+      "detail": "state completed, outcome nothing_to_check, pid 99085 (app pid 98989) meter found no web API that it can start and call. It looks for an OpenAPI description or web routes in the code.\n  will not run Run the project's own tests: Geometer found no tests in this project.\n\n"
+    },
+    {
+      "id": "desktop smoke (installed app): same-store-app-to-cli",
+      "outcome": "pass",
+      "detail": "geo open on the same home lists 2 projects"
+    },
+    {
+      "id": "desktop smoke (installed app): check-visible-to-cli",
+      "outcome": "pass",
+      "detail": "check-edff92e711e3"
+    },
+    {
+      "id": "desktop smoke (installed app): app-quits",
+      "outcome": "pass",
+      "detail": "SIGTERM"
+    },
+    {
+      "id": "parity-baseline",
+      "outcome": "pass",
+      "detail": "check completed, 2 problems, keep completed, kept 1"
+    },
+    {
+      "id": "parity-mid-check-restart-keeps-running-check",
+      "outcome": "pass",
+      "detail": "after restart: running | Preparing sandboxes and simulated tools (the first time can take a few minutes)"
+    },
+    {
+      "id": "parity-mid-check-restart-same-checks-problems-kept",
+      "outcome": "pass",
+      "detail": "checks 2->3 problems 2->2 kept 1->1"
+    },
+    {
+      "id": "parity-check-finishes-after-restart",
+      "outcome": "pass",
+      "detail": "completed 2 problems found"
+    },
+    {
+      "id": "parity-idle-restart-identical",
+      "outcome": "pass",
+      "detail": "checks 3 problems 4 kept 1"
+    }
+  ]
+}

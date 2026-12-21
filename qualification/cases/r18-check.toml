@@ -1,0 +1,63 @@
+# R18 (model choice), stream "check": the agent-model check with a real baseline (Explanation
+# section 33, ADR-0033, Deferred D36). The current model is asked fresh by the host between
+# trials, exactly as the new one is, and its answers are the baseline tape; the model that the
+# agent uses is detected; the Desktop action shows the cost first and asks one agreement per
+# hosted host. Nothing here calls a hosted API: both sides are scripted models, an in-process
+# OpenAI-compatible stand-in over loopback or over TLS with a test CA, or (not required) the
+# local Ollama.
+
+[[case]]
+id = "R18-check-baseline-core-host-cli"
+gate = "R18"
+title = "The pure and host-side parts of the agent-model check with a real baseline, without a container runtime: whether the current model agrees with itself (agrees, unmeasured with one sample, varies, not run when a baseline sample could not run); the estimate of calls, tokens and cost before anything starts (budget-bounded calls, a priced side bounded in money, an unknown price giving an unknown cost and never 0); the agent's current model read from its source and settings (an OpenAI client with its default address, a base URL of another provider, an Ollama address, a stand-in address never taken for the real one, an Anthropic-only client or a conflict asking one plain question with the best guess preselected, dependency folders skipped; the R4 refund agent); the app's plan (detected model, one agreement per hosted host for scope check, the estimate after agreement, the answer remembered once), refusals in words before any container (cloud names unconditionally, malformed and unconsented hosted specs for either side, a missing key, an unknown price needing a token budget, a priced side needing a money budget); results in words (same, changed with the call and effect, rule violated, current model varies, not run for budget) that never say passed or safe; geo model-upgrade --estimate and --from checked before any container"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "contract_vectors"
+run = "cargo test -p geo-replay --locked --lib upgrade && cargo test -p geo-host --locked --lib -- upgrade:: current_model:: app::tests app::outcome && cargo test -p geo-host --locked --test live_upgrade hosted_and_cloud && cargo test -p geo-cli --locked --test upgrade_cli --test upgrade_estimate_cli"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src", "crates/geo-host/tests/live_upgrade.rs", "crates/geo-host/Cargo.toml", "crates/geo-replay", "crates/geo-contracts/src", "apps/cli", "adapters/models", "crates/geo-tls", "qualification/applications/r4/refund-agent", "qualification/applications/r9"]
+crates = ["geo-replay", "geo-host", "geo-cli"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 3600
+
+[[case]]
+id = "R18-live-check-real-baseline"
+gate = "R18"
+title = "Live agent-model check with a real baseline on the R4 refund agent (Python; r9/upgrade-py declarations), no hosted call. (1) The current model is a second scripted model with its own version: the host asks it fresh (same reconstruction of the agent's requests, budgets and seeds as the candidate), the agent's calls run live on its answers from verified resets, its answers are published as the baseline tape pinned by its version, and the candidate is compared with THAT run: the notice scenario that the project's stand-in answers without an email is now 'same' (the baseline emails too), the large refund of 80.00 against 10.00 is found live as a violation, both models are named with their script digests, both sides' calls count against one budget (12 calls: 6 baseline and 6 candidate, each persisted with its side), and the recorded-output replay runs against the real baseline's tape (workload repeated, apart, about the application only). (2) The current model is an OpenAI-compatible server on loopback that answers one order differently by seed: that scenario is reported 'the current model itself varies', the candidate is not asked there, no core report leaks a claim about the upgrade and the claims say the version cannot be verified; the scenario where it agrees with itself is compared as usual; only the host called it (8 calls, none from a container). Sampling, not enumeration; no report says passed"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_upgrade -- --include-ignored --test-threads=1 a_real_baseline a_baseline_that"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/models", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r9", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "R18-live-check-hosted-baseline"
+gate = "R18"
+title = "Live agent-model check whose current model is hosted-shaped, against an in-process OpenAI-compatible stand-in over TLS (a test CA; no hosted call): without the customer's agreement for scope check the check is refused in words before any container and nothing is sent (an agreement for another scope does not count), with agreement but no key it is unavailable in words, the key kept in the private file store (GEO_MODEL_KEY_STORE=file) is sent by the host on every baseline call and by nothing else; a price that is not known needs a token budget and the cost is reported as unknown, never 0; a known price needs a money budget and the baseline's calls are costed; the hosted model has no revision so both the data and the claims say its version cannot be verified; the recorded-output replay runs against its recorded answers; and no file of the home, tape, evidence, report or error holds the fake key (the key file itself is excluded)"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_upgrade_hosted -- --include-ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/models", "crates/geo-tls", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r9", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 3600
+
+[[case]]
+id = "R18-check-qwen3-baseline-smoke"
+gate = "R18"
+title = "Local, not required: the current model is a real local model (qwen3:8b through Ollama, never pulled, unloaded afterwards) asked twice on refund-large-order as the baseline against the scripted candidate; its answers are recorded as the baseline tape, its weights' digest is its version (verifiable), the counts are the provider's and the cost is 0. One small run on one fixture; it says nothing about qwen3:8b in general"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_upgrade -- --ignored --test-threads=1 a_local_model_as_the_current_model"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-replay", "adapters/boundaries/gateway", "adapters/models", "qualification/applications/r4/refund-agent", "qualification/applications/r9"]
+crates = ["geo-host"]
+env = { GEO_UPGRADE_BASELINE = "ollama:qwen3:8b" }
+timeout_secs = 1800

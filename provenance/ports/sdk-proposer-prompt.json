@@ -1,0 +1,43 @@
+{
+ "commit": "53e3606abc5c1999b2ec69236993225039904bf6",
+ "donor": "geometer-sdk",
+ "files": [
+  {
+   "path": "sdks/typescript/packages/cli/src/commands/propose.ts",
+   "sha256": "5baec1096cfbfb7938ae302812a67fb27f8d55c26747dce14784455930051a28"
+  },
+  {
+   "path": "scripts/evaluate-proposer.mjs",
+   "sha256": "a85740f8dcf61c3357917de6101a8fac0e89dabdf7d4183c685f331e292758a1"
+  },
+  {
+   "path": "docs/benchmarks/proposer-eval-qwen3-8b-prompt1.json",
+   "sha256": "7422d218c791085822ba781d6fc596d14c4c0e9bbcd97378001f5ac28c0a3d4f"
+  },
+  {
+   "path": "docs/benchmarks/proposer-eval-qwen3-8b-prompt2.json",
+   "sha256": "504bd510ae1f6871e7fce10d306816b9f25b8400c6f9ec5c82b6c2f4cc9e5323"
+  }
+ ],
+ "id": "sdk-proposer-prompt",
+ "into": [
+  "crates/geo-rules/src/propose/model.rs",
+  "tools/r8b_measure.py"
+ ],
+ "kind": "design port (prompt lessons; no code copied)",
+ "license": "Apache-2.0 (geometer-sdk/LICENSE)",
+ "semantics_changed": [
+  "families are the monorepo's typed state and effect families (not_null, value_domain, unique_key, reference, numeric_bound, at_most_once_effect), not TerminalAfter/NotTogether/AtMostOnce over recorded SQL operations",
+  "proposals are validated by the same compile() as deterministic sources and merge by meaning digest; an uncited proposal is rejected (unbound) rather than labelled code_derived",
+  "no recording is made before proposing: the catalog comes from the static plan",
+  "all comment lines are removed from ported fixtures (the donor removed lines matching a word list)",
+  "the donor's measurements (prompt-2 tuned on its own corpus) are a diagnostic reference only, not a baseline for these results"
+ ],
+ "semantics_kept": [
+  "each allowed rule family's JSON shape stated exactly; only listed names may be used",
+  "line citations required; citations to lines not shown are dropped",
+  "'give none if nothing supports one'; JSON only; temperature 0, fixed seed, thinking off",
+  "authoring comments that name the seeded bug are removed from fixtures before measurement",
+  "refuse :cloud models and non-loopback endpoints unless the user decides otherwise"
+ ]
+}

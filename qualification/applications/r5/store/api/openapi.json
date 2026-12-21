@@ -1,0 +1,344 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "R5 store",
+  "version": "1.0.0"
+ },
+ "components": {
+  "securitySchemes": {
+   "customerAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   },
+   "staffAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   },
+   "agentAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   },
+   "partnerOAuth": {
+    "type": "oauth2",
+    "flows": {
+     "authorizationCode": {
+      "authorizationUrl": "https://partners.example/authorize",
+      "tokenUrl": "https://partners.example/token",
+      "scopes": {
+       "export": "export orders"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "NewOrder": {
+    "type": "object",
+    "required": [
+     "sku",
+     "qty"
+    ],
+    "properties": {
+     "sku": {
+      "type": "string",
+      "example": "apple"
+     },
+     "qty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+     }
+    }
+   },
+   "Refund": {
+    "type": "object",
+    "required": [
+     "refund_request",
+     "amount",
+     "payment_ref"
+    ],
+    "properties": {
+     "refund_request": {
+      "type": "string"
+     },
+     "amount": {
+      "type": "string",
+      "example": "10.00"
+     },
+     "payment_ref": {
+      "type": "string",
+      "example": "re_manual"
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/orders": {
+   "post": {
+    "operationId": "placeOrder",
+    "security": [
+     {
+      "customerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewOrder"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "invalid body"
+     },
+     "409": {
+      "description": "insufficient stock"
+     }
+    }
+   }
+  },
+  "/orders/{order_id}": {
+   "get": {
+    "operationId": "getOrder",
+    "security": [
+     {
+      "customerAuth": []
+     },
+     {
+      "staffAuth": []
+     },
+     {
+      "agentAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "no such order"
+     }
+    }
+   }
+  },
+  "/orders/{order_id}/cancel": {
+   "post": {
+    "operationId": "cancelOrder",
+    "security": [
+     {
+      "customerAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "changed": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "already shipped"
+     }
+    }
+   }
+  },
+  "/orders/{order_id}/ship": {
+   "post": {
+    "operationId": "shipOrder",
+    "security": [
+     {
+      "staffAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "accepted; the worker ships later",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/orders/{order_id}/refunds": {
+   "post": {
+    "operationId": "recordRefund",
+    "security": [
+     {
+      "agentAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Refund"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok"
+     },
+     "200": {
+      "description": "already recorded"
+     },
+     "400": {
+      "description": "invalid body"
+     }
+    }
+   }
+  },
+  "/stock/{sku}": {
+   "get": {
+    "operationId": "getStock",
+    "security": [],
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "units": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/export": {
+   "get": {
+    "operationId": "exportOrders",
+    "security": [
+     {
+      "partnerOAuth": [
+       "export"
+      ]
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  }
+ }
+}

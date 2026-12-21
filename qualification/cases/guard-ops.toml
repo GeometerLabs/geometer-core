@@ -1,0 +1,62 @@
+# M5 (plan 9.1/9.3): Guard production operations on one machine, under gates R15 (runtime) and R13
+# (release and operations). ADR-0041, Explanation section 41, Deferred D44, docs/guard-runbook.md.
+# The repository's own tests (class live_owned) on one macOS machine; the latency numbers are a
+# measurement on this machine, not a guarantee.
+
+[[case]]
+id = "R15-ops-fail-policy"
+gate = "R15"
+title = "Fail-policy gaps closed: an unreachable store follows the declared store_unavailable policy (fail-closed refuses, fail-open forwards and records the bypass in the fallback log, a hold that needs the store refuses); a damaged store (not a database, or a page overwritten) is refused at open with the fix; an evaluator that panics is answered at once under evaluation_failed (closed or hold), not left to time out; a clock that goes back past the high-water mark (kept in the store, so across restarts) is not trusted; a provider whose Date differs by more than five minutes is reported; below the free-space floor the ledger_full policy applies before anything is written; a store on a network filesystem is refused in words"
+scenarios = ["Q69", "Q62"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test ops_prod --lib"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-evidence/src", "crates/geo-verify/src", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R13-guard-store-and-config-versions"
+gate = "R13"
+title = "Guard state versions: a store from before versioning (the R15 schema verbatim) is migrated in one transaction and keeps its records, a store from a newer Guard is refused, a configuration from before versions is migrated (the earlier file kept, the consequences in words) and a newer one refused; admin and agent credentials rotate while Guard keeps serving (a new credential first, the configured one retired at once or after an overlap); a backup taken while running is checked with geo-verify (VERIFIED against its anchor), a tampered backup is refused before anything is touched, and a restore puts the store and evidence back, keeps the earlier files and verifies the restored ledger against the backup's anchor"
+scenarios = ["Q64"]
+automation = ["A02"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test store_schema --test ops_prod --test reload --test telemetry"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-evidence/src", "crates/geo-verify/src", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R13-guard-supervision"
+gate = "R13"
+title = "Supervision with the real binary: geo-guard supervise starts the Guard, a Guard killed outright (SIGKILL) is started again with backoff and keeps its store, supervisor.json records the restart and the last exit, and stopping the supervisor stops the Guard; through the CLI, the start-at-login item is shown without --confirm, written into HOME (a temporary one in the test, never loaded with launchctl) with --confirm and removed with --remove; admin and agent rotation and a verified backup through the CLI"
+scenarios = ["Q62"]
+class = "live_owned"
+run = "cargo build -q -p geo-guard --locked && cargo test -p geo-guard --locked --test supervise && cargo test -p geo-cli --locked --test guard_cli"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "apps/cli", "crates/geo-host", "crates/geo-contracts/src", "qualification/applications/r7/refund-lost-ack"]
+crates = ["geo-guard", "geo-cli"]
+
+[[case]]
+id = "R13-guard-latency"
+gate = "R13"
+title = "Guard latency (p50/p95/p99) and throughput measured on this machine with the stated method and hardware (release build, loopback, payments double, enforcing Guard with allowlist, approval, at-most-once and a limit, every call a new intent), next to the same calls straight to the double. A measurement, not a guarantee; the numbers are in qualification/perf/guard-latency.json and Explanation section 41"
+scenarios = []
+class = "live_owned"
+run = "cargo run -q --release -p geo-guard --locked --example guard_bench -- $GEO_QUAL_RUN_DIR/guard-latency.json"
+parser = "exit"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules"]
+crates = ["geo-guard"]
+timeout_secs = 1800
+
+[[case]]
+id = "R13-guard-deploy-files"
+gate = "R13"
+title = "Guard deployment files (ADR-0052 slices 2, 3, 10 and 11), checked without a cluster: the Compose file (Guard on loopback behind its own Caddy TLS front) and the one-replica Kubernetes files, both in the production profile with TLS, and the several-replica PostgreSQL variant (two replicas with a rolling update, one ledger writer on its own volume) have the promised shape (one replica with Recreate and a ReadWriteOnce claim, probes on the health port, non-root and read-only, the secret by reference, proxy and admin on separate Services, network rules that admit only labelled agent pods and an operators' namespace, a grace period above the upstream timeout, the ConfigMap's guard.toml loads), the systemd units are Type=notify with a watchdog, and the files validate against the Kubernetes 1.30 schemas with kubeconform (Docker image) and `docker compose config`. Not run on a cluster or under systemd"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test deploy_files && tools/guard_k8s_check.sh"
+parser = "exit"
+inputs = ["deploy", "tools/guard_k8s_check.sh", "adapters/boundaries/guard/tests/deploy_files.rs", "adapters/boundaries/guard/src/config.rs"]
+crates = ["geo-guard"]
+timeout_secs = 1800

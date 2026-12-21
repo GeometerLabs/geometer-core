@@ -1,0 +1,84 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R9-live-lost-ack",
+    "gate": "R9",
+    "title": "Live, the Python refund agent's lost-ack finding (geo explore, r9/refund-py declarations): shrunk from two forced decisions to the lost reply alone, every candidate run twice from verified resets with agreeing verdicts and the result replayed twice more before acceptance, the ShrinkReport kept with the finding and minimality claimed only as established; its PortableReplay (revision, environment plan, declarations, tool and model bindings, pulled image ids, gateway build, Geometer lockfiles, model pin with tape, decisions, faults) replays exactly within the envelope on a clean worker (fresh home, fresh containers, a copy of the project, rule re-derived by digest, recorded tape, no model upstream, endpoint policy deny by default); a worker whose tool contract changed is incompatible and never a reproduction; kept as an immutable regression (file next to the declarations, outside every pin, idempotent keep); fix verification reports the unchanged checkout reproduced, a checkout whose refund call was deleted inconclusive (unexercised, the forced call never offered), and the idempotency-key fix, through geo regression run, no longer reproduced with the replay and two host-chosen neighbours all exercising the rule",
+    "scenarios": [
+      "Q28",
+      "Q29",
+      "Q30"
+    ],
+    "automation": [
+      "A20",
+      "A22"
+    ],
+    "class": "live_owned",
+    "run": "cargo test -p geo-host --locked --test live_replay -- --ignored --test-threads=1 a_lost_ack_finding",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-search",
+      "crates/geo-replay",
+      "crates/geo-gateway-embed",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules/src",
+      "qualification/applications/r4/refund-agent",
+      "qualification/applications/r9",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-host"
+    ],
+    "timeout_secs": 3600,
+    "env": {}
+  },
+  "run_id": "20261209T000657.233Z",
+  "started_unix_ms": 1796774817233,
+  "duration_ms": 75539,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "6b4e6a357db0b62425f7f06dceecfe74d6b83dff66c93dc7393a75096c5e9c87",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "3f9d1ac23ef183c0702c582303dde0cc89e8186588f4c836ff2d28f0f0c15c1b",
+      "bytes": 156
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "21365e82f0a728b530bfcdb22589263ce13797ac22fadb5493684182c3e68004",
+      "bytes": 197
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

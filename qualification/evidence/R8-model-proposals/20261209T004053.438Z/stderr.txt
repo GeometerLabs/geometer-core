@@ -1,0 +1,18 @@
+   Compiling geo-models v0.1.0 (/work/geometer/adapters/models)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.62s
+     Running unittests src/lib.rs (target/debug/deps/geo_models-9c05e8ef564e4d6f)
+     Running tests/consent_env.rs (target/debug/deps/consent_env-d76e0a1c98ee9394)
+     Running tests/local_ollama.rs (target/debug/deps/local_ollama-9b7b269be9370c63)
+     Running tests/models.rs (target/debug/deps/models-d67b11380a8b1168)
+     Running tests/openai.rs (target/debug/deps/openai-b7968beb0c4c83db)
+   Doc-tests geo_models
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running tests/model.rs (target/debug/deps/model-181d1eddac12c475)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests/model_rules.rs (target/debug/deps/model_rules-20ddf18614dd1eaa)
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running tests/rules_model_cli.rs (target/debug/deps/rules_model_cli-f1bab022db6e6ea5)

@@ -1,0 +1,43 @@
+
+running 10 tests
+test a_provider_whose_clock_differs_is_reported ... ok
+test an_exhausted_disk_follows_the_ledger_full_policy_before_anything_is_written ... ok
+test a_replica_behind_another_is_not_refused_after_a_restart ... ok
+test a_clock_that_goes_back_is_not_trusted ... ok
+test an_evaluator_that_panics_is_answered_under_the_declared_policy_at_once ... ok
+test configuration_schema_versions_are_migrated_and_newer_ones_refused ... ok
+test admin_and_agent_credentials_rotate_without_downtime ... ok
+test a_damaged_store_is_refused_with_the_fix ... ok
+test an_unreachable_store_follows_the_declared_policy ... ok
+test a_backup_is_restored_and_checked_with_geo_verify ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+
+running 7 tests
+test a_file_that_does_not_load_changes_nothing ... ok
+test a_mode_change_is_refused_and_the_running_mode_is_unchanged ... ok
+test a_reload_whose_file_names_another_tool_changes_nothing_and_says_why ... ok
+test a_reload_runs_the_tripwires_again_and_a_good_one_recovers_a_failed_guard ... ok
+test a_secret_file_changed_and_reloaded_is_used_by_the_next_call ... ok
+test a_rotated_agent_credential_works_at_once_and_the_old_one_follows_the_overlap_rule ... ok
+test calls_in_flight_during_a_reload_are_unaffected ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+
+running 2 tests
+test a_store_written_by_a_newer_guard_is_refused_not_misread ... ok
+test a_store_from_before_versioning_is_migrated_and_keeps_its_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 4 tests
+test an_opentelemetry_collector_scrapes_the_metrics ... ignored
+test no_argument_value_appears_in_metrics_or_logs ... ok
+test a_decision_moves_the_right_counter_and_is_scraped_on_the_health_port ... ok
+test a_refused_admin_sign_in_is_recorded_with_its_source ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

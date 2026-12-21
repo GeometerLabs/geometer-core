@@ -1,0 +1,37 @@
+# The Ollama release Geometer may download on demand (R18, ADR-0031, Explanation section 31).
+#
+# Provenance: the official open-source Ollama release (https://github.com/ollama/ollama, MIT
+# licence), tag v0.35.0, published 28 September 2026. The size and sha256 below are the values the
+# release's own asset listing reports (GitHub release API `size` and `digest`, the same hashes as
+# the release's sha256sum.txt). The archive is verified against `sha256` before it is unpacked or
+# run; a mismatch is refused and the file is deleted. Nothing here is bundled in the Geometer app:
+# release notices, SBOM and signing are unchanged, and the download happens only when the person
+# chose "Free local model" and has no Ollama of their own.
+#
+# Updating the pin is a deliberate source change: bump `version`, `url`, `size` and `sha256`
+# together from the release listing, never from a download made by the product.
+#
+# Only macOS is pinned. Linux archives are .tar.zst (need zstd) and Windows has no Desktop app yet
+# (Deferred D34).
+
+[release]
+version = "v0.35.0"
+license = "MIT"
+source = "https://github.com/ollama/ollama"
+
+[[asset]]
+os = "macos"
+name = "ollama-darwin.tgz"
+url = "https://github.com/ollama/ollama/releases/download/v0.35.0/ollama-darwin.tgz"
+size = 160167937
+sha256 = "2608dbb0a0f0136a198db9d48b4f74ece55f452314a39452fca35b7cf20c2589"
+format = "tgz"
+# Where the `ollama` program may be inside the unpacked archive (first that exists).
+binary = ["ollama", "bin/ollama"]
+
+# The one model the free local option downloads. Sizes cannot be looked up offline, so they are
+# recorded here: the pull needs `size` plus the disk margin free, and `ram` of memory to run.
+[[model]]
+name = "qwen3:8b"
+approx_size_bytes = 5_200_000_000
+ram_bytes = 8_000_000_000

@@ -1,0 +1,16 @@
+{
+  "author_association": "COLLABORATOR",
+  "body": "This is close to perfect! Please address the suggested inline change.",
+  "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+  "html_url": "http://github.example/octocat/Hello-World/pull/12#pullrequestreview-80",
+  "id": 80,
+  "state": "CHANGES_REQUESTED",
+  "submitted_at": "2019-11-17T17:43:43Z",
+  "user": {
+    "html_url": "http://github.example/octocat",
+    "id": 1,
+    "login": "octocat",
+    "type": "User",
+    "url": "http://github.example/api/v3/users/octocat"
+  }
+}

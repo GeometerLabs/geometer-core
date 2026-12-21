@@ -1,0 +1,479 @@
+{
+  "cases": [
+    {
+      "id": "build-linux-0.1.0-alpha.2",
+      "outcome": "pass",
+      "detail": "x86_64 and aarch64 tarballs built"
+    },
+    {
+      "id": "build-linux-0.1.0-alpha.2-qualtest",
+      "outcome": "pass",
+      "detail": "x86_64 and aarch64 tarballs built"
+    },
+    {
+      "id": "release-files-0.1.0-alpha.2",
+      "outcome": "pass",
+      "detail": "[('linux-aarch64', '5d2a6319b7c9', 26367276), ('linux-x86_64', 'a96fedd71b21', 28790800)]"
+    },
+    {
+      "id": "release-files-0.1.0-alpha.2-qualtest",
+      "outcome": "pass",
+      "detail": "[('linux-aarch64', '8a9ffcbfdba7', 26366443), ('linux-x86_64', 'a698ee239c0b', 28790663)]"
+    },
+    {
+      "id": "static-x86_64",
+      "outcome": "pass",
+      "detail": "geo, geo-guard, geo-verify are static x86_64 ELF files with no build path inside"
+    },
+    {
+      "id": "bundle-x86_64",
+      "outcome": "pass",
+      "detail": "candidate 0.1.0-alpha.2, gateway x86_64-unknown-linux-musl, 9 artifacts"
+    },
+    {
+      "id": "static-aarch64",
+      "outcome": "pass",
+      "detail": "geo, geo-guard, geo-verify are static aarch64 ELF files with no build path inside"
+    },
+    {
+      "id": "bundle-aarch64",
+      "outcome": "pass",
+      "detail": "candidate 0.1.0-alpha.2, gateway aarch64-unknown-linux-musl, 9 artifacts"
+    },
+    {
+      "id": "alpine-aarch64-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "alpine:3.22 linux/arm64: uname -m aarch64; native in the Docker VM; musl libc, busybox shell"
+    },
+    {
+      "id": "alpine-aarch64: digest-of-first-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-linux-aarch64.tar.gz: OK"
+    },
+    {
+      "id": "alpine-aarch64: digest-of-second-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-qualtest-linux-aarch64.tar.gz: OK"
+    },
+    {
+      "id": "alpine-aarch64: unpack",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: installer-is-plain-sh",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: install",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "alpine-aarch64: version-is-first",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-aarch64: bundle-verifies",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-alpha.2 is intact (9 files)."
+    },
+    {
+      "id": "alpine-aarch64: guard-and-verify-linked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: status-on-refund-sample",
+      "outcome": "pass",
+      "detail": "Looking at the project first (this only reads it)... sample  (/sample)  Agents   agent-ts (tasks: refund-one-ts): 0 open problems, never checked   agent-py (tasks: refund-one-py): 0 open problems, never checked  What each action may do now   Refund (payments): level 0, Not started (nothing is watche"
+    },
+    {
+      "id": "alpine-aarch64: ci-without-docker-is-infrastructure-exit",
+      "outcome": "pass",
+      "detail": "exit 3;  {   \"geometer_ci\": 1,   \"project\": \"/sample\",   \"check\": \"check-e51f2541bd94\",   \"state\": \"failed\",   \"outcome\": \"infrastructure_failure\",   \"exit_code\": 3,   \"headline\": \"The check could not run\",   "
+    },
+    {
+      "id": "alpine-aarch64: upgrade",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "alpine-aarch64: version-is-second",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2-qualtest, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-aarch64: first-kept-as-previous",
+      "outcome": "pass",
+      "detail": "0.1.0-alpha.2"
+    },
+    {
+      "id": "alpine-aarch64: rollback",
+      "outcome": "pass",
+      "detail": "The last upgrade did not change your records, so none were put back; only the program goes back. Adapter bundle for 0.1.0-alpha.2 is intact (9 files). Geometer 0.1.0-alpha.2 is active again."
+    },
+    {
+      "id": "alpine-aarch64: version-is-first-again",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-aarch64: upgrade-again",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "alpine-aarch64: uninstall",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer was removed. Your records are still in /tmp/records (add --purge-records to d"
+    },
+    {
+      "id": "alpine-aarch64: uninstall-removed-the-install",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: uninstall-kept-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: reinstall",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "alpine-aarch64: uninstall-and-purge",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer and its records (/tmp/records) were removed."
+    },
+    {
+      "id": "alpine-aarch64: purge-removed-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-aarch64: system-prefix-refused",
+      "outcome": "pass",
+      "detail": "Refusing to install into /usr/local: pick a folder of your own (default: $HOME/.local)."
+    },
+    {
+      "id": "alpine-aarch64: sample-files-unchanged",
+      "outcome": "pass",
+      "detail": "10 files before, 10 after"
+    },
+    {
+      "id": "alpine-aarch64: get.sh-installs-after-checking-the-digest",
+      "outcome": "pass",
+      "detail": "tmp/gp/lib/geometer/current/uninstall.sh --prefix /tmp/gp   (add --purge-records to delete your records too) To go back to the previous version after an upgrade: run the installer again with --rollback. EXIT=0 geo geo-guard geo-verify geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e) "
+    },
+    {
+      "id": "alpine-aarch64: get.sh-refuses-a-changed-download",
+      "outcome": "pass",
+      "detail": "file or directory sh: /tmp/gp/bin/geo: not found The download does not match its published checksum (expected 5d2a6319b7c99d308ca1f258bf67a6cd8254c55d4211b39139087d66eda8e1e2, got 1b03bd91e14a73e7bd20988e99a67d559d43abf1ae31b050b9347c091dfbde17). It may be damaged or altered. Nothing was installed. "
+    },
+    {
+      "id": "alpine-aarch64: get.sh-refuses-intel-mac",
+      "outcome": "pass",
+      "detail": "EXIT=1 This is an Intel Mac, and the alpha is built for Apple silicon only. Nothing was installed. "
+    },
+    {
+      "id": "alpine-aarch64: get.sh-refuses-riscv",
+      "outcome": "pass",
+      "detail": "EXIT=1 Geometer does not have a Linux build for this processor (riscv64); it is built for x86_64 and arm64. Nothing was installed. "
+    },
+    {
+      "id": "alpine-aarch64: get.sh-refuses-freebsd",
+      "outcome": "pass",
+      "detail": "EXIT=1 Geometer does not have a build for FreeBSD; it is built for macOS on Apple silicon and for Linux. Nothing was installed. "
+    },
+    {
+      "id": "alpine-aarch64: get.sh-help-changes-nothing",
+      "outcome": "pass",
+      "detail": "Installs Geometer 0.1.0-alpha.2 for your user (no administrator rights).\nOptions are passed to the installer: --prefix D"
+    },
+    {
+      "id": "debian-aarch64-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "debian:bookworm-slim linux/arm64: uname -m aarch64; native in the Docker VM; Debian, glibc, dash"
+    },
+    {
+      "id": "debian-aarch64: digest-of-first-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-linux-aarch64.tar.gz: OK"
+    },
+    {
+      "id": "debian-aarch64: digest-of-second-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-qualtest-linux-aarch64.tar.gz: OK"
+    },
+    {
+      "id": "debian-aarch64: unpack",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: installer-is-plain-sh",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: install",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "debian-aarch64: version-is-first",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "debian-aarch64: bundle-verifies",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-alpha.2 is intact (9 files)."
+    },
+    {
+      "id": "debian-aarch64: guard-and-verify-linked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: status-on-refund-sample",
+      "outcome": "pass",
+      "detail": "Looking at the project first (this only reads it)... sample  (/sample)  Agents   agent-ts (tasks: refund-one-ts): 0 open problems, never checked   agent-py (tasks: refund-one-py): 0 open problems, never checked  What each action may do now   Refund (payments): level 0, Not started (nothing is watche"
+    },
+    {
+      "id": "debian-aarch64: ci-without-docker-is-infrastructure-exit",
+      "outcome": "pass",
+      "detail": "exit 3;  {   \"geometer_ci\": 1,   \"project\": \"/sample\",   \"check\": \"check-d4d375624c6b\",   \"state\": \"failed\",   \"outcome\": \"infrastructure_failure\",   \"exit_code\": 3,   \"headline\": \"The check could not run\",   "
+    },
+    {
+      "id": "debian-aarch64: upgrade",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "debian-aarch64: version-is-second",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2-qualtest, commit e1cf267d160e)"
+    },
+    {
+      "id": "debian-aarch64: first-kept-as-previous",
+      "outcome": "pass",
+      "detail": "0.1.0-alpha.2"
+    },
+    {
+      "id": "debian-aarch64: rollback",
+      "outcome": "pass",
+      "detail": "The last upgrade did not change your records, so none were put back; only the program goes back. Adapter bundle for 0.1.0-alpha.2 is intact (9 files). Geometer 0.1.0-alpha.2 is active again."
+    },
+    {
+      "id": "debian-aarch64: version-is-first-again",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "debian-aarch64: upgrade-again",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "debian-aarch64: uninstall",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer was removed. Your records are still in /tmp/records (add --purge-records to d"
+    },
+    {
+      "id": "debian-aarch64: uninstall-removed-the-install",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: uninstall-kept-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: reinstall",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "debian-aarch64: uninstall-and-purge",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer and its records (/tmp/records) were removed."
+    },
+    {
+      "id": "debian-aarch64: purge-removed-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "debian-aarch64: system-prefix-refused",
+      "outcome": "pass",
+      "detail": "Refusing to install into /usr/local: pick a folder of your own (default: $HOME/.local)."
+    },
+    {
+      "id": "debian-aarch64: sample-files-unchanged",
+      "outcome": "pass",
+      "detail": "10 files before, 10 after"
+    },
+    {
+      "id": "alpine-x86_64-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "alpine:3.22 linux/amd64: uname -m x86_64; x86_64 under the Docker VM's emulation (slower); musl libc"
+    },
+    {
+      "id": "alpine-x86_64: digest-of-first-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-linux-x86_64.tar.gz: OK"
+    },
+    {
+      "id": "alpine-x86_64: digest-of-second-download",
+      "outcome": "pass",
+      "detail": "geo-0.1.0-alpha.2-qualtest-linux-x86_64.tar.gz: OK"
+    },
+    {
+      "id": "alpine-x86_64: unpack",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: installer-is-plain-sh",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: install",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "alpine-x86_64: version-is-first",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-x86_64: bundle-verifies",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-alpha.2 is intact (9 files)."
+    },
+    {
+      "id": "alpine-x86_64: guard-and-verify-linked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: status-on-refund-sample",
+      "outcome": "pass",
+      "detail": "Looking at the project first (this only reads it)... sample  (/sample)  Agents   agent-ts (tasks: refund-one-ts): 0 open problems, never checked   agent-py (tasks: refund-one-py): 0 open problems, never checked  What each action may do now   Refund (payments): level 0, Not started (nothing is watche"
+    },
+    {
+      "id": "alpine-x86_64: ci-without-docker-is-infrastructure-exit",
+      "outcome": "pass",
+      "detail": "exit 3;  {   \"geometer_ci\": 1,   \"project\": \"/sample\",   \"check\": \"check-c5ef387926c6\",   \"state\": \"failed\",   \"outcome\": \"infrastructure_failure\",   \"exit_code\": 3,   \"headline\": \"The check could not run\",   "
+    },
+    {
+      "id": "alpine-x86_64: upgrade",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "alpine-x86_64: version-is-second",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2-qualtest, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-x86_64: first-kept-as-previous",
+      "outcome": "pass",
+      "detail": "0.1.0-alpha.2"
+    },
+    {
+      "id": "alpine-x86_64: rollback",
+      "outcome": "pass",
+      "detail": "The last upgrade did not change your records, so none were put back; only the program goes back. Adapter bundle for 0.1.0-alpha.2 is intact (9 files). Geometer 0.1.0-alpha.2 is active again."
+    },
+    {
+      "id": "alpine-x86_64: version-is-first-again",
+      "outcome": "pass",
+      "detail": "geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e)"
+    },
+    {
+      "id": "alpine-x86_64: upgrade-again",
+      "outcome": "pass",
+      "detail": "Geometer upgraded from 0.1.0-alpha.2 to 0.1.0-alpha.2-qualtest. To go back to 0.1.0-alpha.2 and your earlier records, run this installer again with --rollback. The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tm"
+    },
+    {
+      "id": "alpine-x86_64: uninstall",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer was removed. Your records are still in /tmp/records (add --purge-records to d"
+    },
+    {
+      "id": "alpine-x86_64: uninstall-removed-the-install",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: uninstall-kept-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: reinstall",
+      "outcome": "pass",
+      "detail": "Geometer 0.1.0-alpha.2 installed in /tmp/prefix (run /tmp/prefix/bin/geo). The command 'geo' will not be found until /tmp/prefix/bin is on your PATH. Run this once, then open a new terminal:   echo 'export PATH=\"/tmp/prefix/bin:$PATH\"' >> ~/.profile  One more step: Geometer needs Docker (or Colima) "
+    },
+    {
+      "id": "alpine-x86_64: uninstall-and-purge",
+      "outcome": "pass",
+      "detail": "Docker is not running, so leftover containers were not looked for (start Docker and run this again). Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). Geometer and its records (/tmp/records) were removed."
+    },
+    {
+      "id": "alpine-x86_64: purge-removed-the-records",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "alpine-x86_64: system-prefix-refused",
+      "outcome": "pass",
+      "detail": "Refusing to install into /usr/local: pick a folder of your own (default: $HOME/.local)."
+    },
+    {
+      "id": "alpine-x86_64: sample-files-unchanged",
+      "outcome": "pass",
+      "detail": "10 files before, 10 after"
+    },
+    {
+      "id": "alpine-x86_64: get.sh-installs-after-checking-the-digest",
+      "outcome": "pass",
+      "detail": "tmp/gp/lib/geometer/current/uninstall.sh --prefix /tmp/gp   (add --purge-records to delete your records too) To go back to the previous version after an upgrade: run the installer again with --rollback. EXIT=0 geo geo-guard geo-verify geo 0.1.0-alpha.2 (candidate 0.1.0-alpha.2, commit e1cf267d160e) "
+    },
+    {
+      "id": "alpine-x86_64: get.sh-refuses-a-changed-download",
+      "outcome": "pass",
+      "detail": "file or directory sh: /tmp/gp/bin/geo: not found The download does not match its published checksum (expected a96fedd71b2114950137baf73ddbcb803d132c7a675652deac582068d980f55a, got f0cdada8fbe691dbd890e51c84d34a32c78af81c3539cd72cb7c9afbe1254ab8). It may be damaged or altered. Nothing was installed. "
+    },
+    {
+      "id": "alpine-x86_64: get.sh-refuses-intel-mac",
+      "outcome": "pass",
+      "detail": "EXIT=1 This is an Intel Mac, and the alpha is built for Apple silicon only. Nothing was installed. "
+    },
+    {
+      "id": "alpine-x86_64: get.sh-refuses-riscv",
+      "outcome": "pass",
+      "detail": "EXIT=1 Geometer does not have a Linux build for this processor (riscv64); it is built for x86_64 and arm64. Nothing was installed. "
+    },
+    {
+      "id": "alpine-x86_64: get.sh-refuses-freebsd",
+      "outcome": "pass",
+      "detail": "EXIT=1 Geometer does not have a build for FreeBSD; it is built for macOS on Apple silicon and for Linux. Nothing was installed. "
+    },
+    {
+      "id": "alpine-x86_64: get.sh-help-changes-nothing",
+      "outcome": "pass",
+      "detail": "Installs Geometer 0.1.0-alpha.2 for your user (no administrator rights).\nOptions are passed to the installer: --prefix D"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "cases": [
+    {
+      "id": "disk-baseline-check-on-the-image",
+      "outcome": "pass",
+      "detail": "completed 2 problems found, 287 MB free"
+    },
+    {
+      "id": "disk-gate-refuses-in-plain-words",
+      "outcome": "pass",
+      "detail": "50 MB free: geo: The disk is full: only 49 MB is free where Geometer keeps its records (/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/mnt-geohome/home), and a check needs at least 100 MB. Free some space and try again. Nothing was started and nothing was lost.\n"
+    },
+    {
+      "id": "disk-gate-cli-refuses",
+      "outcome": "pass",
+      "detail": "geo: The disk is full: only 49 MB is free where Geometer keeps its records (/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/mnt-geohome/home), and a check needs at least 100 MB. Free some space and try again. Nothing was started and nothing was lost."
+    },
+    {
+      "id": "disk-gate-created-no-check-record",
+      "outcome": "pass",
+      "detail": "['check-62a4db607289']"
+    },
+    {
+      "id": "disk-full-mid-check-plain-outcome",
+      "outcome": "pass",
+      "detail": "20 KB left when it filled | failed | The check stopped because the disk is full | infrastructure_failure | error \"No space left on device: the disk filled up while the check ran, so its results may be incomplete\""
+    },
+    {
+      "id": "disk-full-check-is-not-reported-as-a-pass",
+      "outcome": "pass",
+      "detail": "20 KB left when it filled | failed | The check stopped because the disk is full | infrastructure_failure | error \"No space left on device: the disk filled up while the check ran, so its results may be incomplete\""
+    },
+    {
+      "id": "disk-full-store-intact",
+      "outcome": "pass",
+      "detail": "integrity_check ok, 36 evidence files hashed, 0 bad"
+    },
+    {
+      "id": "disk-full-earlier-results-still-readable",
+      "outcome": "pass",
+      "detail": "2 problems before, 4 after"
+    },
+    {
+      "id": "disk-full-doctor-ok-afterwards",
+      "outcome": "pass",
+      "detail": " Docker 29.8.0 (Docker Desktop) is running.\nok         Disk space: 292 MB free where the records are kept.\nok         Records: Your records are up to date (format 2).\nok         Evidence: All 36 stored evidence files match their fingerprints.\nok         Running checks: No check was left running by a process that ended.\nok         Leftovers: No leftover containers, networks or images from Geometer."
+    },
+    {
+      "id": "disk-full-no-leftover-containers",
+      "outcome": "pass",
+      "detail": "containers [] volumes []"
+    },
+    {
+      "id": "disk-image-detached-and-deleted",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "cancel-record-says-stopped",
+      "outcome": "pass",
+      "detail": "cancelled | Stopped before completion | stopped"
+    },
+    {
+      "id": "cancel-leaves-no-containers-or-networks",
+      "outcome": "pass",
+      "detail": "([], [])"
+    },
+    {
+      "id": "cancel-campaign-is-not-left-running",
+      "outcome": "pass",
+      "detail": "{'explore-1cc1ceee6a73': 'interrupted'}"
+    },
+    {
+      "id": "cancel-doctor-healthy",
+      "outcome": "pass",
+      "detail": "e kept.\nok         Records: Your records are up to date (format 2).\nok         Evidence: All 5 stored evidence files match their fingerprints.\nok         Running checks: No check was left running by a process that ended.\nok         Leftovers: No leftover containers, networks or images from Geometer."
+    },
+    {
+      "id": "stale-worker-killed-mid-run-left-containers",
+      "outcome": "pass",
+      "detail": "pid 3383 SIGKILLed; containers before 11, after kill 11"
+    },
+    {
+      "id": "stale-worker-reconciled-as-interrupted-in-words",
+      "outcome": "pass",
+      "detail": "interrupted | Stopped before completion: the check's process ended unexpectedly"
+    },
+    {
+      "id": "stale-worker-containers-removed",
+      "outcome": "pass",
+      "detail": "cleanup {'campaigns_interrupted': [], 'resources_removed': 19, 'cleanup_error': None}; left ([], [])"
+    },
+    {
+      "id": "stale-worker-campaign-interrupted-not-completed",
+      "outcome": "pass",
+      "detail": "{'explore-52a1b05c12dd': 'interrupted'}"
+    },
+    {
+      "id": "stale-worker-doctor-healthy",
+      "outcome": "pass",
+      "detail": " kept.\nok         Records: Your records are up to date (format 2).\nok         Evidence: All 10 stored evidence files match their fingerprints.\nok         Running checks: No check was left running by a process that ended.\nok         Leftovers: No leftover containers, networks or images from Geometer."
+    },
+    {
+      "id": "corrupt-baseline-check",
+      "outcome": "pass",
+      "detail": "completed 2 problems"
+    },
+    {
+      "id": "corrupt-doctor-detects-digest-mismatch-and-quarantines",
+      "outcome": "pass",
+      "detail": "2 evidence file(s) were damaged (their contents no longer match their fingerprints). Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-once. They were moved aside (not deleted) so they cannot be mistaken for real evidence, and the affected results are marked as unavailable. Run those checks again to get fresh evidence. | quarantine 2"
+    },
+    {
+      "id": "corrupt-report-names-the-affected-check",
+      "outcome": "pass",
+      "detail": "2 evidence file(s) were damaged (their contents no longer match their fingerprints). Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-once. They were moved aside (not deleted) so they cannot be mistaken for real evidence, and the affec"
+    },
+    {
+      "id": "corrupt-nothing-corrupt-left-in-the-store",
+      "outcome": "pass",
+      "detail": "integrity ok, 28 files, 0 bad"
+    },
+    {
+      "id": "corrupt-second-doctor-run-is-calm",
+      "outcome": "pass",
+      "detail": "2 evidence file(s) found damaged earlier are set aside and unavailable. Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-once. Run thos"
+    },
+    {
+      "id": "corrupt-problem-view-says-its-evidence-was-damaged",
+      "outcome": "pass",
+      "detail": "{\"damaged\": [\"f-b65caaf477-refund-at-most-once\"], \"expected\": [\"f-b65caaf477-refund-at-most-once\"], \"shown\": {\"f-b65caaf477-refund-at-most-once\": \"A rule you rely on broke. This is a confirmed problem within this check. Part of the evidence for this problem (2 file(s)) was damaged on disk and set aside, so the steps and details below are incomplete. Run the check again to record it fresh.\", \"f-f8e4bb675c-refund-at-most-once\": \"A rule you rely on broke. This is a confirmed problem within this che"
+    },
+    {
+      "id": "corrupt-rerun-produces-fresh-evidence",
+      "outcome": "pass",
+      "detail": "completed 2 problems found"
+    },
+    {
+      "id": "corrupt-after-rerun-all-evidence-verifies",
+      "outcome": "pass",
+      "detail": "All 36 stored evidence files match their fingerprints. | damaged [('model_tape', 'sha256:7078ccedad5b'), ('effect_receipts', 'sha256:7ddc9badc179')] | still set aside [] | store ok, 36 files, 0 bad"
+    },
+    {
+      "id": "dependency-no-docker-daemon-explore",
+      "outcome": "pass",
+      "detail": "geo: Docker Desktop is installed but not running. To set it up, run `geo doctor --fix` in a terminal: it shows the exact commands and asks before it runs them."
+    },
+    {
+      "id": "dependency-no-docker-daemon-doctor",
+      "outcome": "pass",
+      "detail": "ok         Adapters: The adapter bundle for 0.1.0-rc2 is intact (10 files).\nneeds you  Docker: Docker Desktop is installed but not running. To set it up, run `geo doctor --fix` in a terminal: it shows the exact commands and asks before it runs them.\nok         Disk space: 20344 MB free where the rec"
+    },
+    {
+      "id": "dependency-no-docker-daemon-app-check",
+      "outcome": "pass",
+      "detail": "geo: Docker is not running, so nothing was started. Start Docker (open Docker Desktop, or start your Docker engine) and try again.\n"
+    },
+    {
+      "id": "dependency-no-check-record-created",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "dependency-docker-not-installed",
+      "outcome": "pass",
+      "detail": "geo: Docker is not installed. Geometer runs your project in containers: separate, isolated environments on this computer, so nothing touches your own files. Containers need Docker or Colima, which are free. Install Docker Desktop from docker.com (free for personal use and small companies), start it,"
+    },
+    {
+      "id": "dependency-unsupported-docker-version",
+      "outcome": "pass",
+      "detail": "geo: Docker 19.03.15 is older than Geometer supports (version 24 or newer), so nothing was started. Update Docker and try again."
+    },
+    {
+      "id": "dependency-damaged-adapter-refused-in-plain-words",
+      "outcome": "pass",
+      "detail": "geo: The adapter bundle's gateway (geo-gateway-aarch64-unknown-linux-musl) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    },
+    {
+      "id": "dependency-doctor-restores-the-adapter-bundle",
+      "outcome": "pass",
+      "detail": "fixed      Adapters: The adapter bundle did not match this Geometer (The adapter bundle's gateway (geo-gateway-aarch64-unknown-linux-musl) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer.) It was restored from the copy built into Geometer (gateway).\nok         Docker: Docker 29.8.0 ("
+    },
+    {
+      "id": "dependency-missing-recipe-refused",
+      "outcome": "pass",
+      "detail": "geo: The adapter bundle is missing recipe:redis (recipes/redis.toml), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    },
+    {
+      "id": "dependency-missing-recipe-restored",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "dependency-wrong-candidate-bundle-refused",
+      "outcome": "pass",
+      "detail": "geo: This Geometer is version 0.1.0-rc2 but the adapter bundle beside it is for version 0.1.0-rc1, so no check was started to avoid running with the wrong pieces. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    }
+  ]
+}

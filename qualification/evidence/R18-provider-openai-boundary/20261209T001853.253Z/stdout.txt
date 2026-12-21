@@ -1,0 +1,42 @@
+
+running 1 test
+test the_environment_grants_the_named_scopes_only ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test cloud_models_tls_and_remote_endpoints_are_refused_before_anything_is_sent ... ok
+test a_server_that_is_not_running_is_a_fallback_not_an_error ... ok
+test the_scripted_stand_in_answers_a_conversation_and_answers_are_parsed_strictly ... ok
+test a_tool_calling_turn_keeps_every_refusal_and_budget ... ok
+test the_scripted_stand_in_is_deterministic ... ok
+test a_local_call_is_bounded_and_accounted ... ok
+test budgets_bound_prompt_output_and_cost ... ok
+test models_served_from_a_remote_host_or_not_listed_are_refused ... ok
+test a_tool_calling_turn_is_sent_natively_bounded_seeded_and_parsed ... ok
+test request_digest_is_backward_compatible_when_optional_fields_are_none ... ok
+test ollama_wires_response_schema_as_format_and_allow_thinking_as_think ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 15 tests
+test a_gateway_price_list_in_another_currency_is_refused ... ok
+test a_hosted_provider_over_tls_needs_consent_for_its_scope_and_host ... ok
+test a_server_that_rejects_response_format_gets_one_retry_without_it ... ok
+test keys_are_stored_by_provider_host_in_a_private_file_and_forgotten ... ok
+test cloud_names_are_refused_unconditionally_also_through_openai ... ok
+test a_local_openai_compatible_server_over_plain_http_completes_and_chats ... ok
+test geometer_models_need_a_gateway_and_take_its_listed_prices ... ok
+test the_gateways_documented_models_entry_gives_prices_and_a_cap_and_its_cost_header_is_the_cost ... ok
+test the_tls_stack_is_ring_only_and_needs_no_cmake ... ok
+test openai_wires_json_schema_response_format_and_disable_thinking_kwargs ... ok
+test errors_and_answers_never_hold_the_key ... ok
+test the_gateways_error_codes_become_plain_outcomes ... ok
+test a_configured_price_turns_the_zero_money_budget_into_a_real_limit ... ok
+test a_hosted_call_over_tls_is_bounded_unpriced_until_a_token_budget_and_unversioned ... ok
+test a_response_over_the_size_limit_an_unusable_answer_and_silence_are_outcomes ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+

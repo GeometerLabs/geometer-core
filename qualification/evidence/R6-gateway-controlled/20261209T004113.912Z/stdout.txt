@@ -1,0 +1,11 @@
+
+running 6 tests
+test two_callers_are_offered_together_in_interleaving_order ... ok
+test a_reset_releases_held_calls_without_dispatch ... ok
+test the_lost_reply_alternative_commits_at_the_provider_and_the_caller_sees_no_reply ... ok
+test reads_offer_no_fault_and_mcp_session_messages_pass_through ... ok
+test a_held_call_dispatches_once_on_its_permit_and_settles_with_observed_accesses ... ok
+test duplicate_stale_unoffered_and_second_permits_never_dispatch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+

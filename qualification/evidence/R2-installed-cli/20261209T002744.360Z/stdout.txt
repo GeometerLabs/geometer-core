@@ -1,0 +1,6 @@
+install                pass  
+run:node-npm           pass  exit 0, 2 passed, not a git checkout
+run:go-module          pass  exit 0, 2 passed, not a git checkout
+run:python-pytest      pass  exit 0, 2 passed, not a git checkout
+run:native-cmake       pass  exit 0, 1 passed, not a git checkout
+run:jvm-gradle         pass  exit 0, 1 passed, not a git checkout

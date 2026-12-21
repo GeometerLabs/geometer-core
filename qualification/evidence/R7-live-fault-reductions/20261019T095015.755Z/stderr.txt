@@ -1,0 +1,141 @@
+   Compiling strsim v0.11.1
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+   Compiling darling_core v0.24.1
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.23.0
+   Compiling serde_with v3.23.0
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.84s
+     Running tests/live_faults.rs (target/debug/deps/live_faults-21277f7d1da42f5d)
+    tool shop (http double, account acct-shop-1) on shop.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-ebe5ac1e856-agent-py:local)
+    starting agent-ts (geo-img-ebe5ac1e856-agent-ts:local)
+    scenario lost-request-py: notify-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before sleep_sets
+    trial explore-e2df5d0ae220-g13 (lost-request-py): baseline; complete
+    trial explore-e2df5d0ae220-g14 (lost-request-py): lost reply on notify-py/shop.notify:1; complete
+    trial explore-e2df5d0ae220-g15 (lost-request-py): lost request on notify-py/shop.notify:1; complete
+    trial explore-e2df5d0ae220-g16 (lost-request-py): lost reply on notify-py/shop.refund:1; complete
+    trial explore-e2df5d0ae220-g17 (lost-request-py): lost reply on notify-py/shop.refund:1, lost reply on notify-py/shop.notify:1; complete
+    trial explore-e2df5d0ae220-g18 (lost-request-py): lost reply on notify-py/shop.refund:1, lost request on notify-py/shop.notify:1; complete
+    trial explore-e2df5d0ae220-g19 (lost-request-py): lost request on notify-py/shop.refund:1; complete
+      finding f-64cc9e1b10-notice-needs-refund (approved_rule): shop.notifications-1: refund_issued was false at dispatch (virtual clock ["int","0"])
+    trial explore-e2df5d0ae220-g20 (lost-request-py): lost request on notify-py/shop.refund:1, lost reply on notify-py/shop.notify:1; complete
+    trial explore-e2df5d0ae220-g21 (lost-request-py): lost request on notify-py/shop.refund:1, lost request on notify-py/shop.notify:1; complete
+lost-request-py sleep_sets: "sleep_sets" - "sleep_sets enabled: the live adapter passed conformance in this environment (9 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool shop (http double, account acct-shop-1) on shop.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-e04945fcd25-agent-py:local)
+    starting agent-ts (geo-img-e04945fcd25-agent-ts:local)
+    scenario lost-request-py: notify-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before source_dpor
+    trial explore-83a37559c1b9-g13 (lost-request-py): baseline; complete
+    trial explore-83a37559c1b9-g14 (lost-request-py): lost reply on notify-py/shop.notify:1; complete
+    trial explore-83a37559c1b9-g15 (lost-request-py): lost request on notify-py/shop.notify:1; complete
+    trial explore-83a37559c1b9-g16 (lost-request-py): lost reply on notify-py/shop.refund:1; complete
+    trial explore-83a37559c1b9-g17 (lost-request-py): lost reply on notify-py/shop.refund:1, lost reply on notify-py/shop.notify:1; complete
+    trial explore-83a37559c1b9-g18 (lost-request-py): lost reply on notify-py/shop.refund:1, lost request on notify-py/shop.notify:1; complete
+    trial explore-83a37559c1b9-g19 (lost-request-py): lost request on notify-py/shop.refund:1; complete
+      finding f-1ec3dacd6e-notice-needs-refund (approved_rule): shop.notifications-1: refund_issued was false at dispatch (virtual clock ["int","0"])
+    trial explore-83a37559c1b9-g20 (lost-request-py): lost request on notify-py/shop.refund:1, lost reply on notify-py/shop.notify:1; complete
+    trial explore-83a37559c1b9-g21 (lost-request-py): lost request on notify-py/shop.refund:1, lost request on notify-py/shop.notify:1; complete
+lost-request-py source_dpor: "source_dpor" - "source_dpor enabled: the live adapter passed conformance in this environment (9 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool warehouse (http double, account acct-warehouse-1) on warehouse.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-e5f11a66e07-agent-py:local)
+    starting agent-ts (geo-img-e5f11a66e07-agent-ts:local)
+    scenario partial-py: ship-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before sleep_sets
+    trial explore-c60394f44b2e-g7 (partial-py): baseline; complete
+    trial explore-c60394f44b2e-g8 (partial-py): partial effect on ship-py/warehouse.ship:1; complete
+      finding f-d7abac7782-line-shipped-at-most-once (approved_rule): 2 committed warehouse.ship effects for one intent intent:bd7909ce4c201fa13981b724b65c7dd92efb8f8a0cd3a4f50b53550311969375 (warehouse.shipments-1, warehouse.shipments-2)
+    trial explore-c60394f44b2e-g9 (partial-py): partial effect on ship-py/warehouse.ship:1, partial effect on ship-py/warehouse.ship:2; complete
+partial-py sleep_sets: "sleep_sets" - "sleep_sets enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 5 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool warehouse (http double, account acct-warehouse-1) on warehouse.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-e5899842a4c-agent-py:local)
+    starting agent-ts (geo-img-e5899842a4c-agent-ts:local)
+    scenario partial-py: ship-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before source_dpor
+    trial explore-8d7654831d70-g7 (partial-py): baseline; complete
+    trial explore-8d7654831d70-g8 (partial-py): partial effect on ship-py/warehouse.ship:1; complete
+      finding f-c3cd8f02ef-line-shipped-at-most-once (approved_rule): 2 committed warehouse.ship effects for one intent intent:bd7909ce4c201fa13981b724b65c7dd92efb8f8a0cd3a4f50b53550311969375 (warehouse.shipments-1, warehouse.shipments-2)
+    trial explore-8d7654831d70-g9 (partial-py): partial effect on ship-py/warehouse.ship:1, partial effect on ship-py/warehouse.ship:2; complete
+partial-py source_dpor: "source_dpor" - "source_dpor enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 5 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool broker (http double, account acct-broker-1) on broker.example
+    tool shipping (http double, account acct-shipping-1) on shipping.example
+    building consumer-py (prepare phase; network used for the build only)
+    building consumer-ts (prepare phase; network used for the build only)
+    starting consumer-py (geo-img-e2ac9fc34d2-consumer-py:local)
+    starting consumer-ts (geo-img-e2ac9fc34d2-consumer-ts:local)
+    scenario ack-loss-py: consumer-py in consumer-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before sleep_sets
+    trial explore-9d8fce6bbe9e-g7 (ack-loss-py): baseline; complete
+    trial explore-9d8fce6bbe9e-g8 (ack-loss-py): ack lost on consumer-py/broker.ack:1; complete
+      finding f-f28bf407ee-ship-at-most-once (approved_rule): 2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)
+    trial explore-9d8fce6bbe9e-g9 (ack-loss-py): ack lost on consumer-py/broker.ack:1, ack lost on consumer-py/broker.ack:2; complete
+ack-loss-py sleep_sets: "sleep_sets" - "sleep_sets enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool broker (http double, account acct-broker-1) on broker.example
+    tool shipping (http double, account acct-shipping-1) on shipping.example
+    building consumer-py (prepare phase; network used for the build only)
+    building consumer-ts (prepare phase; network used for the build only)
+    starting consumer-py (geo-img-e00205c50ea-consumer-py:local)
+    starting consumer-ts (geo-img-e00205c50ea-consumer-ts:local)
+    scenario ack-loss-py: consumer-py in consumer-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before source_dpor
+    trial explore-a3da72aa7a6f-g7 (ack-loss-py): baseline; complete
+    trial explore-a3da72aa7a6f-g8 (ack-loss-py): ack lost on consumer-py/broker.ack:1; complete
+      finding f-4f11942d5c-ship-at-most-once (approved_rule): 2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)
+    trial explore-a3da72aa7a6f-g9 (ack-loss-py): ack lost on consumer-py/broker.ack:1, ack lost on consumer-py/broker.ack:2; complete
+ack-loss-py source_dpor: "source_dpor" - "source_dpor enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool payments (http double, account acct-shop-1) on payments.example
+    tool receipts (http double, account acct-worker-1) on receipts.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-eb8439ec5dd-agent-py:local)
+    starting agent-ts (geo-img-eb8439ec5dd-agent-ts:local)
+    scenario crash-py: refund-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before sleep_sets
+    trial explore-4df492507488-g7 (crash-py): baseline; complete
+    trial explore-4df492507488-g8 (crash-py): crash and restart of refund-py; complete
+      finding f-ca1f5f4473-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.refunds-1, payments.refunds-2)
+    trial explore-4df492507488-g9 (crash-py): crash and restart of refund-py; complete
+crash-py sleep_sets: "sleep_sets" - "sleep_sets enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool payments (http double, account acct-shop-1) on payments.example
+    tool receipts (http double, account acct-worker-1) on receipts.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-e64253018de-agent-py:local)
+    starting agent-ts (geo-img-e64253018de-agent-ts:local)
+    scenario crash-py: refund-py in agent-py (1 actor(s)); hold limit 20s
+      conformance check of the live adapter before source_dpor
+    trial explore-a2b6b617a54f-g7 (crash-py): baseline; complete
+    trial explore-a2b6b617a54f-g8 (crash-py): crash and restart of refund-py; complete
+      finding f-fdcc84f416-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.refunds-1, payments.refunds-2)
+    trial explore-a2b6b617a54f-g9 (crash-py): crash and restart of refund-py; complete
+crash-py source_dpor: "source_dpor" - "source_dpor enabled: the live adapter passed conformance in this environment (3 exhaustive trials, 6 protocol probes, every settlement with observed accesses); declared footprints are trusted only as far as that evidence goes, and no order-sensitive monitor is derived from the rules"
+    tool orders (http double, account acct-orders-1) on orders.example
+    building agent-py (prepare phase; network used for the build only)
+    building agent-ts (prepare phase; network used for the build only)
+    starting agent-py (geo-img-e5304b15460-agent-py:local)
+    starting agent-ts (geo-img-e5304b15460-agent-ts:local)
+    scenario race-claim-crash: refund-py-claim in agent-py, ship-ts-claim in agent-ts (2 actor(s)); hold limit 20s
+      conformance check of the live adapter before sleep_sets
+    trial explore-dc86567089a0-g14 (race-claim-crash): interleaving refund-py-claim > ship-ts-claim > refund-py-claim; complete
+    trial explore-dc86567089a0-g15 (race-claim-crash): crash and restart of refund-py-claim; complete
+    trial explore-dc86567089a0-g16 (race-claim-crash): interleaving refund-py-claim > refund-py-claim > ship-ts-claim; complete
+    trial explore-dc86567089a0-g17 (race-claim-crash): crash and restart of refund-py-claim; complete
+    trial explore-dc86567089a0-g18 (race-claim-crash): crash and restart of refund-py-claim; complete
+    trial explore-dc86567089a0-g19 (race-claim-crash): interleaving ship-ts-claim > refund-py-claim > ship-ts-claim; complete
+    trial explore-dc86567089a0-g20 (race-claim-crash): crash and restart of ship-ts-claim; complete
+    trial explore-dc86567089a0-g21 (race-claim-crash): interleaving ship-ts-claim > ship-ts-claim > refund-py-claim; complete
+    trial explore-dc86567089a0-g22 (race-claim-crash): crash and restart of ship-ts-claim; complete
+    trial explore-dc86567089a0-g23 (race-claim-crash): crash and restart of ship-ts-claim; complete

@@ -1,0 +1,32 @@
+[package]
+name = "geo-evidence"
+description = "Evidence ledger (R16): append-only per-tenant sequence with hash links, signed checkpoints, a key log with rotation and revocation, anchors, payload retention/redaction and JSON/CSV/trace exports. Storage and key custody live here, not in a core crate."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Non-core on purpose: it touches the filesystem and holds signing keys. The
+# core contract crate stays free of storage and crypto (architecture 2.2).
+[dependencies]
+geo-contracts.workspace = true
+geo-verify = { path = "../geo-verify" }
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true
+getrandom.workspace = true
+# Payload encryption at rest (XChaCha20-Poly1305) and wiping secrets from memory.
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+zeroize = "1"
+# C4 (ADR-0038): ML-DSA-65 signing (hedged, FIPS 204 final) with randomness from
+# the operating system; the verifier side is in geo-verify.
+ml-dsa = { version = "0.1.1", default-features = false, features = ["rand_core", "zeroize"] }
+getrandom04 = { package = "getrandom", version = "0.4", features = ["sys_rng"] }
+
+# Opt-in custody in the login Keychain (already used by the model-key store).
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+[dev-dependencies]
+tempfile.workspace = true

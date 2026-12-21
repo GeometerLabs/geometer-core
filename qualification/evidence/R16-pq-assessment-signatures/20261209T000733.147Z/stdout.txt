@@ -1,0 +1,27 @@
+
+running 5 tests
+test a_hybrid_assessment_with_both_signatures_verifies ... ok
+test a_hybrid_assessment_missing_its_second_signature_is_invalid ... ok
+test an_ml_dsa_signature_relabelled_or_damaged_is_refused ... ok
+test a_pq_only_assessment_verifies_with_the_ml_dsa_signature ... ok
+test lowering_the_required_suites_is_a_different_assessment_and_its_signatures_fail ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 6 tests
+test the_version_flag_prints_the_name_and_version_and_exits_zero ... ok
+test an_unknown_or_missing_profile_is_bad_usage ... ok
+test requiring_hybrid_refuses_a_classical_assessment ... ok
+test requiring_hybrid_accepts_a_hybrid_assessment_with_both_keys_trusted ... ok
+test a_pack_verifies_as_recorded_without_the_flag ... ok
+test requiring_hybrid_refuses_a_classical_anchor_and_accepts_a_hybrid_one ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+
+running 1 test
+test the_suites_sign_and_verify_an_assessment_signature_list ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.33s
+

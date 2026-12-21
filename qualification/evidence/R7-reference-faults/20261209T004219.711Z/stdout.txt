@@ -1,0 +1,18 @@
+
+running 13 tests
+test a_transport_duplicate_is_one_effect_only_with_an_idempotency_key ... ok
+test a_crash_loses_locals_and_the_open_transaction_but_keeps_durable_state ... ok
+test a_shared_fault_budget_bounds_faults_per_execution ... ok
+test crash_after_provider_commit_before_the_local_receipt_needs_reconciliation ... ok
+test lost_reply_and_blind_retry_duplicate_an_effect_unless_the_provider_deduplicates ... ok
+test recorded_choices_branch_and_an_unrecorded_request_blocks ... ok
+test an_approval_expiring_between_check_and_dispatch_is_caught_and_fencing_handles_it ... ok
+test retry_after_a_partial_effect_keeps_logical_counts_only_when_idempotent ... ok
+test timers_expire_in_virtual_time_order_and_never_after_cancellation ... ok
+test ack_loss_and_crash_redeliver_and_a_non_idempotent_consumer_ships_twice ... ok
+test refund_and_shipment_race_on_check_then_act_and_a_claim_excludes_it ... ok
+test a_stale_lease_holder_resuming_acts_without_its_lease_unless_the_provider_fences_it ... ok
+test stepping_reproduces_every_enumerated_execution_with_faults ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

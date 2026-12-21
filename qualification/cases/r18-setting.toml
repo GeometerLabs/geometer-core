@@ -1,0 +1,49 @@
+# R18 (model choice), stream "setting": the per-home model setting, its endpoints and CLI, the
+# free local model set up automatically (Ollama detection, a pinned and verified managed
+# download, disk and memory checks, a streamed pull) and the Model screen. Everything runs against
+# an in-process FAKE Ollama and a FAKE release download (a loopback file server holding a test
+# archive and its sha256); the real Ollama and the real release are never downloaded and no model
+# is ever pulled. The one case that reads the machine's real Ollama is local and not required
+# (ADR-0031, Explanation section 31).
+
+[[case]]
+id = "R18-setting-store-and-cli"
+gate = "R18"
+title = "The model setting: a versioned per-home file with two scopes (proposals, check), none by default and nothing written by reading it; resolution is environment (scope variable, then GEO_MODEL) over the file over none, a bad variable is an error naming it, a newer or damaged file is refused; a hosted choice returns the plain-words notice that code leaves the machine and records nothing until agreed, consent is per scope and provider host, the key goes to the key store and never into the setting or consent file, a Geometer choice says it is not available yet without a gateway and needs its token with one, cloud names and plain-http APIs are refused; limits become budgets (tokens bound an unknown price); the CLI (geo model, use, forget, price, setup-local) manages it, rules propose and model-upgrade use it only when chosen and usable, the --model flag wins, a current stored answer is replayed and not asked again, and with no model chosen nothing is called"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --lib model_setting && cargo test -p geo-cli --locked --test model_cli"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src/model_setting.rs", "crates/geo-host/src/app/model.rs", "apps/cli", "adapters/models"]
+crates = ["geo-host", "geo-cli"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 1800
+
+[[case]]
+id = "R18-local-model-setup"
+gate = "R18"
+title = "The free local model against a fake Ollama and a fake release download: a running Ollama is used first, an installed one is started on a private loopback port with OLLAMA_KEEP_ALIVE=0 and stopped afterwards, and with none the pinned release is downloaded into the home, verified against its sha256 before it is unpacked or run (a mismatch is deleted and refused, a partial download is continued with a range request, a changed program is not run, only https or this computer may serve it); memory and disk are checked first in words and suggest the API, the pull streams plain-words progress, resumes after a dropped connection, reports a refusal and cancels by closing the connection; only the pinned model is downloaded; the setting is shown, chosen (not now, a hosted API only after the notice and consent, a Geometer model refused) and set up, and the environment overrides it for CI, through the functions `geo model` calls (the local API endpoints this was tested through were removed, ADR-0069); rules and review never call a model even with a local one chosen, and a suggestion made through the chosen server is recorded, replayed and reviewable. The embedded pin names the release, its MIT licence and a 64-digit sha256"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --lib local_model && cargo test -p geo-host --locked --test model_setting"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src/local_model.rs", "crates/geo-host/ollama-release.toml", "crates/geo-host/src/model_setting.rs", "crates/geo-host/src/app/model.rs", "crates/geo-host/tests/model_setting.rs", "adapters/models"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 1800
+
+[[case]]
+id = "R18-setting-real-ollama-detect"
+gate = "R18"
+title = "Local, not required: this machine's real Ollama is detected (a running server, the model's files present) through the same code the product uses, and setup finds qwen3:8b already there and pulls nothing; nothing is started, loaded or downloaded. It says nothing about downloading Ollama or the model on a machine that lacks them (that is the fake-release case)"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test model_setting -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src/local_model.rs", "crates/geo-host/tests/model_setting.rs"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 900

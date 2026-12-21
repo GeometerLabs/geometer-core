@@ -1,0 +1,75 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R16-assessment-verifier",
+    "gate": "R16",
+    "title": "Assessment verification in geo-verify (C3), each check reported apart: a signed bundle verifies against the key the reader trusts with every integrity check passed, status unknown without status, revocation reported as not checked without a key log, and the result round-trips through its codec; a changed manifest fails its content id, and with a re-derived id fails its signature; an upgraded verdict fails validation; a signature moved from another assessment, a stripped required signature, a relabelled algorithm and a flipped signature bit are invalid; a bundle signed by an attacker that ships its own key is unverifiable, as is one checked with no key or with a key file whose id does not match its key; a different subject or rule set fails its binding and no longer applies while the record stays verified; changed evidence is invalid, missing and withheld or deleted evidence are visible limits, a path outside the bundle is never read and uncited evidence is refused; status is current only when recent and signed by a trusted key; an old statement, an unsigned snapshot, a cut chain under a newer statement, status of another assessment, status signed by an untrusted key and an edited event are caught or not used; withdrawal, supersession and invalidation are definitive at any age and never change results; rotation is followed only through the reader's key log, retirement after issuance verifies with its date, retirement before the stated issue time and compromise are invalid, a recovered key is not trusted through the log and a damaged log is not used; an expired claim is expired; a two-suite profile is never satisfied by one suite and an unsupported suite is unverifiable; an unsigned assessment is unsigned and an unknown schema version is refused by name",
+    "scenarios": [
+      "Q64",
+      "Q65",
+      "Q66"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-verify --locked --test assessment && cargo test -p geo-contracts --locked --test assessment",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-verify",
+      "crates/geo-contracts",
+      "contracts/fixtures/assessment"
+    ],
+    "crates": [
+      "geo-verify",
+      "geo-contracts"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001201.893Z",
+  "started_unix_ms": 1796775121893,
+  "duration_ms": 1503,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "7c034f05961f69fbb4291c40aacfe2cf7f3cdfdf70df3a2349a2f8a40ad36221",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "78f59b2d8f25790d79ba2db71ada1f8b2e872a57a538223ccf04bfbe0ac2a9e2",
+      "bytes": 446
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "d69b7dad4bc0ba51cc7538e3e9b60b4bf796e8728c3709c4877efb9e2129fe1f",
+      "bytes": 1668
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 21,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,36 @@
+id = "postgres"
+title = "PostgreSQL"
+images = ["postgres", "library/postgres"]
+default_version = "16"
+image_template = "postgres:{version}-alpine"
+license = "PostgreSQL License (image: Alpine packages)"
+port = 5432
+# Protocol gateway that observes this service (R4).
+gateway = "pg"
+# Primary and unique keys, one per line: table|kind|col1,col2 (observer query).
+keys = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; for d in $(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select datname from pg_database where not datistemplate and datname not like 'geo_tpl_%'"); do psql -h 127.0.0.1 -U "$U" -d "$d" -tA -F "|" -c "select c.relname, case when i.indisprimary then 'primary' else 'unique' end, string_agg(a.attname, ',' order by array_position(i.indkey::int[], a.attnum::int)) from pg_index i join pg_class c on c.oid = i.indrelid join pg_namespace n on n.oid = c.relnamespace join pg_attribute a on a.attrelid = c.oid and a.attnum = any(i.indkey) where (i.indisprimary or i.indisunique) and n.nspname not in ('pg_catalog', 'information_schema') and i.indpred is null and i.indexprs is null group by c.relname, i.indexrelid, i.indisprimary order by 1, 2, 3"; done'''
+# Observer rows of the tables named in $GEO_TABLES, all read in one
+# REPEATABLE READ READ ONLY transaction per database: db<TAB>table<TAB>json
+# (jsonb: one line per table).
+rows = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; for d in $(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select datname from pg_database where not datistemplate and datname not like 'geo_tpl_%'"); do ex=$(psql -h 127.0.0.1 -U "$U" -d "$d" -tAc "select string_agg(c.relname, ' ') from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname = any(string_to_array('$GEO_TABLES', ' '))"); [ -z "$ex" ] && continue; set -- -c "begin isolation level repeatable read read only"; for t in $ex; do set -- "$@" -c "select '$d' || chr(9) || '$t' || chr(9) || coalesce(jsonb_agg(x)::text, '[]') from \"$t\" x"; done; set -- "$@" -c commit; psql -h 127.0.0.1 -U "$U" -d "$d" -qtA -v ON_ERROR_STOP=1 "$@" || exit 1; done'''
+default_env = { POSTGRES_USER = "postgres", POSTGRES_PASSWORD = "geometer" }
+# The official image runs a temporary socket-only server during init, so a
+# TCP query against 127.0.0.1 only succeeds once the real server is up.
+ready = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; pg_isready -h 127.0.0.1 -U "$U" -q && psql -h 127.0.0.1 -U "$U" -d "${POSTGRES_DB:-$U}" -tAc 'select 1' >/dev/null'''
+# Schema, data, roles and sequence state (setval ... is_called) for every
+# database on the server, excluding Geometer's own template copies and a database
+# another server is using: one with sessions that has no template copy (the snapshot
+# leaves such a database alone, before any application starts). A database with a
+# template copy is always in the digest, also while the project's own application is
+# connected to it: that is the database a reset restores and verifies.
+projection = "pg_dumpall of every database (schema, data, roles without passwords, sequence values and is_called)"
+digest = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; x=""; for d in $(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select datname from pg_database where not datistemplate and datname not like 'geo_tpl_%'"); do [ "$(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select count(*) from pg_stat_activity where datname = '$d' and pid <> pg_backend_pid()")" = "0" ] || [ "$(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select count(*) from pg_database where datname = 'geo_tpl_$d'")" != "0" ] || x="$x --exclude-database=$d"; done; pg_dumpall -h 127.0.0.1 -U "$U" --no-role-passwords --exclude-database='geo_tpl_*' $x | grep -v -E '^(--|\\restrict|\\unrestrict|$)' '''
+targeted = "template_restore"
+snapshot = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; for d in $(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select datname from pg_database where not datistemplate and datname not like 'geo_tpl_%'"); do busy=$(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select count(*) from pg_stat_activity where datname = '$d' and pid <> pg_backend_pid()"); if [ "$busy" != "0" ]; then echo "geometer: database $d is in use by another server ($busy session(s)); it is left out of the snapshot, kept as it is on restore and left out of the digest" >&2; psql -h 127.0.0.1 -U "$U" -d template1 -qc "DROP DATABASE IF EXISTS \"geo_tpl_$d\"" || exit 1; continue; fi; psql -h 127.0.0.1 -U "$U" -d template1 -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS \"geo_tpl_$d\"" -c "CREATE DATABASE \"geo_tpl_$d\" TEMPLATE \"$d\"" || exit 1; done'''
+restore = '''export PGPASSWORD="$POSTGRES_PASSWORD"; U="${POSTGRES_USER:-postgres}"; set -e; for t in $(psql -h 127.0.0.1 -U "$U" -d template1 -tAc "select datname from pg_database where datname like 'geo_tpl_%'"); do d="${t#geo_tpl_}"; psql -h 127.0.0.1 -U "$U" -d template1 -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS \"$d\" WITH (FORCE)" -c "CREATE DATABASE \"$d\" TEMPLATE \"$t\""; done'''
+url = "postgres://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{host}:5432/{POSTGRES_DB}"
+env_hints = ["DATABASE_URL", "POSTGRES_URL", "PG_URL", "PGHOST", "DB_CONNECTION", "POSTGRES_HOST"]
+url_schemes = ["postgres", "postgresql", "postgresql+asyncpg", "postgresql+psycopg", "postgresql+psycopg2", "jdbc:postgresql"]
+libraries = { javascript = ["pg", "postgres", "pg-promise", "@prisma/client"], python = ["psycopg", "psycopg2", "psycopg2-binary", "asyncpg", "psycopg-binary"], go = ["github.com/lib/pq", "github.com/jackc/pgx", "gorm.io/driver/postgres"], jvm = ["org.postgresql:postgresql"] }
+limitations = ["Global roles are not restored by template_restore (the digest detects role changes, forcing recreate).", "Scheduling/observation of queries is not provided by this recipe (R4 boundary adapters)."]
+

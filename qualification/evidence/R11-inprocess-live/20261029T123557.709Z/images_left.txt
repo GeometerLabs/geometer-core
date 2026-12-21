@@ -1,0 +1,4 @@
+node:24-bookworm-slim c86ecead9e55
+python:3.12-slim aa943ce41142
+node:22-slim 4b150b48b411
+coredns/coredns:1.12.1 e8c262566636

@@ -1,0 +1,12 @@
+openai-cs-agents-demo:hook-registered                        pass  OpenAI Agents SDK 0.26.2
+openai-cs-agents-demo:own-tools-observed                     pass  1120 calls; ran 1120; raised 0
+openai-cs-agents-demo:no-in-process-effect-confirmed         pass  0 findings on in_process rules (must be 0)
+openai-cs-agents-demo:note-says-what-was-not-observed        pass  note: Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 11 tool(s), 1120 call(s) offered to Geometer before they ran.
+No effect of these tools is confirmed: only the agen
+openai-cs-agents-demo:check-this-project-lists-every-problem pass  no_problems_within_limits: No problems found within these limits; 0 listed
+mastra-refund-agent:hook-registered                          pass  Mastra 1.67.0
+mastra-refund-agent:own-tools-observed                       pass  34 calls; ran 34; raised 12
+mastra-refund-agent:no-in-process-effect-confirmed           pass  0 findings on in_process rules (must be 0)
+mastra-refund-agent:note-says-what-was-not-observed          pass  note: Tools inside the agent's own process were seen through Mastra hooks: 6 tool(s), 34 call(s) offered to Geometer before they ran.
+The rule that `issue_refund` is never called held, because the cha
+mastra-refund-agent:check-this-project-lists-every-problem   pass  infrastructure_failure: No problems found in what was tried, but 3 of the project's own test commands couldn't run; 0 listed

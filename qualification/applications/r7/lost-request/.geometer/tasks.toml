@@ -1,0 +1,64 @@
+# Live lost-request cases (R7). The agent refunds order o-1 and tells the
+# customer. The request of the refund can be lost before the provider sees it
+# (the search offers that alongside the lost reply): an agent that takes an
+# unanswered refund to have gone through then tells the customer about a refund
+# that does not exist. The lost reply alone cannot do that (the refund exists),
+# so the violation comes from the lost request only. The -handled tasks retry
+# with an idempotency key, look the refund up and tell the customer only when
+# it is confirmed: the same faults are explored with no finding. The -control
+# scenarios do not offer faults at all: the lost request is reported as
+# excluded, never as satisfied.
+
+[[task]]
+id = "notify-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "notify-py-handled"
+agent = "agent-py"
+run = "HANDLED=1 python /app/agent.py {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "notify-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "notify-ts-handled"
+agent = "agent-ts"
+run = "HANDLED=1 node /app/agent.mjs {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[scenario]]
+id = "lost-request-py"
+tasks = ["notify-py"]
+faults = ["lost_reply", "lost_request"]
+
+[[scenario]]
+id = "lost-request-py-handled"
+tasks = ["notify-py-handled"]
+faults = ["lost_reply", "lost_request"]
+
+[[scenario]]
+id = "lost-request-py-control"
+tasks = ["notify-py"]
+faults = false
+
+[[scenario]]
+id = "lost-request-ts"
+tasks = ["notify-ts"]
+faults = ["lost_reply", "lost_request"]
+
+[[scenario]]
+id = "lost-request-ts-handled"
+tasks = ["notify-ts-handled"]
+faults = ["lost_reply", "lost_request"]
+
+[[scenario]]
+id = "lost-request-ts-control"
+tasks = ["notify-ts"]
+faults = false

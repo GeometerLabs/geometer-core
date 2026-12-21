@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_bad_tenant_is_refused_at_once_and_owes_nothing ... ok
+test with_no_journal_the_same_process_still_records_the_gap ... ok
+test a_line_torn_by_a_crash_is_cut_and_recorded_instead_of_corrupting_the_next_entry ... ok
+test a_write_that_fails_briefly_is_retried_and_leaves_no_trace ... ok
+test an_append_that_keeps_failing_owes_a_gap_that_a_later_process_records ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.08s
+

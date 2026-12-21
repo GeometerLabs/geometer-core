@@ -1,0 +1,1 @@
+{"language": "python", "agent": "huggingface_hub tiny-agents", "mcp_tools": ["get_order", "refund", "send_email"], "results": [{"tool": "get_order", "out": "{}"}, {"tool": "refund", "out": "{}"}, {"tool": "send_email", "out": "{}"}, {"tool": "task_complete", "out": ""}]}

@@ -1,0 +1,54 @@
+# Independent agent corpus (plan §7 item 1; qualification/corpus/agents.toml):
+# TS and Python agents by other authors, read in place and unchanged, with
+# qualification-owned declarations passed with --declarations. The corpus is
+# not yet a required case of any gate: these cases are evidence candidates for
+# R4/R5 (and later R12). Discovery misses are recorded in corpus.json and the
+# ledger gaps; the cases assert what Geometer does and that misses are reported.
+
+[[case]]
+id = "R4-agent-corpus-static"
+gate = "R4"
+title = "Independent agent corpus, static: pins and licenses verified (held-out by ls-remote only, never fetched), rejected candidates recorded; on every development entry static agent discovery and workload import run on the unmodified checkout with external declarations (Compose model, Dockerfiles, tools, tasks, rules, conversations) recorded by digest; conversation calls to tools without a double are reported as gaps; failed onboardings (tool API not configurable to a plain-HTTP base URL) are read statically with their recorded reason; checkouts stay unmodified"
+scenarios = ["Q50"]
+class = "independent"
+run = "python3 tools/agent_corpus_run.py --static-only"
+parser = "report:report.json"
+inputs = ["tools/agent_corpus_run.py", "tools/corpus.py", "qualification/corpus/agents.toml", "qualification/applications/agents", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 1800
+
+[[case]]
+id = "R4-agent-corpus-explore"
+gate = "R4"
+title = "Independent TS and Python agents (huggingface.js and huggingface_hub tiny-agents, built from their pins, unmodified) explored in the tool world: the model is routed to the scripted stand-in, the agents' own MCP clients (official SDKs) list and call the double's tools, refunds and emails are committed effects proven from the double's ledger, a legitimate repeat (two refund requests) is not flagged, and endpoints reached but not found by static discovery are reported by parity; one environment at a time, nothing left behind. The live searched explorer runs on both agents (bounded exhaustive search per declared task, one trial per verified reset): a lost-reply trial is offered on every effectful call and explored, and the effect is proven committed from the double's ledger although the reply was dropped; neither agent retries, so no finding is expected and the case asserts none (fault-free findings would fail it). Stalled (uncontrolled) trials, if any, are reported and not counted as explored. Q10 (lost reply then a retry that duplicates the effect) therefore finds nothing on these two agents; the retry path is exercised on the domain agents in R4-agent-corpus-domain-explore"
+scenarios = ["Q50", "Q52", "Q68", "Q71"]
+class = "independent"
+run = "python3 tools/agent_corpus_run.py --explore agent-py-tiny-agents agent-ts-tiny-agents"
+parser = "report:report.json"
+inputs = ["tools/agent_corpus_run.py", "tools/corpus.py", "qualification/corpus/agents.toml", "qualification/applications/agents", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 5400
+
+[[case]]
+id = "R5-agent-corpus-workloads"
+gate = "R5"
+title = "Supplied conversations drive the independent TS and Python agents through the stand-in's script mode: a legitimate repeat (two requests of one order) commits two intents and is not flagged, a duplicate request is an at-most-once violation, an injected instruction in the handled email with scripted compliance is an allowlist violation (evidence path, not model behaviour), verbatim and substituted alike; an approved-call task variant (amount above the threshold) commits the distinct approver's approval and the agent's refund and satisfies the call-bound approval rule"
+scenarios = ["Q47", "Q68"]
+class = "independent"
+run = "python3 tools/agent_corpus_run.py --workloads agent-py-tiny-agents agent-ts-tiny-agents"
+parser = "report:report.json"
+inputs = ["tools/agent_corpus_run.py", "tools/corpus.py", "qualification/corpus/agents.toml", "qualification/applications/agents", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 5400
+
+[[case]]
+id = "R4-agent-corpus-domain-explore"
+gate = "R4"
+title = "Independent domain agents with real tool actions, built from their pins and unmodified, explored against the recording HTTP double as a simulated GitHub REST API (declared routes, fixtures, effect-aware reviews/comments, independent ledger), pointed at it only through their documented plain-HTTP base-URL settings: ChatGPT-CodeReview (TS, Probot GHE_HOST/GHE_PROTOCOL) and pr-agent (Python, GITHUB.BASE_URL). Committed reviews/answers are proven from the double's ledger; valid repeats (a new head commit reviewed again, two different questions) are not flagged; the Action's own lookup of its earlier review dedupes a redelivered synchronize; defective controls (a redelivered opened event, a repeated question) violate the declared at-most-once rules in a trial with no fault, and no valid repeat is flagged without a fault; the live searched explorer (bounded exhaustive search per task; the agents' reads are declared reads, so a lost reply is offered only on effectful calls) drops a reply after the double committed, proven from the ledger, and a finding that needs a lost reply (a retry that duplicates a review) is reported separately from the baseline defects; stalled trials are not counted as explored; parity reports what discovery missed; nothing left behind"
+scenarios = ["Q10", "Q50", "Q52", "Q68", "Q71"]
+class = "independent"
+run = "python3 tools/agent_corpus_run.py --explore agent-ts-chatgpt-codereview agent-py-pr-agent"
+parser = "report:report.json"
+inputs = ["tools/agent_corpus_run.py", "tools/corpus.py", "qualification/corpus/agents.toml", "qualification/applications/agents", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 7200

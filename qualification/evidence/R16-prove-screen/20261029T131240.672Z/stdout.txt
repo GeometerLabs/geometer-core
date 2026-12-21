@@ -1,0 +1,4 @@
+
+added 113 packages in 2s
+JSON report written to /work/geometer/qualification/evidence/R16-prove-screen/20261029T131240.672Z/vitest.json
+184/184 passed

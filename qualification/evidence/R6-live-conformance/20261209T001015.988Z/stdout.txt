@@ -1,0 +1,6 @@
+
+running 1 test
+test the_live_adapter_passes_conformance_and_sleep_sets_keep_the_violation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 22.95s
+

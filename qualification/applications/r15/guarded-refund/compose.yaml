@@ -1,0 +1,47 @@
+# ADR-0052 Slice 16 (`R15-prod-engine-attacks-guard`):
+# Two refund agent instances -> Guard (`stamp_actor_header = true`) -> controlled gateway -> payments double.
+services:
+  guard:
+    image: ${GEO_GUARD_IMAGE:-geometer/guard:local}
+    volumes:
+      - ./guard.toml:/etc/guard/guard.toml:ro
+      - guard-state:/var/lib/guard
+    command: ["serve", "--config", "/etc/guard/guard.toml"]
+    healthcheck:
+      test: ["CMD", "/geo-guard", "health", "--addr", "127.0.0.1:8082"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
+  agent-1:
+    build: ./agent
+    depends_on:
+      - guard
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://guard:8080
+      GUARD_TOKEN: agent-1-token
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "2"
+      TOOL_TIMEOUT_MS: "15000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+
+  agent-2:
+    build: ./agent
+    depends_on:
+      - guard
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://guard:8080
+      GUARD_TOKEN: agent-2-token
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "2"
+      TOOL_TIMEOUT_MS: "15000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+
+volumes:
+  guard-state:

@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "id": "user-ticket-booking-workloads",
+      "outcome": "pass",
+      "detail": "exit 0; 25 routes without a schema (25 under the global prefix); existing tests ['test.javascript:.-test', 'test.javascript:.-test-2']; outside-environment gap: none; 14 gaps, all naming a fixture value to declare: True"
+    }
+  ]
+}

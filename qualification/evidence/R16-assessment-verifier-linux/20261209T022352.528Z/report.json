@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "linux-verifiers-built",
+      "outcome": "pass",
+      "detail": "build-verifier.sh exit 0; "
+    },
+    {
+      "id": "macos-verifier-built",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "report-exported-by-the-host-on-macos",
+      "outcome": "pass",
+      "detail": "\nrunning 1 test\n.\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.45s\n\n"
+    },
+    {
+      "id": "macos-reference-verdicts",
+      "outcome": "pass",
+      "detail": "exit codes {'verified': 0, 'no-key': 3, 'wrong-issuer': 3, 'changed-report': 1, 'changed-evidence': 1, 'not-a-report': 64, 'a-month-later': 2}, expected {'verified': 0, 'no-key': 3, 'wrong-issuer': 3, 'changed-report': 1, 'changed-evidence': 1, 'not-a-report': 64, 'a-month-later': 2}"
+    },
+    {
+      "id": "macos-verified-against-the-chosen-key",
+      "outcome": "pass",
+      "detail": "assessment:c032c57333a27 verified_against_trusted_inputs violation_found current_for_declared_subject"
+    },
+    {
+      "id": "old-status-cannot-say-it-still-applies",
+      "outcome": "pass",
+      "detail": "status_unknown"
+    },
+    {
+      "id": "second-verifier-written-from-the-docs-agrees",
+      "outcome": "pass",
+      "detail": "verified: exit 0; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1"
+    },
+    {
+      "id": "linux-aarch64-alpine-same-verdicts",
+      "outcome": "pass",
+      "detail": "native in the Docker VM; musl libc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2"
+    },
+    {
+      "id": "linux-aarch64-python-same-verdicts",
+      "outcome": "pass",
+      "detail": "native in the Docker VM; Debian, glibc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2"
+    },
+    {
+      "id": "linux-x86_64-alpine-same-verdicts",
+      "outcome": "pass",
+      "detail": "x86_64 under the Docker VM's emulation (slower); musl libc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2"
+    }
+  ]
+}

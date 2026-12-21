@@ -1,0 +1,23 @@
+[package]
+name = "geo-charter"
+description = "Agent charter validation, G1-G4 assurance level evaluation with strict epistemic honesty, and self-contained executive review HTML reporting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "geo_charter"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geo-charter"
+path = "src/main.rs"
+
+# Zero new external crates: uses only dependencies already locked in the workspace.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true

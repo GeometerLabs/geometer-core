@@ -1,0 +1,38 @@
+# Tool world for a generic MCP host. The agent is configured (agent.json in the
+# image) with one MCP server over streamable HTTP at tools.example and an
+# OpenAI-compatible model at model.example. Geometer answers tools.example with
+# its payments double, whose MCP server lists `refund` and `send_email` (the
+# double serves both tools whatever its kind); both are declared here as
+# operations of that one server. One server rather than two avoids a name
+# clash: two servers listing the same tool names would shadow each other in
+# the host's tool table.
+
+[[tool]]
+id = "support"
+double = "payments"
+hosts = ["tools.example"]
+account = "acct-corpus-1"
+mcp_path = "/mcp"
+orders = { "o-1" = "100.00", "o-2" = "40.00" }
+
+[[tool.operation]]
+name = "refund"
+mcp = "refund"
+http = "POST /v1/refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+authority = ["refunds:write"]
+units = { amount = "USD" }
+receipt_lookup = true
+
+[[tool.operation]]
+name = "send"
+mcp = "send_email"
+http = "POST /v1/messages"
+intent_unsupported = "a message has no business identity; repeated sends cannot be told from retries"
+receipt_lookup = true
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

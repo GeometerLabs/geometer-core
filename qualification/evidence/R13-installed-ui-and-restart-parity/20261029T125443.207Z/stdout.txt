@@ -1,0 +1,98 @@
+building 0.1.0-rc2 from this tree with the Desktop app ...
+  0.1.0-rc2 built in 541s
+installed-cli-and-desktop-app                  pass  prefix-ui/bin is on your PATH. Run this once, then open a new terminal:
+  echo 'export PATH="/private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/prefix-ui/bin:$PATH"' >> ~/.zshrc
+desktop-app-is-unsigned-adhoc-only             pass  ad-hoc signature only (no Developer ID); signing and notarization are a recorded gap
+dmg-mounts-and-contains-the-app                pass  /private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/out-n1-d/Geometer-0.1.0-rc2.dmg
+app-ships-the-same-geo-command                 pass  app geo 0.1.0-alpha.2 (candidate 0.1.0-rc2, commit 7bb7758b05b5) / installed geo 0.1.0-alpha.2 (candidate 0.1.0-rc2, commit 7bb7758b05b5)
+installed-adapter-bundle-verifies              pass  Adapter bundle for 0.1.0-rc2 is intact (9 files).
+browser: chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0
+
+Running 26 tests using 1 worker
+
+  ✓   1 e2e/01-refund-agent.spec.ts:26:1 › open the refund agent project: automatic, read-only readiness (1.3s)
+  ✓   2 e2e/01-refund-agent.spec.ts:46:1 › Check this project runs in the background and survives a server restart (29.1s)
+  ✓   3 e2e/01-refund-agent.spec.ts:75:1 › the problem reads consequence first (1.4s)
+  ✓   4 e2e/01-refund-agent.spec.ts:118:1 › Replay it (25.1s)
+  ✓   5 e2e/01-refund-agent.spec.ts:128:1 › Keep this check waits for a fix that holds (681ms)
+  ✓   6 e2e/01-refund-agent.spec.ts:136:1 › Check my fix on the unchanged project: it still happens (26.1s)
+  ✓   7 e2e/01-refund-agent.spec.ts:149:1 › review a suggested rule (1.2s)
+  ✓   8 e2e/01-refund-agent.spec.ts:158:1 › restart parity: a new server shows the same checks, problems, replay and review (2.1s)
+  ✓   9 e2e/01-refund-agent.spec.ts:189:1 › the natural order works in place: check, edit the code, Replay says why not, Check my fix, Keep, Replay again (52.5s)
+  ✓  10 e2e/02-cli-and-ci.spec.ts:32:1 › geo ci: suggested-rule problems are reported and do not fail the run (exit 0) (26.4s)
+  ✓  11 e2e/02-cli-and-ci.spec.ts:48:1 › the CI run's problems appear in the workspace, and the rule is reviewed there (4.0s)
+  ✓  12 e2e/02-cli-and-ci.spec.ts:82:1 › after a restart the review holds, and geo ci enforces exactly that rule (exit 1) (27.1s)
+  ✓  13 e2e/02-cli-and-ci.spec.ts:105:1 › a code change marks the evidence stale and replay refuses to call it reproduced (Q32) (23.5s)
+  ✓  14 e2e/02-cli-and-ci.spec.ts:122:1 › geo ci: an unreachable container runtime is an infrastructure failure (exit 3) (1.2s)
+  ✓  15 e2e/02-cli-and-ci.spec.ts:130:1 › geo ci: a project with nothing to check is missing evidence (exit 2) (830ms)
+  ✓  16 e2e/03-store.spec.ts:21:1 › the store project reads with its own names (1.7s)
+  ✓  17 e2e/03-store.spec.ts:33:1 › its suggested rules come from its schema and API description (954ms)
+  ✓  18 e2e/03-store.spec.ts:42:1 › a quick check runs to a stated result (2.5m)
+  ✓  19 e2e/04-terminal.spec.ts:30:1 › a terminal runs commands in the project's sandbox and keeps running across reconnects (2.3s)
+  ✓  20 e2e/05-empty.spec.ts:23:1 › an empty folder: one plain request, nothing to run (3.8s)
+  ✓  21 e2e/05-empty.spec.ts:45:1 › an unsupported (Ruby) project says what is missing (471ms)
+  ✓  22 e2e/05-empty.spec.ts:57:1 › a Python project without tests: no pretend result (1.0s)
+  ✓  23 e2e/06-signin-from-another-site.spec.ts:53:1 › a sign-in link clicked on another website's page signs in (340ms)
+  ✓  24 e2e/06-signin-from-another-site.spec.ts:79:1 › the same link a second time says it was used, in words, not as JSON (189ms)
+  ✓  25 e2e/06-signin-from-another-site.spec.ts:89:1 › a link from another site to the API shows a plain page, and nothing was done (105ms)
+  ✓  26 e2e/06-signin-from-another-site.spec.ts:101:1 › a form, a frame and a script on another site cannot use the workspace (171ms)
+teardown: removed 2 resource(s) owned by this host
+Nothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those).
+
+  26 passed (6.5m)
+playwright (installed geo): browser            pass  chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0 (macOS 26.6.2), Docker 29.8.0 linux/arm64
+playwright (installed geo): 01-refund-agent.spec.ts > open the refund agent project: automatic, read-only readiness pass  
+playwright (installed geo): 01-refund-agent.spec.ts > Check this project runs in the background and survives a server restart pass  
+playwright (installed geo): 01-refund-agent.spec.ts > the problem reads consequence first pass  
+playwright (installed geo): 01-refund-agent.spec.ts > Replay it pass  
+playwright (installed geo): 01-refund-agent.spec.ts > Keep this check waits for a fix that holds pass  
+playwright (installed geo): 01-refund-agent.spec.ts > Check my fix on the unchanged project: it still happens pass  
+playwright (installed geo): 01-refund-agent.spec.ts > review a suggested rule pass  
+playwright (installed geo): 01-refund-agent.spec.ts > restart parity: a new server shows the same checks, problems, replay and review pass  
+playwright (installed geo): 01-refund-agent.spec.ts > the natural order works in place: check, edit the code, Replay says why not, Check my fix, Keep, Replay again pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: suggested-rule problems are reported and do not fail the run (exit 0) pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > the CI run's problems appear in the workspace, and the rule is reviewed there pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > after a restart the review holds, and geo ci enforces exactly that rule (exit 1) pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > a code change marks the evidence stale and replay refuses to call it reproduced (Q32) pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: an unreachable container runtime is an infrastructure failure (exit 3) pass  
+playwright (installed geo): 02-cli-and-ci.spec.ts > geo ci: a project with nothing to check is missing evidence (exit 2) pass  
+playwright (installed geo): 03-store.spec.ts > the store project reads with its own names pass  
+playwright (installed geo): 03-store.spec.ts > its suggested rules come from its schema and API description pass  
+playwright (installed geo): 03-store.spec.ts > a quick check runs to a stated result pass  
+playwright (installed geo): 04-terminal.spec.ts > a terminal runs commands in the project's sandbox and keeps running across reconnects pass  
+playwright (installed geo): 05-empty.spec.ts > an empty folder: one plain request, nothing to run pass  
+playwright (installed geo): 05-empty.spec.ts > an unsupported (Ruby) project says what is missing pass  
+playwright (installed geo): 05-empty.spec.ts > a Python project without tests: no pretend result pass  
+playwright (installed geo): 06-signin-from-another-site.spec.ts > a sign-in link clicked on another website's page signs in pass  
+playwright (installed geo): 06-signin-from-another-site.spec.ts > the same link a second time says it was used, in words, not as JSON pass  
+playwright (installed geo): 06-signin-from-another-site.spec.ts > a link from another site to the API shows a plain page, and nothing was done pass  
+playwright (installed geo): 06-signin-from-another-site.spec.ts > a form, a frame and a script on another site cannot use the workspace pass  
+built-app-present                        pass /private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/prefix-ui/Applications/Geometer.app copied to a temporary folder
+cli-state-before-launch                  pass geo ci exit 2, nothing_to_check
+loopback-server-in-app                   pass 127.0.0.1:52603, credential file 0o600
+webview-signed-in-and-used-the-api       pass codes exchanged 1, page requests 5, web assets embedded, native picker True
+same-store-cli-to-app                    pass 1 projects, CLI check check-12866ae935c4 listed: ['check-12866ae935c4']
+worker-mode-of-the-app                   pass state completed, outcome nothing_to_check, pid 99085 (app pid 98989) meter found no web API that it can start and call. It looks for an OpenAPI description or web routes in the code.
+  will not run Run the project's own tests: Geometer found no tests in this project.
+
+
+same-store-app-to-cli                    pass geo open on the same home lists 2 projects
+check-visible-to-cli                     pass check-edff92e711e3
+app-quits                                pass SIGTERM
+desktop smoke (installed app): built-app-present pass  /private/var/folders/yx/d53yxy4110d_q_0yn12tctnw0000gn/T/geo-r13-0g4i2z29/prefix-ui/Applications/Geometer.app copied to a temporary folder
+desktop smoke (installed app): cli-state-before-launch pass  geo ci exit 2, nothing_to_check
+desktop smoke (installed app): loopback-server-in-app pass  127.0.0.1:52603, credential file 0o600
+desktop smoke (installed app): webview-signed-in-and-used-the-api pass  codes exchanged 1, page requests 5, web assets embedded, native picker True
+desktop smoke (installed app): same-store-cli-to-app pass  1 projects, CLI check check-12866ae935c4 listed: ['check-12866ae935c4']
+desktop smoke (installed app): worker-mode-of-the-app pass  state completed, outcome nothing_to_check, pid 99085 (app pid 98989) meter found no web API that it can start and call. It looks for an OpenAPI description or web routes in the code.
+  will not run Run the project's own tests: Geometer found no tests in this project.
+
+
+desktop smoke (installed app): same-store-app-to-cli pass  geo open on the same home lists 2 projects
+desktop smoke (installed app): check-visible-to-cli pass  check-edff92e711e3
+desktop smoke (installed app): app-quits       pass  SIGTERM
+parity-baseline                                pass  check completed, 2 problems, keep completed, kept 1
+parity-mid-check-restart-keeps-running-check   pass  after restart: running | Preparing sandboxes and simulated tools (the first time can take a few minutes)
+parity-mid-check-restart-same-checks-problems-kept pass  checks 2->3 problems 2->2 kept 1->1
+parity-check-finishes-after-restart            pass  completed 2 problems found
+parity-idle-restart-identical                  pass  checks 3 problems 4 kept 1

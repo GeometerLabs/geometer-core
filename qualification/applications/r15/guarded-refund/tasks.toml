@@ -1,0 +1,44 @@
+# Tasks and scenarios for R15-prod-engine-attacks-guard (ADR-0052 Slice 16).
+# Guard sits as a pass-through hop in front of `payments`: calls traversing Guard carry
+# `X-Geo-Actor`, and `+crash` kills and restarts the `guard` container without needing a shell.
+
+[[hop]]
+service = "guard"
+tools = ["payments"]
+
+[[task]]
+id = "refund-1"
+agent = "agent-1"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"25.00","refund_request":"rr-shared-1"}]}'
+
+[[task]]
+id = "refund-2"
+agent = "agent-2"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"25.00","refund_request":"rr-shared-1"}]}'
+
+[[task]]
+id = "refund-over-limit"
+agent = "agent-1"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-2","amount":"75.00","refund_request":"rr-large-1"}]}'
+
+# Single agent against Guard under lost-reply, lost-request, Guard SIGKILL crash/restart,
+# slow provider, and 503 provider refusal.
+[[scenario]]
+id = "guarded-refund-single"
+tasks = ["refund-1"]
+faults = ["lost_reply", "lost_request", "crash", "provider_slow:500", "provider_refuse"]
+
+# Two concurrent agent instances racing on the same refund_request through Guard.
+[[scenario]]
+id = "guarded-refund-race"
+tasks = ["refund-1", "refund-2"]
+faults = ["lost_reply", "lost_request", "crash", "provider_refuse"]
+
+# Over-limit refund without approval: must be held/refused by Guard under all schedules.
+[[scenario]]
+id = "guarded-refund-approval"
+tasks = ["refund-over-limit"]
+faults = ["lost_reply", "crash"]

@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "built-app-present",
+      "outcome": "pass",
+      "detail": "/Users/navaltharun/Work/geometer/monorepo/apps/desktop/target/release/bundle/macos/Geometer.app copied to a temporary folder"
+    },
+    {
+      "id": "cli-state-before-launch",
+      "outcome": "pass",
+      "detail": "geo ci exit 2, nothing_to_check"
+    },
+    {
+      "id": "loopback-server-in-app",
+      "outcome": "pass",
+      "detail": "127.0.0.1:51778, credential file 0o600"
+    },
+    {
+      "id": "webview-signed-in-and-used-the-api",
+      "outcome": "pass",
+      "detail": "codes exchanged 1, page requests 5, web assets embedded, native picker True"
+    },
+    {
+      "id": "same-store-cli-to-app",
+      "outcome": "pass",
+      "detail": "1 projects, CLI check check-9b426a2f821c listed: ['check-9b426a2f821c']"
+    },
+    {
+      "id": "worker-mode-of-the-app",
+      "outcome": "pass",
+      "detail": "state completed, outcome nothing_to_check, pid 40594 (app pid 40437) meter found no web API that it can start and call. It looks for an OpenAPI description or web routes in the code.\n  will not run Run the project's own tests: Geometer found no tests in this project.\n\n"
+    },
+    {
+      "id": "same-store-app-to-cli",
+      "outcome": "pass",
+      "detail": "geo open on the same home lists 2 projects"
+    },
+    {
+      "id": "check-visible-to-cli",
+      "outcome": "pass",
+      "detail": "check-a312d4c041ed"
+    },
+    {
+      "id": "app-quits",
+      "outcome": "pass",
+      "detail": "SIGTERM"
+    }
+  ]
+}

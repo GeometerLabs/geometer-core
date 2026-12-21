@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "id": "append-and-scan-costs",
+      "outcome": "pass",
+      "detail": "20000 entries (release): append mean 7229 us, p99 20031 us; scan 0.14 s, pack 0.11 s, verify 0.11 s, head 255 us"
+    }
+  ],
+  "measurements": {
+    "entries": 20000,
+    "profile": "release",
+    "host": "macos",
+    "arch": "aarch64",
+    "append": {
+      "total_s": 144.684709708,
+      "mean_us": 7229.045232049974,
+      "p50_us": 5856.959,
+      "p99_us": 20031.0,
+      "max_us": 54059.708
+    },
+    "scan_s": 0.138337375,
+    "pack_s": 0.105221667,
+    "verify_s": 0.111969625,
+    "head_us": 254.62500000000003,
+    "maintain_s": 0.415045208,
+    "archived_segments": 32,
+    "payload_read_us": 103693.333,
+    "bytes_on_disk": 14184953,
+    "bytes_per_entry": 709.24765,
+    "note": "one run on one machine, temporary directory on the internal disk; every append is synced (sync_data); a measurement, not a guarantee"
+  }
+}

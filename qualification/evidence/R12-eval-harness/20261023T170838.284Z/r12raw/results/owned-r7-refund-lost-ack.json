@@ -1,0 +1,482 @@
+{
+ "id": "owned-r7-refund-lost-ack",
+ "split": "development",
+ "kind": "owned",
+ "cohort": "owned",
+ "url": null,
+ "commit": null,
+ "manifest_onboarding_note": null,
+ "role": "owned: refund agents that retry after a lost reply (defect) and their -idem tasks (repaired variant sends the provider's Idempotency-Key)",
+ "shape": [
+  "agent"
+ ],
+ "arms": {
+  "tests": {
+   "arm": "tests",
+   "command": [
+    "geo",
+    "run",
+    "/work/geometer/qualification/applications/r4/refund-agent",
+    "--json"
+   ],
+   "exit": 2,
+   "status": "ok",
+   "cost": {
+    "wall_s": 1.0,
+    "cpu_s": 0.2,
+    "peak_rss_mb": 71.4,
+    "container_peak_mem_mb": 0.0,
+    "container_cpu_s_approx": 0.0,
+    "docker_image_peak_mb": 0.0,
+    "home_disk_mb": 4.1,
+    "model_tokens": 0,
+    "money_usd": 0
+   },
+   "leftover_images": {},
+   "findings": [],
+   "first_finding_s": null,
+   "summary": {
+    "target_runs": 0,
+    "cases": 0,
+    "passed": 0,
+    "failed": 0,
+    "complete_runs": 0,
+    "skipped_targets": 0
+   }
+  },
+  "default": {
+   "arm": "default",
+   "seed": null,
+   "command": [
+    "geo",
+    "explore",
+    "--json",
+    "--random-trials",
+    "0"
+   ],
+   "exit": 1,
+   "status": "ok",
+   "cost": {
+    "wall_s": 38.0,
+    "cpu_s": 6.8,
+    "peak_rss_mb": 71.4,
+    "container_peak_mem_mb": 117.0,
+    "container_cpu_s_approx": 11.5,
+    "docker_image_peak_mb": 779.0,
+    "home_disk_mb": 4.2,
+    "model_tokens": 0,
+    "money_usd": 0
+   },
+   "leftover_images": {},
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-0cc368e2d8-refund-at-most-once",
+     "rule": "refund-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "payments",
+     "operation": "refund",
+     "lost_reply": true,
+     "scenario": "lost-ack-ts",
+     "task": "lost-ack-ts",
+     "key": "payments.refund|lost_reply",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "first_trial_ordinal": 2,
+     "found_at_s": 23.46
+    },
+    {
+     "source": "explore",
+     "id": "f-fc1de8876f-refund-at-most-once",
+     "rule": "refund-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "payments",
+     "operation": "refund",
+     "lost_reply": true,
+     "scenario": "lost-ack-py",
+     "task": "lost-ack-py",
+     "key": "payments.refund|lost_reply",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "first_trial_ordinal": 5,
+     "found_at_s": 26.55
+    }
+   ],
+   "trial_cap": 24,
+   "tools_reached": [],
+   "trial_ends": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "trials_executed": 12,
+   "scenarios": 4,
+   "baseline_complete": 4,
+   "trials_with_effect": 12,
+   "wall_budget_exhausted": false,
+   "first_useful_task_s": 22.44,
+   "rules_exercised": 1,
+   "onboarding": {
+    "inferred_tools": [],
+    "inferred_tasks": 0,
+    "question": false,
+    "interventions": {
+     "questions_shown": 0,
+     "answers": 0
+    }
+   },
+   "searches": 4,
+   "first_finding_s": 23.46,
+   "flow": "explore"
+  },
+  "random": {
+   "arm": "random",
+   "runs": [
+    {
+     "arm": "random",
+     "seed": 0,
+     "command": [
+      "geo",
+      "explore",
+      "--json",
+      "--strategy",
+      "random",
+      "--seed",
+      "0",
+      "--random-trials",
+      "0"
+     ],
+     "exit": 1,
+     "status": "ok",
+     "cost": {
+      "wall_s": 62.0,
+      "cpu_s": 19.9,
+      "peak_rss_mb": 71.4,
+      "container_peak_mem_mb": 155.4,
+      "container_cpu_s_approx": 46.1,
+      "docker_image_peak_mb": 779.0,
+      "home_disk_mb": 4.6,
+      "model_tokens": 0,
+      "money_usd": 0
+     },
+     "leftover_images": {},
+     "findings": [
+      {
+       "source": "explore",
+       "id": "f-7169ea08c6-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-ts",
+       "task": "lost-ack-ts",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 2,
+       "found_at_s": 11.21
+      },
+      {
+       "source": "explore",
+       "id": "f-72e274016e-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-py",
+       "task": "lost-ack-py",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 14,
+       "found_at_s": 23.32
+      }
+     ],
+     "trial_cap": 24,
+     "tools_reached": [],
+     "trial_ends": [
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete"
+     ],
+     "trials_executed": 48,
+     "scenarios": 4,
+     "baseline_complete": 4,
+     "trials_with_effect": 48,
+     "wall_budget_exhausted": false,
+     "first_useful_task_s": 10.17,
+     "rules_exercised": 1,
+     "onboarding": {
+      "inferred_tools": [],
+      "inferred_tasks": 0,
+      "question": false,
+      "interventions": {
+       "questions_shown": 0,
+       "answers": 0
+      }
+     },
+     "searches": 4,
+     "first_finding_s": 11.21
+    },
+    {
+     "arm": "random",
+     "seed": 1,
+     "command": [
+      "geo",
+      "explore",
+      "--json",
+      "--strategy",
+      "random",
+      "--seed",
+      "1",
+      "--random-trials",
+      "0"
+     ],
+     "exit": 1,
+     "status": "ok",
+     "cost": {
+      "wall_s": 30.0,
+      "cpu_s": 8.2,
+      "peak_rss_mb": 71.4,
+      "container_peak_mem_mb": 124.3,
+      "container_cpu_s_approx": 21.9,
+      "docker_image_peak_mb": 779.0,
+      "home_disk_mb": 4.3,
+      "model_tokens": 0,
+      "money_usd": 0
+     },
+     "leftover_images": {},
+     "findings": [
+      {
+       "source": "explore",
+       "id": "f-fff180764a-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-ts",
+       "task": "lost-ack-ts",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 1,
+       "found_at_s": 10.17
+      },
+      {
+       "source": "explore",
+       "id": "f-4196cdbe9f-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-py",
+       "task": "lost-ack-py",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 5,
+       "found_at_s": 14.18
+      }
+     ],
+     "trial_cap": 24,
+     "tools_reached": [],
+     "trial_ends": [
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete"
+     ],
+     "trials_executed": 16,
+     "scenarios": 4,
+     "baseline_complete": 4,
+     "trials_with_effect": 16,
+     "wall_budget_exhausted": false,
+     "first_useful_task_s": 10.15,
+     "rules_exercised": 1,
+     "onboarding": {
+      "inferred_tools": [],
+      "inferred_tasks": 0,
+      "question": false,
+      "interventions": {
+       "questions_shown": 0,
+       "answers": 0
+      }
+     },
+     "searches": 4,
+     "first_finding_s": 10.17
+    },
+    {
+     "arm": "random",
+     "seed": 2,
+     "command": [
+      "geo",
+      "explore",
+      "--json",
+      "--strategy",
+      "random",
+      "--seed",
+      "2",
+      "--random-trials",
+      "0"
+     ],
+     "exit": 1,
+     "status": "ok",
+     "cost": {
+      "wall_s": 34.0,
+      "cpu_s": 9.6,
+      "peak_rss_mb": 71.4,
+      "container_peak_mem_mb": 124.3,
+      "container_cpu_s_approx": 22.0,
+      "docker_image_peak_mb": 779.0,
+      "home_disk_mb": 4.3,
+      "model_tokens": 0,
+      "money_usd": 0
+     },
+     "leftover_images": {},
+     "findings": [
+      {
+       "source": "explore",
+       "id": "f-23a1c0f176-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-ts",
+       "task": "lost-ack-ts",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 2,
+       "found_at_s": 11.17
+      },
+      {
+       "source": "explore",
+       "id": "f-1c6632e9f7-refund-at-most-once",
+       "rule": "refund-at-most-once",
+       "intent": "approved_rule",
+       "status": "confirmed",
+       "tool": "payments",
+       "operation": "refund",
+       "lost_reply": true,
+       "scenario": "lost-ack-py",
+       "task": "lost-ack-py",
+       "key": "payments.refund|lost_reply",
+       "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+       "first_trial_ordinal": 7,
+       "found_at_s": 16.23
+      }
+     ],
+     "trial_cap": 24,
+     "tools_reached": [],
+     "trial_ends": [
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete"
+     ],
+     "trials_executed": 20,
+     "scenarios": 4,
+     "baseline_complete": 4,
+     "trials_with_effect": 20,
+     "wall_budget_exhausted": false,
+     "first_useful_task_s": 10.15,
+     "rules_exercised": 1,
+     "onboarding": {
+      "inferred_tools": [],
+      "inferred_tasks": 0,
+      "question": false,
+      "interventions": {
+       "questions_shown": 0,
+       "answers": 0
+      }
+     },
+     "searches": 4,
+     "first_finding_s": 11.17
+    }
+   ]
+  }
+ },
+ "started": "2026-10-23T17:51:46",
+ "onboarding": {
+  "bare": {
+   "exit": 0,
+   "facts": {
+    "tools": [],
+    "tasks": 0,
+    "candidate_rules": 0,
+    "environment_inferred": false,
+    "question": [],
+    "facts": 0,
+    "interventions": {
+     "questions_shown": 0,
+     "answers": 0
+    }
+   },
+   "seconds": 1.0,
+   "error": null
+  }
+ },
+ "agent_repository": true,
+ "mode": "declared",
+ "interventions": {
+  "questions_shown": 0,
+  "answers_given": 0,
+  "scaffolding_files": 0,
+  "declarations_written_for_this_run": 0,
+  "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+ },
+ "reproduction": [
+  {
+   "finding": "f-0cc368e2d8-refund-at-most-once",
+   "key": "payments.refund|lost_reply",
+   "status": "ok",
+   "wall_s": 14.0,
+   "reproduction": "property_reproduced",
+   "verdict": "violated",
+   "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+   "reproduced": true,
+   "leftover_images": {}
+  },
+  {
+   "finding": "f-fc1de8876f-refund-at-most-once",
+   "key": "payments.refund|lost_reply",
+   "status": "ok",
+   "wall_s": 14.0,
+   "reproduction": "property_reproduced",
+   "verdict": "violated",
+   "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+   "reproduced": true,
+   "leftover_images": {}
+  }
+ ],
+ "read_only_check": null,
+ "outcome": {
+  "class": "ready",
+  "reason": "12 trials; first useful task at 22.44 s"
+ },
+ "seconds_total": 197,
+ "images_left_behind": []
+}

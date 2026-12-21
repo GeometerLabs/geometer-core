@@ -1,0 +1,10 @@
+   Compiling serde_core v1.0.229
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_spanned v1.1.1
+   Compiling serde_json v1.0.151
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling geo-discover v0.1.0 (/work/geometer/adapters/discovery/manifests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.28s
+     Running unittests src/lib.rs (target/debug/deps/geo_discover-bccd2aaf36709aad)
+     Running tests/fixtures.rs (target/debug/deps/fixtures-012f41c9ad34aaf4)
+   Doc-tests geo_discover

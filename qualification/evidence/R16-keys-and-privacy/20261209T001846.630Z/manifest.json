@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R16-keys-and-privacy",
+    "gate": "R16",
+    "title": "Key rotation keeps anchors saved before it valid and a forged rotation is caught; a checkpoint or an anchor signed by a revoked key after its revocation is invalid while an anchor saved before it still verifies; the current key cannot be revoked alone; a compromised key's unpinned checkpoints are untrusted; a lost key does not stop appending and recovery is flagged as unchained; deleting and redacting a payload keeps the entry, its salted commitment and the chain verifying, appends a tombstone, lists the payload as unavailable, and a payload removed outside the ledger is reported as lost with no tombstone; equal payloads have different commitments; exports and CSV carry no payload, and a CSV cell cannot run as a formula; a tenant export holds only that tenant and a tenant-scoped caller is refused another tenant's export, payload and deletion",
+    "scenarios": [
+      "Q65"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-evidence --locked --test prove -- key_rotation compromised key_loss deleting_and_redacting tenant_export csv_cells",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-evidence",
+      "crates/geo-verify",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-evidence"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001846.630Z",
+  "started_unix_ms": 1796775526630,
+  "duration_ms": 802,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "83a9891b9ca513c2b79531f96226f50caf4a92ed16800005593533ffb7cf5fc9",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "63e1aebb9852e6b110cb50e732373b68b4082755c91c1a721b49f5f3a1e859e3",
+      "bytes": 144
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "956254645411f88b50d942faafc126daa4961abc01d0ecd6e88767b2cb6673ae",
+      "bytes": 534
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 6,
+    "failed": 0,
+    "detail": ""
+  }
+}

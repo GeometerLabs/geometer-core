@@ -1,0 +1,86 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R18-check-baseline-core-host-cli",
+    "gate": "R18",
+    "title": "The pure and host-side parts of the agent-model check with a real baseline, without a container runtime: whether the current model agrees with itself (agrees, unmeasured with one sample, varies, not run when a baseline sample could not run); the estimate of calls, tokens and cost before anything starts (budget-bounded calls, a priced side bounded in money, an unknown price giving an unknown cost and never 0); the agent's current model read from its source and settings (an OpenAI client with its default address, a base URL of another provider, an Ollama address, a stand-in address never taken for the real one, an Anthropic-only client or a conflict asking one plain question with the best guess preselected, dependency folders skipped; the R4 refund agent); the app's plan (detected model, one agreement per hosted host for scope check, the estimate after agreement, the answer remembered once), refusals in words before any container (cloud names unconditionally, malformed and unconsented hosted specs for either side, a missing key, an unknown price needing a token budget, a priced side needing a money budget); results in words (same, changed with the call and effect, rule violated, current model varies, not run for budget) that never say passed or safe; geo model-upgrade --estimate and --from checked before any container",
+    "scenarios": [
+      "Q56"
+    ],
+    "automation": [
+      "A40"
+    ],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-replay --locked --lib upgrade && cargo test -p geo-host --locked --lib -- upgrade:: current_model:: app::tests app::outcome && cargo test -p geo-host --locked --test live_upgrade hosted_and_cloud && cargo test -p geo-cli --locked --test upgrade_cli --test upgrade_estimate_cli",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host/src",
+      "crates/geo-host/tests/live_upgrade.rs",
+      "crates/geo-host/Cargo.toml",
+      "crates/geo-replay",
+      "crates/geo-contracts/src",
+      "apps/cli",
+      "adapters/models",
+      "crates/geo-tls",
+      "qualification/applications/r4/refund-agent",
+      "qualification/applications/r9"
+    ],
+    "crates": [
+      "geo-replay",
+      "geo-host",
+      "geo-cli"
+    ],
+    "timeout_secs": 3600,
+    "env": {
+      "CARGO_INCREMENTAL": "0",
+      "GEO_MODEL_KEY_STORE": "file"
+    }
+  },
+  "run_id": "20261209T001722.796Z",
+  "started_unix_ms": 1796775442796,
+  "duration_ms": 29887,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "87981b064a84160401c9af0382d6008c1f640aad9521e537ea56e263da6289e4",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "b369d93c920dc21269ea1930ea19d9d6113a63ff884da1f89c20628cfecafbf9",
+      "bytes": 1391
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "bcc803445f9833e38eeec35a9e267dc88b2a8fb1007644d693e45309c9a5eac2",
+      "bytes": 4757
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 46,
+    "failed": 0,
+    "detail": ""
+  }
+}

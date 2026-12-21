@@ -1,0 +1,21 @@
+# inferred by Geometer: the project has no Compose file or Dockerfile, so its web application
+# is run from the toolchain image Geometer uses for its tests, with the backing services it needs.
+services:
+  postgres:
+    image: "postgres:16-alpine"
+    environment:
+      POSTGRES_DB: "app"
+      POSTGRES_PASSWORD: "geometer"
+      POSTGRES_USER: "postgres"
+  app:
+    build:
+      context: .
+      dockerfile: "app.webapp.Dockerfile"
+    environment:
+      DATABASE_URL: "postgres://postgres:geometer@postgres:5432/app"
+      PORT: "8001"
+    command: ["sh", "-c", "(cd /app && npx --no-install prisma migrate deploy --schema prisma/schema.prisma) && (cd /app && npx --no-install prisma db seed) && cd /app && exec npm start"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('net').connect(8001,'127.0.0.1');s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1));"]
+    depends_on:
+      - postgres

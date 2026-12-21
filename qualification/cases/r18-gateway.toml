@@ -1,0 +1,53 @@
+# R18 (stream D): the Geometer model gateway (built for a hosted tier; since B73
+# offered to builders who host their own models), qualified for free against a deterministic in-process stand-in provider, a local fake
+# OpenAI-compatible provider on loopback and the geo-tls test CA. No hosted
+# provider, no account, no billing and no hosting is involved (ADR-0032, D35).
+# A real provider's behaviour, retention terms, billing and hosting are not
+# claimed by these cases.
+
+[[case]]
+id = "R18-gateway-entitlement"
+gate = "R18"
+title = "The gateway refuses a missing, unknown, revoked or disabled-account bearer token with OpenAI-shaped errors and stores only a token hash (the secret is in no file or log); a model outside the plan is refused and an unknown model is not found; /v1/models lists only the plan's models with their USD-per-million pricing and token caps; max_tokens above the model's cap, streaming and n > 1 are refused and a missing max_tokens becomes the cap; a call whose worst case (prompt estimate plus max_tokens at the model's price) could exceed the monthly cap is refused before the upstream is called, and two concurrent calls cannot jointly pass a cap that fits one; metering takes the upstream's usage numbers at the model's price to the micro-dollar, marks usage it had to estimate, and /v1/usage reports spend, cap, remaining, tokens and per-model totals; the per-account rate limit refuses the next call with Retry-After without affecting another account; tool definitions and tool calls pass through"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-model-gateway --locked --test gateway -- auth_ok cap_refusal concurrent_calls metering_uses rate_limit_is models_plan tool_calling"
+parser = "cargo-test"
+inputs = ["apps/model-gateway"]
+crates = ["geo-model-gateway"]
+
+[[case]]
+id = "R18-gateway-privacy"
+gate = "R18"
+title = "A unique marker placed in system and user messages and in a tool definition, sent through success, upstream-failure, timeout, refused and not-allowed paths, appears in no log line and in no byte of the store files (database, journal, config); log lines carry only account, model, token counts, cost, timing and status fields; the provider's key reaches only the provider (as its Authorization) and is in no client response, log line or store file, the client's token never reaches the provider, and its Debug form is redacted; the configured no-retention request fields are merged into the upstream request only when the flag is on (what a provider does with them is in its terms); an upstream error body that echoes the prompt is dropped, not relayed or logged"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-model-gateway --locked --test gateway --test provider_and_admin -- no_prompt_text openai_upstream_uses provider_error_text"
+parser = "cargo-test"
+inputs = ["apps/model-gateway"]
+crates = ["geo-model-gateway"]
+
+[[case]]
+id = "R18-gateway-upstream-tls-admin"
+gate = "R18"
+title = "Upstream timeouts, 5xx, 4xx, 429 and an unreachable provider map to 504, 502 and 503 OpenAI-style errors that say the caller was not charged, record a not-charged row and leave nothing reserved; the OpenAI-compatible upstream client talks to a local fake provider with the provider's model id; self-terminated TLS serves the whole API to a client that trusts a geo-tls test CA leaf, refuses a client that does not trust it and a plaintext client, and the plain mode serves HTTP for a platform terminator; the admin CLI creates accounts with plans, issues a token once, lists, disables and enables accounts, sets plans, reports usage and revokes a token, and a server sharing the store file honours each change on the next request"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-model-gateway --locked --test gateway --test provider_and_admin -- upstream_failures provider_error_text self_terminated_tls admin_cli"
+parser = "cargo-test"
+inputs = ["apps/model-gateway", "crates/geo-tls"]
+crates = ["geo-model-gateway"]
+
+[[case]]
+id = "R18-gateway-client-e2e"
+gate = "R18"
+title = "The geometer:<model> client backend of geo-models against the real gateway in process (stand-in upstream, admin-issued token kept in the file key store, consent for rule suggestions, gateway URL by configuration), over plain loopback http and over TLS with a geo-tls test CA leaf: prices and the token cap come from GET /v1/models in the documented shape, a completion and a tool-calling turn work, each call's cost equals the gateway's metered cost (x-geometer-cost-micro-usd) and GET /v1/usage reports exactly their sum, a plan cap that cannot cover the worst case comes back as over budget in words, a revoked token as refused, and neither the token nor the prompt appears in the gateway's logs or store files, the client's home (outside the key store) or any refusal. No hosted provider is involved"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-model-gateway --locked --test client_e2e"
+parser = "cargo-test"
+inputs = ["apps/model-gateway", "adapters/models", "crates/geo-tls"]
+crates = ["geo-model-gateway"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 1800

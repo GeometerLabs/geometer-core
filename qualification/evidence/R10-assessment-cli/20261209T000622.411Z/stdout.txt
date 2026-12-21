@@ -1,0 +1,8 @@
+
+running 3 tests
+test live_geo_ci_writes_a_report_the_cli_and_the_verifier_agree_on ... ignored
+test the_cli_and_the_host_agree_and_the_standalone_verifier_checks_an_export ... ok
+test a_hybrid_report_from_the_cli_and_a_verifier_that_requires_hybrid ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.99s
+

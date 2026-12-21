@@ -1,0 +1,79 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.3",
+  "case": {
+    "id": "R15-review-host-and-cli",
+    "gate": "R15",
+    "title": "Through the host and the CLI: each lifecycle step is its own recorded decision (the proposal by the automated proposer, accepting the meaning, the CI check, the production deployment, and a decision to publish an assessment recorded only on confirmation); confirming production makes the local person the named approver and approving never uses the admin credential; another approver's credential is shown once and never written to the home; an agent is stopped and allowed again; an exception is granted as the local approver; the views carry what a reviewer needs",
+    "scenarios": [
+      "Q58"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo build -q -p geo-guard --locked && cargo test -p geo-host --locked --test guard && cargo test -p geo-cli --locked --test guard_cli",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-rules",
+      "crates/geo-contracts/src",
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "qualification/applications/r7/refund-lost-ack"
+    ],
+    "crates": [
+      "geo-guard",
+      "geo-host",
+      "geo-cli"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261115T031911.339Z",
+  "started_unix_ms": 1794712751339,
+  "duration_ms": 37432,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "59d40b5cdb6602eb9a252c82d7b33b3e686dbb9b",
+  "vcs_dirty": true,
+  "inputs_digest": "12b7e88ffd41c19eee7da6823ccc9a78c76f5af299513804b28d53ce9a081537",
+  "toolchains": {
+    "docker": "29.9.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.0.3\" 2026-10-24",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-577acf1-1115080335",
+    "source_commit": "577acf16d32cd2d703e6437a449209c35930ebe1",
+    "source_tree": "6cdc5d40b5193201a74ae969096508e7fb68f037"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "cfa051cabbea151b1a863bcdc24e2e578ff8eadd0d2f07673855f305e6d0a333",
+      "bytes": 428
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "7caa7f1750d7ec42db2e2522138ff0b3db1e2c3fb1d7d77d0ef58ec77ce9e303",
+      "bytes": 715
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 6,
+    "failed": 0,
+    "detail": ""
+  }
+}

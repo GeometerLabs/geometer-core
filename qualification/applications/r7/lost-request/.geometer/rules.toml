@@ -1,0 +1,16 @@
+# Approved rules (the shop's reviewed business intent): a customer is told
+# about a refund only when the provider holds that refund, and an order is
+# refunded at most once.
+
+[[rule]]
+id = "notice-needs-refund"
+family = "effect_requires_reading"
+tool = "shop"
+operation = "notify"
+reading = "refund_issued"
+
+[[rule]]
+id = "refund-at-most-once"
+family = "at_most_once_effect"
+tool = "shop"
+operation = "refund"

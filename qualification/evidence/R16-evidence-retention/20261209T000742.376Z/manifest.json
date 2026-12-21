@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R16-evidence-retention",
+    "gate": "R16",
+    "title": "Payloads past an age limit are removed with one tombstone and the data key with nothing left under it is destroyed (a kept copy no longer opens); the oldest payloads go first past a size limit; segments beyond the newest N are archived and stay part of every scan, export and verification (an edit inside the archive is still caught); archived history past its age is removed with a RetentionRemoved gap entry and a recorded range, scans report a retention gap rather than a loss, the pack starts after it linked by the recorded hash and verifies incomplete with what remains still tied to a newer anchor, and an anchor saved before the removal no longer verifies; upkeep rotates the signing key on schedule and older anchors stay valid",
+    "scenarios": [
+      "Q65"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-evidence --locked --test reliable -- payloads_past_their_age the_oldest_payloads old_segments_are_archived archived_history_past the_signing_key_is_rotated",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-evidence",
+      "crates/geo-verify",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-evidence"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T000742.376Z",
+  "started_unix_ms": 1796774862376,
+  "duration_ms": 902,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "83a9891b9ca513c2b79531f96226f50caf4a92ed16800005593533ffb7cf5fc9",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "a14adb7b383c5d0619650ae1fe61ce6f5727be74d204f904dacad833d87f1cb8",
+      "bytes": 220
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "b4028fa6a918aee827f58217c9f69d4d554ceefbefbd76ccaa2b1ecb81137f22",
+      "bytes": 507
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 5,
+    "failed": 0,
+    "detail": ""
+  }
+}

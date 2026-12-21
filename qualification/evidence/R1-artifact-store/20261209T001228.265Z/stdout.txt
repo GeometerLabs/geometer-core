@@ -1,0 +1,32 @@
+
+running 11 tests
+test tests::lifecycle_edges ... ok
+test upgrade::tests::a_new_store_is_created_at_the_latest_format ... ok
+test tests::publish_is_idempotent_and_verified ... ok
+test upgrade::tests::a_newer_store_is_refused_and_left_untouched ... ok
+test tests::commit_records_is_all_or_nothing_and_never_overwrites ... ok
+test upgrade::tests::a_damaged_object_is_quarantined_named_and_never_reinstated_by_republishing ... ok
+test tests::completed_requires_finalized_trials ... ok
+test upgrade::tests::backup_is_a_consistent_copy ... ok
+test upgrade::tests::republishing_over_a_damaged_file_that_was_never_noticed_heals_it ... ok
+test upgrade::tests::a_store_from_before_versioning_is_adopted_then_migrated ... ok
+test upgrade::tests::a_baseline_store_migrates_forward_keeping_every_result ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 6 tests
+test crash_child ... ignored, helper: executed in a child process by the crash tests
+test finalize_refuses_missing_evidence ... ok
+test crash_after_rename_quarantines_unreferenced_object ... ok
+test crash_after_tmp_write_leaves_no_object_and_interrupts_campaign ... ok
+test corrupted_evidence_revokes_final_status ... ok
+test crash_after_row_commit_keeps_object_but_no_final_trial ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

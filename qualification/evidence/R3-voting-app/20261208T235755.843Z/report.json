@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "plan-from-compose",
+      "outcome": "pass",
+      "detail": "services ['db', 'redis', 'result', 'vote', 'worker']; redis:alpine recorded as unpinned (likely); vote source bind mount -> snapshot copy"
+    },
+    {
+      "id": "provision",
+      "outcome": "pass",
+      "detail": "instance e5220b4636e; OBSERVED undeclared dependency: vote resolved db5d668c04b2.us-central1-c.c.geometerlabs-qual.internal (not provisioned; answered NXDOMAIN)"
+    },
+    {
+      "id": "vote-flows-through-worker-0",
+      "outcome": "pass",
+      "detail": "vote HTTP 200; votes rows after worker: 1"
+    },
+    {
+      "id": "reset-verified-0",
+      "outcome": "pass",
+      "detail": "reset generation 2: complete"
+    },
+    {
+      "id": "state-cleared-0",
+      "outcome": "pass",
+      "detail": "votes rows 0, redis queue length 0"
+    },
+    {
+      "id": "vote-flows-through-worker-1",
+      "outcome": "pass",
+      "detail": "vote HTTP 200; votes rows after worker: 1"
+    },
+    {
+      "id": "reset-verified-1",
+      "outcome": "pass",
+      "detail": "reset generation 3: complete"
+    },
+    {
+      "id": "state-cleared-1",
+      "outcome": "pass",
+      "detail": "votes rows 0, redis queue length 0"
+    },
+    {
+      "id": "teardown",
+      "outcome": "pass",
+      "detail": "removed e5220b4636e"
+    },
+    {
+      "id": "nothing-left-behind",
+      "outcome": "pass",
+      "detail": "containers 0, built images 0, pulled images still present []"
+    }
+  ]
+}

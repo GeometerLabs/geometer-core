@@ -1,0 +1,40 @@
+# Alpha release (docs/plans/alpha-release.md workstreams 2 and 3): the Linux terminal build, the one-line installer
+# and the CI image. The first case runs on the owner's Mac (it builds with the zig cross compiler and uses the Docker
+# virtual machine for throwaway Linux containers); the other two need a Linux x86_64 machine with a real Docker
+# daemon, the GCP runner (tools/gcp/case_placement.toml). All three are implementer-written and unsigned.
+
+[[case]]
+id = "R13-linux-containers"
+gate = "R13"
+title = "The Linux terminal build in plain throwaway containers: the release path (build-linux.sh, static musl through the zig cross compiler) builds the alpha version and a second test-only version for x86_64 and aarch64; SHA256SUMS and release.json agree with the files (digest, size, platform, signed false, notarized false) and with ELF facts (right architecture, no dynamic loader, no build path); in Alpine and Debian (aarch64, native in the Docker VM) and Alpine (x86_64, under emulation), as a plain user with no network and no Docker, the download's digest is checked, installed with install.sh (busybox and dash shells, no bash), `geo --version` and `geo bundle verify` agree, geo-guard and geo-verify are linked, `geo status` answers on a copy of the refund sample, `geo ci` without Docker ends with the infrastructure exit code 3 and says Docker, upgrade keeps the first version as previous, rollback returns to it, upgrade again, uninstall removes the install and keeps the records, a reinstall and uninstall with --purge-records removes them, a system prefix is refused; the one-line installer (get.sh) in the Alpine containers installs after a matching digest from a local web server, refuses a changed download, an Intel Mac, an unsupported processor and another system in words, and prints help without changing anything. Not covered: a Linux computer of our own, other distributions, signing"
+scenarios = ["Q38"]
+class = "installed"
+run = "python3 tools/release/linux_containers.py"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "tools/zig-cc-musl.sh", ".cargo", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 7200
+
+[[case]]
+id = "R13-linux-runner-refund"
+gate = "R13"
+title = "The installed Linux x86_64 build with a real Docker daemon: the release path builds the tarball on the runner, SHA256SUMS and release.json agree, the one-line installer (get.sh against a local web server) installs it for the runner user, `geo --version`, `geo bundle verify` and `geo doctor` are healthy; on a copy of the refund sample a check started with `geo app start` (a detached worker, read with `geo app show`) finds the lost-reply double refund, `geo replay` reproduces it, `geo regression keep` on a pseudo-terminal writes it as a regression check; `geo ci` exits 1 for the confirmed failure and replays the kept check, 0 when the rule is only suggested, 2 for an empty folder, 3 when Docker cannot be reached; nothing Geometer made is left running, gc succeeds, uninstall removes the install and keeps the records"
+scenarios = ["Q38"]
+class = "live_owned"
+run = "python3 tools/release/linux_runner.py refund"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "tools/zig-cc-musl.sh", ".cargo", "qualification/applications/r4/refund-agent", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400
+
+[[case]]
+id = "R13-linux-image-ci"
+gate = "R13"
+title = "The CI image on a Linux x86_64 machine with a real Docker daemon: an image built from the Linux tarball (alpine with the static geo, its adapter bundle laid out as install.sh lays it out, and the Docker command line; nothing compiled in the build) reports the release version and verifies its bundle; `docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -v \"$PWD:$PWD\" -w \"$PWD\" IMAGE ci --json` on the refund sample gives the same outcome, exit code (1), problems (rule, headline, gating) and kept-check counts as the installed binary on its own copy; the same run on the default bridge network is recorded; without the socket the image exits 3 and on an empty folder 2; no container is left behind and the image is removed"
+scenarios = ["Q38"]
+class = "live_owned"
+run = "python3 tools/release/linux_runner.py image"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "tools/zig-cc-musl.sh", ".cargo", "qualification/applications/r4/refund-agent", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400

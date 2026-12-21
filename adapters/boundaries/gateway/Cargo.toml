@@ -1,0 +1,23 @@
+[package]
+name = "geo-gateway"
+description = "In-sandbox protocol gateways: decode service traffic (Postgres wire, ...) into typed observations while forwarding it unchanged"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Runs inside Linux sandboxes as a static musl binary: std threads only, no
+# async runtime. TLS termination (R11, ADR-0022) uses rustls with the ring
+# provider, which compiles a little C: the embed build supplies a compiler for
+# the musl target (tools/zig-cc-musl.sh) when none is configured.
+[dependencies]
+geo-contracts.workspace = true
+geo-rules = { path = "../../../crates/geo-rules" }
+httparse = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+geo-tls = { path = "../../../crates/geo-tls" }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }

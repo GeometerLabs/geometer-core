@@ -1,0 +1,27 @@
+# M7 distributable product (ADR-0043): a link on another site signs in, a real browser drives the
+# real host, and the standalone verifier runs on Linux. The cases are registered under the existing
+# gates R10 (workspace) and R13 (release). They are implementer-written and run on the developer's
+# macOS arm64 machine (browser and container runtime recorded in each run), so they show that these
+# flows work there; they are not independent evidence and not a support claim for other machines.
+# Hold the live-Docker lock around the Docker-backed cases (the browser suite and the verifier container).
+
+[[case]]
+id = "R13-verifier-linux"
+gate = "R13"
+title = "The standalone verifier on Linux (Deferred D27): the release path (build.sh, build-verifier.sh) builds geo-verify as static musl executables for Linux x86_64 and aarch64 through the repo's zig/musl cross-compile setup; the release record, SHA256SUMS, per-file digests and a hash computed by the check agree, and each file is an ELF executable of the right architecture with no dynamic loader and no build path inside; an evidence export is produced on macOS by the candidate's own geo (a ledger written through the evidence library, one payload removed, then geo prove export) and the macOS verifier's verdicts are recorded; each Linux build then runs in a plain Linux container (no network, read-only file system, not root, no capabilities, files mounted read-only): aarch64 natively in Alpine (musl) and Debian (glibc), x86_64 under the Docker VM's emulation in Alpine; every run gives the same JSON report as the macOS verifier, verifies against the anchor, reports an unverifiable history without one, fails an edited entry and a cut tail and refuses a file that is not a pack. Windows, Intel macOS and signing are not covered"
+class = "installed"
+run = "python3 tools/release/verifier_linux.py"
+parser = "report:report.json"
+inputs = ["crates/geo-verify", "crates/geo-evidence", "crates/geo-contracts/src", "apps/cli", "crates/geo-host", "adapters", "contracts", "recipes", "tools/release", "tools/zig-cc-musl.sh", ".cargo", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "R13-support-matrix"
+gate = "R13"
+title = "The release support matrix (docs/support-matrix.md) says nothing the committed evidence does not show: every cell of every flow and platform carries one of the labels Supported, Source only or Not tested; a Supported or Source only cell links to case folders that exist and whose newest run passed, a Source only cell in a Linux column is backed by a Linux run, a Supported cell in the macOS arm64 column by a macOS arm64 run, a Supported Linux cell says it ran in a container or under emulation, and a Not tested cell links to nothing; every evidence link in the file resolves. It reads files only; it does not re-run the cases it links"
+class = "contract_vectors"
+run = "python3 tools/release/check_support_matrix.py"
+parser = "report:report.json"
+inputs = ["docs/support-matrix.md", "tools/release/check_support_matrix.py"]
+timeout_secs = 300

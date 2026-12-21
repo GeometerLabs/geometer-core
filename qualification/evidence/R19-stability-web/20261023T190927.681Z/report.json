@@ -1,0 +1,684 @@
+{
+  "cases": [
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone shows what Guard recorded, a fixed list of what it cannot see, and counts of similar decisions",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone has a small 'How approvals have gone' section per operation, counts only",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone says so when Guard's record cannot be read, instead of showing no approvals",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone says plainly when nobody was asked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone sends the lines it showed with an approval and with a denial",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > the approval card: what is known, what is not, how approvals have gone a host that sends no context still works: the card is as it was and no `shown` is sent",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) says the rule is in Guard's policy, what Guard is doing, and links one next step to the Live room",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) Guard watching: one next step, review_watching",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) Guard stopping: one next step, review_stopping",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) Guard not_set_up: one next step, set_up",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) a rule nobody reviewed says so and links to the rules, not to Guard",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) a rule Guard cannot check says so plainly and offers no step",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) when the host cannot answer, the card says so calmly and the rest of the page is untouched",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "approvalContext.test.tsx > Guard and this rule (from finding to control) appears on a problem's page",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "compare.test.tsx > what the broken runs had in common gives each difference as a sentence with its counts, clearest first",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "compare.test.tsx > what the broken runs had in common says what was not compared",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "compare.test.tsx > what the broken runs had in common says plainly when there are too few runs to tell",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "compare.test.tsx > what the broken runs had in common shows only the sentence when there is nothing to compare, and an error when the call fails",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "compare.test.tsx > what the broken runs had in common never shows a percentage, 'safe' or 'proves'",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > guided first check welcome: Docker is ticked, the folder step is open, and what comes next is said before it happens",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > guided first check docker missing: the first step needs attention and shows why, exactly what will run, then the button",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > guided first check project: 'Your first check' sits outside the page and shows the next step; the page keeps one main action",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > guided first check navigation: the trust file's five rooms and this computer (ADR-0048); old addresses open in their room",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > guided first check an old address (the rules page) opens inside its room",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > the live check a running check: the step rail, and a trace that joins the run to the problem it caused",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > the live check a finished check: what was found, what was not checked and how to repeat it, with no percentage or safety claim",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > screens of this computer containers: an empty list says what will appear and when; a running one shows a live marker",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens guard: setting up is a guided flow, the question is the step to do now, and later steps say what happens",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens guard watching: the calls are a trace (amber for would-have-stopped) and the path says it is watching",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens guard enforcing: a held call is a raised card with exactly what was asked and both answers together",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens rules: the optional model question is one line above the rules, and the question itself comes after them",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens problem: the fix-and-keep path sits under the actions without changing the page's headings or first pill",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 2: other streams' screens reports: each of the three answers has its own pill; none is folded into one mark",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 3: Prove the record is a trace with times, export is two guided steps, and turning an incident into a check is guided too",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "design.test.tsx > phase 3: Prove matching the saved copy is a positive pill; not matching is a violation pill, in words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > GuidedFlow is an ordered list of steps: the current one open and marked, later ones closed with a summary",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > GuidedFlow arrow keys, Home and End move between the steps; Enter opens a step to read it",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > GuidedFlow when a step is done, the next one opens and receives focus",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > GuidedFlow does not take focus when the person is not working in the flow",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > GuidedFlow opening a step animates only when motion is allowed",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > Trace what is there at first does not animate; a later problem enters, and its run's line is drawn as the cause",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > Trace under reduced motion the same meaning appears at once",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "flow.test.tsx > StepRail marks the step in progress and says each state in words, never as a percentage",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "resultMapping.test.ts > result mapping gives every outcome its own headline and never claims safety or a percentage",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "resultMapping.test.ts > result mapping does not collapse a confirmed problem, a suggestion and a non-finding",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "resultMapping.test.ts > result mapping keeps replay states distinct and none of them means fixed",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "resultMapping.test.ts > result mapping keeps fix verdicts distinct; only a qualified 'fixed', never 'safe'",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "resultMapping.test.ts > result mapping labels every check and step state in words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > theme is light unless the person chooses Dark or Auto, and only a choice is remembered",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: plain readiness and one dominant action",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens onboarding: what was worked out automatically, in plain words, and no question",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens onboarding: one question with a suggested answer that is sent as given, or as changed",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: starting a check sends the chosen time limit",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: Check a model change names the agent's model, shows the cost first and then starts the check",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: a model change asks one question when the current model is a guess, and one agreement per hosted host",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: a refusal of the plan is shown in words and nothing can be started",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens a model change result says what changed per scenario and never calls it safe or passed",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problem: consequence first, then numbered events, evidence, coverage, replay",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problem: Check my fix shows what was checked, in words, with text and an icon",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problem: Keep this check says it is kept and that CI will run it",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problem: a run that cannot be repeated live says why and offers no dead button",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens history: kept checks are listed with their last result",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problem: the fix context is previewed before copying",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens rules: suggested rules offer Use this rule / Not relevant",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens rules: many suggestions are grouped, the database's own are set apart, and a group is decided at once",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens problems list and check pages read in plain words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens a running check shows its stage and a stop that asks first",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens a check that only ran the project's tests says so and lists what it did not try, with the log one click away",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens a check on a framework agent says its own tools were observed through hooks, and what was not",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens a check tells its story in plain sentences and explains each step",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens project: every way of checking is listed, including the ones a check will not take and why",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens help: a panel beside the page explains the screen you are on, in plain words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens containers: what Geometer runs on this computer, in plain words, and one click away from a check",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens docker: when it is missing, the page says why it is needed, shows the commands and runs nothing until asked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens docker: nothing is shown while it is ready",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens help: on a narrow window it starts closed, so it does not cover the page",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > workspace screens welcome: a path field opens a project",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen not set up: the rules in words and one question with a recommended answer",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen watching: consequence first, calls it would have stopped, runs without this app",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen enforcing: a held call waits for you; approve or deny is one click on that exact call",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen denying with a reason says, in the host's words, that the reason is recorded and not sent to the agent",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen a tool that changed is held until you look at it",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen review queue, who can approve and agents",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard screen production is a confirmed decision",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen shows what is recorded and whether it matches a saved copy, in plain words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen a second place for copies: the reminder, choosing a folder, and copies out of date, in plain words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen copies out of date or a record cut short are said on the record itself",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen nothing recorded: says so and offers nothing to export",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen export evidence saves it and says where the copy to keep elsewhere is",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen turn this incident into a check: one action; what is missing is said, never guessed, and nothing is kept",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen a reproduced incident offers Keep this check as your own decision, apart from any rule change",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Prove screen a saved copy that no longer matches is said plainly",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings shows the four choices per use in plain words, with no model as the default",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings the free local model: saves the choice, then gets the model with plain progress and a stop button",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings not enough memory is said plainly, blocks the download and points at the API",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings the model on this computer is shown as ready, with nothing to download",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings your own API: the notice that code leaves this computer comes once, then consent is sent with the key",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings Geometer models, once a gateway is configured, take a token that is sent with consent",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings a choice set by an environment variable says so",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings the first-run question appears on Rules with the four answers and Not now, which is remembered",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings with a model chosen, Rules offers to ask it and shows the answer in words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings Check a model change takes its model from the check setting: nothing typed, and the host fills it in",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings Check a model change: a model typed here wins over the check setting",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings assessment reports: three separate answers, the limits, create, export and check a report",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings create report: the post-quantum signature is a plain, optional choice that is off by default",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > model settings the navigation reaches This computer (model settings) from a project",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > constraint stability (R19a) project: Check constraint stability shows the rules, every change and the cost before anything starts",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > constraint stability (R19a) project: a refusal of the stability plan is shown in words and nothing can be started",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > constraint stability (R19a) a stability result shows each change, what came before a broken rule, and never says safe, passed or stable",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > constraint stability (R19a) help explains constraint stability in plain words",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard advice (D1) a call whose result is not known gets plain advice to look first, which allows nothing",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard advice (D1) advice that is out of date says so",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "screens.test.tsx > Guard advice (D1) when no advice can be made, the Guard screen and its approvals work as before",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file leads with one sentence, the next step, three gauges, every action's rail and the agents",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file a granted action that is ready says a person can grant the next level; nothing is promoted",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file before the first finished check, the guided first check stays exactly as it was",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file the standing sentence counts what the host reports",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file level sentences are plain and say when a grant is not enforced",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the trust file the Launch lens shows the board: unknown is its own state and conditions are waived, never ticked",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the autonomy map five named levels per action, a ceiling that stops it, and history with a step-down",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the autonomy map granting shows exactly what changes before anything is recorded, and sends what the granter saw",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the autonomy map the host's own response: what needs a person, what the grant set in Guard, and why a call was sampled",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the autonomy map notch states come only from levels, readiness and ceilings",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the situation map is a table with a sentence per cell, fog for untried ground and no percentage",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the replay theatre draws lanes for the agent, Geometer, each tool and the rule, and states the rule in one line",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the emblem is stable for the same agent and turns with the arrow keys",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > under the hood shows Geometer's process, containers in cores and memory, network activity by who made it, and what it cannot see",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the command menu filters places and actions as you type and runs the chosen one",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > zoom from fleet to event goes from all projects to one project's actions to one action's situations, and back with Escape",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the host's own responses the trust file reads the captured trust view and launch boards",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > the host's own responses Under the hood reads the captured activity, in cores, with what it cannot see",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > recheck automatically when the code changes is off until a person turns it on, says what it does and what it will not do, and sends the choice",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > recheck automatically when the code changes shows a failed save in words and leaves the choice as it was",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > recheck automatically when the code changes says in Under the hood which process Geometer started on its own",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > a way in without an agent at hand Welcome offers the practice project and opens it in its Practice room",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "trust.test.tsx > a way in without an agent at hand Help links each topic to its page of the documentation",
+      "outcome": "pass",
+      "detail": ""
+    }
+  ]
+}

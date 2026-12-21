@@ -1,0 +1,73 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-bypass",
+    "gate": "R15",
+    "title": "Bypass negatives (Q61): a direct call with a leaked provider credential is neither seen nor stopped (no decision exists; the status says so), holding the provider credential in the Guard is what makes mediation real (the provider rejects a call without its key; the agent credential and claimed identity headers never reach the provider); the principal comes from the per-agent credential, never from arguments or headers, and shadow does not relax authentication; a wrong-tenant credential and a claimed tenant are refused; an unlisted route, an unlisted MCP tool and the Guard's own admin surface are refused in enforce (a recorded bypass in shadow); prefix matches never widen a route",
+    "scenarios": [
+      "Q61"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test bypass",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T004211.487Z",
+  "started_unix_ms": 1796776931487,
+  "duration_ms": 1503,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "8586266b08c925cb85c3707e3fec83e76c87477b1ac4092789ff37835453aa58",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "ba61792f3c6c71f365d1a8ff55ee16b3ee2a5691d904f732ab3abe778a912844",
+      "bytes": 219
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "17a4dfe1b7be8266de42a87da9f2b212efec519da1af4175d3cc80beb59229f1",
+      "bytes": 509
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 5,
+    "failed": 0,
+    "detail": ""
+  }
+}

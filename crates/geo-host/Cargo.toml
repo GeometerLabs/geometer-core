@@ -1,0 +1,55 @@
+[package]
+name = "geo-host"
+description = "Local host: project plans, sandbox sessions, execution, environment lifecycle and durable records behind the geo CLI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# For qualification freshness (geo-qual, ADR-0066): replay pins record the digest of Cargo.lock as an identity value
+# (src/replay.rs); no behaviour reads its contents, so it is not an input of the cases built on this crate. The
+# lock entries of their own dependencies are.
+[package.metadata.geo-qual]
+opaque = ["Cargo.lock"]
+
+[dependencies]
+geo-rules = { path = "../geo-rules" }
+geo-contracts.workspace = true
+geo-artifacts = { path = "../geo-artifacts" }
+geo-discover = { path = "../../adapters/discovery/manifests" }
+# Zero-configuration onboarding (static inference; ADR-0018).
+geo-infer = { path = "../../adapters/discovery/infer" }
+geo-env = { path = "../geo-env" }
+geo-gateway-embed = { path = "../geo-gateway-embed" }
+# The pack world (`geo mcp try`, ADR-0053) runs the recording double and the model gateway in process.
+geo-gateway = { path = "../../adapters/boundaries/gateway" }
+geo-workloads = { path = "../geo-workloads" }
+geo-replay = { path = "../geo-replay" }
+geo-search = { path = "../geo-search" }
+# Prove (R16): the evidence ledger and the standalone verifier's library.
+geo-evidence = { path = "../geo-evidence" }
+geo-verify = { path = "../geo-verify" }
+# Optional proposal assistance (R8b): provider boundary, local backends only.
+geo-models = { path = "../../adapters/models" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+sha2.workspace = true
+hex.workspace = true
+quick-xml = "0.37"
+libc = "0.2"
+base64.workspace = true
+getrandom.workspace = true
+# Certificate links (U22): the one place the host sends a certificate, only when the person presses Publish.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8"
+
+rusqlite.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+# In-process OpenAI-compatible stand-in server (plain and TLS) for hosted-model tests.
+geo-models = { path = "../../adapters/models", features = ["standin"] }
+# Guard host tests run a real Guard runtime (in process) against the tool double.
+geo-guard = { path = "../../adapters/boundaries/guard" }

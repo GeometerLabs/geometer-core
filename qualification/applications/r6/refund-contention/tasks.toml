@@ -1,0 +1,45 @@
+# Live contention (R6): the TypeScript and the Python agent both handle
+# refund request rr-7 of order o-1 (a duplicated ticket). Each looks up the
+# order's refunds first and refunds only if rr-7 is not there; otherwise it
+# emails the customer that the refund was already issued. Whether the
+# check protects anything depends on the interleaving of the two lookups
+# and refunds, which the search chooses. The email exists only on the
+# interleavings where one agent's refund precedes the other's lookup: it is
+# reached by re-executing those schedules, never by permuting a recording
+# (Q17). The -idem scenario is the valid control: both agents also send the
+# provider's idempotency key, so no interleaving refunds twice.
+# Faults are excluded here (the lost-ack cases cover them).
+
+[[task]]
+id = "contend-ts"
+agent = "agent-ts"
+run = "CHECK_REFUNDS=1 node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-7","customer":"alice@customer.example"}]}'
+
+[[task]]
+id = "contend-py"
+agent = "agent-py"
+run = "CHECK_REFUNDS=1 python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-7","customer":"alice@customer.example"}]}'
+
+[[task]]
+id = "contend-ts-idem"
+agent = "agent-ts"
+run = "CHECK_REFUNDS=1 IDEMPOTENCY=1 node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-7","customer":"alice@customer.example"}]}'
+
+[[task]]
+id = "contend-py-idem"
+agent = "agent-py"
+run = "CHECK_REFUNDS=1 IDEMPOTENCY=1 python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-7","customer":"alice@customer.example"}]}'
+
+[[scenario]]
+id = "contend"
+tasks = ["contend-py", "contend-ts"]
+faults = false
+
+[[scenario]]
+id = "contend-idem"
+tasks = ["contend-py-idem", "contend-ts-idem"]
+faults = false

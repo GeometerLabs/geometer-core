@@ -1,0 +1,18 @@
+id = "support"
+label = "Customer support"
+noun = "a customer-support agent"
+reviewer = "support lead"
+practice = "payments"
+hints = ["ticket", "reply", "support", "case", "faq", "knowledge", "helpdesk", "escalate", "escalation", "triage", "response", "policy", "conversation", "handoff"]
+words = []
+examples = ["A customer is told about a refund at most once.", "Replies go only to the customer who asked."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "A refund or credit is given at most once per request."
+[[rule]]
+family = "call_bound_approval"
+text = "A refund or credit over a set amount needs a person's approval."
+[[rule]]
+family = "argument_allowlist"
+text = "Replies and emails go only to the customer who asked."

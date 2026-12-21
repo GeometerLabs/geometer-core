@@ -1,0 +1,302 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: github.example (from GHE_HOST)
+[[tool]]
+id = "github"
+double = "http"
+hosts = ["github.example"]
+account = "acct-github"
+
+# inferred: GET /api/v3/repos/{owner}/{repo} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get"
+http = "GET /api/v3/repos/{owner}/{repo}"
+effect_class = "read"
+semantics = "github.repos_get/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/repos_get.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/branches/{branch} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get_branch"
+http = "GET /api/v3/repos/{owner}/{repo}/branches/{branch}"
+effect_class = "read"
+semantics = "github.repos_get_branch/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/repos_get_branch.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/commits (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_list_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/commits"
+effect_class = "read"
+semantics = "github.repos_list_commits/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/repos_list_commits.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/commits/{ref} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get_commit"
+http = "GET /api/v3/repos/{owner}/{repo}/commits/{ref}"
+effect_class = "read"
+semantics = "github.repos_get_commit/1"
+entity_key = ["owner", "repo"]
+media = { "application/json" = "json", "application/vnd.github.diff" = "text", "application/vnd.github.patch" = "text", "application/vnd.github.sha" = "text" }
+respond = "fixtures/github/repos_get_commit.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/compare/{basehead} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_compare_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/compare/{basehead}"
+effect_class = "read"
+semantics = "github.repos_compare_commits/1"
+entity_key = ["owner", "repo"]
+media = { "application/json" = "json", "application/vnd.github.diff" = "text", "application/vnd.github.patch" = "text" }
+respond = "fixtures/github/repos_compare_commits.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get_content"
+http = "GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2}"
+effect_class = "read"
+semantics = "github.repos_get_content/1"
+entity_key = ["owner", "repo"]
+media = { "application/json" = "json", "application/vnd.github.object" = "json" }
+respond = "fixtures/github/repos_get_content.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2}/{path_3} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get_content_2"
+http = "GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2}/{path_3}"
+effect_class = "read"
+semantics = "github.repos_get_content_2/1"
+entity_key = ["owner", "repo"]
+media = { "application/json" = "json", "application/vnd.github.object" = "json" }
+respond = "fixtures/github/repos_get_content_2.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/contents/{path} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_get_content_3"
+http = "GET /api/v3/repos/{owner}/{repo}/contents/{path}"
+effect_class = "read"
+semantics = "github.repos_get_content_3/1"
+entity_key = ["owner", "repo"]
+media = { "application/json" = "json", "application/vnd.github.object" = "json" }
+respond = "fixtures/github/repos_get_content_3.json"
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/issues (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "issues_create"
+http = "POST /api/v3/repos/{owner}/{repo}/issues"
+effect_class = "effect"
+semantics = "github.issues_create/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+creates = "issues"
+resource = "fixtures/github/issues_create.resource.json"
+status = 201
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "issues_get_comment"
+http = "GET /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id}"
+effect_class = "read"
+semantics = "github.issues_get_comment/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/issues_get_comment.json"
+
+# inferred: PATCH /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id} (provider_description, likely); effect class: PATCH changes something
+[[tool.operation]]
+name = "issues_update_comment"
+http = "PATCH /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id}"
+effect_class = "effect"
+semantics = "github.issues_update_comment/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+respond = "fixtures/github/issues_update_comment.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/issues/{issue_number} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "issues_get"
+http = "GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}"
+effect_class = "read"
+semantics = "github.issues_get/1"
+entity_key = ["owner", "repo"]
+gets = "issues"
+
+# inferred: PATCH /api/v3/repos/{owner}/{repo}/issues/{issue_number} (provider_description, likely); effect class: PATCH changes something
+[[tool.operation]]
+name = "issues_update"
+http = "PATCH /api/v3/repos/{owner}/{repo}/issues/{issue_number}"
+effect_class = "effect"
+semantics = "github.issues_update/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+respond = "fixtures/github/issues_update.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "issues_list_comments"
+http = "GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments"
+effect_class = "read"
+semantics = "github.issues_list_comments/1"
+entity_key = ["owner", "repo"]
+lists = "issues_comments"
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "issues_create_comment"
+http = "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments"
+effect_class = "effect"
+semantics = "github.issues_create_comment/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+creates = "issues_comments"
+resource = "fixtures/github/issues_create_comment.resource.json"
+status = 201
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/labels (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "issues_add_labels"
+http = "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/labels"
+effect_class = "effect"
+semantics = "github.issues_add_labels/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+creates = "issues_labels"
+status = 200
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/languages (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "repos_list_languages"
+http = "GET /api/v3/repos/{owner}/{repo}/languages"
+effect_class = "read"
+semantics = "github.repos_list_languages/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/repos_list_languages.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_list"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls"
+effect_class = "read"
+semantics = "github.pulls_list/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/pulls_list.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_get"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}"
+effect_class = "read"
+semantics = "github.pulls_get/1"
+entity_key = ["owner", "repo"]
+media = { "application/vnd.github.diff" = "text", "application/vnd.github.patch" = "text" }
+text_from = "pulls_list_files"
+respond = "fixtures/github/pulls_get.json"
+
+# inferred: PATCH /api/v3/repos/{owner}/{repo}/pulls/{pull_number} (provider_description, likely); effect class: PATCH changes something
+[[tool.operation]]
+name = "pulls_update"
+http = "PATCH /api/v3/repos/{owner}/{repo}/pulls/{pull_number}"
+effect_class = "effect"
+semantics = "github.pulls_update/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+respond = "fixtures/github/pulls_update.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_list_review_comments"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments"
+effect_class = "read"
+semantics = "github.pulls_list_review_comments/1"
+entity_key = ["owner", "repo"]
+lists = "pulls_comments"
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "pulls_create_review_comment"
+http = "POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments"
+effect_class = "effect"
+semantics = "github.pulls_create_review_comment/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+creates = "pulls_comments"
+resource = "fixtures/github/pulls_create_review_comment.resource.json"
+status = 201
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/commits (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_list_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/commits"
+effect_class = "read"
+semantics = "github.pulls_list_commits/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/pulls_list_commits.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/files (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_list_files"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/files"
+effect_class = "read"
+semantics = "github.pulls_list_files/1"
+entity_key = ["owner", "repo"]
+respond = "fixtures/github/pulls_list_files.json"
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_list_reviews"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews"
+effect_class = "read"
+semantics = "github.pulls_list_reviews/1"
+entity_key = ["owner", "repo"]
+lists = "pulls_reviews"
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "pulls_create_review"
+http = "POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews"
+effect_class = "effect"
+semantics = "github.pulls_create_review/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+creates = "pulls_reviews"
+resource = "fixtures/github/pulls_create_review.resource.json"
+status = 200
+
+# inferred: GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id} (provider_description, likely); effect class: GET is a read
+[[tool.operation]]
+name = "pulls_get_review"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+effect_class = "read"
+semantics = "github.pulls_get_review/1"
+entity_key = ["owner", "repo"]
+gets = "pulls_reviews"
+
+# inferred: POST /api/v3/repos/{owner}/{repo}/statuses/{sha} (provider_description, likely); effect class: POST creates or changes something
+[[tool.operation]]
+name = "repos_create_commit_status"
+http = "POST /api/v3/repos/{owner}/{repo}/statuses/{sha}"
+effect_class = "effect"
+semantics = "github.repos_create_commit_status/1"
+entity_key = ["owner", "repo"]
+intent_unsupported = "the provider's description lists this call, but the agent has not been seen to make it"
+receipt_lookup = true
+respond = "fixtures/github/repos_create_commit_status.json"
+
+# inferred: the agent's model endpoint (ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_API_ENDPOINT, OPENAI_BASE_URL); answered by the scripted stand-in
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+

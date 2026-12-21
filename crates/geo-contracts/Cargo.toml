@@ -1,0 +1,17 @@
+[package]
+name = "geo-contracts"
+description = "Canonical encoding, portable values, generated contract records, framing and protocol session guard"
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+publish.workspace = true
+
+# Core contract crate: no runtime, database client, framework or model
+# dependencies (architecture §2.2). Checked by the dependency-direction case.
+[dependencies]
+base64.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,117 @@
+{
+ "format": "geometer-decide-cases/1",
+ "reviewed": false,
+ "independent": false,
+ "reviewers": [],
+ "note": "ILLUSTRATIVE ONLY: implementer-made placeholder numbers to exercise tools/decide_measure.py. Not reviewed, not measured, not evidence about the advice. Reviewed cases and reviewers are owner-provided.",
+ "cases": [
+  {
+   "id": "ex-with-0",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 120,
+   "reviewer_actions": 2,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": true
+  },
+  {
+   "id": "ex-with-0",
+   "arm": "without",
+   "reconcile_seconds": 165,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  },
+  {
+   "id": "ex-with-1",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 150,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": true
+  },
+  {
+   "id": "ex-with-1",
+   "arm": "without",
+   "reconcile_seconds": 195,
+   "reviewer_actions": 4,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  },
+  {
+   "id": "ex-with-2",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 180,
+   "reviewer_actions": 2,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": false
+  },
+  {
+   "id": "ex-with-2",
+   "arm": "without",
+   "reconcile_seconds": 225,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  },
+  {
+   "id": "ex-with-3",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 210,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": true
+  },
+  {
+   "id": "ex-with-3",
+   "arm": "without",
+   "reconcile_seconds": 255,
+   "reviewer_actions": 4,
+   "violations": 1,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  },
+  {
+   "id": "ex-with-4",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 240,
+   "reviewer_actions": 2,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": true
+  },
+  {
+   "id": "ex-with-4",
+   "arm": "without",
+   "reconcile_seconds": 285,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  },
+  {
+   "id": "ex-with-5",
+   "arm": "with_suggestion",
+   "reconcile_seconds": 270,
+   "reviewer_actions": 3,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": true
+  },
+  {
+   "id": "ex-with-5",
+   "arm": "without",
+   "reconcile_seconds": 315,
+   "reviewer_actions": 4,
+   "violations": 0,
+   "model_cost_usd_micros": 0,
+   "followed_suggestion": null
+  }
+ ]
+}

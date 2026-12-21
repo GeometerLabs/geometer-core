@@ -1,0 +1,14 @@
+/ws/src/shared/toolkit-core.ts:107
+      throw new Error(
+            ^
+Error: StripeAgentToolkit not initialized. Use `await createStripeAgentToolkit()` factory (recommended) or call `await toolkit.initialize()` first. See migration guide: https://github.com/stripe/agent-toolkit/blob/main/tools/typescript/MIGRATION.md
+    at StripeAgentToolkit.ensureInitialized (/ws/src/shared/toolkit-core.ts:107:13)
+    at StripeAgentToolkit.getTools (/ws/src/shared/toolkit-core.ts:76:10)
+    at /ws/examples/openai/index.ts:29:33
+    at Object.<anonymous> (/ws/examples/openai/index.ts:47:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Module.m._compile (/ws/node_modules/.pnpm/ts-node@10.9.2_@types+node@22.10.5_typescript@5.8.3/node_modules/ts-node/src/index.ts:1618:23)
+    at node:internal/modules/cjs/loader:1913:10
+    at Object.require.extensions.<computed> [as .ts] (/ws/node_modules/.pnpm/ts-node@10.9.2_@types+node@22.10.5_typescript@5.8.3/node_modules/ts-node/src/index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)

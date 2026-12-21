@@ -1,0 +1,940 @@
+{
+ "model": "ollama:qwen3:8b",
+ "split": "evaluation",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "frozen": {
+  "crates/geo-rules/src/propose/model.rs": "3b8552e041797efd5aa1bd8aec7084f2d606114f",
+  "crates/geo-host/src/rules.rs": "99254fb4f989191895aea6763a3abd26ca156416",
+  "adapters/models/src/lib.rs": "cd224b86cb575eccf82a0c1c374be378b68bdcb6"
+ },
+ "labels": "implementer-written, not independent",
+ "per_seed": {
+  "1": {
+   "calls": 5,
+   "completed": 5,
+   "outcomes": [
+    "completed"
+   ],
+   "model_only_candidates": 8,
+   "intended_hits": 2,
+   "plausible_hits": 5,
+   "unlabelled": [
+    [
+     "orders-shipping",
+     "db.orders (id) references db.orders (id)"
+    ]
+   ],
+   "precision_strict": 0.25,
+   "precision_lenient": 0.875,
+   "intended_labels": 4,
+   "incremental_yield": "2/4",
+   "r8a_yield": "0/4",
+   "not_expressible_labels": 2,
+   "proposals_read": 12,
+   "rejected_by_validation": 2,
+   "invalid_rate": 0.167,
+   "invalid_outputs": 0,
+   "prompt_tokens": 8155,
+   "output_tokens": 1247,
+   "wall_ms": 99233,
+   "cost_usd": 0
+  },
+  "2": {
+   "calls": 5,
+   "completed": 5,
+   "outcomes": [
+    "completed"
+   ],
+   "model_only_candidates": 8,
+   "intended_hits": 2,
+   "plausible_hits": 5,
+   "unlabelled": [
+    [
+     "orders-shipping",
+     "db.orders (id) references db.orders (id)"
+    ]
+   ],
+   "precision_strict": 0.25,
+   "precision_lenient": 0.875,
+   "intended_labels": 4,
+   "incremental_yield": "2/4",
+   "r8a_yield": "0/4",
+   "not_expressible_labels": 2,
+   "proposals_read": 12,
+   "rejected_by_validation": 2,
+   "invalid_rate": 0.167,
+   "invalid_outputs": 0,
+   "prompt_tokens": 8155,
+   "output_tokens": 1247,
+   "wall_ms": 98297,
+   "cost_usd": 0
+  },
+  "3": {
+   "calls": 5,
+   "completed": 5,
+   "outcomes": [
+    "completed"
+   ],
+   "model_only_candidates": 8,
+   "intended_hits": 2,
+   "plausible_hits": 5,
+   "unlabelled": [
+    [
+     "orders-shipping",
+     "db.orders (id) references db.orders (id)"
+    ]
+   ],
+   "precision_strict": 0.25,
+   "precision_lenient": 0.875,
+   "intended_labels": 4,
+   "incremental_yield": "2/4",
+   "r8a_yield": "0/4",
+   "not_expressible_labels": 2,
+   "proposals_read": 12,
+   "rejected_by_validation": 2,
+   "invalid_rate": 0.167,
+   "invalid_outputs": 0,
+   "prompt_tokens": 8155,
+   "output_tokens": 1247,
+   "wall_ms": 96429,
+   "cost_usd": 0
+  }
+ },
+ "runs": [
+  {
+   "fixture": "charges",
+   "split": "evaluation",
+   "seed": 1,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1782,
+    "output_tokens": 91,
+    "estimated": false,
+    "wall_ms": 15804,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:7202691803e36ab93ffbc4da24d07e5ee46402c8bba80e2e7fbc8e1a7339ab64",
+   "response_digest": "sha256:6f2f9fe883a075cb99b60f8bb519aaa8caffae1c76702217c9f989653e42c2f1",
+   "prompt_tokens_estimate": 1417,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 34
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.charges unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "charges",
+   "split": "evaluation",
+   "seed": 2,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1782,
+    "output_tokens": 91,
+    "estimated": false,
+    "wall_ms": 14747,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:c7a525f882ade360499a0356b89c9dabeea97af32c354bd5dde36afa0ffc91d7",
+   "response_digest": "sha256:6f2f9fe883a075cb99b60f8bb519aaa8caffae1c76702217c9f989653e42c2f1",
+   "prompt_tokens_estimate": 1417,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 34
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.charges unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "charges",
+   "split": "evaluation",
+   "seed": 3,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1782,
+    "output_tokens": 91,
+    "estimated": false,
+    "wall_ms": 12719,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:5156bc5cd587060629dc71f4207c6458879b502e0abf1b2fcfd9144aa2524bf2",
+   "response_digest": "sha256:6f2f9fe883a075cb99b60f8bb519aaa8caffae1c76702217c9f989653e42c2f1",
+   "prompt_tokens_estimate": 1417,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 34
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.charges.amount_cents >= 0"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.charges unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "inventory",
+   "split": "evaluation",
+   "seed": 1,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1443,
+    "output_tokens": 414,
+    "estimated": false,
+    "wall_ms": 25658,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:4f486cec21183c7702cd93cd52dcd9231fbb3627797a084a389c4e8cdd318e22",
+   "response_digest": "sha256:07ece9be129e0a385803e1d2c82276a404b43187e323313bf0887908674532c0",
+   "prompt_tokens_estimate": 1131,
+   "excerpts": [
+    {
+     "path": "src/server.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 11
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}",
+    "db.backorders.quantity >= 1"
+   ],
+   "intended_hit": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "plausible_hit": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.backorders.quantity >= 1"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "inventory",
+   "split": "evaluation",
+   "seed": 2,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1443,
+    "output_tokens": 414,
+    "estimated": false,
+    "wall_ms": 25660,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:43a18962f3fe62f8d5d63bb80befa34e403b728633430b0f029f7d3148da5bb2",
+   "response_digest": "sha256:07ece9be129e0a385803e1d2c82276a404b43187e323313bf0887908674532c0",
+   "prompt_tokens_estimate": 1131,
+   "excerpts": [
+    {
+     "path": "src/server.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 11
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}",
+    "db.backorders.quantity >= 1"
+   ],
+   "intended_hit": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "plausible_hit": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.backorders.quantity >= 1"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "inventory",
+   "split": "evaluation",
+   "seed": 3,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1443,
+    "output_tokens": 414,
+    "estimated": false,
+    "wall_ms": 25740,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:02b6c448d8ddd617e461fb8703a8d90ed212b2e8158bc59aaced10dfe1b38504",
+   "response_digest": "sha256:07ece9be129e0a385803e1d2c82276a404b43187e323313bf0887908674532c0",
+   "prompt_tokens_estimate": 1131,
+   "excerpts": [
+    {
+     "path": "src/server.ts",
+     "kind": "code",
+     "lines": 48
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 11
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}",
+    "db.backorders.quantity >= 1"
+   ],
+   "intended_hit": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "plausible_hit": [
+    "db.backorders (order_id) references db.orders (id)",
+    "db.backorders.quantity >= 1"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.orders.quantity in [1, 10]",
+    "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "orders-shipping",
+   "split": "evaluation",
+   "seed": 1,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1824,
+    "output_tokens": 403,
+    "estimated": false,
+    "wall_ms": 27027,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:531cca32577cc9ac31c8482193ac16429e99e13b68f3de4b7b72af353e8b339f",
+   "response_digest": "sha256:caad3ae8f4f255bb10bb6345e198e78c17fa679cec49f6389b1d87e22c248195",
+   "prompt_tokens_estimate": 1442,
+   "excerpts": [
+    {
+     "path": "test/orders.test.ts",
+     "kind": "test",
+     "lines": 49
+    },
+    {
+     "path": "src/store.ts",
+     "kind": "code",
+     "lines": 42
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 6
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.orders.shipped in [0, 1]"
+    ]
+   ],
+   "model_only": [
+    "db.orders (id) references db.orders (id)",
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "unlabelled": [
+    "db.orders (id) references db.orders (id)"
+   ],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "terminal_after: no shipment after a refund (orders.shipped after orders.refund_status = 'refunded')"
+   ]
+  },
+  {
+   "fixture": "orders-shipping",
+   "split": "evaluation",
+   "seed": 2,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1824,
+    "output_tokens": 403,
+    "estimated": false,
+    "wall_ms": 27162,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:58fd92cb59b21ca9ff791b76e36a93e6627ef22e33f6b0bc7cf466b0129fe4c9",
+   "response_digest": "sha256:caad3ae8f4f255bb10bb6345e198e78c17fa679cec49f6389b1d87e22c248195",
+   "prompt_tokens_estimate": 1442,
+   "excerpts": [
+    {
+     "path": "test/orders.test.ts",
+     "kind": "test",
+     "lines": 49
+    },
+    {
+     "path": "src/store.ts",
+     "kind": "code",
+     "lines": 42
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 6
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.orders.shipped in [0, 1]"
+    ]
+   ],
+   "model_only": [
+    "db.orders (id) references db.orders (id)",
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "unlabelled": [
+    "db.orders (id) references db.orders (id)"
+   ],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "terminal_after: no shipment after a refund (orders.shipped after orders.refund_status = 'refunded')"
+   ]
+  },
+  {
+   "fixture": "orders-shipping",
+   "split": "evaluation",
+   "seed": 3,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1824,
+    "output_tokens": 403,
+    "estimated": false,
+    "wall_ms": 26921,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:10c54858ab212f79a42ab14be3d921630a8596c536a3e46a622ea329879dee53",
+   "response_digest": "sha256:caad3ae8f4f255bb10bb6345e198e78c17fa679cec49f6389b1d87e22c248195",
+   "prompt_tokens_estimate": 1442,
+   "excerpts": [
+    {
+     "path": "test/orders.test.ts",
+     "kind": "test",
+     "lines": 49
+    },
+    {
+     "path": "src/store.ts",
+     "kind": "code",
+     "lines": 42
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 6
+    }
+   ],
+   "proposals_read": 4,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.orders.shipped in [0, 1]"
+    ]
+   ],
+   "model_only": [
+    "db.orders (id) references db.orders (id)",
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.orders.refund_status in {\"none\", \"refunded\"}"
+   ],
+   "unlabelled": [
+    "db.orders (id) references db.orders (id)"
+   ],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "terminal_after: no shipment after a refund (orders.shipped after orders.refund_status = 'refunded')"
+   ]
+  },
+  {
+   "fixture": "payments",
+   "split": "evaluation",
+   "seed": 1,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1110,
+    "output_tokens": 114,
+    "estimated": false,
+    "wall_ms": 10866,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:1bc04b7a4d7de036efbfd40558039c1b69973288d1b2082d22b7660a551fd932",
+   "response_digest": "sha256:8896f28ed672c47976d04fb659ec2d8c2dff503dcd5ef8c4d9206124edb12911",
+   "prompt_tokens_estimate": 922,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 24
+    },
+    {
+     "path": "src/charge.ts",
+     "kind": "code",
+     "lines": 12
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 5
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.payments (order_id) references db.payments (id)"
+    ]
+   ],
+   "model_only": [],
+   "intended_hit": [],
+   "plausible_hit": [],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.payments unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "payments",
+   "split": "evaluation",
+   "seed": 2,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1110,
+    "output_tokens": 114,
+    "estimated": false,
+    "wall_ms": 10849,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:92cdc30e61f6ae7736d33ddb96b1e9da60a9a275a02aadf76acd0cf96f5a7a8b",
+   "response_digest": "sha256:8896f28ed672c47976d04fb659ec2d8c2dff503dcd5ef8c4d9206124edb12911",
+   "prompt_tokens_estimate": 922,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 24
+    },
+    {
+     "path": "src/charge.ts",
+     "kind": "code",
+     "lines": 12
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 5
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.payments (order_id) references db.payments (id)"
+    ]
+   ],
+   "model_only": [],
+   "intended_hit": [],
+   "plausible_hit": [],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.payments unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "payments",
+   "split": "evaluation",
+   "seed": 3,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1110,
+    "output_tokens": 114,
+    "estimated": false,
+    "wall_ms": 10928,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:d1fdbdcf68c51b179db84f6c6db48f53290e88c8f71c60b67f2cfb4c473063cd",
+   "response_digest": "sha256:8896f28ed672c47976d04fb659ec2d8c2dff503dcd5ef8c4d9206124edb12911",
+   "prompt_tokens_estimate": 922,
+   "excerpts": [
+    {
+     "path": "test/charge.test.ts",
+     "kind": "test",
+     "lines": 24
+    },
+    {
+     "path": "src/charge.ts",
+     "kind": "code",
+     "lines": 12
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 5
+    }
+   ],
+   "proposals_read": 1,
+   "invalid_output": null,
+   "model_rejections": 1,
+   "rejections": [
+    [
+     "type_mismatch",
+     "db.payments (order_id) references db.payments (id)"
+    ]
+   ],
+   "model_only": [],
+   "intended_hit": [],
+   "plausible_hit": [],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [
+    "db.payments unique (order_id)"
+   ],
+   "intended_not_expressible": []
+  },
+  {
+   "fixture": "timers",
+   "split": "evaluation",
+   "seed": 1,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1996,
+    "output_tokens": 225,
+    "estimated": false,
+    "wall_ms": 19878,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:d1934d06fd6403bdef0cf1b829c3b841ac1824b77baec4a563b8fb9028f0deeb",
+   "response_digest": "sha256:cf566937e3196bb1078891b2f6823e1396bd0f9410335d996c3638c6a70343a4",
+   "prompt_tokens_estimate": 1589,
+   "excerpts": [
+    {
+     "path": "test/timers.test.ts",
+     "kind": "test",
+     "lines": 37
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 56
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 2,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "not_together: a cancelled timer never fires (timers.status = 'cancelled' and a timer_fires row)"
+   ]
+  },
+  {
+   "fixture": "timers",
+   "split": "evaluation",
+   "seed": 2,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1996,
+    "output_tokens": 225,
+    "estimated": false,
+    "wall_ms": 19879,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:7df13b87944d2d168ebbd2cb2b7aa7fbc343931a658f2f402cc96464b743dac9",
+   "response_digest": "sha256:cf566937e3196bb1078891b2f6823e1396bd0f9410335d996c3638c6a70343a4",
+   "prompt_tokens_estimate": 1589,
+   "excerpts": [
+    {
+     "path": "test/timers.test.ts",
+     "kind": "test",
+     "lines": 37
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 56
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 2,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "not_together: a cancelled timer never fires (timers.status = 'cancelled' and a timer_fires row)"
+   ]
+  },
+  {
+   "fixture": "timers",
+   "split": "evaluation",
+   "seed": 3,
+   "model": "ollama:qwen3:8b",
+   "outcome": "completed",
+   "reason": null,
+   "usage": {
+    "prompt_tokens": 1996,
+    "output_tokens": 225,
+    "estimated": false,
+    "wall_ms": 20121,
+    "cost_usd_micros": 0,
+    "cost_unknown": false
+   },
+   "request_digest": "sha256:bbcb8dc2803c4a72a08983aebab837be58070d2dc3462337da1e5eef8d5c832c",
+   "response_digest": "sha256:cf566937e3196bb1078891b2f6823e1396bd0f9410335d996c3638c6a70343a4",
+   "prompt_tokens_estimate": 1589,
+   "excerpts": [
+    {
+     "path": "test/timers.test.ts",
+     "kind": "test",
+     "lines": 37
+    },
+    {
+     "path": "src/pg-store.ts",
+     "kind": "code",
+     "lines": 56
+    },
+    {
+     "path": "db/schema.sql",
+     "kind": "schema",
+     "lines": 9
+    }
+   ],
+   "proposals_read": 2,
+   "invalid_output": null,
+   "model_rejections": 0,
+   "rejections": [],
+   "model_only": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "intended_hit": [],
+   "plausible_hit": [
+    "db.timers.status in {\"cancelled\", \"scheduled\"}"
+   ],
+   "unlabelled": [],
+   "r8a_intended_hit": [],
+   "intended": [],
+   "intended_not_expressible": [
+    "not_together: a cancelled timer never fires (timers.status = 'cancelled' and a timer_fires row)"
+   ]
+  }
+ ]
+}

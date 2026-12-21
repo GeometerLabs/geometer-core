@@ -1,0 +1,3 @@
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running tests/go_probe.rs (target/debug/deps/go_probe-0e6ea83580f742f0)

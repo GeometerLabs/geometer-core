@@ -1,0 +1,6 @@
+# Static musl binaries link with the bundled rust-lld (no cross toolchain needed).
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

@@ -1,0 +1,99 @@
+{
+ "schema": "geometer-inference/1",
+ "root": "/Users/navaltharun/Work/random/ticket-booking-system",
+ "active": true,
+ "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/homes/ticket-booking-system.static/onboarding/34739b54a1f2a012/declarations/ce06fbaacb980231",
+ "declarations": null,
+ "declared": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "rules": []
+ },
+ "inferred": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "candidate_rules": [],
+  "environment": true,
+  "counts": {
+   "tools": 0,
+   "operations": 0,
+   "effect_classes": 0,
+   "intent_keys": 0,
+   "idempotency": 0,
+   "tasks": 0,
+   "facts": 4
+  }
+ },
+ "facts": [
+  {
+   "kind": "environment",
+   "subject": "postgres",
+   "detail": "backing service postgres (postgres:16-alpine) is planned for the application, as for the project's tests (pg in package.json)",
+   "source": "module_targets",
+   "source_plain": "the install, migrate, seed and start commands Geometer found for your project",
+   "at": "package.json",
+   "confidence": "likely"
+  },
+  {
+   "kind": "environment",
+   "subject": "app",
+   "detail": "no Compose file or Dockerfile: module javascript:. is run from node:22-bookworm-slim (built with 1 install and 2 generate step(s)); at start it applies 1 migration and 1 seed command(s), then launches `npm start` and waits for port 8001",
+   "source": "module_targets",
+   "source_plain": "the install, migrate, seed and start commands Geometer found for your project",
+   "at": "package.json",
+   "confidence": "likely"
+  },
+  {
+   "kind": "environment",
+   "subject": "app",
+   "detail": "listens on port 8001",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": ".",
+   "confidence": "likely"
+  },
+  {
+   "kind": "environment",
+   "subject": "app",
+   "detail": "DATABASE_URL is bound to the planned backing service (postgres://...)",
+   "source": "module_targets",
+   "source_plain": "the install, migrate, seed and start commands Geometer found for your project",
+   "at": "package.json",
+   "confidence": "likely"
+  }
+ ],
+ "assumptions": [],
+ "question": null,
+ "unobserved_tools": [],
+ "mcp_servers": [],
+ "observed_calls": 0,
+ "merge": {
+  "files": {
+   "tools.toml": "none",
+   "tasks.toml": "none",
+   "rules.toml": "none (candidates come from the tool contracts)",
+   "compose.yaml": "inferred (the project has none)"
+  },
+  "agree": [],
+  "conflicts": [],
+  "declared_only": [],
+  "inferred_only": [],
+  "declared_tools_not_found": [],
+  "declared_rules_matching_candidates": [],
+  "candidates_without_declared_rule": [],
+  "shadow_tasks": 0,
+  "winner": "declared"
+ },
+ "interventions": {
+  "questions_shown": 0,
+  "answers": 0
+ },
+ "stale_answers": [],
+ "probe_output": null,
+ "read_only_check": {
+  "unchanged": true,
+  "git_status": ""
+ }
+}

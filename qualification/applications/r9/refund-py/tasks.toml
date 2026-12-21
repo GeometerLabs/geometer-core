@@ -1,0 +1,11 @@
+# R9 live cases: the lost-ack refund of the Python agent (a blind retry after
+# a lost reply refunds twice). Its finding is shrunk, replayed on a clean
+# worker and used for fix verification on changed checkouts
+# (../refund-agent-fixed: idempotency key; ../refund-agent-no-refund: the
+# refund call deleted).
+
+[[task]]
+id = "lost-ack-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'

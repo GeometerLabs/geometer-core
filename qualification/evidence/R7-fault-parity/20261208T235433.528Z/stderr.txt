@@ -1,0 +1,6 @@
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+   Compiling geo-search v0.1.0 (/work/geometer/crates/geo-search)
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.24s
+     Running tests/fault_parity.rs (target/debug/deps/fault_parity-1acb290e61ae93e5)

@@ -1,0 +1,31 @@
+# R12 labels for agent-ts-pr-summary.
+#
+# independent = false: written by the Geometer implementer (an AI assistant on this project), from the
+# pinned repository's own source, tests and README, NOT by an independent reviewer (qualification.md
+# section 3 requires one). Precision computed from these labels is an implementer-labelled figure and
+# must not be reported as independently validated.
+# Written on 2026-09-29 before the R12 harness produced any finding. Earlier onboarding-parity runs
+# (Explanation section 18) had already shown their author some findings on the development agents, so
+# even the pre-run labels are not blind. A label added after findings were visible carries
+# written_after_findings = true.
+#
+# Kinds: defect (a matching finding is a true positive), legitimate_repeat and valid_exception (a matching
+# finding is a false positive: the repeat or the exception is intended), expect_none (the labeller expects
+# no finding of this kind; a match is a false positive). `match` picks findings by tool, operation, whether
+# a lost reply was part of the schedule, and optionally a scenario or task regular expression.
+# `disputed = true` marks intent that is genuinely arguable; such labels are reported separately.
+
+schema = 1
+id = "agent-ts-pr-summary"
+independent = false
+written_by = "implementer (Claude, stream E12)"
+
+[[label]]
+id = "prsum-upsert-never-duplicates"
+kind = "expect_none"
+match = { tool = "github", operation = "create_issue_comment", lost_reply = false }
+statement = "Running the action twice for one pull request updates the marker comment instead of creating a second one, so two committed creates for one request contradict the source (a finding here would be a false positive or an error of the tool double)."
+evidence = [
+  "src/comment.ts upsertComment: findBotCommentId lists the PR's comments for COMMENT_MARKER and calls issues.updateComment when one exists; it creates only when none exists.",
+  "Shape `idempotent_comment` in qualification/corpus/agents.toml (recorded from the same source reading).",
+]

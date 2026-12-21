@@ -1,0 +1,14 @@
+# Agent tasks Geometer explores. Inputs are what a user would ask for;
+# {input} is replaced by the shell-quoted JSON.
+
+[[task]]
+id = "refund-one-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "refund-one-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'

@@ -1,0 +1,71 @@
+[[case]]
+id = "R1-codec-rust"
+gate = "R1"
+title = "Rust codecs: shared vectors, protocol guard (stale/duplicate/out-of-order), framing bounds"
+scenarios = ["Q01", "Q02"]
+class = "contract_vectors"
+run = "cargo test -p geo-contracts --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-contracts", "contracts/fixtures", "contracts/schemas"]
+crates = ["geo-contracts"]
+
+[[case]]
+id = "R1-codec-typescript"
+gate = "R1"
+title = "TypeScript codecs: same vectors and semantic fixtures, byte-identical canonical output"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cd contracts/ts && node --test test/"
+parser = "node-test"
+inputs = ["contracts/ts", "contracts/fixtures"]
+
+[[case]]
+id = "R1-codec-python"
+gate = "R1"
+title = "Python codecs: same vectors and semantic fixtures, byte-identical canonical output"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cd contracts/python && python3 -m unittest discover -s tests -v"
+parser = "unittest"
+inputs = ["contracts/python", "contracts/fixtures"]
+
+[[case]]
+id = "R1-bindings-generated"
+gate = "R1"
+title = "All language bindings are generated from the single contract source (regeneration is a no-op)"
+class = "contract_vectors"
+run = "cargo run -q -p contractgen --locked -- --check"
+parser = "exit"
+inputs = ["tools/contractgen", "contracts/schemas", "crates/geo-contracts/src/generated.rs", "contracts/ts/src/generated.ts", "contracts/python/geometer_contracts/generated.py"]
+crates = ["contractgen"]
+
+[[case]]
+id = "R1-artifact-store"
+gate = "R1"
+title = "Crash-safe publication: child aborted at each boundary; no final result without durable evidence"
+scenarios = ["Q03"]
+automation = ["A24"]
+class = "contract_vectors"
+run = "cargo test -p geo-artifacts --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-artifacts", "crates/geo-contracts/src"]
+crates = ["geo-artifacts"]
+
+[[case]]
+id = "R1-reference-semantics"
+gate = "R1"
+title = "Exhaustive scheduler and history interpreter match hand-derived verdicts (rollback, dynamic branch, committed/aborted/unknown/no-op, unexercised)"
+class = "reference_model"
+run = "cargo test -p geo-reference --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-reference", "crates/geo-contracts/src", "contracts/fixtures/semantic"]
+crates = ["geo-reference"]
+
+[[case]]
+id = "R1-core-purity"
+gate = "R1"
+title = "Core schemas carry no runtime/database/model vocabulary; core crates obey dependency direction"
+class = "contract_vectors"
+run = "python3 tools/purity_check.py"
+parser = "report:report.json"
+inputs = ["tools/purity_check.py", "contracts/schemas", "crates", "Cargo.toml", "Cargo.lock"]

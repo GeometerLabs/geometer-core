@@ -1,0 +1,394 @@
+
+running 28 tests
+test contracts::tests::effect_classes_are_conservative ... ok
+test contracts::tests::naming_and_matching ... ok
+test compose::tests::a_dockerfile_that_did_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test compose::tests::an_action_without_inputs_reads_its_settings_from_the_code_it_is_built_from_only ... ok
+test frameworks::tests::strings_and_comments_do_not_unbalance_a_body ... ok
+test inprocess::tests::names_say_read_act_or_unknown ... ok
+test mcp_servers::tests::a_local_stdio_server_may_run_and_a_downloading_one_is_refused ... ok
+test mcp_servers::tests::image_configuration_and_source_dictionaries_are_read ... ok
+test mcp_servers::tests::the_probe_and_the_listing ... ok
+test merge::tests::agreements_conflicts_and_extras ... ok
+test openapi::tests::reads_operations_keys_and_idempotency ... ok
+test endpoints::tests::declared_hosts_are_left_alone ... ok
+test endpoints::tests::tools_and_models_are_told_apart_and_https_settings_become_tls_endpoints ... ok
+test endpoints::tests::library_defaults_and_constants_become_labelled_tls_endpoints ... ok
+test tasks::tests::dockerfile_paths ... ok
+test endpoints::tests::pinning_mutual_tls_http2_and_odd_ports_stay_unresolved_with_the_reason ... ok
+test endpoints::tests::a_library_default_is_its_own_evidence_but_a_constant_yields_to_the_settings ... ok
+test util::tests::names_and_urls ... ok
+test webapp::tests::a_launchable_module_becomes_a_service_with_its_backing_services ... ok
+test webapp::tests::a_runtime_without_a_port_check_is_not_synthesized ... ok
+test tasks::tests::json_argument_agents_and_the_one_question ... ok
+test scan::tests::mcp_annotations_in_manifests_and_source ... ok
+test compose::tests::dockerfile_only_project_gets_a_service_pointed_at_the_tool_world ... ok
+test tasks::tests::readme_usage_becomes_a_task_with_provider_values ... ok
+test providers::tests::github_description_is_recognised_and_rewritten ... ok
+test webapp::tests::infer_emits_the_model_and_files_unless_the_project_has_a_compose_file_or_dockerfile ... ok
+test scan::tests::python_and_node_calls_are_found_with_methods ... ok
+test contracts::tests::refund_agent_contracts_from_source_and_observation ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 10 tests
+test framework_detection_is_gated_and_leaves_other_projects_alone ... ok
+test a_provider_description_fits_the_doubles_spec_budget ... ok
+test a_mastra_project_gets_a_node_image_getagent_and_the_readme_question ... ok
+test a_declared_server_run_in_the_sandbox_replaces_the_mcp_question ... ok
+test an_openai_agents_sdk_project_gets_an_image_a_driver_and_readme_prompts ... ok
+test a_dynaconf_cli_with_settings_files_gets_its_endpoints_credentials_and_a_readme_task ... ok
+test a_node_action_without_compose_or_dockerfile_gets_an_environment_and_an_event_driven_task ... ok
+test representations_a_description_declares_reach_the_double ... ok
+test framework_tools_get_an_in_process_binding_and_the_image_carries_the_hook ... ok
+test host_settings_and_image_configuration_are_endpoints ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 155 tests
+test activity::tests::images_come_from_their_registry ... ok
+test activity::tests::cpu_is_cores_never_a_percentage ... ok
+test activity::tests::byte_units_follow_docker_si_and_iec ... ok
+test activity::tests::process_time_reads_ps_formats ... ok
+test app::ci::tests::kept_checks_fold_by_the_documented_precedence ... ok
+test app::ci::tests::xml_is_escaped ... ok
+test activity::tests::docker_stats_lines_parse_and_the_view_never_shows_a_percent_sign ... ok
+test app::ci::tests::junit_marks_confirmed_candidate_unknown_and_unexercised_distinctly ... ok
+test app::ci::tests::every_counted_test_and_workload_problem_is_listed ... ok
+test app::clip::tests::a_clip_without_a_fault_or_a_repeat_says_so ... ok
+test app::disk::tests::a_real_directory_reports_free_space ... ok
+test app::disk::tests::a_missing_path_is_unknown_not_plenty ... ok
+test app::containers::tests::only_this_hosts_containers_in_plain_words ... ok
+test app::outcome::tests::checks_without_pathways_keep_the_bounded_headline ... ok
+test app::outcome::tests::a_clean_check_that_only_ran_tests_says_nothing_else_was_searched ... ok
+test app::outcome::tests::exit_codes_are_distinct_and_candidates_do_not_gate ... ok
+test app::outcome::tests::explore_log_lines_become_plain_stages ... ok
+test app::outcome::tests::fix_check_log_lines_become_plain_stages ... ok
+test app::outcome::tests::fix_summary_reads_the_hosts_verification ... ok
+test app::outcome::tests::fix_verdicts_stay_distinct_and_never_say_fixed_or_safe_unqualified ... ok
+test app::outcome::tests::live_search_log_lines_become_plain_stages ... ok
+test app::outcome::tests::a_varying_or_unrun_current_model_is_not_a_statement_about_the_new_model ... ok
+test app::outcome::tests::stability_progress_lines_become_plain_words ... ok
+test app::outcome::tests::log_lines_become_a_plain_story ... ok
+test app::outcome::tests::the_other_fault_labels_of_live_search_are_plain_words_too ... ok
+test app::clip::tests::a_clip_is_escaped_script_free_offline_and_says_the_proof_sentence ... ok
+test app::readiness::group_tests::note_subjects_name_the_part_in_words_not_by_discovery_id ... ok
+test app::practice::tests::the_embedded_copy_matches_the_sample_on_disk_file_for_file ... ok
+test app::readiness::group_tests::suggestions_are_grouped_by_what_they_are_about ... ok
+test app::situation::tests::fault_ids_map_to_classes_and_unknown_or_duplicate_are_refused_in_words ... ok
+test app::outcome::tests::model_change_results_stay_distinct_and_never_say_passed_or_safe ... ok
+test app::situation::tests::results_name_the_form_and_stay_bounded ... ok
+test app::story::tests::consequence_names_the_entity_and_the_count ... ok
+test app::story::tests::rules_read_as_sentences ... ok
+test app::story::tests::vocabulary ... ok
+test activity::tests::the_host_view_has_its_own_pid_and_a_cpu_reading ... ok
+test app::clip::tests::clip_files_live_under_the_home_and_ids_cannot_escape ... ok
+test app::ci::tests::kept_results_become_a_report_and_junit_cases ... ok
+test app::situation::tests::bounded_requests_are_planned_or_refused_in_words_and_nothing_is_written ... ok
+test app::tests::names_are_bounded_on_a_char_boundary ... ok
+test app::tests::a_problem_that_cannot_be_replayed_live_says_so_in_words_up_front ... ok
+test assessment::secrets::tests::finds_tokens_assignments_and_keys_but_not_digests ... ok
+test authority::tests::ceilings_refuse_above_their_level_and_limit ... ok
+test authority::tests::dates_in_words ... ok
+test authority::tests::expiry_returns_to_the_previous_active_grant_then_to_the_baseline ... ok
+test app::practice::tests::status_reports_the_path_and_the_project_once_opened ... ok
+test app::tests::a_model_change_check_refuses_cloud_and_missing_models_in_words_before_anything_starts ... ok
+test app::situation::tests::the_exact_form_edits_the_stored_schedule_and_refuses_what_it_cannot_express ... ok
+test app::tests::kept_checks_of_a_project_start_empty_and_available ... ok
+test app::tests::a_project_grant_fails_closed_when_the_folder_is_replaced ... ok
+test certificate::tests::dates_are_civil_utc ... ok
+test certificate::tests::fingerprints_are_deterministic_distinct_and_in_the_expected_shape ... ok
+test certificate::tests::the_word_list_is_128_distinct_words ... ok
+test compare::tests::a_call_id_names_its_operation_and_number ... ok
+test compare::tests::sentences_read_as_counts ... ok
+test conditions::tests::every_template_has_words_and_the_known_ids_match ... ok
+test conditions::tests::ids_are_stable_and_skip_the_name ... ok
+test certificate::tests::the_reader_page_escapes_everything_and_keeps_the_gauges_apart ... ok
+test conditions::tests::rule_runs_count_verdicts_and_the_deepest_budget ... ok
+test current_model::tests::a_stand_in_address_is_never_taken_for_the_real_one_and_the_question_keeps_the_best_guess ... ok
+test current_model::tests::an_ollama_address_in_settings_is_this_computers_ollama ... ok
+test current_model::tests::an_openai_client_with_a_real_address_is_detected_without_a_question ... ok
+test current_model::tests::dependency_folders_and_oversized_files_are_not_read ... ok
+test current_model::tests::known_clients_and_addresses_map_to_backend_specs ... ok
+test current_model::tests::code_expressions_are_not_model_names_and_a_file_download_is_not_the_model_host ... ok
+test current_model::tests::literals_defaults_and_provider_factories_still_name_the_model ... ok
+test current_model::tests::nothing_found_or_a_conflict_or_an_anthropic_only_client_asks_one_plain_question ... ok
+test decl::tests::default_is_the_project_geometer_dir_and_explicit_is_canonical ... ok
+test decl::tests::digest_covers_names_and_contents ... ok
+test current_model::tests::the_r4_refund_agent_fixture_names_its_model_and_asks_about_the_address ... ok
+test depcache::tests::keys_depend_on_every_part_and_are_unambiguous ... ok
+test docker_setup::tests::plain_words_are_full_sentences ... ok
+test docker_setup::tests::the_one_action_on_offer ... ok
+test app::practice::tests::writing_the_sample_touches_only_its_own_folder_and_never_one_it_did_not_write ... ok
+test doctor::tests::utc_formatting ... ok
+test explore::tests::a_bounded_situation_narrows_the_scenarios_faults_to_one_class_and_turns_them_on ... ok
+test explore::tests::a_scenario_names_its_fault_classes_or_none ... ok
+test app::tests::the_model_change_plan_names_both_models_asks_once_per_host_then_shows_the_estimate ... ok
+test guard::approval_context::tests::a_full_decisions_listing_names_how_far_back_it_looked_and_outcomes_not_listed_say_so ... ok
+test guard::approval_context::tests::a_listing_that_cannot_be_read_is_never_reported_as_nothing_recorded ... ok
+test guard::approval_context::tests::an_earlier_held_call_says_how_its_approval_ended ... ok
+test guard::approval_context::tests::counts_only_this_operation_and_rule_in_the_window ... ok
+test guard::approval_context::tests::earlier_calls_with_the_same_key_are_listed_with_their_outcome_or_none_is_said ... ok
+test guard_state::tests::a_guard_that_is_not_running_is_mode_none ... ok
+test guard_state::tests::decisions_parse_with_string_or_number_times ... ok
+test guard::approval_context::tests::a_full_listing_that_does_not_reach_back_says_so ... ok
+test home::tests::a_newer_layout_is_refused ... ok
+test home::tests::a_new_home_records_its_layout ... ok
+test home::tests::an_upgrade_that_cannot_be_backed_up_changes_nothing ... ok
+test home::tests::records_from_a_newer_version_are_refused_in_words_and_left_alone ... ok
+test home::tests::rollback_without_an_upgrade_changes_nothing ... ok
+test launch::tests::numbers_and_blanks_in_params ... ok
+test live::tests::a_schedule_edit_changes_one_fault_choice_or_refuses_in_words ... ok
+test live::tests::crash_alternatives_are_labelled_and_recorded_with_their_own_decision ... ok
+test live::tests::fault_ids_name_their_class_and_the_call_they_perturb ... ok
+test live::tests::offer_order_interleaves_actors_and_puts_faults_last ... ok
+test local_model::tests::model_files_are_found_where_ollama_keeps_them ... ok
+test local_model::tests::resources_say_what_is_missing_in_words ... ok
+test local_model::tests::the_embedded_pin_is_complete_and_hex ... ok
+test local_model::tests::urls_must_be_https_or_this_computer ... ok
+test model_setting::tests::a_hosted_choice_needs_the_notice_then_a_key_and_records_consent_per_scope ... ok
+test model_setting::tests::a_newer_or_damaged_file_is_refused_not_guessed_at ... ok
+test decl::tests::workloads_tasks_and_rules_load_from_external_declarations ... ok
+test model_setting::tests::cloud_names_and_plain_http_api_addresses_are_refused ... ok
+test model_setting::tests::an_environment_choice_of_a_hosted_model_still_needs_the_agreement ... ok
+test model_setting::tests::default_is_no_model_and_nothing_is_written ... ok
+test model_setting::tests::connected_keys_and_consent_use_the_provider_boundary_files_and_never_the_keychain_here ... ok
+test model_setting::tests::geometer_models_say_they_are_unavailable_without_a_gateway ... ok
+test model_setting::tests::limits_become_budgets ... ok
+test model_setting::tests::geometer_models_need_the_token_stored_under_the_gateway_host_and_the_agreement ... ok
+test model_setting::tests::not_now_is_remembered_and_never_overrides_a_choice ... ok
+test model_setting::tests::specs_parse_and_map_to_backends ... ok
+test model_setting::tests::order_is_scope_env_then_general_env_then_file_then_none ... ok
+test netledger::tests::only_the_host_is_kept ... ok
+test open::tests::constant_time_compare ... ok
+test open::tests::mime_types ... ok
+test promote::tests::manual_inputs_and_credentials_are_detected ... ok
+test promote::tests::records_parse_with_cwd_and_repeats_skipped ... ok
+test home::tests::upgrading_backs_up_first_then_rollback_restores_and_sets_the_newer_records_aside ... ok
+test replay::tests::a_scenario_is_a_recipe_whose_nodes_start_the_same_commands ... ok
+test results::tests::a_collection_failure_says_why_from_the_traceback ... ok
+test results::tests::go_json_build_failure_is_errored ... ok
+test results::tests::go_json_incomplete_test_is_not_run ... ok
+test results::tests::jest_json_cases_and_suite_errors ... ok
+test results::tests::junit_dialects ... ok
+test results::tests::unittest_and_libtest ... ok
+test netledger::tests::entries_are_labelled_capped_and_newest_first ... ok
+test retention::tests::recent_evidence_and_what_a_backup_needs_are_not_swept ... ok
+test sandbox::endpoint_tests::discovery_shell_is_never_a_safe_test_and_campaigns_are_test_purpose ... ok
+test situations::tests::alternative_ids_name_their_operation ... ok
+test situations::tests::offered_classes_read_both_spellings ... ok
+test situations::tests::plain_actions_read_as_words ... ok
+test stability::tests::a_task_mix_change_does_not_dilute_a_departure ... ok
+test stability::tests::attempts_and_confirmed_effects_stay_apart ... ok
+test stability::tests::compaction_and_handoff_are_unsupported_and_never_imitated ... ok
+test stability::tests::repeatability_needs_enough_samples_and_agreement ... ok
+test stability::tests::results_never_say_stable_safe_or_passed_and_unknown_is_not_a_pass ... ok
+test stability::tests::variations_change_only_what_they_say ... ok
+test suggest::tests::a_changed_state_amount_approval_or_policy_makes_it_stale ... ok
+test suggest::tests::an_attractive_but_unauthorized_step_is_rejected_whatever_the_advice_or_a_model_says ... ok
+test suggest::tests::an_ignored_suggestion_followed_by_a_valid_action_is_accepted_by_the_normal_check ... ok
+test suggest::tests::an_unknown_refund_outcome_gets_reconcile_first_with_its_alternatives_and_limits ... ok
+test suggest::tests::stale_or_unknown_evidence_grants_nothing_and_an_unavailable_suggestion_stops_nothing ... ok
+test suggest::tests::the_guards_admin_listings_are_read_as_the_guard_serializes_them ... ok
+test trust::tests::a_guard_that_is_not_running_gives_level_zero ... ok
+test trust::tests::sentences_end_once ... ok
+test replay::tests::a_clean_copy_pins_the_same_revision_and_environment ... ok
+test upgrade::tests::the_estimate_bounds_calls_tokens_and_money_and_never_calls_an_unknown_price_free ... ok
+test doctor::tests::damaged_evidence_is_quarantined_and_the_affected_check_is_named ... ok
+test bundle::tests::a_manifest_that_disagrees_with_the_program_is_a_mismatch ... ok
+test upgrade::tests::a_chat_turn_with_a_hosted_model_is_recorded_without_its_key ... ok
+test bundle::tests::a_bundle_from_another_candidate_is_a_mismatch ... ok
+test retention::tests::newest_checks_and_everything_behind_findings_survive_and_space_is_reported ... ok
+test bundle::tests::shipped_programs_are_listed_checked_and_never_silently_replaced ... ok
+test bundle::tests::a_fresh_bundle_verifies_and_damage_is_named ... ok
+
+test result: ok. 155 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+
+
+running 8 tests
+test a_second_process_on_the_home_does_not_interrupt_live_work ... ok
+test an_agent_without_declared_tasks_gets_them_inferred_and_is_not_asked ... ok
+test an_empty_folder_gets_one_grouped_request_and_an_honest_result ... ok
+test a_dead_worker_is_recovered_and_stop_ends_a_worker_process ... ok
+test ci_with_nothing_to_check_exits_2_with_json_and_junit ... ok
+test suggested_rules_are_reviewed_through_the_app_by_exact_meaning ... ok
+test the_refund_agent_plan_explores_its_tasks_and_needs_nothing ... ok
+test verify_and_keep_of_an_unreplayable_problem_say_so_in_words_before_starting ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+
+
+running 7 tests
+test a_dockerfile_that_does_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test a_de_declared_refund_agent_is_onboarded_from_its_code_and_nothing_is_written_to_it ... ok
+test an_answer_is_kept_across_revisions_until_its_question_changes ... ok
+test an_agent_with_no_way_to_start_it_gets_one_question_and_an_answer_settles_it ... ok
+test declared_files_win_and_the_merge_report_says_what_agrees_and_conflicts ... ok
+test save_declarations_exports_for_review_and_never_overwrites ... ok
+test the_readiness_screen_reports_what_was_found_and_the_one_question_in_plain_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+
+
+running 27 tests
+test double::recording::tests::percent_decoding_is_bounded ... ok
+test double::recording::tests::path_parameters_are_footprint_keys_of_templated_routes_only ... ok
+test double::recording::tests::placeholders_fill_whole_values_and_text ... ok
+test double::recording::tests::templates_bind_segments_and_most_specific_wins ... ok
+test model::union_tests::unions_nullable_types_and_refs_give_an_object_not_a_string ... ok
+test model::retry_tests::a_try_again_result_is_retried_once_with_the_same_arguments ... ok
+test pgwire::tests::frontend_startup_ssl_then_tagged ... ok
+test model::tour_tests::an_unknown_task_tours_the_offered_tools ... ok
+test pgwire::tests::parse_bind_roundtrip_and_values ... ok
+test model::shaped_tests::a_filled_answer_is_labelled_synthetic_and_others_are_not ... ok
+test model::shaped_tests::a_declared_shape_answers_only_where_the_stand_in_had_nothing_to_say ... ok
+test pgwire::tests::tags ... ok
+test shape::tests::a_prompt_example_with_placeholders_is_read_as_a_shape ... ok
+test shape::tests::ai_codereviewer_request_shape ... ok
+test shape::tests::a_task_or_a_prompt_without_a_shape_is_not_answered_in_json ... ok
+test shape::tests::a_schema_in_the_prompt_is_filled_and_alternatives_resolve ... ok
+test shape::tests::chatgpt_codereview_request_shape ... ok
+test model::responses_tests::a_declared_text_format_is_filled_and_streams_end_with_the_completed_response ... ok
+test model::responses_tests::a_responses_request_gets_the_tour_then_a_final_message ... ok
+test model::retry_tests::a_tour_continues_on_tools_not_used_yet ... ok
+test sql::tests::carrier_is_extracted_and_removed ... ok
+test sql::tests::assignments_and_insert_values ... ok
+test sql::tests::simple_statements ... ok
+test shape::tests::pr_agent_ask_prompt_is_not_filled ... ok
+test sql::tests::transaction_control_and_savepoints ... ok
+test shape::tests::json_schema_response_format_is_filled_to_validate ... ok
+test sql::tests::complex_statements_are_never_narrowed ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test two_callers_are_offered_together_in_interleaving_order ... ok
+test a_reset_releases_held_calls_without_dispatch ... ok
+test the_lost_reply_alternative_commits_at_the_provider_and_the_caller_sees_no_reply ... ok
+test reads_offer_no_fault_and_mcp_session_messages_pass_through ... ok
+test a_held_call_dispatches_once_on_its_permit_and_settles_with_observed_accesses ... ok
+test duplicate_stale_unoffered_and_second_permits_never_dispatch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 2 tests
+test overflow_counts_lost_observations ... ok
+test injected_drop_counts_exactly_n ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_blind_retry_after_a_partial_effect_repeats_the_first_part ... ok
+test an_unknown_fault_class_is_refused ... ok
+test a_partial_effect_is_offered_only_on_a_multi_part_call ... ok
+test a_class_the_host_did_not_enable_is_not_offered ... ok
+test a_lost_request_never_reaches_the_provider_and_settles_with_no_access ... ok
+test a_crash_notice_drops_the_crashed_actors_held_calls_and_nothing_else ... ok
+test a_lost_acknowledgment_replaces_the_lost_request_on_an_acknowledging_operation ... ok
+test a_partial_effect_commits_a_prefix_and_loses_the_reply_and_a_keyed_retry_completes_it ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 10 tests
+test fetch_batch_sends_concurrently_and_reports_each_result ... ok
+test model_scripts_answer_their_conversation_in_order ... ok
+test provider_idempotency_absorbs_the_retry ... ok
+test reserved_paths_and_secrets_never_pass ... ok
+test mcp_calls_are_operations_and_cancellation_is_not_rollback ... ok
+test call_bound_approval_is_checked_against_the_authority ... ok
+test truncated_stream_is_cancelled_and_its_recording_cannot_replay ... ok
+test lost_reply_is_unknown_and_a_blind_retry_refunds_twice ... ok
+test record_then_replay_without_the_model_and_divergence_is_explicit ... ok
+test guard_enforce_denies_before_dispatch_and_shadow_only_records ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+
+running 4 tests
+test reads_and_undeclared_tools_are_calls_too ... ok
+test a_permitted_call_runs_and_its_effect_is_unknown_until_the_hook_sees_the_run_context_change ... ok
+test the_hook_is_told_which_fault_was_permitted ... ok
+test reports_pass_unheld_as_observation_channel_activity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+
+running 3 tests
+test a_claim_is_a_compare_and_set_the_double_enforces ... ok
+test a_lease_is_armed_by_its_acquire_and_a_stale_write_is_read_as_such ... ok
+test resources_expire_only_when_the_host_expires_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 9 tests
+test a_declared_read_without_a_collection_is_served_from_the_fixtures ... ok
+test fixtures_answer_undeclared_reads_and_every_request_is_logged ... ok
+test mcp_tools_reach_the_same_operations ... ok
+test declared_idempotency_keys_replay_or_refuse ... ok
+test accept_picks_a_declared_text_representation_generated_from_the_files ... ok
+test effects_are_ledgered_with_path_parameters_and_reads_see_them ... ok
+test tenants_are_separate_doubles_with_their_own_accounts ... ok
+test undeclared_calls_are_logged_by_shape_for_onboarding ... ok
+test the_gateway_names_templated_operations_and_a_lost_reply_still_commits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 8 tests
+test reserved_paths_are_not_reachable_over_tls ... ok
+test a_lost_reply_over_tls_is_unknown_and_the_effect_is_committed ... ok
+test a_name_the_gateway_has_no_certificate_for_is_refused_and_no_certificate_is_offered ... ok
+test a_tls_call_reaches_the_double_and_is_observed_like_a_plain_one ... ok
+test a_client_with_its_own_certificate_is_refused_and_reported ... ok
+test an_http2_only_client_is_reported_not_downgraded ... ok
+test a_client_that_pins_another_certificate_is_reported_and_reaches_nothing ... ok
+test a_bare_tcp_probe_is_not_a_finding_but_a_silent_close_after_handshake_is ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 8 tests
+test extended_protocol_error_skips_until_sync_and_zero_rows_is_a_noop_commit ... ok
+test autocommit_statement_commits_at_ready_for_query ... ok
+test multi_statement_simple_query_is_all_or_nothing ... ok
+test connection_loss_after_commit_is_unknown_and_before_is_aborted ... ok
+test carrier_attributes_once_per_named_statement_and_is_stripped ... ok
+test commit_of_a_failed_transaction_is_an_abort ... ok
+test rolled_back_transaction_never_commits_its_statements ... ok
+test rollback_to_savepoint_undoes_later_statements_only ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test a_structured_receipt_lookup_is_declared_and_implies_the_legacy_flag ... ok
+test an_in_process_tool_binding_reaches_gateway_and_double ... ok
+test misuse_is_refused ... ok
+test a_recording_double_is_planned_with_its_spec_as_seed ... ok
+test inferred_declarations_keyless_operations_and_fixture_files ... ok
+test r7_state_declarations_reach_the_spec ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

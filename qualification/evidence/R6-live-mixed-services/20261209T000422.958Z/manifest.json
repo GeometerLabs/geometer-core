@@ -1,0 +1,78 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R6-live-mixed-services",
+    "gate": "R6",
+    "title": "Live, mixed services: a Python chat agent and a Node worker draining a Postgres job queue refund the same request (qualification/applications/r6/refund-desk); the search explores the six interleavings of their provider calls from verified resets (Postgres restored per trial), finds the double refund with calls of both actors in its schedule, and the idempotent control has none",
+    "scenarios": [
+      "Q17"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 postgres_queue_worker",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-search",
+      "crates/geo-gateway-embed",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules/src",
+      "qualification/applications/r4/refund-agent",
+      "qualification/applications/r6",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-host"
+    ],
+    "timeout_secs": 2400,
+    "env": {}
+  },
+  "run_id": "20261209T000422.958Z",
+  "started_unix_ms": 1796774662958,
+  "duration_ms": 42739,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "7bfbd40e7dd51fe324767307c7abbed70b3509e1e5509d5da997d1a46a580089",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "959d6e1a9586c1e1c525e36d15b8ee4368e6bfba30c89c119b1a66f40522fb7a",
+      "bytes": 60
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "d22ab4535de3bacb60c08f663977dd45aaaf3541c5f1b8bec5cd8097c0dead2f",
+      "bytes": 218
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "2a979ece634181e23df929c535095d94738d746c10a4a7adb24bb364e5cbb9bd",
+      "bytes": 184
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

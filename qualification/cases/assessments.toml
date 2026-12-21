@@ -1,0 +1,117 @@
+# Assessment certificates (plan section 10, work packages C1-C4; ADR-0036).
+# C1 (gate R1): the versioned SystemAssessment contract in core.toml, its
+# content id, the Rust validation (proof gating, conservative summary,
+# references, attempt/effect consistency, identity bindings) and shared
+# vectors in contracts/fixtures/assessment, checked in Rust, TypeScript and
+# Python. These are the repository's own tests (implementer-written, not
+# independent). Nothing generates, signs, verifies or publishes an assessment
+# yet (C2, C3, C4; docs/Deferred.md D39). Later streams add R10/R16 cases here.
+#
+# C2 (gate R10) and C3 (gate R16), ADR-0046: reports generated from finished
+# checks, issued atomically and signed with this computer's key, rendered,
+# exported, verified check by check against keys the reader chooses, with
+# signed append-only status and renewal. The non-live cases use a synthetic
+# finished check written in the shapes Explore writes (crates/geo-host/tests/
+# support/assessment_fixture.rs); the live cases run a real check and the
+# Linux build of the verifier. All implementer-written, not independent.
+
+[[case]]
+id = "R1-assessment-contract"
+gate = "R1"
+title = "Assessment contract (SystemAssessment with AssessmentManifest, rules, methods, findings, evidence, claim, summary and verification policy; the AssessmentOutcome, AssessmentIntegrity and AssessmentApplicability axes as separate enums; signature entries, status events, status snapshot and standing): the generated Rust, TypeScript and Python codecs match the schema; the shared manifests re-encode to the same canonical bytes and derive the same content ids; an unknown outcome, method kind or schema value, an unknown field, a missing subject or signature list, a number-typed digest, time or seed, a bad digest, an invalid id and non-base64 signature bytes are rejected with the declared class; an unknown schema version is refused before field decoding; Rust validation refuses an id mismatch, bounded testing claiming proof, a summary better than its required rules and evidence allow, a changed rule meaning, wrong rule, evidence and method references, overclaims for unexercised and unsupported rules and a held request with an effect; check_bindings names a wrong subject, build, environment, configuration, rule or evidence binding"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cargo run -q -p contractgen --locked -- --check && cargo test -p geo-contracts --locked --test assessment"
+parser = "cargo-test"
+inputs = ["tools/contractgen", "contracts/schemas", "contracts/fixtures/assessment", "crates/geo-contracts", "contracts/ts/src/generated.ts", "contracts/python/geometer_contracts/generated.py"]
+crates = ["contractgen", "geo-contracts"]
+
+[[case]]
+id = "R1-assessment-contract-typescript"
+gate = "R1"
+title = "TypeScript re-encodes the assessment manifests to the same canonical bytes, derives the same content ids, rejects the same malformed records with the same classes, refuses an unknown schema version and a wrong id, and decodes the validation-only vectors that Rust refuses"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cd contracts/ts && node --test test/assessment.test.ts"
+parser = "node-test"
+inputs = ["contracts/ts", "contracts/fixtures/assessment"]
+
+[[case]]
+id = "R1-assessment-contract-python"
+gate = "R1"
+title = "Python re-encodes the assessment manifests to the same canonical bytes, derives the same content ids, rejects the same malformed records with the same classes, refuses an unknown schema version and a wrong id, and decodes the validation-only vectors that Rust refuses"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cd contracts/python && python3 -m unittest -v tests.test_assessment"
+parser = "unittest"
+inputs = ["contracts/python", "contracts/fixtures/assessment"]
+
+[[case]]
+id = "R1-assessment-example"
+gate = "R1"
+title = "The approved assessment example (contracts/fixtures/assessment/example-refund-agent.json) is built from the refund-agent sample's real rules: every rule version and binding in it equals what the rule pipeline builds from the sample's rules.toml; it is marked as an example, unsigned, with a stand-in model and simulated tools"
+scenarios = ["Q01"]
+class = "contract_vectors"
+run = "cargo test -p geo-rules --locked --test assessment_example"
+parser = "cargo-test"
+inputs = ["crates/geo-rules", "crates/geo-contracts/src", "contracts/fixtures/assessment"]
+crates = ["geo-rules"]
+
+[[case]]
+id = "R10-assessment-host"
+gate = "R10"
+title = "Reports from finished checks in the host (C2): only accepted rules are assessed and suggested ones counted in the notes; per-rule outcomes from the valid runs (a double refund is violation_found, a rule without evidence unknown, an unreached rule not exercised) with the counterexample, its run record, the runtime ledger entry and the provider's confirmed refunds cited; signed with this computer's key and verified here as unchanged and still applying; issuance interrupted after the objects or after assembly lists nothing; three concurrent creations of one check give one report; creating again returns it; a second check of the same revision and rules is version 2 and supersedes version 1 without changing its results; a restart keeps the reports and page bytes; HTML and Markdown are reproducible, the stored pages are those renderings, planted script, image, event-attribute, javascript and outside links stay text, every tag is one the renderer writes, links stay inside the bundle, nothing loads, and constraints come before findings, limits and reproduction; planted passwords and tokens never reach the signed record or an export (private evidence withheld by default, secret-looking files withheld even when private evidence is exported, the signing key never leaves); an exported folder verifies with the exported key file, changed evidence is caught, a public copy is a separate redacted derivative and the original is unchanged; renewal, a changed project (no longer applies, results unchanged), deleted required evidence (listed as deleted, marked no longer applying), withdrawal; unfinished, unsuitable and removed checks are refused or reported incomplete; a report is created with the same id as the CLI and CI path, shown, and checked from its file's text with the key the person chose (a key inside the file is never used), and an export with no folder named lands in Geometer's home (synthetic finished check, no container; the workspace routes this was tested through were removed, ADR-0069)"
+scenarios = ["Q31", "Q32"]
+class = "contract_vectors"
+run = "cargo test -p geo-host --locked --test assessment && cargo test -p geo-host --locked --lib assessment::secrets && cargo test -p geo-artifacts --locked --lib commit_records"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-artifacts", "crates/geo-verify", "crates/geo-evidence", "crates/geo-contracts/src", "crates/geo-rules/src", "qualification/applications/r4/refund-agent/.geometer"]
+crates = ["geo-host", "geo-artifacts"]
+timeout_secs = 2400
+
+[[case]]
+id = "R10-assessment-cli"
+gate = "R10"
+title = "geo assessment and the standalone geo-verify assessment (C2): the CLI and the host library geo ci uses give the same report id and the same results; creating from the project folder picks the same check; list and show say in words what the check found, whether the report is unchanged and whether it still applies; show --html prints the stored page byte for byte; export and key write a folder and a key file; the standalone verifier with no Geometer home verifies the folder against the chosen key (exit 0), calls it unverifiable without a key although the folder carries one (3), fails a changed report (1); geo assessment verify agrees; after a withdrawal, a fresh export and the signed status file, the standalone verifier says the report is unchanged but withdrawn (exit 2 with --require-current) (synthetic finished check, no container)"
+scenarios = ["Q31", "Q32"]
+class = "contract_vectors"
+run = "cargo build -p geo-verify --locked && cargo test -p geo-cli --locked --test assessment_cli"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-verify", "crates/geo-artifacts", "crates/geo-evidence", "crates/geo-contracts/src", "qualification/applications/r4/refund-agent/.geometer"]
+crates = ["geo-verify", "geo-cli"]
+timeout_secs = 2400
+
+[[case]]
+id = "R10-assessment-live"
+gate = "R10"
+title = "Live (Docker), plan 10.2 acceptance on the real refund-agent sample: geo ci --assessment runs the real check (agent containers, tool doubles, the recorded stand-in model), exits 1 for the lost-reply double refund, writes the report folder and prints its id; later processes (a restart of the CLI) list and show the same id and the same results, show --html prints the exported page byte for byte, the page has no script and loads nothing, creating the report again returns it, and the standalone geo-verify verifies the folder against the key file the reader chose; the home's leftovers are removed with geo gc (owned fixture, one sample, the recorded stand-in model; not independent)"
+scenarios = ["Q31", "Q32"]
+class = "live_owned"
+run = "cargo build -p geo-verify --locked && cargo test -p geo-cli --locked --test assessment_cli live_geo_ci -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "crates/geo-verify", "crates/geo-evidence", "crates/geo-artifacts", "crates/geo-rules/src", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "crates/geo-contracts/src"]
+crates = ["geo-verify", "geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R16-assessment-verifier"
+gate = "R16"
+title = "Assessment verification in geo-verify (C3), each check reported apart: a signed bundle verifies against the key the reader trusts with every integrity check passed, status unknown without status, revocation reported as not checked without a key log, and the result round-trips through its codec; a changed manifest fails its content id, and with a re-derived id fails its signature; an upgraded verdict fails validation; a signature moved from another assessment, a stripped required signature, a relabelled algorithm and a flipped signature bit are invalid; a bundle signed by an attacker that ships its own key is unverifiable, as is one checked with no key or with a key file whose id does not match its key; a different subject or rule set fails its binding and no longer applies while the record stays verified; changed evidence is invalid, missing and withheld or deleted evidence are visible limits, a path outside the bundle is never read and uncited evidence is refused; status is current only when recent and signed by a trusted key; an old statement, an unsigned snapshot, a cut chain under a newer statement, status of another assessment, status signed by an untrusted key and an edited event are caught or not used; withdrawal, supersession and invalidation are definitive at any age and never change results; rotation is followed only through the reader's key log, retirement after issuance verifies with its date, retirement before the stated issue time and compromise are invalid, a recovered key is not trusted through the log and a damaged log is not used; an expired claim is expired; a two-suite profile is never satisfied by one suite and an unsupported suite is unverifiable; an unsigned assessment is unsigned and an unknown schema version is refused by name"
+scenarios = ["Q64", "Q65", "Q66"]
+class = "contract_vectors"
+run = "cargo test -p geo-verify --locked --test assessment && cargo test -p geo-contracts --locked --test assessment"
+parser = "cargo-test"
+inputs = ["crates/geo-verify", "crates/geo-contracts", "contracts/fixtures/assessment"]
+crates = ["geo-verify", "geo-contracts"]
+
+[[case]]
+id = "R16-assessment-verifier-linux"
+gate = "R16"
+title = "Verify on another platform (plan 10.3 acceptance): the release path builds geo-verify for Linux x86_64 and aarch64 (static musl); a report exported on macOS by the host library (synthetic finished check) is checked by each Linux build in a plain Linux container (no network, read-only file system, not root, no capabilities, files read-only): aarch64 in Alpine (musl) and Debian (glibc), x86_64 under the Docker VM's emulation; for the folder as exported (verified against the chosen key), with no key (unverifiable), with another computer's key (unverifiable), a changed report and changed evidence (invalid), a file that is not a report (refused) and read with status too old to say it still applies (verified, exit 2 with --require-current) every run gives the same exit code and the same JSON as the macOS verifier. This is the same implementation on another platform inside the Docker VM on this Mac, not independent verification"
+scenarios = ["Q64", "Q65"]
+class = "installed"
+run = "python3 tools/release/assessment_verify_linux.py"
+parser = "report:report.json"
+inputs = ["crates/geo-verify", "crates/geo-contracts/src", "crates/geo-host", "crates/geo-evidence", "crates/geo-artifacts", "tools/release", "tools/zig-cc-musl.sh", ".cargo", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600

@@ -1,0 +1,54 @@
+{
+  "what": "Guard latency and throughput on one machine: a measurement, not a guarantee",
+  "build": "release",
+  "method": "in-process payments double and one enforcing Guard on loopback; store on the local disk (SQLite WAL, synchronous=FULL); allowlist, call-bound approval (not triggered), at-most-once with an intent contract and a spend limit; every call a new intent; 100 warm-up calls, 2,000 sequential calls on new connections (connect to complete reply), then 8 threads x 500 calls",
+  "hardware": {
+    "model": "MacBookPro18,3",
+    "cpu": "Apple M1 Pro",
+    "cpus": "10",
+    "memory_bytes": "17179869184",
+    "os": "macos",
+    "arch": "aarch64"
+  },
+  "store_filesystem": "apfs",
+  "direct_to_provider_double": {
+    "latency_ms": {
+      "p50": 0.081625,
+      "p95": 0.12375,
+      "p99": 0.17258400000000002,
+      "max": 0.5946670000000001,
+      "calls": 2000
+    },
+    "throughput": {
+      "calls_per_second": 21483.35394276234,
+      "threads": 8,
+      "calls": 4000,
+      "seconds": 0.186190667
+    }
+  },
+  "through_guard": {
+    "latency_ms": {
+      "p50": 25.968417000000002,
+      "p95": 33.513417,
+      "p99": 39.668583,
+      "max": 57.093375,
+      "calls": 2000
+    },
+    "throughput": {
+      "calls_per_second": 38.675549537553415,
+      "threads": 8,
+      "calls": 4000,
+      "seconds": 103.424516208
+    }
+  },
+  "not_measured": [
+    "TLS to the provider",
+    "MCP",
+    "receipt lookups and reconciliation",
+    "replicas sharing one store",
+    "a provider slower than the loopback double",
+    "other machines",
+    "long runs (store growth)"
+  ],
+  "decisions_recorded": 6100
+}

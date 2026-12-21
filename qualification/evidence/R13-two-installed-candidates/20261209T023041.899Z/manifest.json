@@ -1,0 +1,81 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R13-two-installed-candidates",
+    "gate": "R13",
+    "title": "Two successive installed candidates (rc1 from the pinned previous source at store format 1, rc2 from this tree at format 2) in a scratch prefix, each with a real Docker-backed check of the refund agents: install, automatic backup then migration on upgrade, old results readable and equal, a new check runs, the older candidate refuses the newer store, rollback restores the earlier version and its records (independent SQLite/digest verification, newer records set aside not deleted), upgrade again, uninstall removes the install and keeps records, system prefixes are refused; rc1 has no geo-guard or geo-verify, rc2 ships and links them, rollback removes the links, the second upgrade restores them",
+    "scenarios": [
+      "Q38"
+    ],
+    "automation": [
+      "A02"
+    ],
+    "class": "installed",
+    "run": "python3 tools/release/two_candidates.py",
+    "parser": "report:report.json",
+    "inputs": [
+      "crates",
+      "apps/cli",
+      "adapters",
+      "contracts",
+      "recipes",
+      "tools/release",
+      "qualification/applications/r4/refund-agent",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 5400,
+    "env": {
+      "CARGO_INCREMENTAL": "0"
+    }
+  },
+  "run_id": "20261209T023041.899Z",
+  "started_unix_ms": 1796783441899,
+  "duration_ms": 139692,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "dfe1ca6e92c9d63f0e2e0f88e615e25b59fe775c",
+  "vcs_dirty": true,
+  "inputs_digest": "4066970ad199e6a0de596e06a6c42f3e0918555e263751a8552d20d88caa29c8",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "818091cfecf3c80e61e6ff0cca9c566367229961bf7d107b55f283d2148025be",
+      "bytes": 6225
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "3e47c37b6a43a92cef20f3bea2fbc4e6e3ca20ae427f321ea860e4a6afa1ed6e",
+      "bytes": 4397
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 27,
+    "failed": 0,
+    "detail": ""
+  }
+}

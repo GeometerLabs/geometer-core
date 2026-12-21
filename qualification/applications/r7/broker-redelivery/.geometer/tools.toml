@@ -1,0 +1,50 @@
+# Tool world for the broker-redelivery cases (R7): the broker and the shipping
+# provider of the repeated-message fixture, as recording HTTP doubles. The
+# queue holds one order message, m-1 for order o-1, seeded at every reset. A
+# message stays in the queue until it is acknowledged (deleted), so a message
+# whose acknowledgment never arrives is delivered again on the next receive.
+# Shipping is where the effect is proven: a shipment is a ledger entry of the
+# provider, whatever the consumer was told.
+
+[[tool]]
+id = "broker"
+double = "http"
+hosts = ["broker.example"]
+account = "acct-broker-1"
+fixtures = "queue.json"
+
+[[tool.operation]]
+name = "receive"
+http = "GET /queues/{queue}/messages"
+lists = "messages"
+entity_key = ["queue"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool.operation]]
+name = "ack"
+http = "DELETE /queues/{queue}/messages/{message}"
+deletes = "messages"
+id_param = "message"
+ack = true
+semantics = "queue-ack/1"
+intent_unsupported = "an acknowledgment is delivery bookkeeping, not a business action"
+entity_key = ["queue"]
+receipt_lookup = true
+
+[[tool]]
+id = "shipping"
+double = "http"
+hosts = ["shipping.example"]
+account = "acct-shipping-1"
+
+[[tool.operation]]
+name = "ship"
+http = "POST /orders/{order_id}/ship"
+creates = "shipments"
+semantics = "order-shipment/1"
+intent_key = ["order_id"]
+entity_key = ["order_id"]
+authority = ["orders:ship"]
+idempotency_key_header = "Idempotency-Key"
+idempotency_lifetime_seconds = 86400
+receipt_lookup = true

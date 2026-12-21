@@ -1,0 +1,447 @@
+
+running 50 tests
+test authority::tests::coverage_is_exact_and_ceilings_compare_in_the_rules_units ... ok
+test authority::tests::a_request_goes_to_the_lowest_ceiling_and_escalation_adds_the_next_role ... ok
+test compile::tests::a_duplicate_key_is_refused ... ok
+test compile::tests::a_bundle_with_no_rule_is_refused_because_it_could_not_enforce ... ok
+test compile::tests::a_bound_needs_a_side_and_min_may_not_pass_max ... ok
+test compile::tests::a_second_approval_or_once_rule_on_one_operation_is_refused ... ok
+test compile::tests::a_window_may_not_be_zero ... ok
+test compile::tests::a_rule_on_an_operation_with_no_route_is_refused ... ok
+test compile::tests::an_intent_without_a_rule_is_refused ... ok
+test compile::tests::a_receipt_lookup_is_passed_through ... ok
+test compile::tests::a_razorpay_spec_compiles_to_a_production_bundle ... ok
+test compile::tests::at_most_once_without_an_intent_is_refused_not_dropped ... ok
+test compile::tests::an_exact_allowlist_is_a_forbidden_call_that_does_not_apply_to_the_listed_values_only ... ok
+test compile::tests::every_rule_carries_four_accepted_reviews_by_the_named_reviewer ... ok
+test compile::tests::a_changed_number_changes_the_digest ... ok
+test compile::tests::an_allowlist_rule_pins_a_path_parameter ... ok
+test compile::tests::compile_file_writes_whole_files_and_nothing_on_failure ... ok
+test compile::tests::fail_open_is_refused_and_the_others_are_kept ... ok
+test compile::tests::idempotency_settings_need_their_header ... ok
+test compile::tests::ids_and_names_are_checked_and_ids_are_not_shared_between_a_rule_and_a_limit ... ok
+test compile::tests::compiling_twice_gives_the_same_bytes_whatever_the_spacing ... ok
+test compile::tests::count_caps_are_whole_numbers_above_zero ... ok
+test compile::tests::the_approval_field_is_fixed_and_never_in_the_spec ... ok
+test compile::tests::a_bound_declares_how_the_provider_writes_its_number ... ok
+test compile::tests::the_wrong_schema_is_refused ... ok
+test compile::tests::spend_caps_are_decimals_above_zero_and_need_an_amount_field ... ok
+test compile::tests::routes_are_checked ... ok
+test licence::tests::no_lease_or_an_unlisted_shop_is_no_licence_only_in_a_build_with_a_key ... ok
+test licence::tests::no_licence_refuses_everything_but_what_is_owed_and_a_send_to_the_owner ... ok
+test licence::tests::exact_base64url_only ... ok
+test licence::tests::the_never_refused_operations_pass_in_the_stop ... ok
+test compile::tests::the_summary_says_what_the_tripwires_covered_and_what_they_cannot ... ok
+test licence::tests::times_are_whole_numbers_up_to_two_to_the_53 ... ok
+test selfcheck::tests::a_refused_text_is_one_no_suffix_matches ... ok
+test notify::tests::no_socket_or_a_missing_one_is_not_an_error ... ok
+test selfcheck::tests::nested_fields_are_written_as_nested_json ... ok
+test selfcheck::tests::one_unit_past_a_bound_is_exact_in_its_own_scale ... ok
+test store::pg::tests::versions_compare_by_number_and_a_release_beats_its_prerelease ... ok
+test telemetry::tests::a_source_is_let_through_once_per_window ... ok
+test store::pg_tls::tests::sslmode_is_read_and_given_to_tokio_postgres_in_words_it_knows ... ok
+test telemetry::tests::label_values_are_escaped ... ok
+test telemetry::tests::counters_gauges_and_histograms_render_as_prometheus_text ... ok
+test util::tests::http_dates_round_trip ... ok
+test topology::tests::network_filesystems_are_refused_in_words_and_local_ones_pass ... ok
+test compile::tests::unknown_fields_are_refused_at_every_level ... ok
+test compile::tests::the_bundle_survives_encode_decode_verify ... ok
+test compile::tests::amounts_must_be_exact_decimal_strings ... ok
+test compile::tests::two_routes_that_match_a_request_equally_are_refused ... ok
+test compile::tests::the_exact_form_is_strict_about_what_it_is_given ... ok
+test notify::tests::the_heartbeat_is_sent_only_after_a_passing_self_check ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test the_lost_ack_fixture_refunds_twice_without_the_guard_and_once_with_it ... ok
+test two_agents_in_parallel_cannot_overspend_a_shared_quota ... ok
+test both_agents_over_the_mcp_and_rest_paths_shadow_versus_enforce ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.01s
+
+
+running 11 tests
+test a_notification_without_a_nonce_or_with_a_reused_one_is_refused ... ok
+test a_policy_change_invalidates_approvals_issued_under_the_old_policy ... ok
+test a_forged_notification_changes_nothing_and_a_signed_one_approves ... ok
+test an_approval_dispatches_the_exact_call_once ... ok
+test approvals_expire_and_can_be_revoked ... ok
+test changed_arguments_or_identity_never_use_an_approval ... ok
+test a_tenant_collision_shares_neither_approvals_nor_intents ... ok
+test a_call_a_person_denied_is_refused_for_a_day_without_asking_again ... ok
+test every_approving_voter_is_checked_again_when_the_approval_is_used ... ok
+test one_deny_refuses_and_nobody_who_asked_decides ... ok
+test two_of_three_approve_a_large_refund_and_one_answer_alone_does_not ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+
+running 5 tests
+test a_wrong_tenant_is_refused_by_credential_and_by_claim ... ok
+test direct_credentials_bypass_the_guard_and_holding_the_credential_is_the_boundary ... ok
+test text_in_any_script_is_refused_or_sent_like_any_other_call_never_a_500 ... ok
+test an_unguarded_route_is_refused_in_enforce_and_recorded_as_a_bypass_in_shadow ... ok
+test the_principal_comes_from_the_credential_never_the_request ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+
+running 21 tests
+test a_guard_whose_tool_differs_from_the_specs_is_refused_at_start ... ok
+test a_template_with_the_zero_digest_will_not_start ... ok
+test a_deposit_above_the_max_is_refused_before_it_is_sent ... ok
+test a_provider_5xx_on_a_refund_is_passed_through_and_the_repeat_is_held_not_sent ... ok
+test a_refund_a_person_settled_as_happened_is_never_sent_again_and_its_500_is_not_replayed ... ok
+test a_second_refund_of_the_same_intent_is_never_sent ... ok
+test the_compiled_file_is_what_verify_bundle_reads ... ok
+test a_large_refund_is_held_and_after_approval_the_identical_retry_goes_through_once ... ok
+test a_provider_4xx_on_a_refund_means_nothing_happened_and_the_repeat_goes_with_a_new_key ... ok
+test a_repeat_of_an_approved_refund_replays_the_first_reply_after_a_new_approval ... ok
+test the_razorpay_template_gives_the_owner_six_hours_and_says_why ... ok
+test the_spec_doc_example_is_the_razorpay_template ... ok
+test the_path_a_parameter_decodes_to_is_forwarded_as_the_agent_wrote_it ... ok
+test the_same_mismatch_forced_past_the_start_check_is_caught_by_the_tripwires ... ok
+test an_approver_credential_approves_too_and_the_review_queue_shows_the_call ... ok
+test who_asked_for_a_call_is_never_sent_to_the_provider ... ok
+test an_unlisted_route_and_a_forbidden_call_are_refused ... ok
+test an_amount_is_bounded_only_when_it_is_written_as_the_rule_declares ... ok
+test the_shipped_templates_pin_exactly_not_by_suffix ... ok
+test every_shipped_template_compiles_and_starts_an_enforcing_guard ... ok
+test the_spend_and_count_windows_hold_and_reset ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+
+running 1 test
+test the_image_serves_a_held_call_survives_a_kill_and_stops_cleanly ... ignored, needs Docker and GEO_GUARD_LINUX_BIN
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+test kustomization_lists_every_resource_and_nothing_else ... ok
+test systemd_units_notify_watch_restart_and_lock_down ... ok
+test compose_has_the_restart_policy_health_check_volume_secret_and_a_tls_front_that_owns_the_network ... ok
+test the_compose_example_guard_toml_is_production_and_keeps_everything_on_loopback ... ok
+test deployment_is_one_replica_recreate_with_probes_and_a_locked_down_container ... ok
+test the_configmap_holds_a_production_guard_toml_with_tls_that_loads_and_no_secret ... ok
+test network_policy_limits_ingress_and_egress ... ok
+test services_separate_the_proxy_from_admin_and_select_the_pod ... ok
+test the_shared_variant_rolls_two_replicas_without_a_gap_and_runs_one_ledger_writer_on_its_own_volume ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test shadow_records_the_would_result_as_watch_only_and_names_the_forwarding ... ok
+test the_guard_records_decisions_dispatches_receipts_approvals_and_scope_with_no_setup ... ok
+test a_ledger_that_cannot_be_written_never_changes_what_the_guard_does ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+
+running 6 tests
+test fail_open_on_a_store_bound_operation_is_refused_with_the_reason ... ok
+test an_upstream_outage_never_dispatches_and_fail_open_cannot_apply ... ok
+test a_stale_policy_follows_the_expiry_contract ... ok
+test a_hold_policy_parks_the_call_until_a_person_approves_that_exact_call ... ok
+test an_evaluation_timeout_follows_the_declared_policy_per_operation ... ok
+test a_full_ledger_follows_the_declared_policy_and_the_bypass_goes_to_the_fallback_log ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+
+
+running 6 tests
+test the_production_profile_refuses_a_literal_secret_and_an_approver_without_expiry ... ok
+test production_issues_approver_credentials_only_with_an_expiry ... ok
+test every_refusal_carries_code_sent_and_retry ... ok
+test a_body_over_the_limit_is_refused_and_the_default_is_smaller_than_before ... ok
+test one_agent_cannot_fill_the_whole_guard ... ok
+test saturation_answers_503_at_once_and_calls_in_flight_finish ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+
+running 3 tests
+test reconciliation_on_another_replica_settles_an_attempt_only_after_the_lease_and_looks_each_intent_up_once ... ok
+test a_replica_paused_past_its_lease_writes_late_and_is_fenced ... ok
+test several_replicas_together_send_one_refund_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+
+running 13 tests
+test a_lease_signed_by_a_key_not_built_in_is_never_taken_so_the_shop_has_no_licence ... ok
+test an_extension_never_lifts_a_stated_wind_down ... ok
+test a_clock_set_back_is_judged_no_earlier_than_the_newest_issue_time_taken ... ok
+test a_reload_applies_a_changed_licence_block_at_once ... ok
+test the_tripwires_check_the_licence_and_the_status_shows_what_guard_sees ... ok
+test an_older_lease_played_back_a_broken_one_or_one_for_another_deployment_changes_nothing ... ok
+test a_lease_that_runs_out_winds_the_shop_down_never_stops_it_and_an_extension_pushes_it_out ... ok
+test fleets_own_vector_lease_is_taken_as_signed ... ok
+test no_lease_and_a_shop_the_lease_does_not_list_have_no_licence_and_only_what_is_owed_goes_through ... ok
+test watching_records_a_would_refuse_and_sends_the_call ... ok
+test the_final_stop_also_refuses_a_send_except_to_the_owners_number ... ok
+test the_wind_down_refuses_new_work_with_its_own_reason_and_lets_refunds_cancellations_and_reads_through ... ok
+test the_files_are_read_again_when_they_change_with_no_restart ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+
+running 16 tests
+test no_built_in_key_means_every_token_is_an_unknown_key ... ok
+test replay_follows_fleets_rule ... ok
+test an_unknown_setting_or_table_is_refused_by_name ... ok
+test the_built_in_keys_are_ed25519_points_and_named_where_they_came_from ... ok
+test every_guard_toml_the_monorepo_ships_still_loads ... ok
+test the_keys_file_is_read_one_way ... ok
+test the_states_are_fleets_five ... ok
+test a_licence_list_never_names_what_must_always_go_through ... ok
+test the_keys_decide_the_kind_of_build_and_the_test_key_never_sits_beside_another ... ok
+test the_test_key_and_its_id_are_fleets ... ok
+test the_licence_block_is_read_with_paths_beside_the_file ... ok
+test extension_covers_its_deployments_only ... ok
+test every_good_token_checks_and_reads_as_its_payload ... ok
+test every_refusal_is_refused_with_fleets_code ... ok
+test the_state_rule_follows_fleets_on_every_case_a_clock_set_back_included ... ok
+test what_the_vectors_do_not_sign_is_refused_too ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 5 tests
+test a_limit_that_cannot_be_enforced_atomically_is_an_unsupported_binding ... ok
+test a_limit_refusal_has_its_own_reason_code_real_numbers_and_leaves_the_general_code_alone ... ok
+test a_released_reservation_returns_capacity_and_an_unknown_one_keeps_it ... ok
+test shadow_counts_would_be_overspend_without_touching_enforcement_state ... ok
+test parallel_agents_across_replicas_never_exceed_the_cap ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+
+running 2 tests
+test transport_authentication_delegated_identity_and_no_token_leakage ... ok
+test cancellation_is_not_rollback_and_a_protocol_error_is_not_a_tool_call ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+
+running 5 tests
+test a_server_that_answers_with_an_error_is_recorded_as_error ... ok
+test values_are_kept_only_when_guard_toml_opts_in_and_stay_in_a_payload_apart_from_the_chain ... ok
+test each_decision_kind_leaves_one_entry_with_digests_and_no_values_by_default ... ok
+test shadow_records_would_have_and_the_server_still_answers ... ok
+test a_reply_that_never_came_is_lost ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 4 tests
+test a_stale_dispatch_worker_is_fenced_after_a_rollout_or_a_kill ... ok
+test a_stale_enforce_file_cannot_make_a_shadow_only_policy_enforce ... ok
+test rollout_and_rollback_keep_the_last_valid_policy_and_refuse_stale_or_tampered_bundles ... ok
+test the_kill_switch_fences_new_work_and_reports_in_flight_effects_accurately ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+
+running 10 tests
+test a_provider_whose_clock_differs_is_reported ... ok
+test an_exhausted_disk_follows_the_ledger_full_policy_before_anything_is_written ... ok
+test a_replica_behind_another_is_not_refused_after_a_restart ... ok
+test an_evaluator_that_panics_is_answered_under_the_declared_policy_at_once ... ok
+test a_clock_that_goes_back_is_not_trusted ... ok
+test configuration_schema_versions_are_migrated_and_newer_ones_refused ... ok
+test a_damaged_store_is_refused_with_the_fix ... ok
+test an_unreachable_store_follows_the_declared_policy ... ok
+test admin_and_agent_credentials_rotate_without_downtime ... ok
+test a_backup_is_restored_and_checked_with_geo_verify ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+
+running 6 tests
+test a_guard_older_than_the_stores_floor_is_refused_in_words ... ok
+test a_commit_that_never_arrived_sends_nothing_and_one_that_arrived_but_lost_its_reply_sends_once ... ok
+test a_guard_on_postgres_says_the_backup_is_the_databases_own ... ok
+test migrations_from_empty_and_from_the_previous_version ... ok
+test the_database_link_is_encrypted_and_sslmode_is_honoured ... ok
+test version_n_and_n_plus_one_run_against_one_database ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test a_reload_whose_file_names_another_tool_changes_nothing_and_says_why ... ok
+test a_file_that_does_not_load_changes_nothing ... ok
+test a_mode_change_is_refused_and_the_running_mode_is_unchanged ... ok
+test a_reload_runs_the_tripwires_again_and_a_good_one_recovers_a_failed_guard ... ok
+test a_secret_file_changed_and_reloaded_is_used_by_the_next_call ... ok
+test a_rotated_agent_credential_works_at_once_and_the_old_one_follows_the_overlap_rule ... ok
+test calls_in_flight_during_a_reload_are_unaffected ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+
+
+running 10 tests
+test a_per_agent_stop_is_also_checked_at_admission ... ok
+test escalation_opens_a_request_to_the_next_role_only_after_its_time ... ok
+test approvers_and_roles_are_managed_through_the_admin_port_with_tokens_shown_once ... ok
+test a_policy_version_takes_effect_only_from_its_time_and_names_its_owner ... ok
+test an_approval_is_not_used_once_its_approver_may_no_longer_give_it ... ok
+test an_admin_alone_never_approves_and_nobody_can_when_there_is_no_approver ... ok
+test an_exception_is_narrow_bounded_authorized_and_revocable ... ok
+test only_a_role_covering_the_call_approves_and_the_limit_is_in_the_rules_units ... ok
+test watching_applies_exceptions_and_agent_stops_as_would_results ... ok
+test per_agent_credentials_expire_and_are_revoked_one_at_a_time_and_one_agent_can_be_stopped ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 4 tests
+test coverage_names_the_paths_a_binding_stops_and_the_ones_that_need_the_provider ... ok
+test a_number_written_another_way_than_its_rule_declares_is_refused_by_the_guard_alone ... ok
+test shadow_would_stop_exactly_what_explore_reports_and_enforce_leaves_nothing_to_report ... ok
+test a_call_outside_an_argument_bound_is_refused_and_explore_agrees ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+
+running 20 tests
+test a_rule_that_admits_everything_fails_its_tripwire ... ok
+test a_bound_has_a_tripwire_for_its_own_edge_written_the_wrong_way ... ok
+test an_operation_nobody_can_reach_is_not_self_testable_never_passed ... ok
+test a_tripwire_is_a_real_request_on_the_rules_own_route ... ok
+test any_rule_limit_or_intent_that_names_another_tool_is_enough ... ok
+test every_rule_kind_has_a_tripwire_and_what_cannot_be_tested_is_counted_not_passed ... ok
+test the_binary_will_not_start_on_a_mismatch_and_says_so_in_one_line ... ok
+test a_bundle_for_another_tool_stops_the_guard_starting ... ok
+test a_rollout_for_another_tool_is_refused_and_changes_nothing ... ok
+test the_tool_mismatch_fails_every_tripwire ... ok
+test the_version_flag_prints_the_name_and_version_and_exits_zero ... ok
+test a_watching_guard_goes_not_ready_but_still_forwards ... ok
+test the_stores_active_policy_with_another_tool_is_refused_too ... ok
+test verify_bundle_with_a_config_checks_the_tool_and_runs_the_tripwires_offline ... ok
+test a_setup_that_protects_nothing_turns_the_guard_not_ready_and_refusing_until_a_good_policy_arrives ... ok
+test a_policy_that_arrives_without_a_trigger_is_checked_before_it_decides_a_call ... ok
+test tripwires_never_dispatch_and_leave_nothing_in_the_store ... ok
+test concurrent_runs_never_leave_an_older_answer_over_a_newer_policy ... ok
+test a_tripwire_interval_of_zero_turns_the_periodic_run_off_but_not_the_others ... ok
+test the_periodic_run_finds_a_setup_that_broke_after_start ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+
+
+running 3 tests
+test a_bundle_with_shadow_only_rules_cannot_enforce ... ok
+test mcp_path_is_decided_like_the_rest_path ... ok
+test shadow_forwards_once_where_enforce_stops_the_same_call ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+
+running 7 tests
+test a_secret_written_in_the_file_still_works_but_is_warned_about ... ok
+test secrets_come_from_the_environment_and_a_file_and_never_from_the_config_text ... ok
+test the_environment_overrides_addresses_and_the_state_path_but_never_the_mode ... ok
+test health_needs_no_token_and_says_nothing_else_while_status_still_needs_one ... ok
+test a_release_binary_ignores_the_test_hook_variables ... ok
+test sigint_also_stops_an_idle_guard_with_exit_zero ... ok
+test sigterm_drains_a_call_in_flight_then_exits_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+
+running 2 tests
+test a_store_written_by_a_newer_guard_is_refused_not_misread ... ok
+test a_store_from_before_versioning_is_migrated_and_keeps_its_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 2 tests
+test nothing_outside_the_sqlite_store_names_rusqlite ... ok
+test a_running_guard_holds_its_store_as_a_trait_object ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 5 tests
+test a_stream_cut_on_a_call_that_changes_something_is_an_unknown_outcome ... ok
+test tools_list_over_a_stream_pins_tools ... ok
+test a_reply_of_an_operation_with_an_intent_is_read_in_full ... ok
+test progress_notifications_arrive_before_the_result_and_the_call_is_settled_at_the_end ... ok
+test a_long_get_stream_stays_open_and_keeps_the_session_id ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.10s
+
+
+running 3 tests
+test the_guard_sends_ready_and_watchdog_to_the_notify_socket_until_it_is_stuck ... ok
+test a_killed_guard_is_started_again_and_stopping_the_supervisor_stops_it ... ok
+test a_hung_guard_is_restarted_by_the_supervisor_and_the_reason_is_recorded ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.42s
+
+
+running 4 tests
+test an_opentelemetry_collector_scrapes_the_metrics ... ignored
+test no_argument_value_appears_in_metrics_or_logs ... ok
+test a_decision_moves_the_right_counter_and_is_scraped_on_the_health_port ... ok
+test a_refused_admin_sign_in_is_recorded_with_its_source ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 3 tests
+test a_pin_mismatch_is_refused_before_anything_is_sent_even_under_fail_open ... ok
+test an_untrusted_ca_or_a_wrong_name_is_refused_before_anything_is_sent ... ok
+test the_guard_reaches_the_provider_over_https_with_a_checked_and_pinned_certificate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 5 tests
+test a_list_in_sse_framing_is_read_and_an_unreadable_one_holds_calls ... ok
+test a_changed_http_tool_contract_in_a_new_bundle_holds_that_operation ... ok
+test watching_records_a_would_hold_for_a_changed_tool_and_still_forwards_once ... ok
+test unlisted_tools_are_refused_in_every_mode_only_when_the_setting_says_so ... ok
+test a_changed_tool_description_holds_its_calls_until_a_person_reviews_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+
+running 4 tests
+test one_span_per_call_goes_to_the_collector_without_a_credential ... ok
+test a_provider_that_closes_idle_connections_does_not_make_calls_unknown ... ok
+test an_agent_that_hangs_up_after_the_call_was_sent_leaves_an_unknown_outcome ... ok
+test provider_connections_are_reused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+
+running 9 tests
+test the_admin_port_off_loopback_needs_tls_under_the_production_profile ... ok
+test guard_presents_a_client_certificate_and_speaks_http2_to_a_provider_that_chooses_it ... ok
+test curl_http2_works_through_guard ... ok
+test optional_client_certificates_let_token_agents_connect_without_one ... ok
+test a_forwarded_identity_header_is_believed_only_from_the_configured_local_front ... ok
+test a_client_certificate_is_an_identity_and_a_wrong_one_is_refused ... ok
+test agents_reach_guard_over_tls_with_http1_and_http2 ... ok
+test the_mcp_typescript_sdk_works_through_guard_over_tls ... ok
+test a_rotated_server_certificate_is_used_without_a_restart ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

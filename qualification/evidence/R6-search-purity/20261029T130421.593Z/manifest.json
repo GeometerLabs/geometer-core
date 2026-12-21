@@ -1,0 +1,74 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R6-search-purity",
+    "gate": "R6",
+    "title": "geo-search is a core crate: it depends only on geo-contracts (no runtime, transport, database or model client)",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "python3 tools/purity_check.py",
+    "parser": "report:report.json",
+    "inputs": [
+      "tools/purity_check.py",
+      "contracts/schemas",
+      "crates",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261029T130421.593Z",
+  "started_unix_ms": 1793279061593,
+  "duration_ms": 1452,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "48daeb0f293061fd9f1186ba5058f9cf42f85b93",
+  "vcs_dirty": true,
+  "inputs_digest": "b4718c7b373aec673f0711138c41094d9f7ef982f0e48d14d77a9a4ed3206b35",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7bb7758-1029174958",
+    "source_commit": "7bb7758b05b58bfec766452e0626838e126ed9bd",
+    "source_tree": "054e7c2d26541e78a773cf61dd6a04bb1f308eed"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "8f7026776bc5042cc555ad348708e0eccf4e060708233f6e95e547af329f12b4",
+      "bytes": 1080
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "32236de2edca9f2c9677504488e021f1352361fbe365e832d77da03c081364b5",
+      "bytes": 2384
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "ff77dcc24423652031cd3920872b1eac45c89a18775324f00f468c41dc548c1c",
+      "bytes": 690
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 8,
+    "failed": 0,
+    "detail": ""
+  }
+}

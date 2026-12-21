@@ -1,0 +1,101 @@
+# R16: Prove. A sequenced, hash-linked evidence ledger per tenant with signed
+# checkpoints, a key log (rotation, revocation, recovery), anchors the person
+# keeps elsewhere, salted payloads with tombstones, JSON/CSV/trace-shaped
+# exports and a standalone verifier binary; the Guard appends to it with no
+# setup; and an incident loop that imports a Guard incident into an isolated
+# case on tool doubles, reports its classification and missing inputs, and
+# leaves keeping a regression and any policy change as separate decisions.
+# These are the repository's own tests (class live_owned: real files, real
+# signatures, real Guard sockets and processes, and one Docker-backed case).
+# A chain proves integrity relative to an anchor, not truth or completeness.
+# Not independent: the verifier shares its primitives with the writer, the
+# anchor is a file, keys are local files, payloads are not encrypted at rest
+# and access is a declared tenant scope (status.toml gaps, docs/Deferred.md D24).
+
+[[case]]
+id = "R16-tamper-detection"
+gate = "R16"
+title = "Against a retained anchor the verifier detects an edited entry, a reordered pair, a deleted middle entry, a truncated tail, a chain rewritten with every hash recomputed and the checkpoints stripped, an anchor from another store's key, another tenant's anchor, a forged signature and an altered anchor head; without an anchor the same history is reported unverifiable (an isolated rewritten chain looks fine, and that is stated), entries after the anchor are listed unverifiable while the anchored prefix stays verified, a newer anchor covers them, four threads appending keep one unbroken chain, a lost middle segment is reported incomplete with what is still tied to the anchor and the same deletion without a declaration is invalid, and a lost tail is found by a retained checkpoint and recorded as a gap by the next append instead of being carried on silently (finite constructed histories over a real file-backed ledger; a tail cut with no checkpoint or anchor is undetectable and not claimed)"
+scenarios = ["Q64"]
+automation = ["A38"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test prove -- entries_chain saved_anchor edit_reorder wrong_key a_lost_segment appends_from packs_round_trip"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-keys-and-privacy"
+gate = "R16"
+title = "Key rotation keeps anchors saved before it valid and a forged rotation is caught; a checkpoint or an anchor signed by a revoked key after its revocation is invalid while an anchor saved before it still verifies; the current key cannot be revoked alone; a compromised key's unpinned checkpoints are untrusted; a lost key does not stop appending and recovery is flagged as unchained; deleting and redacting a payload keeps the entry, its salted commitment and the chain verifying, appends a tombstone, lists the payload as unavailable, and a payload removed outside the ledger is reported as lost with no tombstone; equal payloads have different commitments; exports and CSV carry no payload, and a CSV cell cannot run as a formula; a tenant export holds only that tenant and a tenant-scoped caller is refused another tenant's export, payload and deletion"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test prove -- key_rotation compromised key_loss deleting_and_redacting tenant_export csv_cells"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-effect-separation"
+gate = "R16"
+title = "Decision, dispatch and confirmed effect are separate entries of separate kinds: an enforced hold is not dispatched and not executed, an allowed sent call with a provider 2xx is confirmed, one with no reply recorded shows a missing receipt, a provider refusal is rejected, an unknown outcome stays unknown, and a decision with no dispatch record is not assumed to have happened; a watch-only would-hold is marked watch-only and shown as sent; unexercised rules, watch-only rules, rules the Guard cannot decide and calls sent without a receipt are listed. The real Guard runtime in enforce and shadow appends decisions, dispatches, receipts, approvals (request, decision, use), the policy scope and its exact bundle with no setup and no Config change, records no credential, chains and verifies against an anchor, and a ledger that cannot be written never changes what the Guard does (the held call is still not dispatched; the failure goes to the fallback log)"
+scenarios = ["Q66"]
+automation = ["A38"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test prove -- decision_dispatch && cargo test -p geo-guard --locked --test evidence"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-evidence", "geo-guard"]
+timeout_secs = 1200
+
+[[case]]
+id = "R16-guard-unchanged"
+gate = "R16"
+title = "Recording evidence leaves the whole Guard suite as it was: shadow and enforce, approvals, limits, recovery, bypass, operations, failure policy, MCP, same-rule and the live R4 agents pass with the ledger on"
+scenarios = ["Q57", "Q58", "Q59", "Q60", "Q61", "Q62", "Q69"]
+class = "live_owned"
+# Guard's licence tests run on leases signed with RFC 8032's test key, so the build must carry it (15 Nov 2026, as tools/clean-build-check.sh does).
+run = "GEO_GUARD_LICENCE_KEYS=$PWD/adapters/boundaries/guard/tests/fixtures/licence-test-key.txt cargo test -p geo-guard --locked"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-evidence", "crates/geo-verify", "crates/geo-rules", "crates/geo-contracts/src", "qualification/applications/r4/refund-agent"]
+crates = ["geo-guard"]
+timeout_secs = 1800
+
+[[case]]
+id = "R16-host-and-incident-import"
+gate = "R16"
+title = "On a real Guard runtime in front of the payments double (watch mode, the R4 refund project's declarations): the Guard's ledger is found under the home with no setup; status says recorded but never saved elsewhere, reading it signs nothing, exporting writes the pack, CSV, a trace-shaped file and an anchor and the standalone check passes with the anchor and is unverifiable without it, the status then matches the saved copy, newer calls are not covered until a new copy is saved, and an edit to the record breaks the match; an incident becomes an isolated case (a task with the incident's own values, only the implicated rule, no live address, no credential, no regressions) classified reenactment with nothing missing, the rule's own check agreeing, the import an observed fact citing the Guard's entry and the reasoning an inferred explanation, and no policy, config or check changed by importing; deleted arguments give blocked reconstruction with the missing input named and no case and no substitute call; a call held in enforce is a simulation; a call shape no task makes is a property check that runs nothing; a credential-shaped field is redacted and a callback address is refused with its path, query and userinfo dropped (Q63, isolation half)"
+scenarios = ["Q63", "Q65", "Q66"]
+automation = ["A39"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test prove -- --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-evidence", "crates/geo-verify", "crates/geo-env", "crates/geo-rules", "crates/geo-contracts/src", "adapters/boundaries/guard", "adapters/boundaries/gateway", "adapters/discovery", "qualification/applications/r4/refund-agent", "qualification/applications/r9/refund-py"]
+crates = ["geo-host"]
+timeout_secs = 1200
+
+[[case]]
+id = "R16-cli-and-standalone-verifier"
+gate = "R16"
+title = "The real geo binary and the standalone geo-verify binary, with no Geometer running for the second: status says nothing is recorded, then recorded but not saved; export writes the pack, CSV, trace-shaped file, anchor and a README; verify passes with the anchor (exit 0) and is unverifiable without it (exit 3); an edited entry, a deleted entry and a cut tail are each invalid (exit 1) with the reason; a file that is not a pack is refused; keys rotate and a retired key is revoked; a payload is removed and the pack still verifies with the entry listed as unavailable; an anchor saved before the rotation and revocation still verifies the newer pack"
+scenarios = ["Q64", "Q65"]
+automation = ["A38"]
+class = "live_owned"
+run = "cargo build -q -p geo-verify --locked && cargo test -p geo-cli --locked --test prove_cli"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-verify", "geo-cli"]
+timeout_secs = 1200
+
+[[case]]
+id = "R16-incident-live"
+gate = "R16"
+title = "Live (Docker), Q70 and the sandbox half of Q63: the R4 Python refund agent runs as a real process through a running Guard in watch mode and asks for a large refund the Guard would have held; the one action Turn this incident into a check classifies it reenactment with nothing missing, lists the Guard's provider address as refused, agrees with the rule's own check, starts an ordinary check on tool doubles with the incident's own values and no live address, and changes nothing else; the run reproduces the rule violation; nothing is kept automatically; Keep this check (R9 keep_regression, a separate step) keeps an immutable regression that is copied to the project's regressions; the Guard's bundle is unchanged until a separate promote and rollout through geo guard, after which the incident's status shows the policy change; the host ledger holds the import, the classification (an inferred explanation), the rule check, the run, the replay result and the regression, each citing the one before and the first citing the Guard's own entry, and the whole record verifies against an anchor (owned fixture, one incident, one call-local rule, the recorded stand-in model; not independent)"
+scenarios = ["Q63", "Q70"]
+automation = ["A39"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_prove -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "crates/geo-evidence", "crates/geo-verify", "adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r9/refund-py", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 3600

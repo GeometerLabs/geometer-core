@@ -1,0 +1,6 @@
+
+running 1 test
+test a_lost_request_is_found_when_the_agent_assumes_success_and_a_confirming_agent_is_handled ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 53.55s
+

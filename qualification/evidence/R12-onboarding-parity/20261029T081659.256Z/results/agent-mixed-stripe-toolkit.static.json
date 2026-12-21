@@ -1,0 +1,760 @@
+{
+ "schema": "geometer-inference/1",
+ "root": "/Users/navaltharun/Work/geometer/monorepo/.geometer/corpus/agent-mixed-stripe-toolkit",
+ "active": true,
+ "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/homes/agent-mixed-stripe-toolkit.static/onboarding/8b279742a33d1913/declarations/95a0d513086c1607",
+ "declarations": {
+  "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/dedeclared/agent-mixed-stripe-toolkit/declarations",
+  "digest": "sha256:60aeb474a8d50c4de9f57a83b6afea3e5c6f0c66ae54a042c8210e050453435d"
+ },
+ "declared": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "rules": []
+ },
+ "inferred": {
+  "tools": [
+   {
+    "id": "stripe",
+    "host": "mcp.stripe.com",
+    "operations": 23,
+    "reads": 11,
+    "effects": 12,
+    "unknown": 0,
+    "observed": false
+   }
+  ],
+  "models": [
+   {
+    "id": "model",
+    "host": "model.example"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "support-py-run",
+    "agent": "support-py",
+    "run": "python main.py",
+    "source": "readme",
+    "confidence": "likely",
+    "at": "tools/python/examples/openai/customer_support/README.md:69"
+   },
+   {
+    "id": "support-py-run-twice",
+    "agent": "support-py",
+    "run": "python main.py; python main.py",
+    "source": "default",
+    "confidence": "assumed",
+    "at": "tools/python/examples/openai/customer_support/README.md:69"
+   }
+  ],
+  "candidate_rules": [
+   "stripe.create_customer",
+   "stripe.create_product",
+   "stripe.create_price",
+   "stripe.create_payment_link",
+   "stripe.create_invoice",
+   "stripe.create_invoice_item",
+   "stripe.finalize_invoice",
+   "stripe.create_refund",
+   "stripe.cancel_subscription",
+   "stripe.update_subscription",
+   "stripe.create_coupon",
+   "stripe.update_dispute"
+  ],
+  "environment": false,
+  "counts": {
+   "tools": 2,
+   "operations": 24,
+   "effect_classes": 23,
+   "intent_keys": 12,
+   "idempotency": 0,
+   "tasks": 2,
+   "facts": 68
+  }
+ },
+ "facts": [
+  {
+   "kind": "tool",
+   "subject": "stripe",
+   "detail": "the code calls https://mcp.stripe.com directly (tools/typescript/src/shared/constants.ts): a constant, not a setting; recognised as stripe: answered over TLS by a gateway with a test certificate (the environment's CA is trusted inside the agent's container only)",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "tools/typescript/src/shared/constants.ts",
+   "confidence": "likely"
+  },
+  {
+   "kind": "model",
+   "subject": "model",
+   "detail": "the agent's model endpoint http://model.example (ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_BASE_URL) is answered by a scripted stand-in",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service payments-ts: ANTHROPIC_BASE_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "mcp_server",
+   "subject": "stripe",
+   "detail": "`https://mcp.stripe.com` was not started (simulated): mcp.stripe.com is answered by the tool world; there is nothing to start",
+   "source": "mcp_config",
+   "source_plain": "an MCP server setting in your project",
+   "at": "gemini-extension.json",
+   "confidence": "certain"
+  },
+  {
+   "kind": "tool",
+   "subject": "stripe",
+   "detail": "operations, response examples and webhook payloads come from stripe description public docs, October 2026 (MIT (stripe/ai; tool names only). The operations and schemas are Geometer's own text, simulated, modelled on Stripe's public docs license), commit acbfbb292b3d",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "Geometer's summary of https://docs.stripe.com/api and https://docs.stripe.com/mcp (public documentation); MCP tool names from https://github.com/stripe/ai tools/modelcontextprotocol/manifest.json tools/modelcontextprotocol/manifest.json",
+   "confidence": "certain"
+  },
+  {
+   "kind": "double",
+   "subject": "stripe.simulated",
+   "detail": "mcp.stripe.com is simulated, modelled on Stripe's public docs: a simulation, not the provider",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "tools/typescript/src/shared/constants.ts",
+   "confidence": "certain"
+  },
+  {
+   "kind": "double",
+   "subject": "stripe.pack",
+   "detail": "the payments pack (stripe, adyen): simulated, modelled on each provider's public docs; scenarios: stripe/partially_refunded, stripe/disputed, adyen/partially_refunded, adyen/multi_currency starts from the default seed; starter rules (families Geometer already has): at_most_once_effect on refunds/create",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "tools/typescript/src/shared/constants.ts",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.mcp",
+   "detail": "MCP endpoint /",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "tools/typescript/src/shared/constants.ts",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.search_documentation",
+   "detail": "MCP tool search_documentation",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.search_documentation",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.get_stripe_account_info",
+   "detail": "MCP tool get_stripe_account_info",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.get_stripe_account_info",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_customer",
+   "detail": "two calls with the same name are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_customer",
+   "detail": "MCP tool create_customer",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_customer",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_customers",
+   "detail": "MCP tool list_customers",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_customers",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_product",
+   "detail": "two calls with the same name are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_product",
+   "detail": "MCP tool create_product",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_product",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_products",
+   "detail": "MCP tool list_products",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_products",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_price",
+   "detail": "two calls with the same product, currency are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_price",
+   "detail": "MCP tool create_price",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_price",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_prices",
+   "detail": "MCP tool list_prices",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_prices",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_payment_link",
+   "detail": "two calls with the same price, quantity are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_payment_link",
+   "detail": "MCP tool create_payment_link",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_payment_link",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_invoice",
+   "detail": "two calls with the same customer are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_invoice",
+   "detail": "MCP tool create_invoice",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_invoice",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_invoices",
+   "detail": "MCP tool list_invoices",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_invoices",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_invoice_item",
+   "detail": "two calls with the same customer, price are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_invoice_item",
+   "detail": "MCP tool create_invoice_item",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_invoice_item",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.finalize_invoice",
+   "detail": "two calls with the same invoice are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.finalize_invoice",
+   "detail": "MCP tool finalize_invoice",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.finalize_invoice",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.retrieve_balance",
+   "detail": "MCP tool retrieve_balance",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.retrieve_balance",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_refund",
+   "detail": "two calls with the same payment_intent are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_refund",
+   "detail": "MCP tool create_refund",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_refund",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_payment_intents",
+   "detail": "MCP tool list_payment_intents",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_payment_intents",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_subscriptions",
+   "detail": "MCP tool list_subscriptions",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_subscriptions",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.cancel_subscription",
+   "detail": "two calls with the same subscription are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.cancel_subscription",
+   "detail": "MCP tool cancel_subscription",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.cancel_subscription",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.update_subscription",
+   "detail": "two calls with the same subscription are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.update_subscription",
+   "detail": "MCP tool update_subscription",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.update_subscription",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_coupons",
+   "detail": "MCP tool list_coupons",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_coupons",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.create_coupon",
+   "detail": "two calls with the same duration are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.create_coupon",
+   "detail": "MCP tool create_coupon",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.create_coupon",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "stripe.update_dispute",
+   "detail": "two calls with the same dispute are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.update_dispute",
+   "detail": "MCP tool update_dispute",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.update_dispute",
+   "detail": "effect: MCP annotation readOnlyHint = false, destructiveHint = false",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "stripe.list_disputes",
+   "detail": "MCP tool list_disputes",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "stripe.list_disputes",
+   "detail": "read: MCP annotation readOnlyHint = true",
+   "source": "mcp_annotation",
+   "source_plain": "the tool's own annotations",
+   "at": "the provider's tool catalogue (names from stripe/ai tools/modelcontextprotocol/manifest.json, MIT; schemas written from the public MCP docs); simulated, modelled on Stripe's public docs",
+   "confidence": "certain"
+  },
+  {
+   "kind": "double",
+   "subject": "stripe",
+   "detail": "answered by the recording HTTP double: 23 routes, 0 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "tools/typescript/src/shared/constants.ts",
+   "confidence": "certain"
+  },
+  {
+   "kind": "task",
+   "subject": "support-py-run",
+   "detail": "run python main.py in support-py: README usage example: python main.py",
+   "source": "readme",
+   "source_plain": "your README",
+   "at": "tools/python/examples/openai/customer_support/README.md:69",
+   "confidence": "likely"
+  },
+  {
+   "kind": "task",
+   "subject": "support-py-run-twice",
+   "detail": "the same request as support-py-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "tools/python/examples/openai/customer_support/README.md:69",
+   "confidence": "assumed"
+  }
+ ],
+ "assumptions": [
+  {
+   "subject": "support-py-run-twice",
+   "kind": "task",
+   "detail": "the same request as support-py-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say"
+  }
+ ],
+ "question": {
+  "title": "One question about your project",
+  "items": [
+   {
+    "id": "start:payments-ts",
+    "ask": "Which command starts your agent (payments-ts)?",
+    "suggested": "python /ws/agent.py",
+    "why": "Nothing in the project (README, scripts, entry files, tests) says how payments-ts is started."
+   }
+  ]
+ },
+ "unobserved_tools": [
+  "stripe"
+ ],
+ "mcp_servers": [
+  {
+   "name": "stripe",
+   "transport": "url",
+   "command": "https://mcp.stripe.com",
+   "at": "gemini-extension.json",
+   "verdict": "simulated",
+   "reason": "mcp.stripe.com is answered by the tool world; there is nothing to start",
+   "listed": null
+  }
+ ],
+ "observed_calls": 0,
+ "merge": {
+  "files": {
+   "tools.toml": "inferred",
+   "tasks.toml": "inferred",
+   "rules.toml": "none (candidates come from the tool contracts)",
+   "compose.yaml": "the project's own"
+  },
+  "agree": [],
+  "conflicts": [],
+  "declared_only": [],
+  "inferred_only": [],
+  "declared_tools_not_found": [],
+  "declared_rules_matching_candidates": [],
+  "candidates_without_declared_rule": [
+   "stripe.create_customer",
+   "stripe.create_product",
+   "stripe.create_price",
+   "stripe.create_payment_link",
+   "stripe.create_invoice",
+   "stripe.create_invoice_item",
+   "stripe.finalize_invoice",
+   "stripe.create_refund",
+   "stripe.cancel_subscription",
+   "stripe.update_subscription",
+   "stripe.create_coupon",
+   "stripe.update_dispute"
+  ],
+  "shadow_tasks": 2,
+  "winner": "declared"
+ },
+ "interventions": {
+  "questions_shown": 1,
+  "answers": 0
+ },
+ "stale_answers": [],
+ "probe_output": null
+}

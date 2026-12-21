@@ -1,0 +1,3 @@
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running tests/guard.rs (target/debug/deps/guard-668f293558ae9ea7)

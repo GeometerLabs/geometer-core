@@ -1,0 +1,21 @@
+# Qualification-owned Compose model for the unmodified cirolini/genai-code-review
+# checkout (qualification/corpus/agents.toml: agent-py-genai-code-review),
+# passed with `--declarations`. Failed onboarding, static only: GITHUB_API_URL
+# redirects only its requests-based calls; `Github(token)` (PyGithub, no
+# base_url) still reads the repository and pull request from
+# https://api.github.com. The project's own Dockerfile is used.
+services:
+  reviewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Its action.yml maps inputs to these names (src/main.py reads them).
+      PROVIDER: openai-compatible
+      BASE_URL: http://model.example/v1
+      API_KEY: sk-test-corpus-agent
+      GITHUB_TOKEN: ghs_test_corpus_not_a_real_token
+      GITHUB_PR_ID: "1"
+      GITHUB_REPOSITORY: acme/shop
+      GITHUB_API_URL: http://github.example/api/v3
+    command: ["sleep", "infinity"]

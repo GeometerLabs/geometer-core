@@ -1,0 +1,13 @@
+# The GitHub REST API as the application calls it: the hard-coded https://api.github.com.
+[[tool]]
+id = "github"
+double = "http"
+hosts = ["api.github.com"]
+tls = true
+account = "acct-tls"
+fixtures = "github.json"
+
+[[tool.operation]]
+name = "get_repo"
+http = "GET /repos/{owner}/{repo}"
+entity_key = ["owner", "repo"]

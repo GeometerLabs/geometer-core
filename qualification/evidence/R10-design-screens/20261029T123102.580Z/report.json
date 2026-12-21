@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "id": "browser",
+      "outcome": "pass",
+      "detail": "chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0 (macOS 26.6.2), Docker 29.8.0 linux/arm64",
+      "ms": 0
+    },
+    {
+      "id": "design.spec.ts > every restyled screen passes axe-core in light (contrast included), with Help open",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 27525
+    },
+    {
+      "id": "design.spec.ts > every restyled screen passes axe-core in dark (contrast included), with Help open",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 27393
+    },
+    {
+      "id": "design.spec.ts > a narrow window never scrolls sideways; the navigation scrolls inside itself",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 19429
+    },
+    {
+      "id": "design.spec.ts > motion: a problem arriving joins its run in red; under reduced motion the same appears at once",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 3903
+    },
+    {
+      "id": "design.spec.ts > the Welcome by keyboard: two equal choices, no box around headings focused by navigation",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 689
+    },
+    {
+      "id": "journey.spec.ts > journey",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 132499
+    }
+  ]
+}

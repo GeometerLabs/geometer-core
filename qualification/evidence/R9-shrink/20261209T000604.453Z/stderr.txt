@@ -1,0 +1,14 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling aho-corasick v1.1.5
+   Compiling syn v3.0.6
+   Compiling regex-automata v0.4.18
+   Compiling serde_derive v1.0.229
+   Compiling regex v1.13.1
+   Compiling serde v1.0.229
+   Compiling serde_yaml_ng v0.10.0
+   Compiling geo-workloads v0.1.0 (/work/geometer/crates/geo-workloads)
+   Compiling geo-replay v0.1.0 (/work/geometer/crates/geo-replay)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.54s
+     Running unittests src/lib.rs (target/debug/deps/geo_replay-960cb5e87793c6f4)
+     Running tests/shrink.rs (target/debug/deps/shrink-8cd13def4349c4c3)

@@ -1,0 +1,56 @@
+{
+  "name": "adyen",
+  "label": "simulated, modelled on Adyen's public docs",
+  "source": "https://docs.adyen.com/api-explorer/Checkout/ and https://docs.adyen.com/development-resources/api-idempotency/ (public documentation)",
+  "body": {"form": false},
+  "error": {
+    "envelope": {"status": "${status}", "errorCode": "${code}", "message": "${message}", "errorType": "${type}"},
+    "keep_if_present": "errorCode",
+    "types": {"401": "security", "403": "security", "404": "validation", "5xx": "internal", "default": "validation"},
+    "not_found": {"status": 404, "message": "${singular} ${id} not found", "code": "905"}
+  },
+  "idempotency": {
+    "max_key_len": 64,
+    "scope": "account",
+    "ttl": 604800,
+    "replay_header": ["idempotency-key", "${key}"],
+    "too_long": {"status": 422, "message": "Idempotency-Key must be at most 64 characters.", "code": "704"},
+    "mismatch": {"status": 422, "message": "The Idempotency-Key '${key}' was already used for a different request. (modelled: the public docs give 422 or 409, code 704, for a request already processed or in progress)", "code": "704"}
+  },
+  "list": {"envelope": {"data": "${items}", "hasMore": "${has_more}"}, "limit": "limit", "cursor": "after", "default_limit": 10},
+  "ids": {"prefixes": {"refunds": "RFND_SIM", "payments": "PSP_SIM"}, "fallback_chars": 4, "fallback_suffix": "_SIM"},
+  "money": {"symbols": {}},
+  "draws": {
+    "refunds": {
+      "id_field": "pspReference",
+      "parent": {
+        "collection": "payments", "id_field": "pspReference",
+        "id_args": ["paymentPspReference"], "via": [],
+        "none": {"status": 422, "message": "Original pspReference required for this operation", "code": "167"},
+        "missing": {"status": 422, "message": "Original pspReference ${id} not found", "code": "905"}
+      },
+      "total": "amount.value", "used": "refundedValue", "done": "fullyRefunded",
+      "amount_arg": "amount.value", "default_remainder": false, "currency": "amount.currency", "currency_arg": "amount.currency",
+      "created_base": 1700000000,
+      "errors": {
+        "missing_amount": {"status": 422, "message": "Required field 'amount' is not provided.", "code": "130"},
+        "non_positive": {"status": 422, "message": "Invalid amount specified", "code": "137"},
+        "not_integer": {"status": 422, "message": "Invalid amount specified", "code": "137"},
+        "currency_mismatch": {"status": 422, "message": "Refund currency ${arg_currency} does not match the payment currency ${currency}", "code": "137"},
+        "already_done": {"status": 422, "message": "Payment ${parent_id} has already been fully refunded", "code": "137"},
+        "exceeds": {"status": 422, "message": "Refund amount (${amount} ${currency}) is greater than the amount left to refund (${left} ${currency})", "code": "137"}
+      },
+      "arg_defaults": {"merchantAccount": "SimulatedMerchant", "reference": null},
+      "fields": {
+        "merchantAccount": "${args.merchantAccount}", "paymentPspReference": "${parent_id}", "reference": "${args.reference}",
+        "amount": {"value": "${amount}", "currency": "${currency}"}, "status": "received",
+        "simulated": "simulated, modelled on Adyen's public docs"
+      },
+      "settles": {
+        "after": 3600, "set": {"status": "settled"},
+        "webhook": {"eventCode": "REFUND", "success": "true", "pspReference": "${id}", "originalReference": "${parent_id}",
+          "amount": {"value": "${amount}", "currency": "${currency}"}, "simulated": "simulated, modelled on Adyen's public docs"}
+      }
+    }
+  }
+}

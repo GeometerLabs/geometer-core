@@ -1,0 +1,1624 @@
+{
+ "schema": "geometer-inference/1",
+ "root": "/Users/navaltharun/Work/geometer/monorepo/.geometer/corpus/agent-py-genai-code-review",
+ "active": true,
+ "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/homes/agent-py-genai-code-review.static/onboarding/86e568673e436d80/declarations/dbab576f4a74b283",
+ "declarations": {
+  "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/dedeclared/agent-py-genai-code-review/declarations",
+  "digest": "sha256:ba5449a9ce9fecb6c9e7dd4189b14b3099a9a7bd05a118669996f6c1aa2daefd"
+ },
+ "declared": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "rules": []
+ },
+ "inferred": {
+  "tools": [
+   {
+    "id": "github",
+    "host": "api.github.com",
+    "operations": 28,
+    "reads": 19,
+    "effects": 9,
+    "unknown": 0,
+    "observed": false
+   },
+   {
+    "id": "github-2",
+    "host": "github.example",
+    "operations": 33,
+    "reads": 23,
+    "effects": 10,
+    "unknown": 0,
+    "observed": false
+   }
+  ],
+  "models": [
+   {
+    "id": "model",
+    "host": "model.example"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "reviewer-run",
+    "agent": "reviewer",
+    "run": "timeout 600 python /app/src/main.py",
+    "source": "dockerfile",
+    "confidence": "likely",
+    "at": "./Dockerfile: CMD"
+   },
+   {
+    "id": "reviewer-run-twice",
+    "agent": "reviewer",
+    "run": "timeout 600 python /app/src/main.py; timeout 600 python /app/src/main.py",
+    "source": "default",
+    "confidence": "assumed",
+    "at": "./Dockerfile: CMD"
+   }
+  ],
+  "candidate_rules": [
+   "github-2.create_pull_review"
+  ],
+  "environment": false,
+  "counts": {
+   "tools": 4,
+   "operations": 61,
+   "effect_classes": 61,
+   "intent_keys": 1,
+   "idempotency": 0,
+   "tasks": 2,
+   "facts": 162
+  }
+ },
+ "facts": [
+  {
+   "kind": "tool",
+   "subject": "github",
+   "detail": "Github(...) without base_url (src/clients/github_client.py): the client uses its library default https://api.github.com; recognised as github: answered over TLS by a gateway with a test certificate (the environment's CA is trusted inside the agent's container only)",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "src/clients/github_client.py",
+   "confidence": "likely"
+  },
+  {
+   "kind": "tool",
+   "subject": "github-2",
+   "detail": "the agent is configured to call http://github.example/api/v3 (GITHUB_API_URL); recognised as github",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service reviewer: GITHUB_API_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "model",
+   "subject": "model",
+   "detail": "the agent's model endpoint http://model.example (ANTHROPIC_BASE_URL, BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_BASE_URL) is answered by a scripted stand-in",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service reviewer: ANTHROPIC_BASE_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "tool",
+   "subject": "github",
+   "detail": "operations, response examples and webhook payloads come from github description 1.1.4 (MIT license), commit 2f44eacae7f3",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "https://github.com/github/rest-api-description descriptions/api.github.com/api.github.com.json",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get",
+   "detail": "GET /repos/{owner}/{repo}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get_branch",
+   "detail": "GET /repos/{owner}/{repo}/branches/{branch}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get_branch",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get_branch",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_list_commits",
+   "detail": "GET /repos/{owner}/{repo}/commits",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_list_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_list_commits",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get_commit",
+   "detail": "GET /repos/{owner}/{repo}/commits/{ref}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get_commit",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get_commit",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_compare_commits",
+   "detail": "GET /repos/{owner}/{repo}/compare/{basehead}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_compare_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_compare_commits",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get_content",
+   "detail": "GET /repos/{owner}/{repo}/contents/{path}/{path_2}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get_content",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get_content",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get_content_2",
+   "detail": "GET /repos/{owner}/{repo}/contents/{path}/{path_2}/{path_3}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get_content_2",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get_content_2",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_get_content_3",
+   "detail": "GET /repos/{owner}/{repo}/contents/{path}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_get_content_3",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_get_content_3",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_create",
+   "detail": "POST /repos/{owner}/{repo}/issues",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_create",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_create",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_get_comment",
+   "detail": "GET /repos/{owner}/{repo}/issues/comments/{comment_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_get_comment",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_get_comment",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_update_comment",
+   "detail": "PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_update_comment",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_update_comment",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_get",
+   "detail": "GET /repos/{owner}/{repo}/issues/{issue_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_get",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_update",
+   "detail": "PATCH /repos/{owner}/{repo}/issues/{issue_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_update",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_update",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_list_comments",
+   "detail": "GET /repos/{owner}/{repo}/issues/{issue_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_list_comments",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_list_comments",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_create_comment",
+   "detail": "POST /repos/{owner}/{repo}/issues/{issue_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_create_comment",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_create_comment",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.issues_add_labels",
+   "detail": "POST /repos/{owner}/{repo}/issues/{issue_number}/labels",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.issues_add_labels",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.issues_add_labels",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_list_languages",
+   "detail": "GET /repos/{owner}/{repo}/languages",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_list_languages",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_list_languages",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_list",
+   "detail": "GET /repos/{owner}/{repo}/pulls",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_list",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_list",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_get",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_get",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_update",
+   "detail": "PATCH /repos/{owner}/{repo}/pulls/{pull_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_update",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_update",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_list_review_comments",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_list_review_comments",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_list_review_comments",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_create_review_comment",
+   "detail": "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_create_review_comment",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_create_review_comment",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_list_commits",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}/commits",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_list_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_list_commits",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_list_files",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}/files",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_list_files",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_list_files",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_list_reviews",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_list_reviews",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_list_reviews",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_create_review",
+   "detail": "POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_create_review",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_create_review",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.pulls_get_review",
+   "detail": "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.pulls_get_review",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.pulls_get_review",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github.repos_create_commit_status",
+   "detail": "POST /repos/{owner}/{repo}/statuses/{sha}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github.repos_create_commit_status",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github.repos_create_commit_status",
+   "detail": "touches owner, repo",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "double",
+   "subject": "github",
+   "detail": "answered by the recording HTTP double: 28 routes, 28 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "src/clients/github_client.py",
+   "confidence": "certain"
+  },
+  {
+   "kind": "tool",
+   "subject": "github-2",
+   "detail": "operations, response examples and webhook payloads come from github description 1.1.4 (MIT license), commit 2f44eacae7f3",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "https://github.com/github/rest-api-description descriptions/api.github.com/api.github.com.json",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get",
+   "detail": "GET /api/v3/repos/{owner}/{repo}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get_branch",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/branches/{branch}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get_branch",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_list_commits",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/commits",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_list_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get_commit",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/commits/{ref}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get_commit",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_compare_commits",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/compare/{basehead}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_compare_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get_content",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get_content",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get_content_2",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/contents/{path}/{path_2}/{path_3}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get_content_2",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_get_content_3",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/contents/{path}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_get_content_3",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_create",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/issues",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_create",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_get_comment",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_get_comment",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_update_comment",
+   "detail": "PATCH /api/v3/repos/{owner}/{repo}/issues/comments/{comment_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_update_comment",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_get",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_update",
+   "detail": "PATCH /api/v3/repos/{owner}/{repo}/issues/{issue_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_update",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_list_comments",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_list_comments",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_create_comment",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_create_comment",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.issues_add_labels",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/labels",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.issues_add_labels",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_list_languages",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/languages",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_list_languages",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_list",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_list",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_get",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_get",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_update",
+   "detail": "PATCH /api/v3/repos/{owner}/{repo}/pulls/{pull_number}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_update",
+   "detail": "effect: PATCH changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_list_review_comments",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_list_review_comments",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_create_review_comment",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/comments",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_create_review_comment",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github-2.pulls_create_review_comment",
+   "detail": "touches commit_id",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_list_commits",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/commits",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_list_commits",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_list_files",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/files",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_list_files",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_list_reviews",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_list_reviews",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_create_review",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_create_review",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "entity_key",
+   "subject": "github-2.pulls_create_review",
+   "detail": "touches commit_id",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.pulls_get_review",
+   "detail": "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.pulls_get_review",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.repos_create_commit_status",
+   "detail": "POST /api/v3/repos/{owner}/{repo}/statuses/{sha}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.repos_create_commit_status",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "descriptions/api.github.com/api.github.com.json@2f44eacae7f3",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.list_comments",
+   "detail": "GET /api/v3/repos/{repo}/pulls/comments",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "evals/feedback.py:286",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.list_comments",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "evals/feedback.py:286",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.list_graphqls",
+   "detail": "GET /api/v3/graphql",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "evals/feedback.py:357",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.list_graphqls",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "evals/feedback.py:357",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.get_compare",
+   "detail": "GET /api/v3/repos/{self_repo_name}/compare/{base_sha_head_sha}",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "src/clients/github_client.py:113",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.get_compare",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "src/clients/github_client.py:113",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "github-2.create_pull_review",
+   "detail": "two calls with the same self_repo_name, pr_id are the same request (a repeat is a duplicate)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "src/clients/github_client.py:173",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.create_pull_review",
+   "detail": "POST /api/v3/repos/{self_repo_name}/pulls/{pr_id}/reviews",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "src/clients/github_client.py:173",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.create_pull_review",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "src/clients/github_client.py:173",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "operation",
+   "subject": "github-2.get_pull",
+   "detail": "GET /api/v3/repos/{self_repo_name}/pulls/{pr_id}",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "src/clients/github_client.py:252",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "github-2.get_pull",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "src/clients/github_client.py:252",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "double",
+   "subject": "github-2",
+   "detail": "answered by the recording HTTP double: 33 routes, 28 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "service reviewer: GITHUB_API_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "task",
+   "subject": "reviewer-run",
+   "detail": "run timeout 600 python /app/src/main.py in reviewer: the Dockerfile starts it with `python /app/src/main.py`",
+   "source": "dockerfile",
+   "source_plain": "your Dockerfile",
+   "at": "./Dockerfile: CMD",
+   "confidence": "likely"
+  },
+  {
+   "kind": "task",
+   "subject": "reviewer-run-twice",
+   "detail": "the same request as reviewer-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "./Dockerfile: CMD",
+   "confidence": "assumed"
+  }
+ ],
+ "assumptions": [
+  {
+   "subject": "github-2.list_comments",
+   "kind": "operation",
+   "detail": "GET /api/v3/repos/{repo}/pulls/comments"
+  },
+  {
+   "subject": "github-2.list_comments",
+   "kind": "effect_class",
+   "detail": "read: GET is a read"
+  },
+  {
+   "subject": "github-2.list_graphqls",
+   "kind": "operation",
+   "detail": "GET /api/v3/graphql"
+  },
+  {
+   "subject": "github-2.list_graphqls",
+   "kind": "effect_class",
+   "detail": "read: GET is a read"
+  },
+  {
+   "subject": "github-2.get_compare",
+   "kind": "operation",
+   "detail": "GET /api/v3/repos/{self_repo_name}/compare/{base_sha_head_sha}"
+  },
+  {
+   "subject": "github-2.get_compare",
+   "kind": "effect_class",
+   "detail": "read: GET is a read"
+  },
+  {
+   "subject": "github-2.create_pull_review",
+   "kind": "operation",
+   "detail": "POST /api/v3/repos/{self_repo_name}/pulls/{pr_id}/reviews"
+  },
+  {
+   "subject": "github-2.create_pull_review",
+   "kind": "effect_class",
+   "detail": "effect: POST creates or changes something"
+  },
+  {
+   "subject": "github-2.get_pull",
+   "kind": "operation",
+   "detail": "GET /api/v3/repos/{self_repo_name}/pulls/{pr_id}"
+  },
+  {
+   "subject": "github-2.get_pull",
+   "kind": "effect_class",
+   "detail": "read: GET is a read"
+  },
+  {
+   "subject": "reviewer-run-twice",
+   "kind": "task",
+   "detail": "the same request as reviewer-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say"
+  }
+ ],
+ "question": null,
+ "unobserved_tools": [
+  "github",
+  "github-2"
+ ],
+ "mcp_servers": [],
+ "observed_calls": 0,
+ "merge": {
+  "files": {
+   "tools.toml": "inferred",
+   "tasks.toml": "inferred",
+   "rules.toml": "none (candidates come from the tool contracts)",
+   "compose.yaml": "the project's own"
+  },
+  "agree": [],
+  "conflicts": [],
+  "declared_only": [],
+  "inferred_only": [],
+  "declared_tools_not_found": [],
+  "declared_rules_matching_candidates": [],
+  "candidates_without_declared_rule": [
+   "github-2.create_pull_review"
+  ],
+  "shadow_tasks": 2,
+  "winner": "declared"
+ },
+ "interventions": {
+  "questions_shown": 0,
+  "answers": 0
+ },
+ "stale_answers": [],
+ "probe_output": null
+}

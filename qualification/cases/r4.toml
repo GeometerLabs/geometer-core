@@ -1,0 +1,84 @@
+# R4: trust contracts, observations, initial rules. R4a (contract amendments)
+# cases come first; gateway and rule cases are the retained in-progress work
+# reviewed in docs/adr/0005. Old R0-R3 green status never substitutes for these.
+
+[[case]]
+id = "R4-rule-binding"
+gate = "R4"
+title = "Typed rules with semantics digests and per-mode bindings; tool-effect at-most-once per intent (differential against the reference interpreter), argument allowlist and call-bound approval decided by one function for Explore and the sandbox Guard; candidate rules cannot activate without review; missing evidence and observer loss never pass"
+scenarios = ["Q12", "Q13", "Q47", "Q48", "Q67", "Q68"]
+class = "reference_model"
+run = "cargo test -p geo-rules --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-rules", "crates/geo-reference", "crates/geo-contracts/src", "qualification/applications/r5/store/db", "qualification/applications/r5/store/api/openapi.json"]
+crates = ["geo-rules"]
+
+[[case]]
+id = "R4-secret-redaction"
+gate = "R4"
+title = "Inline credentials (named, credential-shaped, URL passwords) become secret references before a plan is recorded; references resolve only at execution and unknown ones are refused"
+scenarios = ["Q49"]
+class = "contract_vectors"
+run = "cargo test -p geo-contracts --locked --test redact && cargo test -p geo-env --locked --test plan"
+parser = "cargo-test"
+inputs = ["crates/geo-contracts", "crates/geo-env", "qualification/applications/r3/shop", "qualification/applications/r4"]
+crates = ["geo-contracts", "geo-env"]
+
+[[case]]
+id = "R4-endpoint-policy"
+gate = "R4"
+title = "Endpoint policy: IP literal, alternate host/port and lookalike bypasses fall to deny; open discovery, live tools and a live model broker with real tools refuse the safe-test claim; a response-only mock cannot prove a commit"
+scenarios = ["Q51", "Q52"]
+class = "contract_vectors"
+run = "cargo test -p geo-contracts --locked --test endpoint && cargo test -p geo-host --locked --lib endpoint"
+parser = "cargo-test"
+inputs = ["crates/geo-contracts", "crates/geo-host/src/sandbox.rs"]
+crates = ["geo-contracts", "geo-host"]
+
+[[case]]
+id = "R4-gateway-live"
+gate = "R4"
+title = "Live gateways on two Postgres services: attributed commit/rollback effects, trial fencing across reset, typed rules over gateway evidence and observer snapshots, a lost commit reply stays unknown until final state resolves it, observer loss makes rules unknown, a real oversell is found while a legitimate backorder is exempt"
+scenarios = ["Q09", "Q10", "Q11", "Q12", "Q13", "Q43"]
+class = "live_owned"
+run = "cargo test -p geo-env --locked --test live_gateway -- --ignored --test-threads=3"
+parser = "cargo-test"
+inputs = ["crates/geo-env", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "recipes", "qualification/applications/r4", "crates/geo-contracts/src"]
+crates = ["geo-env"]
+timeout_secs = 3600
+
+[[case]]
+id = "R4-authorized-gateway-parity"
+gate = "R4"
+title = "Authorized real application passes the same suites with and without gateways in front of its database; observation is complete (no drops or rejections) and wall-time ratio is recorded"
+automation = ["A03"]
+class = "independent"
+run = "python3 tools/authorized_run.py --parity"
+parser = "report:report.json"
+inputs = ["tools/authorized_run.py", "qualification/corpus/authorized.toml", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-rules", "adapters/boundaries/gateway", "recipes"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R4-agent-live"
+gate = "R4"
+title = "Live agent slice in TypeScript and Python: lost reply + blind retry violates at-most-once (proven by the provider ledger) while two legitimate refunds and an idempotent retry pass; recorded model replay with no upstream reproduces it; changed and truncated recordings diverge explicitly; MCP through the gateway with the official SDK; sandbox Guard shadow agrees with Explore and enforce never dispatches; exact-call approvals; cancellation is not rollback; IP-literal and undeclared-host bypasses blocked; two provider accounts stay separate; a reset that skips the ledger blocks the next trial"
+scenarios = ["Q10", "Q47", "Q48", "Q49", "Q50", "Q51", "Q52", "Q53", "Q54", "Q68", "Q71"]
+class = "live_owned"
+run = "cargo test -p geo-env --locked --test live_agent -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-env", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "crates/geo-contracts/src"]
+crates = ["geo-env"]
+timeout_secs = 5400
+
+[[case]]
+id = "R4-explore-cli"
+gate = "R4"
+title = "geo explore finds the lost-reply double refund in both agents (approved finding fails the command, candidates do not) with its attempt/effect trace and per-agent source/runtime parity; geo replay reproduces it from a clean reset with the recorded tape and no model upstream; geo open serves the same store's campaigns, trial traces, findings and replays"
+scenarios = ["Q10", "Q50", "Q67", "Q68"]
+class = "live_owned"
+run = "cargo test -p geo-cli --locked --test live_r4 -- --ignored"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-rules", "crates/geo-search", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 3600

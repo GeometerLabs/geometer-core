@@ -1,0 +1,34 @@
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET / -> 303
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET /assets/index-BzG4l26x.css -> 200
+geo open: GET /assets/index-CBf7xHE1.js -> 200
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-400-normal-CW0RaeGs.woff2 -> 200
+[geo open] geo open: GET /api/geo-command -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-700-normal-DvUfVpUG.woff2 -> 200
+geo open: GET /assets/dm-sans-latin-500-normal-B9HHJjqV.woff2 -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-600-normal-Aqo67rzb.woff2 -> 200
+geo open: GET /assets/dm-mono-latin-400-normal-4GdczIuU.woff2 -> 200
+[geo open] geo open: GET /api/projects -> 200
+[geo open] geo open: GET /api/practice -> 200
+[geo open] geo open: GET /api/docker -> 200
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET / -> 303
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET /assets/index-CBf7xHE1.js -> 200
+[geo open] geo open: GET /assets/index-BzG4l26x.css -> 200
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-400-normal-CW0RaeGs.woff2 -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-700-normal-DvUfVpUG.woff2 -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-500-normal-B9HHJjqV.woff2 -> 200
+[geo open] geo open: GET /assets/dm-mono-latin-400-normal-4GdczIuU.woff2 -> 200
+[geo open] geo open: GET /api/projects -> 403
+[geo open] geo open: GET /api/projects -> 200
+[geo open] geo open: GET /assets/anything.js -> 403
+[geo open] geo open: GET[geo open]  / -> 403
+[geo open] geo open: GET /api/session -> 403[geo open] 
+[geo open] geo open: POST /api/projects -> 403
+[geo open] geo open: POST /api/projects -> 403
+[geo open] geo open: GET /api/projects -> 200

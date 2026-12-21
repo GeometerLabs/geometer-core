@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/faults.rs (target/debug/deps/faults-484b81c464123966)

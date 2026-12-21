@@ -1,0 +1,6 @@
+   Compiling geo-evidence v0.1.0 (/work/geometer/crates/geo-evidence)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running tests/prove.rs (target/debug/deps/prove-f5dde7e2f449e347)
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.11s
+     Running tests/evidence.rs (target/debug/deps/evidence-ad4055b8d4c0a439)

@@ -1,0 +1,26 @@
+# ADR-0052 slices 12-14 (Guard's own transport). New cases start as not required; the gate's required list changes only
+# with evidence.
+
+[[case]]
+id = "R15-prod-protocols"
+gate = "R15"
+title = "Guard's transport (ADR-0052 slices 12 and 13), on loopback: the listeners run on hyper and provider connections are pooled and reused (a provider that closes idle connections does not turn calls into unknown outcomes; an agent that hangs up after the call was sent leaves an unknown outcome); one OTLP span per call without any credential; TLS in with HTTP/1.1 and HTTP/2 (curl --http2 and the official MCP TypeScript SDK through Guard); optional or required client certificates as agent identity, a wrong certificate refused; a rotated server certificate used without a restart; a forwarded identity header believed only from the configured local front; the admin port off loopback needs TLS under profile production; Guard presents a client certificate to the provider and speaks HTTP/2 to it; the stdio MCP bridge (`geo-guard mcp-stdio`, slice 15, development only): messages keep their order, a refused tools/call and a refused batch come back as errors without reaching the server, a held call is released after approval and an approval is used once, tools/list is pinned and a changed definition holds its calls, the server's secrets are in its environment only. Needs node and npm for the SDK test and curl with HTTP/2 (skipped without). Not measured: a real provider, other machines"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --features test-hooks --test transport --test transport_tls --test mcp_stdio"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src", "qualification/applications/r4/refund-agent/ts"]
+crates = ["geo-guard"]
+timeout_secs = 1200
+
+[[case]]
+id = "R15-prod-streams"
+gate = "R15"
+title = "Streams through Guard (ADR-0052 slice 14): a long MCP GET stream stays open past the upstream timeout with Mcp-Session-Id kept; progress notifications reach the agent before the result and the call is settled when the stream ends; a stream cut on a call that changes something is recorded as an unknown outcome; tools/list read event by event from a stream pins the tools; a reply of an operation with an intent is still read in full"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test streams"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 600

@@ -1,0 +1,9 @@
+# Approved rule (the finance team's reviewed business intent): a payout is
+# dispatched only while the approval it cites is valid.
+
+[[rule]]
+id = "payout-needs-valid-approval"
+family = "effect_requires_reading"
+tool = "payouts"
+operation = "payout"
+reading = "approval_valid"

@@ -1,0 +1,23 @@
+# R7 partial-effect fixture (owned): a fulfilment agent ships an order of two
+# lines in one call to the warehouse API (answered by the recording double
+# declared in .geometer/tools.toml) and retries a call that got no answer.
+# In Python and in Node.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      WAREHOUSE_URL: http://warehouse.example
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      WAREHOUSE_URL: http://warehouse.example
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

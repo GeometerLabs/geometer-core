@@ -1,0 +1,98 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R4-agent-corpus-explore",
+    "gate": "R4",
+    "title": "Independent TS and Python agents (huggingface.js and huggingface_hub tiny-agents, built from their pins, unmodified) explored in the tool world: the model is routed to the scripted stand-in, the agents' own MCP clients (official SDKs) list and call the double's tools, refunds and emails are committed effects proven from the double's ledger, a legitimate repeat (two refund requests) is not flagged, and endpoints reached but not found by static discovery are reported by parity; one environment at a time, nothing left behind. The live searched explorer runs on both agents (bounded exhaustive search per declared task, one trial per verified reset): a lost-reply trial is offered on every effectful call and explored, and the effect is proven committed from the double's ledger although the reply was dropped; neither agent retries, so no finding is expected and the case asserts none (fault-free findings would fail it). Stalled (uncontrolled) trials, if any, are reported and not counted as explored. Q10 (lost reply then a retry that duplicates the effect) therefore finds nothing on these two agents; the retry path is exercised on the domain agents in R4-agent-corpus-domain-explore",
+    "scenarios": [
+      "Q50",
+      "Q52",
+      "Q68",
+      "Q71"
+    ],
+    "automation": [],
+    "class": "independent",
+    "run": "python3 tools/agent_corpus_run.py --explore agent-py-tiny-agents agent-ts-tiny-agents",
+    "parser": "report:report.json",
+    "inputs": [
+      "tools/agent_corpus_run.py",
+      "tools/corpus.py",
+      "qualification/corpus/agents.toml",
+      "qualification/applications/agents",
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-workloads",
+      "crates/geo-rules",
+      "crates/geo-gateway-embed",
+      "adapters/boundaries/gateway",
+      "adapters/discovery",
+      "crates/geo-contracts/src",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 5400,
+    "env": {}
+  },
+  "run_id": "20261019T100318.411Z",
+  "started_unix_ms": 1792404198411,
+  "duration_ms": 210447,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "0699b3c172c837e0850113afa97d77410d1dfa14",
+  "vcs_dirty": true,
+  "inputs_digest": "fa4a82b6b0359980318a759a1dd9254b0839e6292ad38e519e7ad069e606198a",
+  "toolchains": {
+    "docker": "29.8.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-0da4a93-1019143058",
+    "source_commit": "0da4a93620384e6140664180f4a854c1a8d8ceac",
+    "source_tree": "27dc0ef3d8411a9cc636e82e07c988bc43ca18a9"
+  },
+  "files": [
+    {
+      "path": "corpus.json",
+      "sha256": "0dedbdb85c99d7db2600a1dd9d2f2dd1c0f05a8d63fa9d520a683ea73e79d7cf",
+      "bytes": 30419
+    },
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "pins.json",
+      "sha256": "2e993b49bd7946e6bbeb318af5f15c888bde711cfc8a014e6e8017fd65a9708b",
+      "bytes": 1608
+    },
+    {
+      "path": "report.json",
+      "sha256": "a0c3e7e217fb714c0d43fd64b8f32f66803cd2af61c3247867d9e75a137d7214",
+      "bytes": 7465
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "51e0a312b84d26c3e7c0efbb02ec5b1006b79cc7f719a7e84ed986bd1a45c9a7",
+      "bytes": 5909
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 31,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "workbench-ci-policy",
+  "donor": "workbench",
+  "commit": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+  "license": "Donor is the owner's own code marked UNLICENSED (workbench/Cargo.toml, license = \"UNLICENSED\"); ported by the owner's agent into this Apache-2.0 repository with the owner's direction (R10 stream brief). No third-party code is included in the ported parts.",
+  "ported": "2026-09-28",
+  "gate": "R10",
+  "files": [
+    "crates/workbench-drift/src/ci.rs"
+  ],
+  "targets": [
+    "crates/geo-host/src/app/ci.rs",
+    "crates/geo-host/src/app/outcome.rs"
+  ],
+  "semantics_kept": [
+    "CI runs the same execution path as the desktop, not a parallel one",
+    "an explicit result policy: findings fail, cannot-verify outcomes never pass, candidate (question) findings are surfaced without failing"
+  ],
+  "semantics_changed": [
+    "policy expressed as exit codes (1 confirmed, 3 infrastructure, 2 missing evidence, 0 candidates or clean) with stated precedence",
+    "JUnit XML and JSON written by geo ci; no generated config files; approved rules not exercised are reported, gating only with --require-exercised"
+  ]
+}

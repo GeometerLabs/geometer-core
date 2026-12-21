@@ -1,0 +1,27 @@
+# R11 cell chosen from onboarding failures (plan §7 item 6; ADR-0022): TLS tool endpoints. Agents that call
+# hard-coded https:// provider endpoints (library defaults, constants) are answered by a TLS-terminating
+# gateway with a per-environment test CA that only application containers trust.
+
+[[case]]
+id = "R11-tls-unit"
+gate = "R11"
+title = "The per-environment test CA and the TLS gateway without containers: geo-tls (a name-constrained, backdated, 24-hour CA that verifiers enforce even when its key signs another name, leaf certificates that are good for their own names only, another environment's CA not trusted, an expired CA refused, the CA key written 0600 and restored, only the certificate public); the gateway over real TLS (a call reaches the double and is observed like a plain one, a lost reply is unknown while the effect is committed, a pinned client, an HTTP/2-only client, a client with its own certificate, an unserved server name and a silent close after the handshake are counted in the report and never served or downgraded, a bare TCP probe is not a finding, reserved paths unreachable); zero-configuration inference of https settings, library defaults and constants as labelled TLS endpoints (source and confidence), pinning, mutual TLS, HTTP/2 and non-443 ports kept unresolved with the reason, a provider catalogue of constants bound to nothing, a library default that is its own evidence and a constant that yields to the settings, the https input default of an Action that requires https, GitHub context variables and the Dockerfile CMD as task sources; the tools declaration's tls = true meaning port 443"
+class = "contract_vectors"
+run = "cargo test -p geo-tls --locked && cargo test -p geo-gateway --locked && cargo test -p geo-infer --locked && cargo test -p geo-env --locked --test plan --test recording_tools"
+parser = "cargo-test"
+inputs = ["crates/geo-tls", "adapters/boundaries/gateway", "adapters/discovery/infer", "crates/geo-env", "crates/geo-gateway-embed", "tools/zig-cc-musl.sh"]
+crates = ["geo-tls", "geo-gateway", "geo-infer", "geo-env"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "R11-tls-live-clients"
+gate = "R11"
+title = "Real HTTP stacks call https://api.github.com in sandboxed containers with no client configuration and are answered by the TLS gateway and a recording double: Node fetch, https and Octokit, Python urllib, http.client under strict X.509 verification, requests and httpx are served (the gateway dispatched and the double logged the same seven calls); a certificate-pinning client, an HTTP/2-only client, a client that trusts only certifi and an unknown https host (NXDOMAIN) are reported or refused and reach nothing; the gateway reports the HTTP/2-only and the rejected-certificate clients; the CA key is absent from every container's filesystem and docker inspect and from the artifacts, has mode 0600 and is removed at teardown; the CA certificate is present in the application containers; the host trust store (keychains' certificate lists and trust settings, the system PEM bundle) is byte-for-byte unchanged and no keychain holds the test CA"
+class = "live_owned"
+run = "cargo test -p geo-env --locked --test live_tls -- --ignored --nocapture"
+parser = "cargo-test"
+inputs = ["crates/geo-tls", "crates/geo-env", "adapters/boundaries/gateway", "crates/geo-gateway-embed", "qualification/applications/r11/tls-clients"]
+crates = ["geo-env"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600

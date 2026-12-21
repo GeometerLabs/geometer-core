@@ -1,0 +1,11 @@
+
+running 6 tests
+test predicate_reads_conflict_with_writes_that_may_match ... ok
+test ranges_are_inclusive_and_values_that_cannot_be_ordered_may_overlap ... ok
+test an_order_sensitive_monitor_forces_dependence_between_disjoint_effects ... ok
+test unknown_scope_conflicts_with_everything_in_its_namespace_and_nothing_outside ... ok
+test reductions_keep_an_order_sensitive_violation_only_with_its_monitor ... ok
+test unknown_and_predicate_footprints_keep_the_violation_under_reduction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

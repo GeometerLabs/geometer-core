@@ -1,0 +1,106 @@
+# M6 (plan 9.1 and 9.3): reliable evidence. Durable appends that owe an
+# explicit gap instead of implying a complete record; payloads encrypted at
+# rest under per-tenant data keys wrapped by a key-encryption key in custody
+# (files, the macOS Keychain as an option, memory in tests), with
+# crypto-shredding; a signing-key rotation schedule; export-only reader
+# credentials checked before export, payload access and publication;
+# retention by age and size with tombstones and recorded gaps, and archival;
+# copies of each checkpoint in a second location with staleness and
+# truncation shown; history-aware import of at-most-once incidents; a real
+# OTLP/JSON export read by an OpenTelemetry Collector; and measured costs.
+# The repository's own tests (class live_owned): real files, real ciphers and
+# signatures, a real Guard runtime, and one Docker-backed case with the
+# third-party collector. Not independent. Docs: Explanation 37, ADR-0037,
+# Deferred D40.
+
+[[case]]
+id = "R16-evidence-durable-append"
+gate = "R16"
+title = "An append that fails briefly is retried with backoff and leaves no torn line; an append that keeps failing returns its error and owes a gap that the next successful append records first (from the same process's memory, or from the tenant's journal in a later process), so the pack and the verifier report the record incomplete with the gap at the right entry and nothing owed twice; a failed entry's payload is removed; a line torn by a crash is cut and recorded as a gap instead of corrupting the next entry; a bad tenant is refused at once and owes nothing (injected disk failures on a real file-backed ledger; a failure that loses both the process and its journal is not detectable and not claimed)"
+scenarios = ["Q64", "Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test reliable -- a_write_that_fails an_append_that_keeps with_no_journal a_line_torn a_bad_tenant"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-evidence-encryption-and-custody"
+gate = "R16"
+title = "Payloads are sealed at rest (XChaCha20-Poly1305) under a per-tenant data key wrapped by a key-encryption key in custody: no plaintext or hex of it on disk, the payload is bound to its entry (a file moved onto another entry does not open); without the key-encryption key payloads are locked, new ones are still recorded under a new key, and restoring the old key opens them again; crypto-shredding destroys the data keys and files, so a kept copy of a payload file cannot be opened, the entries still verify and the payloads are listed unavailable; a data key lost outside Geometer is reported as lost, not deleted; payloads written before encryption stay readable and are sealed later; redacted views are sealed too; signing seeds keep their old file names, move to another store (memory in tests; the Keychain is never touched) and still sign; the rotation schedule says when the key is due"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test reliable -- payloads_are_encrypted without_the_key_encryption crypto_shredding a_data_key_lost payloads_written_before a_redacted_view signing_seeds_keep the_rotation_schedule"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-evidence-reader-access"
+gate = "R16"
+title = "An export-only reader credential (salted hash stored, token shown once) exports its own tenant and is refused another tenant, payloads, deletion, crypto-shredding, publication, keys and access management; a changed secret, a made-up id and garbage get the same refusal; expired and revoked credentials are refused; a reader needs a tenant; the operator's token is kept in custody and opens everything; the reader may not choose where copies are published (roles are enforced by Geometer's code paths; someone who reads the directory directly bypasses them, which is why payloads are encrypted)"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test reliable -- an_export_only_reader wrong_revoked_and_expired the_operator_token a_second_location_inside"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-evidence-retention"
+gate = "R16"
+title = "Payloads past an age limit are removed with one tombstone and the data key with nothing left under it is destroyed (a kept copy no longer opens); the oldest payloads go first past a size limit; segments beyond the newest N are archived and stay part of every scan, export and verification (an edit inside the archive is still caught); archived history past its age is removed with a RetentionRemoved gap entry and a recorded range, scans report a retention gap rather than a loss, the pack starts after it linked by the recorded hash and verifies incomplete with what remains still tied to a newer anchor, and an anchor saved before the removal no longer verifies; upkeep rotates the signing key on schedule and older anchors stay valid"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test reliable -- payloads_past_their_age the_oldest_payloads old_segments_are_archived archived_history_past the_signing_key_is_rotated"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-evidence-second-location"
+gate = "R16"
+title = "A second location for anchors inside the ledger root or the Geometer home is refused; every checkpoint is copied there after the append's lock is released, the kept copies verify the record, and a week-old copy with newer entries is reported out of date; a record whose tail and checkpoints were removed on this computer (so nothing local shows it) is found cut short against the kept copies and the verifier reports it truncated; a copy that cannot be written never stops recording and is reported; through the host, the status reminds the person to choose a place, a place inside the home is refused, and after choosing one every record is copied there and matches it"
+scenarios = ["Q64"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test reliable -- every_checkpoint_is_copied a_cut_record a_copy_that_cannot && cargo test -p geo-host --locked --test prove -- copies_kept_in_a_second_place"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-host", "adapters/boundaries/guard", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "qualification/applications/r9/refund-py", "crates/geo-contracts/src"]
+crates = ["geo-evidence", "geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R16-incident-history-import"
+gate = "R16"
+title = "On a real Guard in watch mode in front of the payments double, a repeat of the same refund (same order and refund request) that the Guard would refuse under the at-most-once rule is imported with the earlier call from the Guard's own record (matched by the intent contract's key fields): the rule is found in the recorded policy, the history cites the earlier entry, the import's evidence cites it too, the rule check is a property replay over the imported calls that says the provider confirmed the earlier call and the repeat was sent, and the classification is a simulation or a property replay, never a reenactment; with the earlier call's arguments deleted, the missing input is named and the import is downgraded to a property replay (Q63; the live replay with an injected lost reply is not part of this case)"
+scenarios = ["Q63", "Q70"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test prove -- a_repeat_of_the_same_action"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-evidence", "crates/geo-verify", "crates/geo-rules", "adapters/boundaries/guard", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "qualification/applications/r9/refund-py", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R16-otlp-collector"
+gate = "R16"
+title = "Live (Docker): the OTLP/JSON export of a small ledger (a tool call with the provider's receipt, a held call, a call the provider refused with 500, a policy record) is posted to the third-party OpenTelemetry Collector (otel/opentelemetry-collector-contrib 0.163.1, OTLP/HTTP receiver, file exporter): the collector answers 200, refuses a malformed body with 400, and its file exporter re-emits every span with the same span ids, one event per ledger entry, gen_ai.operation.name execute_tool and gen_ai.tool.name on tool calls only, and error.type 500 with an error status on the refused call (conformance of one export to one collector version; not a test of Phoenix, Langfuse or any other product)"
+scenarios = ["Q66"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test otlp_live -- --ignored --nocapture"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+timeout_secs = 1200
+
+[[case]]
+id = "R13-evidence-costs"
+gate = "R13"
+title = "Measured on this machine with a release build: appending 20,000 entries (every fourth with an encrypted payload, each append synced to disk), then a full scan, an export pack, verification against an anchor, reading the head, one round of upkeep (archiving) and reading one payload; the report states the build profile, host and every number (one run on one machine: measurements, not guarantees)"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test --release -p geo-evidence --locked --test measure -- --ignored --nocapture measure_append_and_scan_costs"
+parser = "report:report.json"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+timeout_secs = 1800

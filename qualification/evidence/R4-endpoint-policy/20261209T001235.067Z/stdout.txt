@@ -1,0 +1,14 @@
+
+running 3 tests
+test bypass_attempts_fall_to_deny ... ok
+test response_only_mock_cannot_prove_a_committed_effect ... ok
+test safe_test_claim_needs_test_purpose_default_deny_and_no_live_effects ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test sandbox::endpoint_tests::discovery_shell_is_never_a_safe_test_and_campaigns_are_test_purpose ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 215 filtered out; finished in 0.00s
+

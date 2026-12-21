@@ -1,0 +1,24 @@
+# R7 crash-restart fixture (owned): a refund worker that keeps a durable local
+# receipt of what it did. It calls the payment provider and its receipt store
+# by hostname (both answered by the recording doubles declared in
+# .geometer/tools.toml; the receipt store stands for the worker's own
+# database, which survives a crash of the process). In Python and in Node.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      PAYMENTS_URL: http://payments.example
+      RECEIPTS_URL: http://receipts.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      PAYMENTS_URL: http://payments.example
+      RECEIPTS_URL: http://receipts.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

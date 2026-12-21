@@ -1,0 +1,17 @@
+   Compiling ring v0.17.14
+   Compiling rustls v0.23.45
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-tls)
+   Compiling tokio-rustls v0.26.5
+   Compiling geo-gateway v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/adapters/boundaries/gateway)
+   Compiling geo-models v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/adapters/models)
+   Compiling hyper-rustls v0.27.10
+   Compiling bollard v0.21.1
+   Compiling geo-guard v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/adapters/boundaries/guard)
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-env)
+   Compiling geo-host v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.73s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-65f1399b5c4ed35b)
+     Running tests/app.rs (target/debug/deps/app-c4520be9315056b4)

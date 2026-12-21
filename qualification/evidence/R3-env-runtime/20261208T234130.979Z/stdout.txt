@@ -1,0 +1,16 @@
+
+running 6 tests
+test concurrent_environments_are_isolated has been running for over 60 seconds
+test failure_midway_through_reset_blocks_trials_until_recovery has been running for over 60 seconds
+test shop_provisions_resets_and_verifies_repeatedly has been running for over 60 seconds
+test concurrent_environments_are_isolated ... ok
+test failure_midway_through_reset_blocks_trials_until_recovery ... ok
+test shop_provisions_resets_and_verifies_repeatedly ... ok
+test skipping_the_reset_of_any_contaminated_participant_blocks_the_next_trial has been running for over 60 seconds
+test undeclared_hostname_is_observed_and_nothing_leaves_the_trial_network ... ok
+test targeted_resets_are_equivalent_to_recreate has been running for over 60 seconds
+test targeted_resets_are_equivalent_to_recreate ... ok
+test skipping_the_reset_of_any_contaminated_participant_blocks_the_next_trial ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 364.87s
+

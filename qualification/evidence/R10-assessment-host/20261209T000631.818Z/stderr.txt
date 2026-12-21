@@ -1,0 +1,8 @@
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
+     Running tests/assessment.rs (target/debug/deps/assessment-3e300ac5285a8d75)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-46381a9ca13921c8)
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running unittests src/lib.rs (target/debug/deps/geo_artifacts-b5b41d24038c3a2e)

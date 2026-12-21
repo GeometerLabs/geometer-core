@@ -1,0 +1,3 @@
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.86s
+     Running tests/live_agent.rs (target/debug/deps/live_agent-64c1a2783214935c)

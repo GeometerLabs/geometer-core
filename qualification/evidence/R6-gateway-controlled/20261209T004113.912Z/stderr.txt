@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/controlled.rs (target/debug/deps/controlled-b4361859bd4288bc)

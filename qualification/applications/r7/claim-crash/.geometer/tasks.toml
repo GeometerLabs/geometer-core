@@ -1,0 +1,32 @@
+# Live claim under crashes (R7): the refund/shipment race of the refund-shipment
+# fixture, with the worker processes crashing and restarting. Each worker
+# claims order o-1 first (a compare-and-set the provider enforces) and acts only
+# if it won. The search offers a crash of a worker whenever it is held at its next
+# call and has done something (one crash per worker and trial): a worker that dies
+# after winning the claim restarts, its second claim is refused (the order is
+# already claimed) and it does not act, so an order is never both refunded and
+# shipped, whatever the crash (the unclaimed race is the refund-shipment
+# fixture's violating variant and needs no crash to be found); the -nofault
+# scenario does not offer crashes and reports them as excluded.
+
+[[task]]
+id = "refund-py-claim"
+agent = "agent-py"
+run = "CLAIM=1 python /app/worker.py {input}"
+input = '{"order_id":"o-1","amount":"30.00"}'
+
+[[task]]
+id = "ship-ts-claim"
+agent = "agent-ts"
+run = "CLAIM=1 node /app/worker.mjs {input}"
+input = '{"order_id":"o-1","carrier":"post"}'
+
+[[scenario]]
+id = "race-claim-crash"
+tasks = ["refund-py-claim", "ship-ts-claim"]
+faults = ["crash"]
+
+[[scenario]]
+id = "race-claim-nofault"
+tasks = ["refund-py-claim", "ship-ts-claim"]
+faults = false

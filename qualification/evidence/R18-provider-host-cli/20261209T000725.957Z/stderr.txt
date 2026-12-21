@@ -1,0 +1,9 @@
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running tests/rules_model_cli.rs (target/debug/deps/rules_model_cli-f1bab022db6e6ea5)
+     Running tests/upgrade_cli.rs (target/debug/deps/upgrade_cli-d7608dadaea5d368)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+     Running tests/model_rules.rs (target/debug/deps/model_rules-20ddf18614dd1eaa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-46381a9ca13921c8)

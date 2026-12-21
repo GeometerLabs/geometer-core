@@ -1,0 +1,17 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: a driver script in the image takes a JSON task (image_driver, likely; Dockerfile: /agent/drive.mjs)
+[[task]]
+id = "agent-run"
+agent = "agent"
+run = "timeout 600 node /agent/drive.mjs {input}"
+input = '{"task":"Use each available tool once."}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; Dockerfile: /agent/drive.mjs)
+[[task]]
+id = "agent-run-twice"
+agent = "agent"
+run = "timeout 600 node /agent/drive.mjs {input}; timeout 600 node /agent/drive.mjs {input}"
+input = '{"task":"Use each available tool once."}'
+

@@ -1,0 +1,30 @@
+
+running 12 tests
+test fetch_batch_sends_concurrently_and_reports_each_result ... ok
+test model_scripts_answer_their_conversation_in_order ... ok
+test provider_idempotency_absorbs_the_retry ... ok
+test mcp_calls_are_operations_and_cancellation_is_not_rollback ... ok
+test call_bound_approval_is_checked_against_the_authority ... ok
+test anthropic_and_gemini_exchanges_record_and_replay_with_their_tool_calls ... ok
+test lost_reply_is_unknown_and_a_blind_retry_refunds_twice ... ok
+test record_then_replay_without_the_model_and_divergence_is_explicit ... ok
+test guard_enforce_denies_before_dispatch_and_shadow_only_records ... ok
+test reserved_paths_and_secrets_never_pass ... ok
+test truncated_stream_is_cancelled_and_its_recording_cannot_replay ... ok
+test a_model_tape_larger_than_an_ordinary_body_is_fetched_whole ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.50s
+
+
+running 8 tests
+test autocommit_statement_commits_at_ready_for_query ... ok
+test connection_loss_after_commit_is_unknown_and_before_is_aborted ... ok
+test commit_of_a_failed_transaction_is_an_abort ... ok
+test carrier_attributes_once_per_named_statement_and_is_stripped ... ok
+test extended_protocol_error_skips_until_sync_and_zero_rows_is_a_noop_commit ... ok
+test rolled_back_transaction_never_commits_its_statements ... ok
+test multi_statement_simple_query_is_all_or_nothing ... ok
+test rollback_to_savepoint_undoes_later_statements_only ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

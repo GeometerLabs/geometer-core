@@ -1,0 +1,13 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "evaluation"
+intended = [
+  # The API validates what it stores (zod): quantity 1..10, sku one of three.
+  "db.orders.quantity in [1, 10]",
+  "db.orders.sku in {\"BOOK\", \"LAMP\", \"MUG\"}",
+]
+intended_not_expressible = []
+plausible = [
+  "db.orders.status in {\"cancelled\", \"placed\"}",
+  "db.backorders.quantity >= 1",
+  "db.backorders (order_id) references db.orders (id)",
+]

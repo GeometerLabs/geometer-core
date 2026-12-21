@@ -1,0 +1,13 @@
+# R10: the host's application services and CI over one host store (the Desktop and web workspace cases were retired 9 November 2026, ADR-0065).
+
+[[case]]
+id = "R10-app-services"
+gate = "R10"
+title = "Application services without containers: a second process on the home never interrupts live work (recovery only when alone); checks are durable before they run, survive a new Home, stop kills the worker's process group, a dead worker's check/campaign/trials are recovered; readiness plan and one grouped request (refund agents, agent without tasks, empty folder); rule review by exact digest through the app layer survives reopen; Check my fix and Keep this check refuse a problem whose run cannot be repeated live, in words, before starting; CI outcome/exit mapping and JUnit; plain-language rules and consequences; the practice project and the refusal of a fault that cannot be tried, in words. The local API's authorization tests (Host, Origin, one-time code, cookie, bearer, JSON-only writes, request budget) were retired with the API on 9 November 2026 (ADR-0069)"
+class = "contract_vectors"
+run = "cargo test -p geo-host --locked --lib --test app"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-artifacts/src", "crates/geo-rules/src", "crates/geo-env/src", "crates/geo-contracts/src", "qualification/applications/r4/refund-agent"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 1800

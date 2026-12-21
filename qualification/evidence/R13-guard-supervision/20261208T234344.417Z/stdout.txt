@@ -1,0 +1,14 @@
+
+running 3 tests
+test a_killed_guard_is_started_again_and_stopping_the_supervisor_stops_it ... ok
+test the_guard_sends_ready_and_watchdog_to_the_notify_socket_until_it_is_stuck ... ok
+test a_hung_guard_is_restarted_by_the_supervisor_and_the_reason_is_recorded ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+
+
+running 1 test
+test geo_guard_sets_up_starts_a_separate_process_and_approves_held_calls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.36s
+

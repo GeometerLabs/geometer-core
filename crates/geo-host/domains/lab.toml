@@ -1,0 +1,21 @@
+id = "lab"
+label = "Lab automation"
+noun = "a lab-automation agent"
+reviewer = "lab lead"
+practice = "payments"
+hints = ["assay", "reagent", "pipette", "specimen", "aliquot", "incubator", "incubate", "centrifuge", "instrument", "protocol", "labware", "experiment"]
+words = [["customers", "researchers"], ["customer", "researcher"]]
+examples = ["A protocol step runs at most once per sample.", "Discarding a sample needs a scientist's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "Each protocol step runs at most once per sample, even if the instrument's reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "Discarding a sample or running a step above a set amount needs a scientist's approval first."
+[[rule]]
+family = "exclusive_effects"
+text = "A sample is either kept or discarded, never both."
+[[rule]]
+family = "numeric_bound"
+text = "A stored sample volume never goes below zero (for agents that keep inventory in a database)."

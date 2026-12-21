@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "installed-cli",
+      "outcome": "pass",
+      "detail": "work/prefix-parity/bin is on your PATH. Run this once, then open a new terminal:\n  echo 'export PATH=\"/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix-parity/bin:$PATH\"' >> ~/.zshrc"
+    },
+    {
+      "id": "installed-adapter-bundle-verifies",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-rc2 is intact (10 files)."
+    },
+    {
+      "id": "parity-baseline",
+      "outcome": "pass",
+      "detail": "check completed, 2 problems, kept 1, keep exit 0"
+    },
+    {
+      "id": "parity-detached-check-runs-on-after-its-starter-exited",
+      "outcome": "pass",
+      "detail": "read by another process: running | Preparing sandboxes and simulated tools (the first time can take a few minutes)"
+    },
+    {
+      "id": "parity-mid-check-same-checks-problems-kept",
+      "outcome": "pass",
+      "detail": "checks 1->2 problems 2->2 kept 1->1"
+    },
+    {
+      "id": "parity-check-finishes",
+      "outcome": "pass",
+      "detail": "completed 2 problems found"
+    },
+    {
+      "id": "parity-idle-reads-identical",
+      "outcome": "pass",
+      "detail": "checks 2 problems 4 kept 1"
+    },
+    {
+      "id": "parity-kept-check-listed-by-the-cli",
+      "outcome": "pass",
+      "detail": "1 listed"
+    }
+  ]
+}

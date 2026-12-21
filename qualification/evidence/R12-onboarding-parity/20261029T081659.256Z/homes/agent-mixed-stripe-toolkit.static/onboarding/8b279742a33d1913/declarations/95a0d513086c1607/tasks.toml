@@ -1,0 +1,17 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: README usage example: python main.py (readme, likely; tools/python/examples/openai/customer_support/README.md:69)
+[[task]]
+id = "support-py-run"
+agent = "support-py"
+run = "python main.py"
+input = '{}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; tools/python/examples/openai/customer_support/README.md:69)
+[[task]]
+id = "support-py-run-twice"
+agent = "support-py"
+run = "python main.py; python main.py"
+input = '{}'
+

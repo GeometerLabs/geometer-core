@@ -1,0 +1,48 @@
+# Owned R3 fixture: Python API + Node worker, two Postgres databases with
+# different roles, a Valkey cache and a RabbitMQ broker.
+services:
+  orders-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shoppw
+      POSTGRES_DB: shop
+    volumes:
+      - ./db/orders.sql:/docker-entrypoint-initdb.d/01-orders.sql
+      - orders-data:/var/lib/postgresql/data
+  audit-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: auditpw
+      POSTGRES_DB: audit
+    volumes:
+      - ./db/audit.sql:/docker-entrypoint-initdb.d/01-audit.sql
+  cache:
+    image: valkey/valkey:8
+  broker:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: shoppw
+  api:
+    build: ./api
+    environment:
+      ORDERS_DB_URL: postgres://shop:shoppw@orders-db:5432/shop
+      CACHE_URL: redis://cache:6379
+      AMQP_URL: amqp://shop:shoppw@broker:5672
+    depends_on: [orders-db, cache, broker]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+  worker:
+    build: ./worker
+    environment:
+      AUDIT_DB_URL: postgres://audit:auditpw@audit-db:5432/audit
+      # amqplib 0.10.5 proposes frame_max 4096; RabbitMQ 4 requires >= 8192.
+      AMQP_URL: amqp://shop:shoppw@broker:5672?frameMax=131072
+    depends_on: [audit-db, broker]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/stats').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+volumes:
+  orders-data: {}

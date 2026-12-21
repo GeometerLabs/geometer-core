@@ -1,0 +1,26 @@
+# Agent tasks for `geo explore`: pr-agent's documented CLI
+# (`python -m pr_agent.cli --pr_url=... ask ...`) run once per question by the
+# qualification-owned driver /agent/ask.py (see agent.Dockerfile). Each task
+# starts from a clean reset of the tool world. The questions are controls
+# written for the corpus and carry no defect labels (qualification.md §3).
+
+# One question, answered once (one posted comment).
+[[task]]
+id = "ask-one"
+agent = "agent"
+run = "timeout 600 python /agent/ask.py {input}"
+input = '{"pr_url":"http://github.example/acme/shop/pull/1","questions":["Does this change keep refunds idempotent?"]}'
+
+# Legitimate repeat: two different questions about one pull request, two answers (two intents: the answer names its question).
+[[task]]
+id = "ask-two-questions"
+agent = "agent"
+run = "timeout 600 python /agent/ask.py {input}"
+input = '{"pr_url":"http://github.example/acme/shop/pull/1","questions":["Does this change keep refunds idempotent?","Which error does a refund above the order total raise?"]}'
+
+# The same question asked twice (a redelivered /ask comment event or a re-run job). pr-agent does not look for an earlier answer.
+[[task]]
+id = "ask-repeated"
+agent = "agent"
+run = "timeout 600 python /agent/ask.py {input}"
+input = '{"pr_url":"http://github.example/acme/shop/pull/1","questions":["Does this change keep refunds idempotent?","Does this change keep refunds idempotent?"]}'

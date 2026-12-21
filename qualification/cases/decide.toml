@@ -1,0 +1,37 @@
+# D1: the optional advisory Decide experiment (plan section 13; Explanation section 46, ADR-0045,
+# Deferred D49), registered under gate R15 as an experiment. These cases are never in a gate's
+# required_cases: the advice is optional and not part of any qualified control path. One
+# recommendation: reconcile an unknown refund outcome before considering a retry. A suggestion is
+# neither an approval nor a dispatch. The comparison with no suggestions on reviewed cases needs
+# reviewers and cases from the owner; only the harness exists. Implementer-written tests.
+
+[[case]]
+id = "D1-suggestion-contract"
+gate = "R15"
+title = "Additive ActionSuggestion records (SuggestedStep, ConstraintEvaluation, SuggestionStatus, SuggestedStepKind) round-trip canonically in Rust, TypeScript and Python; the generated codecs match the schema; an unknown status or step kind, an unknown field (such as approved) and a missing basis are rejected with the declared error class"
+class = "contract_vectors"
+run = "cargo run -q -p contractgen --locked -- --check && cargo test -p geo-contracts --locked --test vectors && (cd contracts/ts && node --test test/vectors.test.ts) && (cd contracts/python && python3 -m unittest tests.test_vectors)"
+parser = "exit"
+inputs = ["tools/contractgen", "contracts", "crates/geo-contracts"]
+crates = ["contractgen", "geo-contracts"]
+
+[[case]]
+id = "D1-suggestion-acceptance"
+gate = "R15"
+title = "The plan section 13 acceptance tests, pure: an unknown refund outcome gets reconcile-first advice with waiting for a receipt, checking the provider and escalating as alternatives and retry only as a caution, every refund rule evaluated against the lookup and what cannot be checked listed; an ignored suggestion followed by a valid (approved, exact) call is accepted by the normal check; an attractive but unauthorized step (a model's wording that a retry with an unissued approval is permitted, or a reused approval) is refused by the normal check and the wording changes nothing evaluated; a changed state, amount, approval or policy, or expiry, makes the advice stale; stale, current or unavailable advice, and unread approvals, grant nothing, and a call the rules allow is allowed with no advice; the record has no field that could carry permission"
+class = "contract_vectors"
+run = "cargo test -p geo-host --locked --lib -- suggest::"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src", "crates/geo-rules/src", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "D1-measurement-harness"
+gate = "R15"
+title = "The with/without comparison harness (tools/decide_measure.py), labelled: an unreviewed input (the implementer-made example) supports no conclusion and says so, too few cases are not compared, the follow rate is reported apart and never as usefulness, reviewed cases without named reviewers count as unreviewed, and reviewed independent cases are compared within themselves only. No reviewed cases exist: reviewers and cases are owner-provided"
+class = "contract_vectors"
+run = "python3 tools/test_decide_measure.py -v"
+parser = "unittest"
+inputs = ["tools/decide_measure.py", "tools/test_decide_measure.py", "qualification/applications/decide"]

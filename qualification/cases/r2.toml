@@ -1,0 +1,58 @@
+[[case]]
+id = "R2-discovery"
+gate = "R2"
+title = "Read-only discovery on owned fixtures (npm, workspaces, pytest, Go, Gradle, CMake, Make, explicit, ambiguity, no-test, no-manifest); repository git config cannot run commands"
+automation = ["A01"]
+class = "live_owned"
+run = "cargo test -p geo-discover --locked"
+parser = "cargo-test"
+inputs = ["adapters/discovery", "qualification/applications/r2", "crates/geo-contracts/src"]
+crates = ["geo-discover"]
+
+[[case]]
+id = "R2-result-import"
+gate = "R2"
+title = "Result importers: JUnit dialects, go test -json (incomplete tests are not_run), unittest, libtest"
+class = "contract_vectors"
+run = "cargo test -p geo-host --lib --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-host"]
+crates = ["geo-host"]
+
+[[case]]
+id = "R2-live-sandbox"
+gate = "R2"
+title = "Real sandboxes: seven ecosystems run with imported results, unprivileged tests, verified egress block, leak detection, deadline kill, SIGINT, sessions (Q40/Q41), ownership-scoped gc"
+scenarios = ["Q04", "Q40", "Q41"]
+automation = ["A01", "A27"]
+class = "live_owned"
+run = "cargo test -p geo-cli --test live_r2 --locked -- --ignored --test-threads=3"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-artifacts/src", "adapters/discovery", "qualification/applications/r2"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R2-installed-cli"
+gate = "R2"
+title = "cargo-installed geo runs fixtures copied outside the repository (no git checkout, no sibling source)"
+automation = ["A02"]
+class = "installed"
+run = "python3 tools/installed_cli_check.py"
+parser = "report:report.json"
+inputs = ["tools/installed_cli_check.py", "apps/cli", "crates/geo-host", "crates/geo-artifacts/src", "adapters/discovery"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R2-independent-repos"
+gate = "R2"
+title = "Independently maintained development-split repositories (Go, Python, C, JVM, Go service, Node) run with imported results"
+scenarios = ["Q04"]
+automation = ["A01"]
+class = "independent"
+run = "python3 tools/corpus_run.py"
+parser = "report:report.json"
+inputs = ["tools/corpus_run.py", "tools/corpus.py", "qualification/corpus", "apps/cli", "crates/geo-host", "crates/geo-artifacts/src", "adapters/discovery"]
+crates = ["geo-cli"]
+timeout_secs = 7200

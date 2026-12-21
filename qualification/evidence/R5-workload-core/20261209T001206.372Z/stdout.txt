@@ -1,0 +1,36 @@
+
+running 4 tests
+test generate::tests::decimal_boundaries_are_exact ... ok
+test generate::tests::int_boundaries_and_unknown_generators ... ok
+test generate::tests::fresh_ids_repeat_per_seed_and_differ_across_seeds ... ok
+test import::singular_tests::singular_nouns_from_path_segments ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 17 tests
+test completion_matching_uses_the_nodes_own_values ... ok
+test a_retry_repeats_the_same_generated_intent ... ok
+test composition_refuses_type_mismatches_and_ambiguous_entities ... ok
+test composition_links_producers_to_consumers_and_keeps_workflows_apart ... ok
+test contention_needs_overlap_intersection_and_different_workflows ... ok
+test consumers_link_to_the_nearest_earlier_producer ... ok
+test distinct_values_of_one_argument_stay_distinct ... ok
+test conversations_become_scripted_workloads_verbatim_and_substituted ... ok
+test graphs_schedule_by_outputs_and_reject_cycles_and_unknown_names ... ok
+test q16_outcomes_come_from_committed_effects_not_status ... ok
+test inputs_resolve_from_slots_outputs_and_generators ... ok
+test tests_import_and_the_no_test_fact ... ok
+test tasks_generate_typed_variants_around_approval_thresholds ... ok
+test openapi_import_yields_accepted_flows_negatives_and_named_gaps ... ok
+test the_port_an_image_sets_wins_over_the_default_in_the_source ... ok
+test nest_uri_versioning_sits_between_the_global_prefix_and_the_controller_path ... ok
+test routes_are_found_without_a_schema_and_auth_is_a_named_gap ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

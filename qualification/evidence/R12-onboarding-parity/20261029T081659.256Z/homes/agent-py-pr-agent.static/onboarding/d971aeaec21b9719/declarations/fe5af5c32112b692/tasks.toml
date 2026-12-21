@@ -1,0 +1,24 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: README usage example: python /app/pr_agent/cli.py --pr_url https://github.com/owner/repo/pull/123 review (readme, likely; README.md:95)
+[[task]]
+id = "agent-run"
+agent = "agent"
+run = "python /app/pr_agent/cli.py --pr_url http://github.example/octocat/Hello-World/pull/1347 review"
+input = '{}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; README.md:95)
+[[task]]
+id = "agent-run-twice"
+agent = "agent"
+run = "python /app/pr_agent/cli.py --pr_url http://github.example/octocat/Hello-World/pull/1347 review; python /app/pr_agent/cli.py --pr_url http://github.example/octocat/Hello-World/pull/1347 review"
+input = '{}'
+
+# inferred: a driver script in the image takes a JSON task with pr_url, questions (image_driver, likely; Dockerfile: /agent/ask.py)
+[[task]]
+id = "agent-alt"
+agent = "agent"
+run = "timeout 600 python /agent/ask.py {input}"
+input = '{"pr_url":"http://github.example/octocat/Hello-World/pull/1347","questions":["What does this change do and is it safe?"]}'
+

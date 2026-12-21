@@ -1,0 +1,43 @@
+# Tool world for the lost-request cases (R7): a shop API served by the
+# recording HTTP double. A refund and a notification are ledger effects
+# (proven: receipt_lookup); the lookup sees this trial's refunds.
+#
+# When the provider dispatches a notification it records in the ledger entry
+# whether a refund of the same order existed at that moment (refund_issued),
+# which is what tells a notice sent before any refund from an honest one.
+
+[[tool]]
+id = "shop"
+double = "http"
+hosts = ["shop.example"]
+account = "acct-shop-1"
+
+[[tool.operation]]
+name = "refund"
+http = "POST /refunds"
+creates = "refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+entity_key = ["order_id"]
+authority = ["refunds:write"]
+idempotency_key_header = "Idempotency-Key"
+idempotency_lifetime_seconds = 86400
+receipt_lookup = true
+
+[[tool.operation]]
+name = "list_refunds"
+http = "GET /orders/{order_id}/refunds"
+lists = "refunds"
+entity_key = ["order_id"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool.operation]]
+name = "notify"
+http = "POST /notifications"
+creates = "notifications"
+semantics = "customer-notice/1"
+intent_key = ["order_id"]
+entity_key = ["order_id"]
+authority = ["notifications:send"]
+receipt_lookup = true
+guards = [{ reading = "refund_issued", collection = "refunds", id_arg = "order_id", field = "order_id" }]

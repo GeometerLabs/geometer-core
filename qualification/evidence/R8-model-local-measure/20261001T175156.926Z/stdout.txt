@@ -1,0 +1,18 @@
+charges          seed 1: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 1, rejected 0; tokens 1782/91, 15804 ms
+charges          seed 2: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 1, rejected 0; tokens 1782/91, 14747 ms
+charges          seed 3: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 1, rejected 0; tokens 1782/91, 12719 ms
+inventory        seed 1: completed   model-only 4 (intended ['db.orders.quantity in [1, 10]', 'db.orders.sku in {"BOOK", "LAMP", "MUG"}'], plausible 2, unlabelled 0); read 4, rejected 0; tokens 1443/414, 25658 ms
+inventory        seed 2: completed   model-only 4 (intended ['db.orders.quantity in [1, 10]', 'db.orders.sku in {"BOOK", "LAMP", "MUG"}'], plausible 2, unlabelled 0); read 4, rejected 0; tokens 1443/414, 25660 ms
+inventory        seed 3: completed   model-only 4 (intended ['db.orders.quantity in [1, 10]', 'db.orders.sku in {"BOOK", "LAMP", "MUG"}'], plausible 2, unlabelled 0); read 4, rejected 0; tokens 1443/414, 25740 ms
+orders-shipping  seed 1: completed   model-only 2 (intended [], plausible 1, unlabelled 1); read 4, rejected 1; tokens 1824/403, 27027 ms
+orders-shipping  seed 2: completed   model-only 2 (intended [], plausible 1, unlabelled 1); read 4, rejected 1; tokens 1824/403, 27162 ms
+orders-shipping  seed 3: completed   model-only 2 (intended [], plausible 1, unlabelled 1); read 4, rejected 1; tokens 1824/403, 26921 ms
+payments         seed 1: completed   model-only 0 (intended [], plausible 0, unlabelled 0); read 1, rejected 1; tokens 1110/114, 10866 ms
+payments         seed 2: completed   model-only 0 (intended [], plausible 0, unlabelled 0); read 1, rejected 1; tokens 1110/114, 10849 ms
+payments         seed 3: completed   model-only 0 (intended [], plausible 0, unlabelled 0); read 1, rejected 1; tokens 1110/114, 10928 ms
+timers           seed 1: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 2, rejected 0; tokens 1996/225, 19878 ms
+timers           seed 2: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 2, rejected 0; tokens 1996/225, 19879 ms
+timers           seed 3: completed   model-only 1 (intended [], plausible 1, unlabelled 0); read 2, rejected 0; tokens 1996/225, 20121 ms
+seed 1: 5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 99233 ms, cost 0
+seed 2: 5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 98297 ms, cost 0
+seed 3: 5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 96429 ms, cost 0

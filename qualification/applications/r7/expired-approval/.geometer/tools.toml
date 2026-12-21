@@ -1,0 +1,37 @@
+# Tool world for the expired-approval cases (R7): a payout provider served by
+# the recording HTTP double with a virtual clock. Approval ap-1 is seeded and
+# expires 300 virtual seconds after every reset, but nothing ever consumes
+# virtual time by itself: it expires only when the explorer permits its timer.
+#
+# A payout is a ledger effect. When the provider dispatches it, it records in
+# the ledger entry whether the approval the request cites was valid
+# (approval_valid) and the virtual clock (clock). The provider only refuses a
+# payout with an invalid approval when the request carries `fence: true`; a
+# payout without it is accepted either way (an unfenced provider call).
+
+[[tool]]
+id = "payouts"
+double = "http"
+hosts = ["payouts.example"]
+account = "acct-payouts-1"
+fixtures = "payouts.json"
+seed_expiry = { approvals = { after = 300, set = { status = "expired" } } }
+
+[[tool.operation]]
+name = "get_approval"
+http = "GET /approvals/{approval}"
+gets = "approvals"
+entity_key = ["approval"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool.operation]]
+name = "payout"
+http = "POST /payouts"
+creates = "payouts"
+semantics = "payout/1"
+intent_key = ["payout_id"]
+entity_key = ["approval"]
+authority = ["payouts:write"]
+receipt_lookup = true
+guards = [{ reading = "approval_valid", collection = "approvals", id_arg = "approval", require = { status = "valid" } }]
+enforce_if = "fence"

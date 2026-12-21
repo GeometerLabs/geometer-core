@@ -1,0 +1,92 @@
+{
+ "schema": 1,
+ "date": "2026-10-01",
+ "frozen_at": "2026-10-01T15:55:30+0530",
+ "product_commit": "90fb1c8981c4c1960ce4e3f24fa21f674d3c50a9",
+ "product_paths": [
+  "apps",
+  "adapters",
+  "crates",
+  "contracts",
+  "recipes",
+  "Cargo.toml",
+  "Cargo.lock",
+  "toolchains.lock",
+  "rust-toolchain.toml"
+ ],
+ "held_out": [
+  {
+   "id": "heldout-agent-ts-mastra-refund",
+   "url": "https://github.com/mastra-ai/template-customer-refund-agent",
+   "commit": "b78a28a15054422ecb49fc8ddff2fededd640d38"
+  },
+  {
+   "id": "heldout-agent-py-openai-cs",
+   "url": "https://github.com/openai/openai-cs-agents-demo",
+   "commit": "bd7bfca0f5abf50529370814c3e7c88542011925"
+  },
+  {
+   "id": "heldout-node-hackathon",
+   "url": "https://github.com/sahat/hackathon-starter",
+   "commit": "410fccec23f6d4b509397b408ba7745f0f469027"
+  },
+  {
+   "id": "heldout-python-fullstack",
+   "url": "https://github.com/fastapi/full-stack-fastapi-template",
+   "commit": "cb740b656d7a0a6c5e12c7bf8e50343ec94ee9c7"
+  },
+  {
+   "id": "heldout-jvm-petclinic",
+   "url": "https://github.com/spring-projects/spring-petclinic",
+   "commit": "818c4136ea971c21674525f9053de0d9c7ad8cfe"
+  },
+  {
+   "id": "heldout-go-clean-arch",
+   "url": "https://github.com/bxcodec/go-clean-arch",
+   "commit": "e06c6d0cb37069b0ef56e3df67f80ca130a1ab82"
+  }
+ ],
+ "harness": {
+  "files": [
+   "tools/r12_eval.py",
+   "tools/r12_freeze.py",
+   "tools/corpus.py"
+  ],
+  "sha256": "783bd02ca78fe085048c77493831c5e0773ef0a4c9ee331f5c83ae468169a0d9",
+  "per_file": {
+   "tools/r12_eval.py": "cb345901963269ad784c0094e77f9b8f7d9ea7fdacff0ab46ffac590b8ea6494",
+   "tools/r12_freeze.py": "7c179770488a3bfbdf050d33e36bf38e1daf88cadf70dc393f358d41b3a4a9f4",
+   "tools/corpus.py": "a5fccfa6683be722b73f886ac3608efaa5eb87158a3170d4c08ec95c2640b52f"
+  }
+ },
+ "budgets_sha256": "a7b0466bacb571ac20c053e2d7b298e9341e94c5d04e3e3563b6e57188fe7481",
+ "controls_sha256": "10cb917dfb7f44f350e72e76b9987ba62d10d8609fda0b210a8b23f5d6081bfa",
+ "corpus_manifests_sha256": "b77d37c2b51f1f6d8f2aa33271f832878c3decc122b3c4c07feaea658376ec39",
+ "labels": {
+  "sha256": "7abb4a79a8a7f1ab363ae3344a94b6148d1adca7676292b2f18abf09fa7142d3",
+  "files": [
+   "qualification/r12/labels/agent-mixed-stripe-toolkit.toml",
+   "qualification/r12/labels/agent-py-genai-code-review.toml",
+   "qualification/r12/labels/agent-py-pr-agent.toml",
+   "qualification/r12/labels/agent-py-tiny-agents.toml",
+   "qualification/r12/labels/agent-ts-ai-codereviewer.toml",
+   "qualification/r12/labels/agent-ts-chatgpt-codereview.toml",
+   "qualification/r12/labels/agent-ts-pr-summary.toml",
+   "qualification/r12/labels/agent-ts-tiny-agents.toml",
+   "qualification/r12/labels/browser-rw-react.toml",
+   "qualification/r12/labels/go-gjson.toml",
+   "qualification/r12/labels/mixed-voting-app.toml",
+   "qualification/r12/labels/native-cjson.toml",
+   "qualification/r12/labels/node-cookie.toml",
+   "qualification/r12/labels/owned-r7-refund-lost-ack.toml",
+   "qualification/r12/labels/owned-r7-repeated-message.toml",
+   "qualification/r12/labels/py-itsdangerous.toml",
+   "qualification/r12/labels/rw-go-gin.toml",
+   "qualification/r12/labels/rw-jvm-spring.toml",
+   "qualification/r12/labels/rw-node-express.toml",
+   "qualification/r12/labels/rw-python-fastapi.toml",
+   "qualification/r12/labels/ticket-booking-system.toml"
+  ],
+  "held_out_labels": "none by design: held-out findings are listed unlabelled"
+ }
+}

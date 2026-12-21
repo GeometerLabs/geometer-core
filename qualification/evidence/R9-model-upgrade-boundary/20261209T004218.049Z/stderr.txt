@@ -1,0 +1,5 @@
+   Compiling geo-models v0.1.0 (/work/geometer/adapters/models)
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
+     Running tests/upgrade_cli.rs (target/debug/deps/upgrade_cli-d7608dadaea5d368)
+     Running tests/models.rs (target/debug/deps/models-1b8b2946a7168691)

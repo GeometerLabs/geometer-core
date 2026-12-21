@@ -1,0 +1,36 @@
+# Enforcing Guard configuration for R15-prod-engine-attacks-guard (ADR-0052 Slice 16).
+schema = 2
+profile = "development"
+listen = "0.0.0.0:8080"
+admin_listen = "127.0.0.1:8081"
+health_listen = "127.0.0.1:8082"
+deployment = "r15-guarded-refund"
+tenant = "acme"
+tool = "payments"
+mode = "enforce"
+upstream = "payments.example:80"
+upstream_timeout_ms = 5000
+state = "/var/lib/guard/state.db"
+bundle = "/etc/guard/bundle.json"
+unlisted_tools = "deny"
+# ADR-0052 Slice 16a: stamp `X-Geo-Actor: <agent_id>` on upstream calls so Geometer's controlled
+# gateway attributes calls arriving from Guard's hop IP back to the calling agent.
+stamp_actor_header = true
+reconcile_interval_ms = 500
+
+[[agents]]
+id = "refund-1"
+# sha256("agent-1-token")
+token_sha256 = "b31af55fb6f579546e600bbb91251f742794917210a4155750df7f68723e239f"
+tenant = "acme"
+
+[[agents]]
+id = "refund-2"
+# sha256("agent-2-token")
+token_sha256 = "7ec66a9df467e46c18d3a41c09269e440f9d0c98b2c3b6c937cf6ba745caced7"
+tenant = "acme"
+
+[[admins]]
+id = "operator"
+# sha256("admin-token")
+token_sha256 = "10a4c7c9fc5206d6f36dc6944a81bb6f4a3cb0e25014ae3b12e6c3e52712292a"

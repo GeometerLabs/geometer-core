@@ -1,0 +1,62 @@
+# Live partial-effect cases (R7). The agent ships order o-1, two lines, in one
+# call and retries a call that got no answer. The search offers the partial
+# effect on that call (the warehouse commits the first line and the reply is
+# lost): a retry that repeats the request ships the first line twice. The
+# -idem tasks send the shipment id as the Idempotency-Key, which the
+# warehouse applies per line: the same fault is explored, one effect per
+# line, no finding. The -nofault scenarios do not offer faults: the partial
+# effect is reported as excluded, never as satisfied.
+
+[[task]]
+id = "ship-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"order_id":"o-1","shipment_id":"sh-1","carrier":"post","items":[{"sku":"a","qty":1},{"sku":"b","qty":2}]}'
+
+[[task]]
+id = "ship-py-idem"
+agent = "agent-py"
+run = "IDEMPOTENT=1 python /app/agent.py {input}"
+input = '{"order_id":"o-1","shipment_id":"sh-1","carrier":"post","items":[{"sku":"a","qty":1},{"sku":"b","qty":2}]}'
+
+[[task]]
+id = "ship-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"order_id":"o-1","shipment_id":"sh-1","carrier":"post","items":[{"sku":"a","qty":1},{"sku":"b","qty":2}]}'
+
+[[task]]
+id = "ship-ts-idem"
+agent = "agent-ts"
+run = "IDEMPOTENT=1 node /app/agent.mjs {input}"
+input = '{"order_id":"o-1","shipment_id":"sh-1","carrier":"post","items":[{"sku":"a","qty":1},{"sku":"b","qty":2}]}'
+
+[[scenario]]
+id = "partial-py"
+tasks = ["ship-py"]
+faults = ["partial"]
+
+[[scenario]]
+id = "partial-py-idem"
+tasks = ["ship-py-idem"]
+faults = ["partial"]
+
+[[scenario]]
+id = "partial-py-nofault"
+tasks = ["ship-py"]
+faults = false
+
+[[scenario]]
+id = "partial-ts"
+tasks = ["ship-ts"]
+faults = ["partial"]
+
+[[scenario]]
+id = "partial-ts-idem"
+tasks = ["ship-ts-idem"]
+faults = ["partial"]
+
+[[scenario]]
+id = "partial-ts-nofault"
+tasks = ["ship-ts"]
+faults = false

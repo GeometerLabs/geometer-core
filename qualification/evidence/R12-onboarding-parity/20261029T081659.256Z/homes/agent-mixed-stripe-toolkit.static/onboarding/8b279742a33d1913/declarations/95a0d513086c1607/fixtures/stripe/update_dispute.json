@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": {
+    "id": "${args.dispute}",
+    "object": "dispute",
+    "simulated": "simulated, modelled on Stripe's public docs",
+    "status": "under_review"
+  }
+}

@@ -1,0 +1,145 @@
+# R15: Guard. A deployable runtime (geo-guard: an authenticating HTTP tool
+# proxy and MCP gateway over a durable SQLite store) decides each call against
+# an immutable, content-addressed policy bundle built only from reviewed
+# rules, in shadow (forward once, record the would-result, never claim
+# prevention) or enforce (no dispatch on a denial or hold). These are the
+# repository's own tests over real sockets and real processes: the payments and
+# email doubles, the scripted model, the R4 refund agents (Python and
+# TypeScript with the MCP SDK) as host processes, and the real geo-guard binary
+# for the crash gap. Class live_owned: not an independent provider or
+# integration, and no production deployment. Gaps (TLS to the provider,
+# multi-host stores, provider-enforced fencing, receipt lookups in tool
+# contracts, measured latency) stay in status.toml and docs/Deferred.md D23.
+
+[[case]]
+id = "R15-bundle-activation"
+gate = "R15"
+title = "Policy bundles are built only from rules reviewed to guard_shadow or production for their exact digest: a candidate, an unreviewed rule, a rule reviewed only to intent or CI, a rejected rule, a review of a changed meaning and a forged digest are refused (Q67); the bundle is content-addressed, survives a round trip and is re-verified on load (a tampered meaning, activation or binding is caught); a shadow-only bundle cannot enforce; an undeclared fail policy is fail-closed; reviewed rules a single call cannot decide (a state bound, an at-most-once rule without an intent contract, a limit that also changes outside the Guard) are listed as unsupported bindings with the reason; coverage separates what the Guard stops before dispatch from what needs the provider (the R7 expired-approval and lost-ack fixtures)"
+scenarios = ["Q57", "Q59", "Q67"]
+class = "reference_model"
+run = "cargo test -p geo-rules --locked --test guard"
+parser = "cargo-test"
+inputs = ["crates/geo-rules", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-rules"]
+
+[[case]]
+id = "R15-shadow-vs-enforce"
+gate = "R15"
+title = "The same immutable policy and the same calls in shadow and in enforce (Q57): shadow forwards the original request exactly once, records the would-result (deny and hold) with the same policy and call digests, creates no approval and reserves nothing, and never claims prevention; enforce refuses or holds before dispatch and the provider sees nothing; a bundle whose rules are only guard_shadow reviewed cannot start in enforce; the MCP path (initialize, tools/list, tools/call) and the REST wrapper path are decided identically; the one RuleVersion is evaluated by Explore on the provider's receipts and by the Guard before dispatch: shadow would-stops equal Explore's violations and enforce leaves Explore nothing to report"
+scenarios = ["Q57", "Q48"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test shadow_enforce --test same_rule"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-approvals"
+gate = "R15"
+title = "Exact-call human approval (Q58): a hold is a pending approval bound to the call digest, principal, tenant, operation and policy; only an authenticated approver (an admin credential on the separate admin port, or a signed notification) changes it and an agent credential cannot; the approved call dispatches once with a recheck at use; reuse, an expired approval, a revoked or denied one, a changed amount, another order, another agent, a forged approval id, a policy rollout and another tenant's approval never dispatch; a forged, unknown-approver, tampered or stale (replayed) notification changes nothing"
+scenarios = ["Q58"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test approvals"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-scoped-limits"
+gate = "R15"
+title = "Scoped spend limits by atomic reservation (Q59): 16 concurrent refunds from two agents through two Guard replicas over one store against a 100.00 cap admit exactly three 30.00 refunds and the provider sees exactly those; a definite refusal or an unreachable provider returns capacity, a lost reply keeps it (unknown outcome); shadow counts would-overspend in a separate namespace and touches no enforcement state; a limit that cannot be enforced atomically (the quantity also changes outside the Guard) and a call missing the scope field are refused or reported as unsupported, never waved through"
+scenarios = ["Q59"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test limits"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-recovery"
+gate = "R15"
+title = "Durable intent ledger and recovery (Q60): a lost reply leaves the outcome unknown and the retry is reconciled through the provider's receipt lookup (one refund, the provider's receipt returned) or, with provider idempotency, repeated only with the provider's key; with no way to check, the retry is held for any length of time and a person resolves it; a duplicate while the first is in flight is held; racing admissions of one intent across two replicas dispatch once; the same intent key in another tenant is a different intent; the real geo-guard process aborted between the provider's commit and the local record restarts with the dispatch reported unsettled, the intent outcome_unknown, and the retry reconciled or held, never redispatched"
+scenarios = ["Q60"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --features test-hooks --test recovery"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-bypass"
+gate = "R15"
+title = "Bypass negatives (Q61): a direct call with a leaked provider credential is neither seen nor stopped (no decision exists; the status says so), holding the provider credential in the Guard is what makes mediation real (the provider rejects a call without its key; the agent credential and claimed identity headers never reach the provider); the principal comes from the per-agent credential, never from arguments or headers, and shadow does not relax authentication; a wrong-tenant credential and a claimed tenant are refused; an unlisted route, an unlisted MCP tool and the Guard's own admin surface are refused in enforce (a recorded bypass in shadow); prefix matches never widen a route"
+scenarios = ["Q61"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test bypass"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-operations"
+gate = "R15"
+title = "Operations (Q62): the kill switch fences new work at once and the effect already sent is reported in flight, completes and settles (it is not undone); a rollout, a rollback and a kill between decision and dispatch fence the stale worker so it never dispatches; a tampered, stale, wrong-tenant, unreviewed or unpinned bundle is refused and the last valid policy stays in force (also after a restart, where an older bundle file never rolls the store back, and a stale production file cannot make a shadow-only stored policy enforce); every decision names the policy version it ran under; rollback returns to the earlier policy under a newer fencing generation"
+scenarios = ["Q62"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test ops"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-fail-policy"
+gate = "R15"
+title = "Fail policy per supported action (Q69): an evaluation timeout, an expired policy (stale state), an unreachable provider and a full ledger each follow the declared fail-closed, fail-open or hold entry of that operation; fail-open forwards and is recorded as a bypass, an evaluation that finishes late is recorded as never prevention, fail-open cannot apply to an unreachable provider, a hold is released only by a person approving that exact call, an undeclared cause fails closed, and with the ledger full the bypass is written to the fallback log and not claimed as a ledger record"
+scenarios = ["Q69"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test failure"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-mcp-transport"
+gate = "R15"
+title = "MCP transport through the Guard (the Guard's share of Q71): the endpoint requires the per-agent credential; tools/list refresh passes through; a call claiming another identity in its arguments or _meta is decided as the credential's principal with the configured delegated user; credentials never reach the provider and credential-shaped arguments are redacted in the decision; a cancellation is forwarded and does not roll back the effect; unreadable bodies, duplicate-key bodies and batches are refused instead of passed on as plumbing; an unlisted tool is a tool error"
+scenarios = ["Q71"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test mcp"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-live-agents"
+gate = "R15"
+title = "The R4 refund agents (Python, and TypeScript with the official MCP SDK) as real processes against the scripted model and the payments/email doubles through the Guard with per-agent credentials in their tool URLs: shadow forwards each agent's email to an address outside the allowed set once and enforce stops it before dispatch (the agent sees the MCP tool error) while the allowed refunds pass in both; two agents refunding in parallel against a 100.00 cap get exactly two 45.00 refunds; the R7 lost-ack fixture refunds twice without the Guard (blind retry) and once with it (outcome unknown, then reconciled by receipt lookup). Needs python3, node and npm (npm ci of the agent's one dependency on first use)"
+scenarios = ["Q57", "Q59", "Q60", "Q71"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test agents"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src", "qualification/applications/r4/refund-agent"]
+crates = ["geo-guard"]
+timeout_secs = 1200
+
+[[case]]
+id = "R15-host-and-cli"
+gate = "R15"
+title = "The host proposes a policy from the project's reviewed rules and tool contracts and asks one plain grouped question with a recommended default (the R7 refund fixture: three rules, two tools); answering writes the bundle and configuration and reviews the rules to guard_shadow against their exact digests and starts nothing; production enforcement needs an explicit confirmation and never changes a running Guard; the real geo binary starts the real geo-guard as a separate detached process that keeps serving after the command exits, shows status and what it would have stopped in plain words, approves a held call, engages the kill switch and stops it"
+scenarios = ["Q57", "Q58", "Q62"]
+class = "live_owned"
+run = "cargo build -q -p geo-guard --locked && cargo test -p geo-host --locked --test guard && cargo test -p geo-cli --locked --test guard_cli"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "crates/geo-rules", "crates/geo-artifacts/src", "crates/geo-contracts/src", "adapters/discovery", "adapters/models", "adapters/boundaries/guard", "adapters/boundaries/gateway", "qualification/applications/r7/refund-lost-ack"]
+crates = ["geo-guard", "geo-host", "geo-cli"]
+
+[[case]]
+id = "R15-mcp-guard-wrapper"
+gate = "R15"
+title = "ADR-0053 slice M6: through the real geo mcp proxy in front of Guard's fake MCP server, a refund above the limit is held in enforce mode and the server never sees it, shadow mode sends it and logs would-have-held, a missing or wrong token gives a clear JSON-RPC error, every tools/call leaves one evidence entry holding digests (values only with the guard.toml opt-in), and the evidence chain verifies"
+scenarios = []
+class = "live_owned"
+run = "cargo build -q -p geo-guard --features test-hooks --bins --locked && cargo test -p geo-guard --features test-hooks --locked --test mcp_evidence && cargo test -p geo-cli --locked --test mcp_guard_cli -- --ignored"
+parser = "cargo-test"
+inputs = ["apps/cli", "adapters/boundaries/guard", "crates/geo-mcp-relay", "crates/geo-evidence/src", "crates/geo-verify/src", "crates/geo-contracts/src"]
+crates = ["geo-guard", "geo-cli"]

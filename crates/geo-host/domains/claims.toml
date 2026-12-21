@@ -1,0 +1,22 @@
+id = "claims"
+label = "Insurance claims"
+noun = "a claims agent"
+reviewer = "claims lead"
+practice = "payments"
+hints = ["claim", "claimant", "adjuster", "coverage", "insured", "insurer", "settlement", "deductible", "underwriting", "peril"]
+words = [["customers", "policyholders"], ["customer", "policyholder"], ["refunded", "settled"], ["refunds", "settlements"], ["refund", "settlement"]]
+nouns = [["order", "claim"]]
+examples = ["A claim is paid at most once.", "A settlement over a set amount needs an adjuster's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "A claim is paid at most once, even if the payment reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "A settlement over a set amount needs an adjuster's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Payments go only to the policyholder's own account on file."
+[[rule]]
+family = "exclusive_effects"
+text = "A claim is either paid or denied, never both."

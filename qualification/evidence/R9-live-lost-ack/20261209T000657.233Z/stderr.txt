@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/live_replay.rs (target/debug/deps/live_replay-eff3d91fd62d680d)

@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running tests/live_r7.rs (target/debug/deps/live_r7-e3bfb09daa531990)

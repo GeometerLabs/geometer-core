@@ -1,0 +1,16 @@
+[package]
+name = "geo-search"
+description = "Controlled exploration core: offers and permits, eligibility, a dispatch/settlement ledger, conservative dependence, a durable frontier and bounded random, exhaustive and partial-order-reduced search, with an adapter conformance harness. No runtime."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Core crate: no runtime, database client, framework or model dependency
+# (architecture §2.2). Checked by tools/purity_check.py.
+[dependencies]
+geo-contracts.workspace = true
+
+[dev-dependencies]
+geo-reference = { path = "../geo-reference" }
+geo-rules = { path = "../geo-rules" }

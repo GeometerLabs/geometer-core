@@ -1,0 +1,8 @@
+# Approved rule (the shop's reviewed business intent): a line of an order is
+# shipped at most once, however often the shipment call is repeated.
+
+[[rule]]
+id = "line-shipped-at-most-once"
+family = "at_most_once_effect"
+tool = "warehouse"
+operation = "ship"

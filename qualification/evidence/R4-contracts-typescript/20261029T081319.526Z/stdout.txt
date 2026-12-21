@@ -1,0 +1,12 @@
+✔ intent vectors derive the same ids (5.174214ms)
+✔ positive vectors round-trip to canonical bytes (51.943538ms)
+✔ negative vectors reject with the declared class (7.438543ms)
+✔ geo/1 migration vectors (3.009959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 236.957959

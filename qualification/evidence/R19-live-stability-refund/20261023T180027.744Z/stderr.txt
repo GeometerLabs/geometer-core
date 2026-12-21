@@ -1,0 +1,12 @@
+   Compiling strsim v0.11.1
+   Compiling geo-guard v0.1.0-alpha.1 (/work/geometer/adapters/boundaries/guard)
+   Compiling darling_core v0.24.1
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.23.0
+   Compiling serde_with v3.23.0
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0-alpha.1 (/work/geometer/crates/geo-env)
+   Compiling geo-host v0.1.0-alpha.1 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.54s
+     Running tests/live_stability.rs (target/debug/deps/live_stability-ce12e21a90612780)

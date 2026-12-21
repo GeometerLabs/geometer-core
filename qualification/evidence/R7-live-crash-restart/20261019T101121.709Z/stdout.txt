@@ -1,0 +1,7 @@
+
+running 2 tests
+test a_claim_excludes_the_refund_shipment_race_under_crashes_too ... ok
+test a_crash_between_the_providers_commit_and_the_receipt_needs_a_receipt_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 63.70s
+

@@ -1,0 +1,17 @@
+# inferred by Geometer: the project has no Compose file, so its Dockerfile becomes one service.
+# Endpoint settings point at hostnames the tool world answers; credentials are test values.
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: "Dockerfile"
+    environment:
+      BASE_URL: "http://base.example"
+      GITHUB_API_URL: "http://github.example/api/v3"
+      GITHUB_PR_ID: "1347"
+      GITHUB_REPOSITORY: "octocat/Hello-World"
+      GITHUB_RUN_ID: "1"
+      API_KEY: "test-api-key-not-a-real-secret"
+      GITHUB_TOKEN: "test-github-token-not-a-real-secret"
+      OPENAI_API_KEY: "test-openai-api-key-not-a-real-secret"
+    entrypoint: ["sleep", "infinity"]

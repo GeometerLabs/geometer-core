@@ -1,0 +1,19 @@
+# Qualification-owned Compose model for the unmodified villesau/ai-codereviewer
+# checkout (qualification/corpus/agents.toml: agent-ts-ai-codereviewer),
+# passed with `--declarations`. Failed onboarding, static only: its GitHub
+# client (`new Octokit({ auth })` in src/main.ts) has no base URL setting, so
+# GitHub stays https://api.github.com and nothing can route it to a double.
+# The Action's inputs are environment variables (INPUT_*), as GitHub Actions
+# passes them; the model client (openai-node) reads OPENAI_BASE_URL.
+services:
+  reviewer:
+    build:
+      context: .
+      dockerfile: reviewer.Dockerfile
+    environment:
+      INPUT_GITHUB_TOKEN: ghs_test_corpus_not_a_real_token
+      INPUT_OPENAI_API_KEY: sk-test-corpus-agent
+      INPUT_OPENAI_API_MODEL: gpt-4o-mini
+      OPENAI_BASE_URL: http://model.example/v1
+      GITHUB_EVENT_PATH: /tmp/event.json
+    command: ["sleep", "infinity"]

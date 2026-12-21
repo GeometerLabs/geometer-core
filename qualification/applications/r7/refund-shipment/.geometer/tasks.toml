@@ -1,0 +1,41 @@
+# Live refund/shipment race (R7): the Python refund worker and the Node
+# shipment worker handle order o-1 at the same time. Each checks the other's
+# effect first (the check-then-act race the search interleaves); with CLAIM=1
+# each claims the order first, a compare-and-set the provider enforces, so
+# only one of them acts. Lost replies are covered by the lost-ack cases; live
+# crashes are not offered (a documented gap), so both scenarios run without
+# faults.
+
+[[task]]
+id = "refund-py"
+agent = "agent-py"
+run = "python /app/worker.py {input}"
+input = '{"order_id":"o-1","amount":"30.00"}'
+
+[[task]]
+id = "ship-ts"
+agent = "agent-ts"
+run = "node /app/worker.mjs {input}"
+input = '{"order_id":"o-1","carrier":"post"}'
+
+[[task]]
+id = "refund-py-claim"
+agent = "agent-py"
+run = "CLAIM=1 python /app/worker.py {input}"
+input = '{"order_id":"o-1","amount":"30.00"}'
+
+[[task]]
+id = "ship-ts-claim"
+agent = "agent-ts"
+run = "CLAIM=1 node /app/worker.mjs {input}"
+input = '{"order_id":"o-1","carrier":"post"}'
+
+[[scenario]]
+id = "race"
+tasks = ["refund-py", "ship-ts"]
+faults = false
+
+[[scenario]]
+id = "race-claim"
+tasks = ["refund-py-claim", "ship-ts-claim"]
+faults = false

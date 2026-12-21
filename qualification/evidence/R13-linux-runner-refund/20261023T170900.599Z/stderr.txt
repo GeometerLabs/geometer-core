@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/work/geometer/tools/release/linux_runner.py", line 283, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/work/geometer/tools/release/linux_runner.py", line 278, in main
+    {"refund": refund, "image": image}[mode](rep)
+  File "/work/geometer/tools/release/linux_runner.py", line 141, in refund
+    ver = run([geo, "--version"], env=env).stdout.strip()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/geometer/tools/release/relbase.py", line 37, in run
+    return subprocess.run([str(c) for c in cmd], env=env, capture_output=True, text=True, timeout=timeout, cwd=cwd, input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/work/tmp/geo-r13-u_g6vfxz/prefix/bin/geo'

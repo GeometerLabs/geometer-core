@@ -1,0 +1,24 @@
+
+running 3 tests
+test a_project_without_scenarios_says_so_before_starting_containers ... ok
+test a_consented_hosted_candidate_passes_the_gate_and_an_unpriced_one_needs_a_token_budget ... ok
+test cloud_remote_and_unconsented_hosted_candidates_are_refused_before_anything_starts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 11 tests
+test a_server_that_is_not_running_is_a_fallback_not_an_error ... ok
+test cloud_models_tls_and_remote_endpoints_are_refused_before_anything_is_sent ... ok
+test the_scripted_stand_in_answers_a_conversation_and_answers_are_parsed_strictly ... ok
+test a_tool_calling_turn_keeps_every_refusal_and_budget ... ok
+test a_local_call_is_bounded_and_accounted ... ok
+test the_scripted_stand_in_is_deterministic ... ok
+test a_tool_calling_turn_is_sent_natively_bounded_seeded_and_parsed ... ok
+test models_served_from_a_remote_host_or_not_listed_are_refused ... ok
+test budgets_bound_prompt_output_and_cost ... ok
+test request_digest_is_backward_compatible_when_optional_fields_are_none ... ok
+test ollama_wires_response_schema_as_format_and_allow_thinking_as_think ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

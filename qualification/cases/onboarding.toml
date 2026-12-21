@@ -1,0 +1,29 @@
+# Zero-configuration onboarding (plan §7 item 1; ADR-0018): declarations inferred from code,
+# descriptions and one baseline trial, kept outside the project, declared wins with a merge report,
+# candidates only, one grouped question, interventions counted. Gate R12 measures setup
+# interventions; neither case is a required case of any gate yet (R12 is not started).
+
+[[case]]
+id = "R12-onboarding-inference"
+gate = "R12"
+title = "Static onboarding without containers: geo-infer (endpoints from settings, host-name settings and image configuration; operations from an OpenAPI description, the pinned GitHub description, source and observed traffic; effect classes from HTTP methods and MCP annotations with unknown kept conservative and reported; entity and intent keys; idempotency only when described; tasks from action.yml, README, image drivers, scripts and entry files with servers and setup commands excluded; Compose synthesis for a Dockerfile and for a node Action; the size budget of the double's spec; declared-versus-inferred comparison including a duplicate rule proposed where the declaration says no identity); the host (de-declared refund agent onboarded with nothing written to the project and a deterministic generated directory in the home, declared files winning with a merge report, complete declarations bypassing inference, one grouped question and a counted answer, plain-words readiness without Geometer vocabulary, export for review that never overwrites); the recording double's request log keeping only key names and undeclared MCP calls, the scripted stand-in's tour of offered tools, keyless operations and fixture files in tools.toml, the generated directory excluded from declarations digests"
+class = "contract_vectors"
+run = "cargo test -p geo-infer --locked && cargo test -p geo-host --locked --lib --test onboarding --test app && cargo test -p geo-gateway --locked && cargo test -p geo-env --locked --test recording_tools"
+parser = "cargo-test"
+inputs = ["adapters/discovery/infer", "crates/geo-host", "crates/geo-env", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent"]
+crates = ["geo-infer", "geo-host", "geo-gateway", "geo-env"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+# Zero-configuration fidelity (ADR-0025): what agents can reach once the tool world answers in the form they ask.
+[[case]]
+id = "R12-fidelity-unit"
+gate = "R12"
+title = "Fidelity of the tool world without containers: the recording double serves the representation an Accept header names among those the provider description declares (versioned vendor media types, q-values, wildcards and undeclared types staying JSON; diff and patch text generated from the files data, from a sibling operation or a response's own files) and logs which; the pinned GitHub description carries its declared and prose-named media types (vendoring script); inference emits them and an offline end-to-end test serves a diff from what inference wrote; the model stand-in answers a declared JSON shape (response_format json_schema, a schema or an example with placeholders in the prompt, the real request shapes of ai-codereviewer and ChatGPT-CodeReview) with a deterministic answer labelled synthetic, only where it had nothing else to say; declared MCP servers get verdicts (a local stdio program runs in the sandbox, package launchers, external URLs and credentials are refused with the reason, tool-world URLs need nothing), the sandbox probe and the tools/list parser, and a listing replaces the tool question while a probe that listed nothing keeps it; an answer settles its question for later revisions until the question's facts change"
+class = "contract_vectors"
+run = "cargo test -p geo-gateway --locked && cargo test -p geo-infer --locked && cargo test -p geo-host --locked --test fidelity --test onboarding && cargo test -p geo-env --locked --test recording_tools --test plan"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/gateway", "adapters/discovery/infer", "crates/geo-host", "crates/geo-env", "tools/vendor_api_descriptions.py"]
+crates = ["geo-gateway", "geo-infer", "geo-host", "geo-env"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600

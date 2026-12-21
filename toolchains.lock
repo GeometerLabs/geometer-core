@@ -1,0 +1,16 @@
+# Toolchains the product build and qualification lanes were run with.
+# The gate checker records these in every evidence manifest; a different
+# local version is reported as a drift, not silently accepted.
+[host]
+os = "macos"
+arch = "aarch64"
+
+[tools]
+rust = "1.96.1"
+node = "26.10.0"
+npm = "11.19.1"
+python = "3.14.0"
+uv = "0.12.18"
+go = "1.27.1"
+java = "25.0.2"
+docker-engine = "29.8.0"   # Docker Desktop context; Q45 requires an open-source runtime path, not yet qualified

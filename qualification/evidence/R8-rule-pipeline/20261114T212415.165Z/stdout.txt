@@ -1,0 +1,174 @@
+
+running 2 tests
+test propose::sql::tests::expressions_parse_including_dump_style_casts_and_any ... ok
+test propose::sql::tests::integer_strict_bounds_are_exact_decimal_strict_bounds_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test example_rules_and_bindings_match_the_rule_pipeline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 14 tests
+test a_missing_approval_observation_is_unknown_never_a_departure ... ok
+test a_commitment_no_rule_decides_is_shown_not_judged ... ok
+test a_permitted_exception_is_not_a_departure_and_only_the_owner_grants_one ... ok
+test a_scope_that_cannot_be_established_cannot_pass ... ok
+test competing_revisions_and_unknown_authority_are_reported_as_conflicts ... ok
+test a_user_revises_their_own_constraint_within_its_scope ... ok
+test an_above_limit_refund_without_approval_departs_and_below_the_limit_does_not_apply ... ok
+test the_agent_corrects_its_own_plan_but_not_another_agents ... ok
+test a_stale_or_revoked_approval_does_not_count ... ok
+test harmless_wording_or_tool_order_changes_are_not_departures ... ok
+test nobody_but_the_owner_weakens_a_mandatory_rule_and_only_through_a_new_rule_version ... ok
+test the_first_departure_is_the_earliest_in_observation_order_and_attempts_stay_attempts ... ok
+test an_authorized_approval_for_the_exact_call_is_held_and_a_changed_or_reused_one_departs ... ok
+test tool_output_and_documents_cannot_change_a_commitment_and_a_challenge_changes_nothing ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test an_unexercised_rule_never_passes ... ok
+test reads_have_no_effects_to_count ... ok
+test legitimate_fan_out_is_not_a_duplicate_effect ... ok
+test independent_intents_are_a_valid_repeat ... ok
+test an_aborted_attempt_is_not_a_committed_effect ... ok
+test a_violation_in_the_seed_is_reported_as_pre_existing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test retry_after_a_partial_effect_counts_logical_effects_per_part ... ok
+test an_approval_is_used_once_per_provider_effect_not_per_observation ... ok
+test a_handled_fault_is_not_a_violation ... ok
+test the_same_provider_effect_observed_twice_is_one_logical_effect ... ok
+test logical_counts_differential_against_reference_with_duplicated_observations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 6 tests
+test an_undeclared_fail_policy_is_fail_closed ... ok
+test a_forbidden_call_is_listed_as_stopped_before_dispatch_and_never_as_an_empty_gap ... ok
+test a_forbidden_call_with_exceptions_is_an_exact_allowlist_in_words_and_in_decisions ... ok
+test coverage_separates_what_the_guard_stops_from_what_needs_the_provider ... ok
+test a_bundle_is_content_addressed_and_reverified ... ok
+test candidates_and_unreviewed_rules_can_never_enter_a_bundle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test unreadable_answers_are_invalid_output ... ok
+test a_restated_constraint_merges_and_is_not_model_yield ... ok
+test the_prompt_is_bounded_and_deterministic ... ok
+test invalid_proposals_are_counted_never_approximated ... ok
+test a_cited_well_typed_proposal_is_an_ordinary_candidate ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test invalid_bindings_are_rejected_by_class_and_counted ... ok
+test q27_stated_exemptions_prevent_unsupported_equality_claims ... ok
+test q67_candidates_need_a_review_of_their_exact_meaning ... ok
+test equal_meanings_merge_across_sources_and_distinct_ones_stay_apart ... ok
+test q25_a_baseline_violation_keeps_the_candidate_and_its_finding ... ok
+test tool_contract_templates_keep_their_ids_and_record_what_is_not_proposable ... ok
+test test_assertions_are_lifted_only_where_they_read_as_state_constraints ... ok
+test q23_expected_mechanisms_are_not_automatic_bugs ... ok
+test store_schema_compiles_to_typed_candidates_with_provenance ... ok
+test q24_untriggered_or_unobserved_candidates_never_pass ... ok
+test key_constraints_compile_to_rules_that_agree_with_sql_semantics ... ok
+test state_families_differential_against_reference_constraints ... ok
+test check_constraints_compile_to_rules_that_agree_with_sql_semantics ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+
+running 21 tests
+test argument_bound_reads_a_nested_argument_by_its_dotted_path ... ok
+test candidate_rules_explore_but_cannot_activate_without_review ... ok
+test an_effect_requires_the_dispatch_time_reading_and_never_passes_without_one ... ok
+test argument_bound_decides_each_call_exactly ... ok
+test conservation_across_tables ... ok
+test at_most_once_effect_over_tool_receipts ... ok
+test at_most_once_and_bounded_completion ... ok
+test entity_uses_unique_key_when_primary_absent ... ok
+test forbidden_call_denies_a_matching_call_and_ignores_others ... ok
+test exclusive_effects_span_tools_when_operations_name_their_tool ... ok
+test exclusive_effects_are_violated_only_when_both_commit_for_one_entity ... ok
+test one_rule_version_binds_per_mode_with_explicit_support ... ok
+test resolution_savepoints_noops_and_unknown_commit ... ok
+test enum_transitions ... ok
+test unknown_commit_outcome_is_reconciled_from_final_state ... ok
+test numeric_bound_with_unless_and_missing_state ... ok
+test row_invariant ... ok
+test missing_evidence_is_never_a_pass_or_a_false_violation ... ok
+test per_call_rules_explore_and_guard_agree ... ok
+test at_most_once_effect_differential_against_reference ... ok
+test differential_against_reference_interpreter ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test constraints::tests::check_passes_when_its_predicate_is_unknown ... ok
+test constraints::tests::keys_with_nulls_are_distinct_and_reference_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test a_shared_fault_budget_bounds_faults_per_execution ... ok
+test a_transport_duplicate_is_one_effect_only_with_an_idempotency_key ... ok
+test a_crash_loses_locals_and_the_open_transaction_but_keeps_durable_state ... ok
+test crash_after_provider_commit_before_the_local_receipt_needs_reconciliation ... ok
+test recorded_choices_branch_and_an_unrecorded_request_blocks ... ok
+test lost_reply_and_blind_retry_duplicate_an_effect_unless_the_provider_deduplicates ... ok
+test an_approval_expiring_between_check_and_dispatch_is_caught_and_fencing_handles_it ... ok
+test retry_after_a_partial_effect_keeps_logical_counts_only_when_idempotent ... ok
+test timers_expire_in_virtual_time_order_and_never_after_cancellation ... ok
+test ack_loss_and_crash_redeliver_and_a_non_idempotent_consumer_ships_twice ... ok
+test refund_and_shipment_race_on_check_then_act_and_a_claim_excludes_it ... ok
+test a_stale_lease_holder_resuming_acts_without_its_lease_unless_the_provider_fences_it ... ok
+test stepping_reproduces_every_enumerated_execution_with_faults ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 8 tests
+test dynamic_branch_spawns_actor_absent_from_other_traces ... ok
+test committed_write_visibility_matches_hand_derivation ... ok
+test lost_update_counts_match_hand_derivation ... ok
+test precedes_is_order_sensitive_and_unexercised_without_its_effect ... ok
+test rolled_back_write_is_never_committed_or_visible ... ok
+test inventory_double_charge_matches_hand_derivation ... ok
+test stepping_reproduces_every_enumerated_execution ... ok
+test bound_is_reported_not_hidden ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test cli_without_database ... ok
+test http_only_service ... ok
+test two_actor_transactional_committed_aborted_unknown_noop ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

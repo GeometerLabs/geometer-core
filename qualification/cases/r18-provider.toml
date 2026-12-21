@@ -1,0 +1,62 @@
+# R18 (model choice), stream "provider": the provider boundary, consent, keys and budgets,
+# and replay semantics for models with no verifiable version. Everything runs against a
+# local in-process OpenAI-compatible stand-in (plain loopback http and TLS with a geo-tls
+# test CA leaf); no hosted API, no paid service, no account. The one real-model case is
+# local and not required: it uses the Ollama already installed, never pulls a model and
+# stops it afterwards (ADR-0030, Explanation section 30).
+
+[[case]]
+id = "R18-provider-openai-boundary"
+gate = "R18"
+title = "The OpenAI-compatible provider boundary against an in-process stand-in: chat completions with tool calling, seed, temperature 0, max_tokens, bounded responses and deadlines over plain loopback http and over TLS (rustls with ring, native roots plus an extra CA file); plain http off loopback, cloud names (also through openai: at a local Ollama and when Ollama lists a model with a remote host) are refused unconditionally; hosted hosts are refused without consent per scope and host (stored, revoked, GEO_MODEL_CONSENT per scope) and the refusal says in words that code leaves the machine and how to allow it; keys are stored by provider host in a private file (and the macOS Keychain by default) and never appear in errors, answers or debug output even when the provider echoes them; a zero money budget stops a priced model, an unpriced model needs a token budget and reports its cost as unknown, never 0; the gateway backend is unavailable without a gateway URL and takes its listed prices; hosted models have no revision and a host-qualified identity; the lock file holds no aws-lc or cmake crate"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "contract_vectors"
+run = "cargo test -p geo-models --locked --test openai --test consent_env --test models"
+parser = "cargo-test"
+inputs = ["adapters/models", "crates/geo-tls"]
+crates = ["geo-models"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 1800
+
+[[case]]
+id = "R18-replay-unversioned-models"
+gate = "R18"
+title = "A model with no verifiable version (a hosted model) is never 'the same version': a fresh call whose pin has no revision on either side is an incompatible replay saying the version is not verifiable, a recorded tape of the same model still replays by its digest, two unversioned pins with one name are 'not an upgrade' only as the same name, and a report states that a baseline or candidate without a revision cannot be attributed to a version"
+scenarios = ["Q29", "Q56"]
+automation = ["A20", "A40"]
+class = "contract_vectors"
+run = "cargo test -p geo-replay --locked --test replay --test upgrade"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-contracts"]
+crates = ["geo-replay"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 1800
+
+[[case]]
+id = "R18-provider-host-cli"
+gate = "R18"
+title = "Host and CLI plumbing of hosted models without a container runtime: geo rules propose --model and geo model-upgrade --to accept openai:<model>@<url> and geometer:<model>; without consent a hosted model is refused in words, nothing is sent and deterministic candidates remain; --allow-hosted-model, stored consent and GEO_MODEL_CONSENT (per scope: proposals and check separately) allow it; a missing key is reported in words; an unpriced model needs --max-total-tokens and its cost is reported as unknown; geometer: says it is not available yet without a gateway; --from accepts any backend spec and checks it; the upgrade --to refusal happens before any container starts; a full proposal and a chat turn with a known fake key leave that key in no stored file, record, report or error"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "contract_vectors"
+run = "cargo test -p geo-cli --locked --test upgrade_cli --test rules_model_cli && cargo test -p geo-host --locked --test model_rules && cargo test -p geo-host --locked --lib -- a_chat_turn_with_a_hosted_model a_model_change_check_refuses"
+parser = "cargo-test"
+inputs = ["adapters/models", "apps/cli", "crates/geo-tls", "crates/geo-host/src", "crates/geo-host/tests/model_rules.rs", "crates/geo-host/Cargo.toml"]
+crates = ["geo-cli", "geo-host"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 3600
+
+[[case]]
+id = "R18-provider-openai-qwen3-smoke"
+gate = "R18"
+title = "Smoke run against the local Ollama through its OpenAI-compatible /v1 API (qwen3:8b; not required, local): openai:qwen3:8b@http://127.0.0.1:11434/v1 needs no key and no consent, is free, reads the digest of the weights as its version, answers a JSON completion and a tool-calling turn that parse strictly, refuses a cloud-named model, and the model is unloaded afterwards (ollama stop). It never pulls a model; it says nothing about qwen3:8b in general"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-models --locked --test local_ollama -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["adapters/models"]
+crates = ["geo-models"]
+env = { CARGO_INCREMENTAL = "0", GEO_MODEL_KEY_STORE = "file" }
+timeout_secs = 900

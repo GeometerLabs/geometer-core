@@ -1,0 +1,10 @@
+   Compiling syn v3.0.6
+   Compiling smallvec v1.16.2
+   Compiling rusqlite v0.40.2
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.41s
+     Running unittests src/lib.rs (target/debug/deps/geo_artifacts-b5b41d24038c3a2e)
+     Running tests/crash.rs (target/debug/deps/crash-94a7d09177bea2d6)
+   Doc-tests geo_artifacts

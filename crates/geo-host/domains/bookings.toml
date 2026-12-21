@@ -1,0 +1,18 @@
+id = "bookings"
+label = "Bookings & travel"
+noun = "a bookings agent"
+reviewer = "operations lead"
+practice = "payments"
+hints = ["booking", "flight", "seat", "trip", "hotel", "reservation", "itinerary", "rebook", "baggage", "travel", "airline", "room", "book"]
+words = [["customers", "travellers"], ["customer", "traveller"]]
+examples = ["A seat is booked at most once per request.", "Cancelling a trip needs the traveller's confirmation."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "A booking or cancellation happens at most once per request, even if a reply is lost."
+[[rule]]
+family = "call_bound_approval"
+text = "A refund or compensation over a set amount needs a person's approval."
+[[rule]]
+family = "exclusive_effects"
+text = "A booking is either cancelled or kept, never both."

@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R0-corpus-pins",
+    "gate": "R0",
+    "title": "External corpus commits are fetchable and declared licenses match",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "tools/corpus-check.sh",
+    "parser": "report:report.json",
+    "inputs": [
+      "qualification/corpus",
+      "tools/corpus.py",
+      "tools/corpus-check.sh"
+    ],
+    "timeout_secs": 1200,
+    "env": {}
+  },
+  "run_id": "20261019T095247.968Z",
+  "started_unix_ms": 1792403567968,
+  "duration_ms": 5160,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "39155607216a9c20f5b9d58e7f2a78a7eadb44bd",
+  "vcs_dirty": true,
+  "inputs_digest": "ccf2f3cbd43e7a031507e9b2315fccb29e6f6daf4968b5dcfbfdedceca8ef5f6",
+  "toolchains": {
+    "docker": "29.8.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-0da4a93-1019143058",
+    "source_commit": "0da4a93620384e6140664180f4a854c1a8d8ceac",
+    "source_tree": "27dc0ef3d8411a9cc636e82e07c988bc43ca18a9"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "e0e3be7b4ea96e96665d2c032e0d7c6d652e961222f46f3378f437f532dbae2b",
+      "bytes": 2148
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "36903f90d561ccfc305041cb45fa9d9391bb7d9b0a790f385707fb855c66f2d4",
+      "bytes": 971
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 14,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R13-guard-latency",
+    "gate": "R13",
+    "title": "Guard latency (p50/p95/p99) and throughput measured on this machine with the stated method and hardware (release build, loopback, payments double, enforcing Guard with allowlist, approval, at-most-once and a limit, every call a new intent), next to the same calls straight to the double. A measurement, not a guarantee; the numbers are in qualification/perf/guard-latency.json and Explanation section 41",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo run -q --release -p geo-guard --locked --example guard_bench -- $GEO_QUAL_RUN_DIR/guard-latency.json",
+    "parser": "exit",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 1800,
+    "env": {}
+  },
+  "run_id": "20261029T080243.888Z",
+  "started_unix_ms": 1793260963888,
+  "duration_ms": 222779,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "e1cf267d160eb90f6af6621e4b8b60f32d8471ea",
+  "vcs_dirty": true,
+  "inputs_digest": "eb6f1a622329639eaf7c8c2747f2df0e5dd1d0855e6a9656440f41a32ad13608",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "guard-latency.json",
+      "sha256": "295b2ea3f9d3302ab62c3b35fab97a8f5ada23f5e2de1d4ed4f38a25dadc98e8",
+      "bytes": 1630
+    },
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "295b2ea3f9d3302ab62c3b35fab97a8f5ada23f5e2de1d4ed4f38a25dadc98e8",
+      "bytes": 1630
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": "exit Some(0)"
+  }
+}

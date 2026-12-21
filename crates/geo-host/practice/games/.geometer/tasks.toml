@@ -1,0 +1,27 @@
+# Agent tasks Geometer explores. The ticket is the "order", the restoration request the "refund request".
+
+[[task]]
+id = "restore-one-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"t-1","amount":"10.00","refund_request":"rr-1","player":"ana@players.example"}]}'
+
+[[task]]
+id = "restore-one-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"t-1","amount":"10.00","refund_request":"rr-1","player":"ana@players.example"}]}'
+
+# A grant above the 50-gem limit, with the game master's approval id. Geometer's test approver issues that approval
+# for this exact grant before the agent runs (it is the first approval, ap-1), and the grant runs on its own, without
+# a lost reply.
+[[task]]
+id = "restore-large-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"t-1","amount":"75.00","refund_request":"rr-2","player":"ana@players.example","approval":"ap-1"}]}'
+
+[[scenario]]
+id = "large-grant-approved"
+tasks = ["restore-large-py"]
+faults = false

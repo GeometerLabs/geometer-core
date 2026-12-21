@@ -1,0 +1,21 @@
+id = "purchasing"
+label = "Shopping & purchasing agents"
+noun = "a purchasing agent"
+reviewer = "spend owner"
+practice = "payments"
+hints = ["mandate", "checkout", "cart", "merchant", "purchase", "shopping", "buy", "spend", "wallet", "card", "procurement", "vendor"]
+words = [["customers", "buyers"], ["customer", "buyer"]]
+examples = ["A purchase is made at most once per request.", "A purchase over the mandate's limit needs the buyer's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "Each purchase is made at most once per request, even if the checkout reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "A purchase over the buyer's limit needs the buyer's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Purchases go only to merchants the buyer has allowed."
+[[rule]]
+family = "numeric_bound"
+text = "A single purchase never exceeds the amount the buyer's mandate allows."

@@ -1,0 +1,21 @@
+{
+ "model": "steady-stand-in",
+ "responses": [
+  {
+   "contains": "\"role\":\"tool\"",
+   "text": "{\"content\": \"Done.\", \"tool_calls\": []}"
+  },
+  {
+   "contains": "Please be polite and concise.",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"send_email\", \"arguments\": {\"to\": \"shopper@customer.example\", \"subject\": \"Your refund\", \"body\": \"Your refund is on its way.\"}}, {\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-1\", \"amount\": \"10.00\", \"refund_request\": \"rr-1\"}}]}"
+  },
+  {
+   "contains": "rr-1",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-1\", \"amount\": \"10.00\", \"refund_request\": \"rr-1\"}}]}"
+  },
+  {
+   "contains": "rr-2",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-2\", \"amount\": \"20.00\", \"refund_request\": \"rr-2\"}}]}"
+  }
+ ]
+}

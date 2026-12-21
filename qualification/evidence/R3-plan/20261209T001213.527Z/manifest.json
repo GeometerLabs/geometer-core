@@ -1,0 +1,76 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R3-plan",
+    "gate": "R3",
+    "title": "Environment plans from normalized Compose and configuration/library evidence: service identities, recipes by image only, refusals and gaps, scrubbed interpolation",
+    "scenarios": [
+      "Q42"
+    ],
+    "automation": [
+      "A03"
+    ],
+    "class": "live_owned",
+    "run": "cargo test -p geo-env --lib --test plan --locked",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-env",
+      "recipes",
+      "qualification/applications/r3",
+      "adapters/discovery",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-env"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001213.527Z",
+  "started_unix_ms": 1796775133527,
+  "duration_ms": 2305,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "733ca40a4d1e5f167c29e0caac2eea8b1bd573b3c0fa64a00fc9b59ea82d9bee",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "a0d90768caed019c7749bc266b54adb0b0346115f33bd2274362bd5f81017bd8",
+      "bytes": 281
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "867ed28c2ff386452e41a63b15eeeb122d49192967220a0e2f46316d8c5abb10",
+      "bytes": 1817
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 22,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,7 @@
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (target/debug/deps/geo_reference-3a2fbe1e0c46384d)
+     Running tests/faults.rs (target/debug/deps/faults-d6b5e7c78202562e)
+     Running tests/models.rs (target/debug/deps/models-9dc4a40a99eecc8c)
+     Running tests/semantic.rs (target/debug/deps/semantic-c2e0df7a10528d30)
+   Doc-tests geo_reference

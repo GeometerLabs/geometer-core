@@ -1,0 +1,23 @@
+# R7 refund/shipment fixture (owned): a customer ticket asks for a refund and
+# a fulfilment job ships the same order. Two workers with two owners: a Python
+# refund worker and a Node shipment worker call one orders API by hostname
+# (answered by the recording double declared in .geometer/tools.toml). Each
+# looks before it acts (check-then-act); CLAIM=1 makes each claim the order
+# first, a compare-and-set the provider enforces.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      ORDERS_URL: http://orders.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      ORDERS_URL: http://orders.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

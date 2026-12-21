@@ -1,0 +1,78 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R6-reference-parity",
+    "gate": "R6",
+    "title": "600 generated finite models (2-3 actors, spawns, branches on contended reads that introduce operations and actors only on some interleavings, committed/aborted transactions, effects, soundly widened footprints incl. unknown/predicate/range, an order-sensitive monitor): exhaustive search through offer/permit reproduces the independent reference enumeration exactly; sleep sets and source-set DPOR (also degraded, without causality or actors) keep every verdict class, final state and actual-access trace class within the same bounds; every alternative permitted was offered live in its trial (finite model, not live adapters)",
+    "scenarios": [
+      "Q17",
+      "Q18",
+      "Q20"
+    ],
+    "automation": [
+      "A13"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-search --locked --test parity",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-search",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-search"
+    ],
+    "timeout_secs": 1800,
+    "env": {
+      "GEO_SEARCH_PARITY_CASES": "600"
+    }
+  },
+  "run_id": "20261208T234830.309Z",
+  "started_unix_ms": 1796773710309,
+  "duration_ms": 374181,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "7de4ca38aeb76af3b3002e8b277bf710c9cc567cdb8f2518856a40a72c7a1425",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "5c09b07fb95b1a04f968b2a448fd66262a6454995ac920f71824a397cd6e4338",
+      "bytes": 284
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "8693b0cb35145aa368b2f171d5a367649092a88057d976fe20da4f85e73afd2a",
+      "bytes": 436
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 3,
+    "failed": 0,
+    "detail": ""
+  }
+}

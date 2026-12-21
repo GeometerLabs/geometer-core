@@ -1,0 +1,48 @@
+# R12 evaluation budgets (plan R12: equal-budget baseline comparisons).
+#
+# One global budget for every repository and every arm. Nothing here is per repository:
+# per-repository values would amount to tuning. This file is part of the freeze manifest
+# (its digest is recorded); changing it after the freeze invalidates the held-out claim.
+
+schema = 1
+
+[wall]
+# Wall-clock cap for each arm on each repository, seconds. Explore arms pass it as `--budget`;
+# `geo run` and `geo ci` get it as their deadline. The harness stops a run (SIGINT, then SIGKILL)
+# `grace_secs` after the cap and records the run as "budget exceeded: no result".
+arm_secs = 900
+grace_secs = 120
+# `geo onboard` is static (reads files, starts nothing); its own cap.
+onboard_secs = 180
+
+[explore]
+# Trials per scenario, identical in both exploration arms.
+trials = 24
+# Depth is left at the product default in both arms (the product sizes it from the baseline trial).
+# The default flow's fallback random walks are set to 0 here so its trial cap equals the random arm's;
+# the trials actually executed are recorded per arm, and a repository is flagged "not equal budget" when an arm
+# hit its wall clock before its trial budget.
+default_flow_random_trials = 0
+# Seeds of the random arm (unguided random exploration, the same trial cap). The default flow is exhaustive and
+# ignores the seed.
+random_seeds = [0, 1, 2]
+
+[replay]
+# Findings replayed per repository from a clean reset (the first N of the default arm, in report order).
+per_repository = 2
+
+[first_useful]
+# Definitions fixed before any run (see tools/r12_eval.py):
+# task    = the first trial that ended `complete` with complete evidence and at least one committed effect
+#           at a tool (an agent task that did something observable in the tool world); for `geo run` and
+#           `geo ci` the first imported passing test result (reported at the end of the run: those commands print
+#           their results once).
+# finding = the first `finding` line of the run's log.
+trial_effects_at_least = 1
+
+[cost]
+# CPU and peak memory are those of the `geo` client process tree on the host (`getrusage` of children).
+# Container CPU and memory inside Docker are NOT measured. Disk is the size of the run's private Geometer home
+# after the run plus the net change in Docker image bytes after `geo gc`.
+model_tokens = 0
+money_usd = 0

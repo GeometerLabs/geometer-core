@@ -1,0 +1,7 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+   Compiling yasna v0.6.0
+   Compiling serde_yaml_ng v0.10.0
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.46s
+     Running tests/recovery.rs (target/debug/deps/recovery-32c61e5902c84597)

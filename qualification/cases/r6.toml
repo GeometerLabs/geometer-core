@@ -1,0 +1,126 @@
+# R6: controlled exploration with reference parity. The pure search core
+# (geo-search) is qualified against finite reference models and model
+# adapters (contract vectors, reference_model). The live cases (live_owned)
+# drive the same explorer through the controlled HTTP tool gateways and
+# crates/geo-host/src/live.rs on owned fixtures: TypeScript and Python
+# agents contending, an agent and a Postgres-queue worker (mixed services),
+# live adapter conformance before a reduction, and a Go protocol probe
+# adapter over stdio. Faults on the live cases are R7.
+
+[[case]]
+id = "R6-reference-parity"
+gate = "R6"
+title = "600 generated finite models (2-3 actors, spawns, branches on contended reads that introduce operations and actors only on some interleavings, committed/aborted transactions, effects, soundly widened footprints incl. unknown/predicate/range, an order-sensitive monitor): exhaustive search through offer/permit reproduces the independent reference enumeration exactly; sleep sets and source-set DPOR (also degraded, without causality or actors) keep every verdict class, final state and actual-access trace class within the same bounds; every alternative permitted was offered live in its trial (finite model, not live adapters)"
+scenarios = ["Q17", "Q18", "Q20"]
+automation = ["A13"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test parity"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+env = { GEO_SEARCH_PARITY_CASES = "600" }
+timeout_secs = 1800
+
+[[case]]
+id = "R6-conservative-dependence"
+gate = "R6"
+title = "Unknown footprint scope conflicts with every access in its namespace (reads included) and an empty footprint list with everything; opaque predicates conflict with writes that may match; ranges are inclusive and unorderable values may overlap; an order-sensitive monitor forces dependence: its violation survives both reductions only when declared (negative control loses it), and unknown/predicate declarations keep a race"
+scenarios = ["Q18"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test dependence"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R6-adapter-conformance"
+gate = "R6"
+title = "Deliberately broken model adapters are rejected with a specific finding (applies before permit, wrong choice, dropped dispatch ack or settlement, double dispatch on retransmission, accepting a stale permit, footprint lie, false enabling claim, disabling by a declared-independent step, unobserved accesses); a consistent footprint lie passes the protocol and is shown to lose a violation class under both reductions; a duplicating transport never double-dispatches a conforming adapter while a broken one charges twice and is rejected; one permit per decision; stale adapter messages have no effect; reductions start only with conformance evidence"
+scenarios = ["Q19"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test conformance"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R6-frontier-and-reach"
+gate = "R6"
+title = "An encoded frontier resumes random, exhaustive, sleep-set and source-DPOR searches to exactly the executions of an uninterrupted run; resume never renews a budget and a different dependence policy is refused; reach reports decisions, unexplored alternatives, pruned alternatives and exhausted budgets, never a percentage; depth cuts void reduction soundness in the report; divergent replays and non-fresh resets halt the search; seeded random walks are reproducible and never invent a violation"
+scenarios = ["Q20"]
+automation = ["A13", "A24"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test frontier"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R6-gateway-controlled"
+gate = "R6"
+title = "Controlled HTTP tool gateway in process: tool calls (REST routes and MCP tools/call) are held before dispatch and offered with stable ids (<actor>/<tool>.<operation>:<k>), the host-mapped actor (an unmapped peer is its own actor with unknown causality), entity-key footprints (unknown scope without them) and a lost-reply fault on effectful calls; a permit is acknowledged before release, dispatched exactly once and settled with the accesses observed (reads when the provider made no effect); duplicate, stale, unoffered and second permits never dispatch; a reset releases held calls without dispatch; MCP session plumbing passes through"
+scenarios = ["Q02", "Q18", "Q19"]
+class = "contract_vectors"
+run = "cargo test -p geo-gateway --locked --test controlled"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/gateway", "crates/geo-contracts/src", "crates/geo-rules/src"]
+crates = ["geo-gateway"]
+
+[[case]]
+id = "R6-go-probe"
+gate = "R6"
+title = "Protocol control probe in Go (qualification/probes/go-adapter, local Go toolchain): a separate process speaking framed geo/2 envelopes over stdio passes geo_search::conformance (exhaustive search under the ledger, every settlement with accesses, six protocol probes) and earns reduction evidence that sleep sets then use; stale resets and out-of-order permits have no effect; its double-dispatch and extra-settlement variants are rejected for exactly those reasons"
+scenarios = ["Q01", "Q02", "Q19"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test go_probe"
+parser = "cargo-test"
+inputs = ["qualification/probes/go-adapter", "crates/geo-host/src/stdio.rs", "crates/geo-host/tests/go_probe.rs", "crates/geo-search", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+
+[[case]]
+id = "R6-live-contention"
+gate = "R6"
+title = "Live, two agent languages: the TypeScript and the Python refund agent handle the same refund request, each looking up the order's refunds before refunding; bounded exhaustive search through the controlled gateways, one trial per verified reset, explores all six interleavings of their lookups and refunds, finds the four that refund twice (provider ledger, proven receipts) and reports one finding with its schedule; the customer email that exists only on the other interleavings is absent from the first trial and reached by re-execution, never by permuting a recording (Q17); the idempotent control has no finding; reach is finished with no unexplored alternative and faults are reported as excluded"
+scenarios = ["Q17"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 two_agents_in_two_languages"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r6", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R6-live-mixed-services"
+gate = "R6"
+title = "Live, mixed services: a Python chat agent and a Node worker draining a Postgres job queue refund the same request (qualification/applications/r6/refund-desk); the search explores the six interleavings of their provider calls from verified resets (Postgres restored per trial), finds the double refund with calls of both actors in its schedule, and the idempotent control has none"
+scenarios = ["Q17"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 postgres_queue_worker"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r6", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R6-live-conformance"
+gate = "R6"
+title = "Live Q19: the live adapter over the controlled gateways passes geo_search::conformance in its environment (exhaustive trials with observed accesses on every settlement, six protocol probes: retransmitted, second, unoffered, ineligible, stale and out-of-order permits never dispatch); only then does geo explore run sleep sets, which explore fewer executions than the six interleavings and keep the double-refund violation; the report says why the reduction is on"
+scenarios = ["Q19", "Q20"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 passes_conformance"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r6", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R6-live-adapter"
+gate = "R6"
+title = "Live adapter interface for replay: a forced schedule (alternative ids permitted in order as offered, default policy otherwise) reproduces a lost-ack finding with complete evidence, node outcomes and no divergence; a forced alternative never offered is the reported divergence; an actor that neither calls a tool nor exits is an uncontrolled stall: never counted as explored, the search halts and the trial is not settled"
+scenarios = ["Q20"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 forced_schedule"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r7", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800

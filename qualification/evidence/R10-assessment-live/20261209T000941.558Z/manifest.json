@@ -1,0 +1,84 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R10-assessment-live",
+    "gate": "R10",
+    "title": "Live (Docker), plan 10.2 acceptance on the real refund-agent sample: geo ci --assessment runs the real check (agent containers, tool doubles, the recorded stand-in model), exits 1 for the lost-reply double refund, writes the report folder and prints its id; later processes (a restart of the CLI) list and show the same id and the same results, show --html prints the exported page byte for byte, the page has no script and loads nothing, creating the report again returns it, and the standalone geo-verify verifies the folder against the key file the reader chose; the home's leftovers are removed with geo gc (owned fixture, one sample, the recorded stand-in model; not independent)",
+    "scenarios": [
+      "Q31",
+      "Q32"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo build -p geo-verify --locked && cargo test -p geo-cli --locked --test assessment_cli live_geo_ci -- --ignored --test-threads=1",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-search",
+      "crates/geo-replay",
+      "crates/geo-gateway-embed",
+      "crates/geo-verify",
+      "crates/geo-evidence",
+      "crates/geo-artifacts",
+      "crates/geo-rules/src",
+      "adapters/boundaries/gateway",
+      "qualification/applications/r4/refund-agent",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-verify",
+      "geo-cli"
+    ],
+    "timeout_secs": 3600,
+    "env": {}
+  },
+  "run_id": "20261209T000941.558Z",
+  "started_unix_ms": 1796774981558,
+  "duration_ms": 33241,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "2683c65baef25b08f8f0c77af9fee3242b6ce0634ed6cf326c94eda456bb9fc0",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "1f6df3c11c32e13bc0b5ac8c037a932ed11ac8a3ffcb59e68dccfe4552bfbabe",
+      "bytes": 835
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "77b054de561345972f74d8561c31d76ad8c0b73e03807c20b617d6586562e5c9",
+      "bytes": 187
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

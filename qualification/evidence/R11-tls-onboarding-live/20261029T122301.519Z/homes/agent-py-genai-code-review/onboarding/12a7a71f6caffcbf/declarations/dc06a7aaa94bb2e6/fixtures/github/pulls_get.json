@@ -1,0 +1,273 @@
+{
+  "status": 200,
+  "body": {
+    "active_lock_reason": "too heated",
+    "additions": 100,
+    "assignee": {
+      "html_url": "https://github.com/octocat",
+      "id": 1,
+      "login": "octocat",
+      "type": "User",
+      "url": "https://api.github.com/users/octocat"
+    },
+    "assignees": [
+      {
+        "html_url": "https://github.com/octocat",
+        "id": 1,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      }
+    ],
+    "author_association": "OWNER",
+    "auto_merge": null,
+    "base": {
+      "label": "octocat:master",
+      "ref": "master",
+      "repo": {
+        "allow_merge_commit": true,
+        "allow_rebase_merge": true,
+        "allow_squash_merge": true,
+        "archived": false,
+        "comments_url": "https://api.github.com/repos/octocat/Hello-World/comments{/number}",
+        "commits_url": "https://api.github.com/repos/octocat/Hello-World/commits{/sha}",
+        "contents_url": "https://api.github.com/repos/octocat/Hello-World/contents/{+path}",
+        "created_at": "2011-01-26T19:01:12Z",
+        "default_branch": "master",
+        "description": "This your first repo!",
+        "disabled": false,
+        "fork": false,
+        "forks": 123,
+        "forks_count": 9,
+        "full_name": "octocat/Hello-World",
+        "git_url": "git:github.com/octocat/Hello-World.git",
+        "has_discussions": false,
+        "has_downloads": true,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_wiki": true,
+        "homepage": "https://github.com",
+        "html_url": "https://github.com/octocat/Hello-World",
+        "id": 1296269,
+        "language": null,
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "name": "Hello-World",
+        "open_issues": 123,
+        "open_issues_count": 0,
+        "owner": {
+          "html_url": "https://github.com/octocat",
+          "id": 1,
+          "login": "octocat",
+          "type": "User",
+          "url": "https://api.github.com/users/octocat"
+        },
+        "permissions": {
+          "admin": false,
+          "pull": true,
+          "push": false
+        },
+        "private": false,
+        "pushed_at": "2011-01-26T19:06:43Z",
+        "size": 108,
+        "stargazers_count": 80,
+        "statuses_url": "https://api.github.com/repos/octocat/Hello-World/statuses/{sha}",
+        "temp_clone_token": "ABTLWHOULUVAXGTRYU7OC2876QJ2O",
+        "topics": [
+          "octocat"
+        ],
+        "updated_at": "2011-01-26T19:14:43Z",
+        "url": "https://api.github.com/repos/octocat/Hello-World",
+        "watchers": 123,
+        "watchers_count": 80
+      },
+      "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e",
+      "user": {
+        "html_url": "https://github.com/octocat",
+        "id": 1,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      }
+    },
+    "body": "Please pull these awesome changes in!",
+    "changed_files": 5,
+    "closed_at": "2011-01-26T19:01:12Z",
+    "comments": 10,
+    "comments_url": "https://api.github.com/repos/octocat/Hello-World/issues/1347/comments",
+    "commits": 3,
+    "commits_url": "https://api.github.com/repos/octocat/Hello-World/pulls/1347/commits",
+    "created_at": "2011-01-26T19:01:12Z",
+    "deletions": 3,
+    "diff_url": "https://github.com/octocat/Hello-World/pull/1347.diff",
+    "draft": false,
+    "head": {
+      "label": "octocat:new-topic",
+      "ref": "new-topic",
+      "repo": {
+        "allow_forking": true,
+        "allow_merge_commit": true,
+        "allow_rebase_merge": true,
+        "allow_squash_merge": true,
+        "archived": false,
+        "comments_url": "https://api.github.com/repos/octocat/Hello-World/comments{/number}",
+        "commits_url": "https://api.github.com/repos/octocat/Hello-World/commits{/sha}",
+        "contents_url": "https://api.github.com/repos/octocat/Hello-World/contents/{+path}",
+        "created_at": "2011-01-26T19:01:12Z",
+        "default_branch": "master",
+        "description": "This your first repo!",
+        "disabled": false,
+        "fork": false,
+        "forks": 123,
+        "forks_count": 9,
+        "full_name": "octocat/Hello-World",
+        "git_url": "git:github.com/octocat/Hello-World.git",
+        "has_discussions": false,
+        "has_downloads": true,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_wiki": true,
+        "homepage": "https://github.com",
+        "html_url": "https://github.com/octocat/Hello-World",
+        "id": 1296269,
+        "language": null,
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "name": "Hello-World",
+        "open_issues": 123,
+        "open_issues_count": 0,
+        "owner": {
+          "html_url": "https://github.com/octocat",
+          "id": 1,
+          "login": "octocat",
+          "type": "User",
+          "url": "https://api.github.com/users/octocat"
+        },
+        "permissions": {
+          "admin": false,
+          "pull": true,
+          "push": false
+        },
+        "private": false,
+        "pushed_at": "2011-01-26T19:06:43Z",
+        "size": 108,
+        "stargazers_count": 80,
+        "statuses_url": "https://api.github.com/repos/octocat/Hello-World/statuses/{sha}",
+        "temp_clone_token": "ABTLWHOULUVAXGTRYU7OC2876QJ2O",
+        "topics": [
+          "octocat"
+        ],
+        "updated_at": "2011-01-26T19:14:43Z",
+        "url": "https://api.github.com/repos/octocat/Hello-World",
+        "watchers": 123,
+        "watchers_count": 80
+      },
+      "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e",
+      "user": {
+        "html_url": "https://github.com/octocat",
+        "id": 1,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      }
+    },
+    "html_url": "https://github.com/octocat/Hello-World/pull/1347",
+    "id": 1,
+    "issue_url": "https://api.github.com/repos/octocat/Hello-World/issues/1347",
+    "labels": [
+      {
+        "color": "f29513",
+        "default": true,
+        "description": "Something isn't working",
+        "id": 208045946,
+        "name": "bug",
+        "url": "https://api.github.com/repos/octocat/Hello-World/labels/bug"
+      }
+    ],
+    "locked": true,
+    "maintainer_can_modify": true,
+    "merge_commit_sha": "e5bd3914e2e596debea16f433f57875b5b90bcd6",
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "merged": false,
+    "merged_at": "2011-01-26T19:01:12Z",
+    "merged_by": {
+      "html_url": "https://github.com/octocat",
+      "id": 1,
+      "login": "octocat",
+      "type": "User",
+      "url": "https://api.github.com/users/octocat"
+    },
+    "milestone": {
+      "closed_at": "2013-02-12T13:22:01Z",
+      "closed_issues": 8,
+      "created_at": "2011-04-10T20:09:31Z",
+      "creator": {
+        "html_url": "https://github.com/octocat",
+        "id": 1,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      },
+      "description": "Tracking milestone for version 1.0",
+      "due_on": "2012-10-09T23:39:01Z",
+      "html_url": "https://github.com/octocat/Hello-World/milestones/v1.0",
+      "id": 1002604,
+      "number": 1,
+      "open_issues": 4,
+      "state": "open",
+      "title": "v1.0",
+      "updated_at": "2014-03-03T18:58:10Z",
+      "url": "https://api.github.com/repos/octocat/Hello-World/milestones/1"
+    },
+    "number": 1347,
+    "patch_url": "https://github.com/octocat/Hello-World/pull/1347.patch",
+    "rebaseable": true,
+    "requested_reviewers": [
+      {
+        "html_url": "https://github.com/other_user",
+        "id": 1,
+        "login": "other_user",
+        "type": "User",
+        "url": "https://api.github.com/users/other_user"
+      }
+    ],
+    "requested_teams": [
+      {
+        "description": "A great team.",
+        "html_url": "https://github.com/orgs/github/teams/justice-league",
+        "id": 1,
+        "name": "Justice League",
+        "notification_setting": "notifications_enabled",
+        "permission": "admin",
+        "privacy": "closed",
+        "slug": "justice-league",
+        "url": "https://api.github.com/teams/1"
+      }
+    ],
+    "review_comments": 0,
+    "review_comments_url": "https://api.github.com/repos/octocat/Hello-World/pulls/1347/comments",
+    "state": "open",
+    "statuses_url": "https://api.github.com/repos/octocat/Hello-World/statuses/6dcb09b5b57875f334f61aebed695e2e4193db5e",
+    "title": "Amazing new feature",
+    "updated_at": "2011-01-26T19:01:12Z",
+    "url": "https://api.github.com/repos/octocat/Hello-World/pulls/1347",
+    "user": {
+      "html_url": "https://github.com/octocat",
+      "id": 1,
+      "login": "octocat",
+      "type": "User",
+      "url": "https://api.github.com/users/octocat"
+    }
+  }
+}

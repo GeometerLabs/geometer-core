@@ -1,0 +1,13 @@
+[package]
+name = "geo-reference"
+description = "Reference semantics: finite actor/state models, an exhaustive scheduler and a history interpreter used as independent comparison targets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+geo-contracts.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

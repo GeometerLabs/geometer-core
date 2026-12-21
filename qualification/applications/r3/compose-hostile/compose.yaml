@@ -1,0 +1,22 @@
+# Owned negative fixture: every Compose feature Geometer must refuse, drop or
+# translate, plus a misleading port (a non-database image on 5432).
+services:
+  db:
+    image: nginx:alpine
+    ports: ["5432:5432"]
+  app:
+    build:
+      context: ./app
+    environment:
+      DATABASE_URL: postgres://u:p@db:5432/app
+      FROM_SHELL: ${GEO_TEST_UNSET_VARIABLE}
+      PASSED_THROUGH:
+    privileged: true
+    cap_add: [NET_ADMIN]
+    pid: host
+    devices: ["/dev/null:/dev/fakenull"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc:/host-etc:ro
+      - ./inside:/data
+    depends_on: [db]

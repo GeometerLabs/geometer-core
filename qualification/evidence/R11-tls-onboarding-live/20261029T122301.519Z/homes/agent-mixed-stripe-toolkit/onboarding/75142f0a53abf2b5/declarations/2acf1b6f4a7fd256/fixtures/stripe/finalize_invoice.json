@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": {
+    "id": "${args.invoice}",
+    "object": "invoice",
+    "simulated": "simulated, modelled on Stripe's public docs",
+    "status": "open"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "id": "sdk-refund-desk:hook-registered",
+      "outcome": "pass",
+      "detail": "OpenAI Agents SDK 0.24.0, capture exact, tested True"
+    },
+    {
+      "id": "sdk-refund-desk:own-tools-observed",
+      "outcome": "pass",
+      "detail": "306 calls offered before they ran; observed ['issue_refund', 'issue_store_credit', 'lookup_order'] with sources ['desk/tools.py:49', 'desk/tools.py:40', 'desk/tools.py:33']"
+    },
+    {
+      "id": "sdk-refund-desk:note-says-hooks-and-what-is-not-confirmed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases,  | detail: Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these "
+    },
+    {
+      "id": "sdk-refund-desk:duplicate-refund-confirmed-by-the-payments-ledger",
+      "outcome": "pass",
+      "detail": "[{'id': 'f-2fe43324e4-candidate.payments.create_refund.at-most-once', 'rule': 'candidate.payments.create_refund.at-most-once', 'intent': 'candidate_rule', 'detail': '2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)', 'trial': 'explore-c06f8daa919a-g5'}]"
+    },
+    {
+      "id": "sdk-refund-desk:found-through-the-in-process-boundary",
+      "outcome": "pass",
+      "detail": "trial labels of the refund findings: ['lost reply on agent-run/in_process.issue_refund:1', 'baseline']"
+    },
+    {
+      "id": "sdk-refund-desk:a-lost-network-reply-alone-does-not-duplicate",
+      "outcome": "pass",
+      "detail": "4 run(s) with only network-level lost replies on the refund: ['satisfied_on_observed_execution']"
+    },
+    {
+      "id": "sdk-refund-desk:idempotent-credit-is-the-negative-control",
+      "outcome": "pass",
+      "detail": "credit findings 0; satisfied in 56 run(s) with a repeat; verdicts ['satisfied_on_observed_execution']"
+    },
+    {
+      "id": "sdk-refund-desk:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on the agent's own tools (must be 0)"
+    },
+    {
+      "id": "sdk-refund-desk:replay-from-a-clean-reset-reproduces",
+      "outcome": "pass",
+      "detail": "[('f-2fe43324e4-candidate.payments.create_r', 'property_reproduced', 'violated'), ('f-d670763ba3-candidate.payments.create_r', 'property_reproduced', 'violated')]"
+    },
+    {
+      "id": "sdk-refund-desk:confirmed-once-the-rule-is-reviewed",
+      "outcome": "pass",
+      "detail": "review exit 0; geo ci after review: confirmed_failure (exit 1): 2 problems found; [('candidate.payments.create_refund.at-most-once', 'confirmed', True), ('candidate.payments.create_refund.at-most-once', 'confirmed', True)]"
+    },
+    {
+      "id": "sdk-refund-desk:check-this-project-lists-it",
+      "outcome": "pass",
+      "detail": "geo ci: candidates_only: 2 possible problems to review; [('candidate.payments.create_refund.at-most-once', 'suggested'), ('candidate.payments.create_refund.at-most-once', 'suggested')]"
+    },
+    {
+      "id": "sdk-refund-desk:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "candidates_only: 2 possible problems to review; 2 listed"
+    },
+    {
+      "id": "mastra-refund-desk:hook-registered",
+      "outcome": "pass",
+      "detail": "Mastra 1.67.0, capture exact, tested True"
+    },
+    {
+      "id": "mastra-refund-desk:own-tools-observed",
+      "outcome": "pass",
+      "detail": "306 calls offered before they ran; observed ['issue_refund', 'issue_store_credit', 'lookup_order'] with sources ['src/mastra/tools/refund.ts', 'src/mastra/tools/refund.ts', 'src/mastra/tools/refund.ts']"
+    },
+    {
+      "id": "mastra-refund-desk:note-says-hooks-and-what-is-not-confirmed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through Mastra hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, other servi | detail: Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 3 tool(s), 306 call(s) offered to Geometer before they ran. What these tools changed was not observed (Mastra hands tools no shared state to compare), so no effect of theirs is confirmed. Anyth"
+    },
+    {
+      "id": "mastra-refund-desk:duplicate-refund-confirmed-by-the-payments-ledger",
+      "outcome": "pass",
+      "detail": "[{'id': 'f-c2531d2fe0-candidate.payments.create_refund.at-most-once', 'rule': 'candidate.payments.create_refund.at-most-once', 'intent': 'candidate_rule', 'detail': '2 committed payments.create_refund effects for one intent intent:b75b4ea4a2177f9af86b1dd7a3ae8e34627204defc00c28813f653dd84440e78 (payments.refunds-2, payments.refunds-3)', 'trial': 'explore-455ef9b653dc-g5'}]"
+    },
+    {
+      "id": "mastra-refund-desk:found-through-the-in-process-boundary",
+      "outcome": "pass",
+      "detail": "trial labels of the refund findings: ['lost reply on agent-run/in_process.issue_refund:1', 'baseline']"
+    },
+    {
+      "id": "mastra-refund-desk:a-lost-network-reply-alone-does-not-duplicate",
+      "outcome": "pass",
+      "detail": "4 run(s) with only network-level lost replies on the refund: ['satisfied_on_observed_execution']"
+    },
+    {
+      "id": "mastra-refund-desk:idempotent-credit-is-the-negative-control",
+      "outcome": "pass",
+      "detail": "credit findings 0; satisfied in 56 run(s) with a repeat; verdicts ['satisfied_on_observed_execution']"
+    },
+    {
+      "id": "mastra-refund-desk:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on the agent's own tools (must be 0)"
+    },
+    {
+      "id": "mastra-refund-desk:replay-from-a-clean-reset-reproduces",
+      "outcome": "pass",
+      "detail": "[('f-c2531d2fe0-candidate.payments.create_r', 'property_reproduced', 'violated'), ('f-db3acb7e2a-candidate.payments.create_r', 'property_reproduced', 'violated')]"
+    },
+    {
+      "id": "mastra-refund-desk:check-this-project-lists-it",
+      "outcome": "pass",
+      "detail": "geo ci: candidates_only: 2 possible problems to review; [('candidate.payments.create_refund.at-most-once', 'suggested'), ('candidate.payments.create_refund.at-most-once', 'suggested')]"
+    },
+    {
+      "id": "mastra-refund-desk:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "candidates_only: 2 possible problems to review; 2 listed"
+    },
+    {
+      "id": "openai-cs-agents-demo:hook-registered",
+      "outcome": "pass",
+      "detail": "OpenAI Agents SDK 0.24.0"
+    },
+    {
+      "id": "openai-cs-agents-demo:own-tools-observed",
+      "outcome": "pass",
+      "detail": "559 calls; ran 559; raised 0"
+    },
+    {
+      "id": "openai-cs-agents-demo:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on in_process rules (must be 0)"
+    },
+    {
+      "id": "openai-cs-agents-demo:note-says-what-was-not-observed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 11 tool(s), 559 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases, | detail: Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.24.0): 11 tool(s), 559 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of these"
+    },
+    {
+      "id": "openai-cs-agents-demo:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "no_problems_within_limits: No problems found within these limits; 0 listed"
+    },
+    {
+      "id": "mastra-refund-agent:hook-registered",
+      "outcome": "pass",
+      "detail": "Mastra 1.67.0"
+    },
+    {
+      "id": "mastra-refund-agent:own-tools-observed",
+      "outcome": "pass",
+      "detail": "34 calls; ran 34; raised 12"
+    },
+    {
+      "id": "mastra-refund-agent:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on in_process rules (must be 0)"
+    },
+    {
+      "id": "mastra-refund-agent:note-says-what-was-not-observed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through Mastra hooks: 6 tool(s), 34 call(s) offered to Geometer before they ran.\nThe rule that `issue_refund` is never called held, because the chat is never offered that tool; that says nothing about the agent's own choices.\nInferred, not seen: anythin | detail: Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 6 tool(s), 34 call(s) offered to Geometer before they ran. Mastra hands tools no shared state to compare, so their effects are confirmed only from the rows Geometer reads in the app's own datab"
+    },
+    {
+      "id": "mastra-refund-agent:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "infrastructure_failure: No problems found in what was tried, but 3 of the project's own test commands couldn't run; 0 listed"
+    }
+  ]
+}

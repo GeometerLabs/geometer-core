@@ -1,0 +1,14 @@
+
+running 1 test
+test decision_dispatch_and_confirmed_effect_are_kept_apart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.02s
+
+
+running 3 tests
+test shadow_records_the_would_result_as_watch_only_and_names_the_forwarding ... ok
+test the_guard_records_decisions_dispatches_receipts_approvals_and_scope_with_no_setup ... ok
+test a_ledger_that_cannot_be_written_never_changes_what_the_guard_does ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+

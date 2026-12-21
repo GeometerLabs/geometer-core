@@ -1,0 +1,40 @@
+# Qualification-owned Compose model for the unmodified stripe/agent-toolkit
+# checkout (qualification/corpus/agents.toml: agent-mixed-stripe-toolkit),
+# passed with `--declarations`. Two agents of one repository. Values are what
+# the examples' .env templates ask for, with test values; the model endpoint is
+# pointed at Geometer's model hostname through OPENAI_BASE_URL, which both
+# OpenAI SDKs read.
+#
+# Static-only entry: every tool endpoint these agents use is out of reach of the
+# tool world (see workloads.toml), so a live run could exercise nothing but a
+# failing start. Its evidence is static discovery and conversation import.
+services:
+  support-py:
+    # Email support agent: IMAP inbox -> OpenAI Agents SDK -> Stripe MCP tools
+    # and an FAQ page fetch -> SMTP reply (examples/openai/customer_support).
+    build:
+      context: tools/python/examples/openai/customer_support
+      dockerfile: support-py.Dockerfile
+    environment:
+      OPENAI_API_KEY: sk-test-corpus-agent
+      OPENAI_BASE_URL: http://model.example/v1
+      STRIPE_SECRET_KEY: rk_test_corpus_not_a_real_key
+      EMAIL_ADDRESS: support@shop.example
+      EMAIL_PASSWORD: test-password
+      SUPPORT_ADDRESS: support@shop.example
+      # Documented in .env.template but not read by main.py (Emailer uses its
+      # Gmail defaults); kept to show the documented configuration.
+      IMAP_SERVER: imap.gmail.com
+      SMTP_SERVER: smtp.gmail.com
+    command: ["sleep", "infinity"]
+  payments-ts:
+    # OpenAI chat completions loop over Stripe MCP tools with a hardcoded task
+    # (tools/typescript/examples/openai); built in the toolkit's pnpm workspace.
+    build:
+      context: tools/typescript
+      dockerfile: payments-ts.Dockerfile
+    environment:
+      OPENAI_API_KEY: sk-test-corpus-agent
+      OPENAI_BASE_URL: http://model.example/v1
+      STRIPE_SECRET_KEY: rk_test_corpus_not_a_real_key
+    command: ["sleep", "infinity"]

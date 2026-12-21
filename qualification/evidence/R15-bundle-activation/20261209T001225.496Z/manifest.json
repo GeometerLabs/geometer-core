@@ -1,0 +1,74 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-bundle-activation",
+    "gate": "R15",
+    "title": "Policy bundles are built only from rules reviewed to guard_shadow or production for their exact digest: a candidate, an unreviewed rule, a rule reviewed only to intent or CI, a rejected rule, a review of a changed meaning and a forged digest are refused (Q67); the bundle is content-addressed, survives a round trip and is re-verified on load (a tampered meaning, activation or binding is caught); a shadow-only bundle cannot enforce; an undeclared fail policy is fail-closed; reviewed rules a single call cannot decide (a state bound, an at-most-once rule without an intent contract, a limit that also changes outside the Guard) are listed as unsupported bindings with the reason; coverage separates what the Guard stops before dispatch from what needs the provider (the R7 expired-approval and lost-ack fixtures)",
+    "scenarios": [
+      "Q57",
+      "Q59",
+      "Q67"
+    ],
+    "automation": [],
+    "class": "reference_model",
+    "run": "cargo test -p geo-rules --locked --test guard",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-rules",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-rules"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001225.496Z",
+  "started_unix_ms": 1796775145496,
+  "duration_ms": 401,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "1907c3f2f19b8d7da163bae26a6ff139adfcbeb81d225d653133d3dd24e606f9",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "49ccc6f67bb3b45be7ba5fe5a208c41f94fe411e3d81ad2f93f161a6c350d07d",
+      "bytes": 208
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "8d722a2777b23af898bd97210c1f7a9a8824235b8578d7bce1f373cab66aad3b",
+      "bytes": 558
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 6,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,14 @@
+test_codec_vectors (test_assessment.Assessments.test_codec_vectors) ... ok
+test_manifests (test_assessment.Assessments.test_manifests) ... ok
+test_schema_and_id_refusals (test_assessment.Assessments.test_schema_and_id_refusals) ... ok
+test_validation_only_vectors_decode_here (test_assessment.Assessments.test_validation_only_vectors_decode_here) ... ok
+test_vectors (test_intent.Intents.test_vectors) ... ok
+test_fixtures_roundtrip (test_semantic.Semantic.test_fixtures_roundtrip) ... ok
+test_geo1_migration (test_vectors.Vectors.test_geo1_migration) ... ok
+test_negative_rejected_with_class (test_vectors.Vectors.test_negative_rejected_with_class) ... ok
+test_positive_roundtrip (test_vectors.Vectors.test_positive_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.385s
+
+OK

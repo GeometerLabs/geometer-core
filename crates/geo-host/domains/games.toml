@@ -1,0 +1,25 @@
+id = "games"
+label = "Games & live worlds"
+noun = "a game live-ops agent"
+reviewer = "live-ops lead"
+practice = "games"
+hints = ["inventory", "item", "gem", "currency", "player", "quest", "loot", "grant", "restore", "restoration", "guild", "game", "coin", "character", "crafting", "lobby", "rank"]
+words = [["refunded", "restored"], ["refunds", "restorations"], ["refund", "restoration"], ["customers", "players"], ["customer", "player"]]
+nouns = [["order", "ticket"]]
+examples = ["A lost item is restored at most once per ticket.", "A big grant needs a game master's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "One restoration per ticket, even if the inventory service's reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "A grant above a limit needs a game master's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Items go only to player accounts."
+[[rule]]
+family = "exclusive_effects"
+text = "A ticket is either restored or refunded, never both."
+[[rule]]
+family = "numeric_bound"
+text = "A stored gem balance never goes below zero (for agents that keep balances in a database)."

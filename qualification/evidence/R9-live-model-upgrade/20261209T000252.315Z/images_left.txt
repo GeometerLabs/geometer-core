@@ -1,0 +1,2 @@
+python:3.12-alpine f78d4aeebc79
+coredns/coredns:1.12.1 e8c262566636

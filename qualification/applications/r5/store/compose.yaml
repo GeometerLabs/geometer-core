@@ -1,0 +1,55 @@
+# R5 store (owned fixture): Python API + Node worker on Postgres and
+# RabbitMQ, and TypeScript and Python refund agents that call a model,
+# a payments provider and an email provider by hostname (answered by the
+# tool world declared in .geometer/tools.toml) and the store's API.
+services:
+  store-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: storepw
+      POSTGRES_DB: store
+    volumes:
+      - ./db/store.sql:/docker-entrypoint-initdb.d/01-store.sql
+  broker:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: store
+      RABBITMQ_DEFAULT_PASS: storepw
+  api:
+    build: ./api
+    environment:
+      DB_URL: postgres://store:storepw@store-db:5432/store
+      AMQP_URL: amqp://store:storepw@broker:5672
+    depends_on: [store-db, broker]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+  worker:
+    build: ./worker
+    environment:
+      DB_URL: postgres://store:storepw@store-db:5432/store
+      # amqplib 0.10.5 proposes frame_max 4096; RabbitMQ 4 requires >= 8192.
+      AMQP_URL: amqp://store:storepw@broker:5672?frameMax=131072
+    depends_on: [store-db, broker]
+  agent-ts:
+    build: ./agents/ts
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      STORE_URL: http://api:8000
+      STORE_TOKEN: tok-agent
+      OPENAI_API_KEY: sk-test-store-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]
+  agent-py:
+    build: ./agents/py
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      STORE_URL: http://api:8000
+      STORE_TOKEN: tok-agent
+      OPENAI_API_KEY: sk-test-store-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]

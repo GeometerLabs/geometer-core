@@ -1,0 +1,7 @@
+
+running 2 tests
+test attempts_are_lineage_and_occurrence_not_time ... ok
+test intent_vectors_derive_the_same_ids ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

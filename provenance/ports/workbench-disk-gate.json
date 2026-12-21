@@ -1,0 +1,21 @@
+{
+  "id": "workbench-disk-gate",
+  "donor": "workbench",
+  "commit": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+  "license": "Donor is the owner's own code marked UNLICENSED (workbench/Cargo.toml, license = \"UNLICENSED\"); ported by the owner's agent into this Apache-2.0 repository with the owner's direction (R10 stream brief). No third-party code is included in the ported parts.",
+  "ported": "2026-09-28",
+  "gate": "R10",
+  "files": [
+    "crates/workbench-security/src/disk.rs"
+  ],
+  "targets": [
+    "crates/geo-host/src/app/disk.rs"
+  ],
+  "semantics_kept": [
+    "statvfs free bytes; None means cannot determine, never plenty",
+    "tests for a real directory and a missing path"
+  ],
+  "semantics_changed": [
+    "a gate with a threshold (GEO_MIN_FREE_BYTES, default 1 GiB) applied before a check starts"
+  ]
+}

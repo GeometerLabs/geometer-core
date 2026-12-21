@@ -1,0 +1,3 @@
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.62s
+     Running tests/live_r7.rs (target/debug/deps/live_r7-e3bfb09daa531990)

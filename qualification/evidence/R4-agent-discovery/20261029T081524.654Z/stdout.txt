@@ -1,0 +1,7 @@
+
+running 2 tests
+test undeclared_and_tls_endpoints_and_stdio_mcp_servers_are_gaps ... ok
+test agents_and_their_endpoints_are_discovered_statically ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.16s
+

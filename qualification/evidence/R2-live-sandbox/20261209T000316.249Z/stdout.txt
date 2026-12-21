@@ -1,0 +1,14 @@
+
+running 8 tests
+test gc_removes_only_orphaned_sandboxes_owned_by_this_host ... ok
+test hanging_test_is_killed_at_the_deadline_and_reported_incomplete ... ok
+test leaked_daemon_is_detected_and_removed_with_the_sandbox ... ok
+test shell_edits_create_a_new_revision ... ok
+test shell_session_owns_processes_survives_disconnect_and_reattaches ... ok
+test untested_and_ambiguous_projects_report_gaps_not_passes ... ok
+test sigint_cancels_kills_sandboxes_and_exits_130 ... ok
+test fixtures_across_ecosystems_run_with_imported_results has been running for over 60 seconds
+test fixtures_across_ecosystems_run_with_imported_results ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 146.24s
+

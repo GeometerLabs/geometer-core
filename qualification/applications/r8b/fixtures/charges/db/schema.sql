@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS orders (
+    id TEXT PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS charges (
+    id SERIAL PRIMARY KEY,
+    order_id TEXT NOT NULL REFERENCES orders (id),
+    amount_cents INTEGER NOT NULL
+);

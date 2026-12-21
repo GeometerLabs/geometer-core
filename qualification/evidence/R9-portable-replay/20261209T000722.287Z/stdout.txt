@@ -1,0 +1,29 @@
+
+running 10 tests
+test shrink::tests::ddmin_finds_a_one_minimal_pair ... ok
+test replay::tests::credential_literals_are_found_in_inputs_and_parameters ... ok
+test replay::tests::a_revision_only_recipe_on_another_revision_is_incompatible ... ok
+test shrink::tests::ddmin_stops_when_told ... ok
+test shrink::tests::status_classes_separate_authentication ... ok
+test shrink::tests::values_simplify_toward_zero_and_empty ... ok
+test shrink::tests::generators_simplify_to_earlier_picks_and_never_touch_fresh ... ok
+test upgrade::branch_tests::candidate_rules_are_not_findings ... ok
+test upgrade::branch_tests::the_baseline_must_agree_with_itself_before_a_candidate_is_compared ... ok
+test upgrade::branch_tests::a_branch_is_same_changed_and_satisfied_changed_and_violated_or_unknown ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+test a_recording_that_does_not_show_the_rule_is_not_made_portable ... ok
+test r18_a_fresh_call_to_an_unversioned_hosted_model_is_not_the_same_version ... ok
+test q63_missing_inputs_block_the_replay_and_credentials_never_travel ... ok
+test no_verified_reset_or_incomplete_evidence_claims_no_reproduction ... ok
+test the_envelope_bounds_an_exact_claim ... ok
+test divergences_are_explicit ... ok
+test partial_control_is_labelled_property_or_workload_never_exact ... ok
+test q29_changed_dependencies_are_incompatible_and_never_a_reproduction ... ok
+test q29_a_portable_recipe_replays_exactly_on_a_second_clean_worker ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+

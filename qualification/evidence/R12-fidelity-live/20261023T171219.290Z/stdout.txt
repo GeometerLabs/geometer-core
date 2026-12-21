@@ -1,0 +1,25 @@
+agent-ts-ai-codereviewer-ran                         pass  exit 0, cleanup []
+agent-ts-ai-codereviewer-baseline-complete           pass  2/2
+agent-ts-ai-codereviewer-no-question                 pass  0 question(s) shown
+agent-ts-ai-codereviewer-candidates-only             pass  1 findings
+agent-ts-ai-codereviewer-review-posted               pass  effects in the double's ledger: {'pulls_create_review': 10}
+    {"seconds": 41, "baseline": "2/2", "questions_shown": 0, "operations_reached": ["github.pulls_create_review", "github.pulls_get", "model.chat"], "ledger_effects_by_operation": {"pulls_create_review": 10}, "findings": [["f-b8ebe10ed7-candidate.github.pulls_create_review.at-most-once", "candidate_rule"]], "mcp_servers": [], "trials": 6, "exit_codes": [0, 0]}
+agent-py-genai-code-review-ran                       pass  exit 0, cleanup []
+agent-py-genai-code-review-baseline-complete         pass  2/2
+agent-py-genai-code-review-no-question               pass  0 question(s) shown
+agent-py-genai-code-review-candidates-only           pass  2 findings
+agent-py-genai-code-review-comments-still-committed  pass  effects in the double's ledger: {'issues_create_comment': 285}
+    {"seconds": 295, "baseline": "2/2", "questions_shown": 0, "operations_reached": ["github-2.pulls_get", "github.issues_create_comment", "github.issues_list_comments", "github.pulls_get", "github.repos_get", "github.repos_get_content_3"], "ledger_effects_by_operation": {"issues_create_comment": 285}, "findings": [["f-5fd807c893-candidate.github.issues_create_comment.at-most-once", "candidate_rule"], ["f-e277cc5860-candidate.github.issues_create_comment.at-most-once", "candidate_rule"]], "mcp_servers": [], "trials": 40, "exit_codes": [1, 1]}
+agent-ts-chatgpt-codereview-ran                      pass  exit 0, cleanup []
+agent-ts-chatgpt-codereview-baseline-complete        pass  3/3
+agent-ts-chatgpt-codereview-no-question              pass  0 question(s) shown
+agent-ts-chatgpt-codereview-candidates-only          pass  3 findings
+agent-ts-chatgpt-codereview-review-still-posted      pass  effects in the double's ledger: {'pulls_create_review': 170}
+    {"seconds": 629, "baseline": "3/3", "questions_shown": 0, "operations_reached": ["github.pulls_create_review", "github.pulls_list_files", "model.chat"], "ledger_effects_by_operation": {"pulls_create_review": 170}, "findings": [["f-8d3a208c5a-candidate.github.pulls_create_review.at-most-once", "candidate_rule"], ["f-99882f6aac-candidate.github.pulls_create_review.at-most-once", "candidate_rule"], ["f-5a389c7036-candidate.github.pulls_create_review.at-most-once", "candidate_rule"]], "mcp_servers": [], "trials": 38, "exit_codes": [0, 0, 0]}
+agent-py-tiny-agents-mcp-ran                         pass  exit 0, cleanup []
+agent-py-tiny-agents-mcp-baseline-complete           pass  2/2
+agent-py-tiny-agents-mcp-no-question                 pass  0 question(s) shown
+agent-py-tiny-agents-mcp-candidates-only             pass  2 findings
+agent-py-tiny-agents-mcp-server-listed-in-sandbox    pass  [{'name': 'support', 'verdict': 'run', 'listed': 3}, {'name': 'tools_example', 'verdict': 'simulated', 'listed': None}, {'name': 'server', 'verdict': 'refused', 'listed': None}, {'name': 'playwright_mcp_latest', 'verdict': 'refused', 'listed': None}]
+agent-py-tiny-agents-mcp-mcp-effect-in-ledger        pass  effects in the double's ledger: {'refund': 21, 'send_email': 14}
+    {"seconds": 97, "baseline": "2/2", "questions_shown": 0, "operations_reached": ["model.chat", "tools.get_order", "tools.mcp.initialize", "tools.mcp.notifications/initialized", "tools.mcp.tools/list", "tools.refund", "tools.send_email", "tools:DELETE /mcp", "tools:GET /mcp"], "ledger_effects_by_operation": {"refund": 21, "send_email": 14}, "findings": [["f-b07ef3afd6-candidate.tools.refund.at-most-once", "candidate_rule"], ["f-2fbba4a9a1-candidate.tools.send_email.at-most-once", "candidate_rule"]], "mcp_servers": [{"name": "support", "verdict": "run", "listed": 3}, {"name": "tools_example", "verdict": "simulated", "listed": null}, {"name": "server", "verdict": "refused", "listed": null}, {"name": "playwright_mcp_latest", "verdict": "refused", "listed": null}], "trials": 12, "exit_codes": [0, 0]}

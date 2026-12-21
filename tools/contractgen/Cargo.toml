@@ -1,0 +1,11 @@
+[package]
+name = "contractgen"
+description = "Generates Rust, TypeScript and Python contract codecs from contracts/schemas"
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+toml.workspace = true

@@ -1,0 +1,6 @@
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s
+     Running tests/rules.rs (target/debug/deps/rules-8ec618efc4fc7a01)
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running tests/rules_cli.rs (target/debug/deps/rules_cli-233ec721f1f7cc7c)

@@ -1,0 +1,42 @@
+# R7 repeated-message fixture (owned): an order producer publishes to a queue
+# and an order consumer drains it and ships each order. Delivery is at least
+# once: the producer republishes when it gets no acknowledgment. Both call
+# their providers by hostname (answered by the recording doubles declared in
+# .geometer/tools.toml). Producer and consumer exist in Python and in Node.
+services:
+  producer-py:
+    build: ./py
+    environment:
+      BROKER_URL: http://broker.example
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  consumer-py:
+    build: ./py
+    environment:
+      BROKER_URL: http://broker.example
+      SHIPPING_URL: http://shipping.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  producer-ts:
+    build: ./ts
+    environment:
+      BROKER_URL: http://broker.example
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  consumer-ts:
+    build: ./ts
+    environment:
+      BROKER_URL: http://broker.example
+      SHIPPING_URL: http://shipping.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

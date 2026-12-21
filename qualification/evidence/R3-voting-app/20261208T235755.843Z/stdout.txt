@@ -1,0 +1,10 @@
+plan-from-compose                  pass  services ['db', 'redis', 'result', 'vote', 'worker']; redis:alpine recorded as unpinned (likely); vote source bind mount -> snapshot copy
+provision                          pass  instance e5220b4636e; OBSERVED undeclared dependency: vote resolved db5d668c04b2.us-central1-c.c.geometerlabs-qual.internal (not provisioned; answered NXDOMAIN)
+vote-flows-through-worker-0        pass  vote HTTP 200; votes rows after worker: 1
+reset-verified-0                   pass  reset generation 2: complete
+state-cleared-0                    pass  votes rows 0, redis queue length 0
+vote-flows-through-worker-1        pass  vote HTTP 200; votes rows after worker: 1
+reset-verified-1                   pass  reset generation 3: complete
+state-cleared-1                    pass  votes rows 0, redis queue length 0
+teardown                           pass  removed e5220b4636e
+nothing-left-behind                pass  containers 0, built images 0, pulled images still present []

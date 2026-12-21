@@ -1,0 +1,18 @@
+id = "mysql"
+title = "MySQL"
+images = ["mysql", "library/mysql"]
+default_version = "8.4"
+image_template = "mysql:{version}"
+license = "GPL-2.0 (MySQL Community Server; image: Oracle Linux packages)"
+port = 3306
+default_env = { MYSQL_ROOT_PASSWORD = "geometer", MYSQL_DATABASE = "app" }
+# The init phase runs a server with --skip-networking; TCP ping + query only
+# succeed on the real server.
+ready = '''P="${MYSQL_ROOT_PASSWORD:-}"; mysqladmin -h 127.0.0.1 --protocol=tcp -uroot ${P:+-p"$P"} ping >/dev/null 2>&1 && mysql -h 127.0.0.1 --protocol=tcp -uroot ${P:+-p"$P"} -N -e 'select 1' >/dev/null 2>&1'''
+projection = "mysqldump of every non-system schema (schema, data, AUTO_INCREMENT values, routines, events)"
+digest = '''P="${MYSQL_ROOT_PASSWORD:-}"; DBS=$(mysql -h 127.0.0.1 --protocol=tcp -uroot ${P:+-p"$P"} -N -e "select schema_name from information_schema.schemata where schema_name not in ('mysql','sys','performance_schema','information_schema') order by 1" 2>/dev/null); [ -z "$DBS" ] && exit 0; mysqldump -h 127.0.0.1 --protocol=tcp -uroot ${P:+-p"$P"} --skip-dump-date --skip-comments --order-by-primary --routines --events --databases $DBS 2>/dev/null'''
+url = "mysql://root:{MYSQL_ROOT_PASSWORD}@{host}:3306/{MYSQL_DATABASE}"
+env_hints = ["DATABASE_URL", "MYSQL_URL", "MYSQL_HOST", "DB_HOST"]
+url_schemes = ["mysql", "mysql+pymysql", "mysql+aiomysql", "jdbc:mysql"]
+libraries = { javascript = ["mysql", "mysql2"], python = ["pymysql", "mysqlclient", "aiomysql", "mysql-connector-python"], go = ["github.com/go-sql-driver/mysql", "gorm.io/driver/mysql"], jvm = ["com.mysql:mysql-connector-j", "mysql:mysql-connector-java"] }
+limitations = ["Only recreate is qualified; no targeted reset.", "User accounts are not part of the projection."]

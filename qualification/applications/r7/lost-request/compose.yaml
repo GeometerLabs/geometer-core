@@ -1,0 +1,20 @@
+# R7 lost-request fixture (owned): an agent refunds an order and tells the
+# customer. It calls the shop API by hostname (answered by the recording double
+# declared in .geometer/tools.toml). In Python and in Node.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      SHOP_URL: http://shop.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      SHOP_URL: http://shop.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

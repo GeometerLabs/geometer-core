@@ -1,0 +1,5 @@
+   Compiling geo-verify v0.1.0 (/work/geometer/crates/geo-verify)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/suites.rs (target/debug/deps/suites-c5618fd6c004adff)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/pq.rs (target/debug/deps/pq-64d241564c0bb553)

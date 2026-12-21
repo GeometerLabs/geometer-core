@@ -1,0 +1,11 @@
+# Qualification-owned Compose model for the unmodified huggingface.js checkout
+# (qualification/corpus/agents.toml: agent-ts-tiny-agents), passed with
+# `--declarations`. The project directory is the pinned checkout (the pnpm
+# workspace root); the Dockerfile below is not in the project and comes from
+# this directory.
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent.Dockerfile
+    command: ["sleep", "infinity"]

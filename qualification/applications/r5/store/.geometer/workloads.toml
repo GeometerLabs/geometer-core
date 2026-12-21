@@ -1,0 +1,62 @@
+# Developer inputs for workloads Geometer cannot infer.
+
+[[api]]
+service = "api"
+port = 8000
+schema = "api/openapi.json"
+source = "api"
+
+[carrier]
+header = "X-Geo-Action"
+
+[fixtures]
+sku = "apple"
+
+[[principal]]
+id = "alice"
+user = "alice"
+scheme = "customerAuth"
+scopes = ["orders:write"]
+header = "Authorization"
+value = "Bearer tok-alice"
+
+[[principal]]
+id = "bob"
+user = "bob"
+scheme = "customerAuth"
+header = "Authorization"
+value = "Bearer tok-bob"
+
+[[principal]]
+id = "sam"
+user = "sam"
+scheme = "staffAuth"
+scopes = ["orders:ship"]
+header = "Authorization"
+value = "Bearer tok-staff"
+
+[[principal]]
+id = "refund-agent"
+scheme = "agentAuth"
+scopes = ["refunds:record"]
+header = "Authorization"
+value = "Bearer tok-agent"
+
+[[completion]]
+operation = "api:POST /orders/{order_id}/ship"
+op = "insert:shipments"
+match = { param = "path.order_id" }
+within_ms = 15000
+
+[[conversation]]
+file = ".geometer/conversations/double-charge.json"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+
+# Approves large refunds through the payments provider's approval authority.
+[[principal]]
+id = "manager"
+user = "maria"
+scopes = ["refunds:approve"]
+header = "Authorization"
+value = "Bearer tok-manager"

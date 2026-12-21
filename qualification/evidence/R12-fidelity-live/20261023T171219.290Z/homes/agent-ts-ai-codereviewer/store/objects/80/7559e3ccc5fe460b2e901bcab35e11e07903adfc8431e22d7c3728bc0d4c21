@@ -1,0 +1,1 @@
+{"campaign":"explore-33cf33be7b06","checks":[{"detail":"1 attempts, 1 intents, each committed at most once","intent":"candidate_rule","rule":"candidate.github.pulls_create_review.at-most-once","verdict":"satisfied_on_observed_execution","witnesses":[]}],"execution":"completed","generation":"3","id":"explore-33cf33be7b06-g3","reproduction":"not_attempted"}

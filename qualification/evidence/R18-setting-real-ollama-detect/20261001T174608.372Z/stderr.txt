@@ -1,0 +1,3 @@
+   Compiling geo-host v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running tests/model_setting.rs (target/debug/deps/model_setting-b1b937b73a0fc7f4)

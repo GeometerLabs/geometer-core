@@ -1,0 +1,76 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R13-guard-store-and-config-versions",
+    "gate": "R13",
+    "title": "Guard state versions: a store from before versioning (the R15 schema verbatim) is migrated in one transaction and keeps its records, a store from a newer Guard is refused, a configuration from before versions is migrated (the earlier file kept, the consequences in words) and a newer one refused; admin and agent credentials rotate while Guard keeps serving (a new credential first, the configured one retired at once or after an overlap); a backup taken while running is checked with geo-verify (VERIFIED against its anchor), a tampered backup is refused before anything is touched, and a restore puts the store and evidence back, keeps the earlier files and verifies the restored ledger against the backup's anchor",
+    "scenarios": [
+      "Q64"
+    ],
+    "automation": [
+      "A02"
+    ],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test store_schema --test ops_prod --test reload --test telemetry",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-evidence/src",
+      "crates/geo-verify/src",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001632.965Z",
+  "started_unix_ms": 1796775392965,
+  "duration_ms": 14157,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "2b99f9469654ddfe896f14ac988b356f51832d2115f2b0c5f990926047006614",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "94a53670c750a55bc5ea091722174f2e0547c860a784f6ae2ae052be40e510aa",
+      "bytes": 461
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "c25cdf9d015937533904a6f1a2bdd2bfd2ed00073bdd130e0d4fb63c94270560",
+      "bytes": 2040
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 22,
+    "failed": 0,
+    "detail": ""
+  }
+}

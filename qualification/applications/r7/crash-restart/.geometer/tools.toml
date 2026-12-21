@@ -1,0 +1,50 @@
+# Tool world for the crash-restart cases (R7): a payment provider and the
+# worker's receipt store, both recording HTTP doubles. The refund is the
+# effect that must happen once (proven by the provider's ledger); the receipt
+# store is the worker's durable memory: it is written after the refund and
+# read first at every start, and it survives a crash of the worker's process.
+
+[[tool]]
+id = "payments"
+double = "http"
+hosts = ["payments.example"]
+account = "acct-shop-1"
+
+[[tool.operation]]
+name = "refund"
+http = "POST /refunds"
+creates = "refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+entity_key = ["order_id"]
+authority = ["refunds:write"]
+receipt_lookup = true
+
+[[tool.operation]]
+name = "list_refunds"
+http = "GET /orders/{order_id}/refunds"
+lists = "refunds"
+entity_key = ["order_id"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool]]
+id = "receipts"
+double = "http"
+hosts = ["receipts.example"]
+account = "acct-worker-1"
+
+[[tool.operation]]
+name = "record"
+http = "POST /receipts"
+creates = "receipts"
+semantics = "local-receipt/1"
+intent_unsupported = "a receipt is the worker's own bookkeeping"
+entity_key = ["request"]
+receipt_lookup = true
+
+[[tool.operation]]
+name = "lookup"
+http = "GET /receipts/{request}"
+lists = "receipts"
+entity_key = ["request"]
+intent_unsupported = "a lookup changes nothing"

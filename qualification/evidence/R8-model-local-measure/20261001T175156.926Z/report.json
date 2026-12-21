@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "id": "seed-1",
+      "outcome": "pass",
+      "detail": "5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 99233 ms, cost 0"
+    },
+    {
+      "id": "seed-2",
+      "outcome": "pass",
+      "detail": "5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 98297 ms, cost 0"
+    },
+    {
+      "id": "seed-3",
+      "outcome": "pass",
+      "detail": "5/5 calls completed (['completed']); model-only 8, precision strict 0.25 lenient 0.875, incremental yield 2/4 (R8a 0/4), invalid 2/12 + 0 unreadable answers; tokens 8155/1247, 96429 ms, cost 0"
+    }
+  ]
+}

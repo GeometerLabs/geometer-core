@@ -1,0 +1,75 @@
+# C4 (plan 10.4): post-quantum signing of Geometer evidence. Versioned
+# signature suites (geo-ed25519/1, geo-ml-dsa-65/1: ML-DSA-65 of FIPS 204 final
+# through RustCrypto ml-dsa 0.1.1, not independently audited) and profiles
+# (classical, pq, hybrid, where hybrid requires both and never accepts one),
+# opted into per ledger by a key-log profile event; classical ledgers keep
+# their exact bytes. The repository's own tests (class live_owned) and a small
+# NIST ACVP subset; no external cryptographic review has happened, and none of
+# this is a claim of quantum-resistant preservation (ADR-0038, Deferred D41).
+
+[[case]]
+id = "R16-pq-suite-vectors"
+gate = "R16"
+title = "Standardized vectors through Geometer's own suite code: seven NIST ACVP ML-DSA-65 signature-verification cases of the external, pure interface (three valid, four with a modified signature or message) agree with the expected results through the verifier's primitive, three ACVP key-generation cases give the expected public key from their seed through the signing side, and hedged signatures differ each time and verify; the suite fixes an empty context, so a vector made with another context does not verify under it; wrong key and signature lengths and an ML-DSA key used as ed25519 are invalid, an unknown suite is unsupported (neither valid nor invalid), key ids bind the suite's key length, every profile requires every suite it names, and the signature input changes with each of record type, record, profile, suite and key (a 10-case subset, not the full ACVP set)"
+scenarios = ["Q64"]
+class = "live_owned"
+run = "cargo test -p geo-verify --locked --test suites && cargo test -p geo-evidence --locked --test pq -- acvp_ml_dsa_65_key_generation"
+parser = "cargo-test"
+inputs = ["crates/geo-verify", "crates/geo-evidence", "crates/geo-contracts/src"]
+crates = ["geo-verify", "geo-evidence"]
+
+[[case]]
+id = "R16-pq-old-bytes"
+gate = "R16"
+title = "Old bytes verify unchanged: a classical pack and two anchors written by the code before signature suites existed (committed fixtures with a rotation, a revocation and a deleted payload) decode and re-encode to the same bytes and verify against each anchor, an edit still fails, and a ledger that never opts into a profile writes key events, checkpoints and anchors with no suite, profile, sigs or keys field (version 1, as before); verifiers built before suites refuse packs with version 2 checkpoints (fail closed), which is stated rather than tested against an old binary"
+scenarios = ["Q64"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test pq -- classical_packs_written a_ledger_that_never_opts_in"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-pq-profiles-and-attacks"
+gate = "R16"
+title = "A ledger switched to the hybrid profile (a profile event signed under both the old and the new profile) signs each checkpoint with ed25519 and ML-DSA-65, its anchors carry both keys and the key-log head, and the classical anchor saved before the switch still verifies its prefix; a verifier requiring hybrid does not trust the classical anchor (unverifiable, not invalid) and does trust the hybrid one; stripping either signature, relabelling the checkpoint as pq-only or turning it into a classical checkpoint is invalid (one signature is never enough; a classical checkpoint after the key log required hybrid is a downgrade), in an anchor and inside the pack; an ML-DSA signature labelled as ed25519, a wrong algorithm name, a truncated or flipped signature, another ledger's key, an anchor whose copy of a key differs from the key log and a version 2 anchor without the key-log head are invalid; a profile change back to classical signed only by the classical key is refused by the key log; a key of an unknown suite in the key log or a checkpoint claiming an unknown profile is unknown (unverifiable), not invalid, and checkpoints signed before it still verify"
+scenarios = ["Q64", "Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test pq -- a_ledger_switched a_hybrid_checkpoint_never mixed_suites moving_the_key_log_back an_unsupported_suite"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-pq-key-lifecycle"
+gate = "R16"
+title = "Under the hybrid profile both suites rotate (each rotation signed under the profile), a retired ed25519 key and a compromised ML-DSA key are revoked, what the compromised key signed is distrusted unless a kept anchor pins it, a lost ML-DSA key is recovered as a key nothing vouches for and the verifier says so; re-signing an old head after a key was compromised gives a new checkpoint with the new key-log position and time, and the old checkpoint stays distrusted (re-signing does not restore historical truth or signing time); a tenant scope or an export-only reader cannot change the profile, and an unknown profile name is refused"
+scenarios = ["Q65"]
+class = "live_owned"
+run = "cargo test -p geo-evidence --locked --test pq -- rotation_revocation_compromise re_signing_an_old_head the_reader_and_tenant_scopes"
+parser = "cargo-test"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+
+[[case]]
+id = "R16-pq-costs"
+gate = "R16"
+title = "Measured on this machine with a release build: ed25519 and ML-DSA-65 sign and verify times (200 signatures of a 400-byte message, ML-DSA hedged), key and signature sizes, and for 10,000 entries the pack, anchor and key-log sizes and the verification time of a classical and a hybrid ledger (one run on one machine: measurements, not guarantees)"
+scenarios = ["Q64"]
+class = "live_owned"
+run = "GEO_MEASURE_ENTRIES=10000 cargo test --release -p geo-evidence --locked --test measure -- --ignored --nocapture measure_signature_suites"
+parser = "report:report.json"
+inputs = ["crates/geo-evidence", "crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-evidence"]
+timeout_secs = 1800
+
+[[case]]
+id = "R16-pq-assessment-signatures"
+gate = "R16"
+title = "Assessment signatures under the suites (C3 verification with C4): on the approved refund-agent example, a manifest requiring ed25519 and ML-DSA-65 with both signatures by trusted keys verifies, a PQ-only manifest with one ML-DSA-65 signature verifies, either signature missing is invalid, lowering the required suites is invalid with or without a re-derived id, and a relabelled or damaged ML-DSA signature is refused; Keys::sign_suites signs C1's own signature message for both suites and each entry verifies, and moved to another assessment it fails (verification only: host issuance still signs ed25519)"
+scenarios = ["Q64"]
+class = "live_owned"
+run = "cargo test -p geo-verify --locked --test assessment_pq --test cli && cargo test -p geo-evidence --locked --test pq -- the_suites_sign"
+parser = "cargo-test"
+inputs = ["crates/geo-verify", "crates/geo-evidence", "crates/geo-contracts/src", "contracts/fixtures/assessment"]
+crates = ["geo-verify", "geo-evidence"]

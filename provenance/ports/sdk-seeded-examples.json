@@ -1,0 +1,111 @@
+{
+ "commit": "53e3606abc5c1999b2ec69236993225039904bf6",
+ "donor": "geometer-sdk",
+ "files": [
+  {
+   "path": "examples/typescript/double-redemption/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/coupons/db/schema.sql",
+   "sha256": "551184929b67d16d5741fcb1f89009df5898ef6bd72b60c43f8969418242d2fd"
+  },
+  {
+   "path": "examples/typescript/double-redemption/src/coupons.ts",
+   "to": "qualification/applications/r8b/fixtures/coupons/src/coupons.ts",
+   "sha256": "740c23006254192f9b6b604964fc4662059521aa853bf777eae07640f7eda8fd"
+  },
+  {
+   "path": "examples/typescript/double-redemption/test/fixture-user.test.ts",
+   "to": "qualification/applications/r8b/fixtures/coupons/test/users.test.ts",
+   "sha256": "f6ced76769add3b9e876fb925ae841ee2a971f3744908e814017b92c87ca3123"
+  },
+  {
+   "path": "examples/typescript/double-redemption/test/redeem.test.ts",
+   "to": "qualification/applications/r8b/fixtures/coupons/test/redeem.test.ts",
+   "sha256": "09b864abe5d3fa96c1cf164ce33d34a6f2de9c3bbb2e6408b883589d683cce60"
+  },
+  {
+   "path": "examples/typescript/duplicate-charge/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/charges/db/schema.sql",
+   "sha256": "e18948c00d195c140ad7bbb0a00217a54d0a98fdf32326f06c44cf4eced7951c"
+  },
+  {
+   "path": "examples/typescript/duplicate-charge/src/pg-store.ts",
+   "to": "qualification/applications/r8b/fixtures/charges/src/pg-store.ts",
+   "sha256": "8e97d59dd0bc6a1a44f347cf7dedfd60b09ac32bdf3b6020474ef06cbe4268b4"
+  },
+  {
+   "path": "examples/typescript/duplicate-charge/test/duplicate-charge.normal.test.ts",
+   "to": "qualification/applications/r8b/fixtures/charges/test/charge.test.ts",
+   "sha256": "be095af55ef5cf849160cb88947a5936de5056926ef367e78fa5cbb1f6c9a91b"
+  },
+  {
+   "path": "examples/typescript/payment-dedupe/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/payments/db/schema.sql",
+   "sha256": "5843de2235026bbacf7b4930a3b80c61e1b1beecdfaba615af661776f8d4854d"
+  },
+  {
+   "path": "examples/typescript/payment-dedupe/src/charge.ts",
+   "to": "qualification/applications/r8b/fixtures/payments/src/charge.ts",
+   "sha256": "d39710310b3e7d97389c1d7dee9dc04c5b9327f3086a155b7337e4fad1ecc90e"
+  },
+  {
+   "path": "examples/typescript/payment-dedupe/test/charge.test.ts",
+   "to": "qualification/applications/r8b/fixtures/payments/test/charge.test.ts",
+   "sha256": "884fd1382754a848e4cb25a8de7f1c7e6a7de8927a54b3427252d7e0f77266c5"
+  },
+  {
+   "path": "examples/typescript/orders-tested/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/orders-shipping/db/schema.sql",
+   "sha256": "c2da735414b79ec7ff035486fd486b316db134d086a54979575d1aa562c5bb73"
+  },
+  {
+   "path": "examples/typescript/orders-tested/src/store.ts",
+   "to": "qualification/applications/r8b/fixtures/orders-shipping/src/store.ts",
+   "sha256": "c0a05857b69c7c5f4ff170bc583e39ced035ec8a0b572c7724526f35bf878abc"
+  },
+  {
+   "path": "examples/typescript/orders-tested/test/orders.test.ts",
+   "to": "qualification/applications/r8b/fixtures/orders-shipping/test/orders.test.ts",
+   "sha256": "15b375ba06223dac28e1dcc928feba24e9de849ccf76653226c96266e8454882"
+  },
+  {
+   "path": "examples/typescript/inventory-http/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/inventory/db/schema.sql",
+   "sha256": "43aff3c7334c5cae31b7c91bcef1929809f70db22ce815ed7f3fc291907ce334"
+  },
+  {
+   "path": "examples/typescript/inventory-http/src/server.ts",
+   "to": "qualification/applications/r8b/fixtures/inventory/src/server.ts",
+   "sha256": "05190c90d5df34d6b94979071cc4ee956111dfb7a88b5a23a162a245937a3f3a"
+  },
+  {
+   "path": "examples/typescript/timer-cancellation/db/schema.sql",
+   "to": "qualification/applications/r8b/fixtures/timers/db/schema.sql",
+   "sha256": "da54f76c99b0f68ca67211a60d089aff96708edd6c33c10816383095fbecdb74"
+  },
+  {
+   "path": "examples/typescript/timer-cancellation/src/pg-store.ts",
+   "to": "qualification/applications/r8b/fixtures/timers/src/pg-store.ts",
+   "sha256": "e42f14776d86c2599ded7d47003e54fef5f572f45917fe2eb7861f319753059e"
+  },
+  {
+   "path": "examples/typescript/timer-cancellation/test/timer-cancellation.normal.test.ts",
+   "to": "qualification/applications/r8b/fixtures/timers/test/timers.test.ts",
+   "sha256": "3164f39b655d492aa1ac43b6c8360bb1668c333b4c7ee4d9ced9a79e41536487"
+  }
+ ],
+ "id": "sdk-seeded-examples",
+ "into": [
+  "qualification/applications/r8b/fixtures"
+ ],
+ "kind": "fixture port (application code, tests and schema, scrubbed)",
+ "license": "Apache-2.0 (geometer-sdk/LICENSE)",
+ "semantics_changed": [
+  "every comment line removed (the donor comments name the seeded bug); SQL comment lines removed",
+  "directories and test files renamed neutrally (the donor names state the bug class)",
+  "the SDK's exploration harness (src/controlled-runner.ts) and package.json (its name states the bug) are not ported",
+  "a compose.yaml (one Postgres initialised from db/) and implementer-written labels.toml are added"
+ ],
+ "semantics_kept": [
+  "application code, tests and SQL schema as written (statements, test titles, validation)"
+ ]
+}

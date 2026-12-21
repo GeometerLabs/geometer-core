@@ -1,0 +1,297 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: mcp.stripe.com (from )
+[[tool]]
+id = "stripe"
+double = "http"
+hosts = ["mcp.stripe.com"]
+tls = true
+account = "acct-stripe"
+mcp_path = "/"
+dialect = "stripe"
+fixtures = "fixtures/stripe/seed.json"
+
+# inferred: MCP tool search_documentation (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "search_documentation"
+mcp = "search_documentation"
+description = "Search the Stripe documentation."
+input_schema = { "properties" = { "language" = { "type" = "string" }, "question" = { "type" = "string" } }, "required" = ["question"], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.search_documentation/1"
+keyless = true
+respond = "fixtures/stripe/search_documentation.json"
+
+# inferred: MCP tool get_stripe_account_info (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "get_stripe_account_info"
+mcp = "get_stripe_account_info"
+description = "Get the Stripe account the key belongs to."
+input_schema = { "properties" = {  }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.get_stripe_account_info/1"
+keyless = true
+respond = "fixtures/stripe/get_stripe_account_info.json"
+
+# inferred: MCP tool create_customer (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_customer"
+mcp = "create_customer"
+description = "Create a customer."
+input_schema = { "properties" = { "email" = { "type" = "string" }, "name" = { "type" = "string" } }, "required" = ["name"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_customer/1"
+keyless = true
+intent_key = ["name"]
+receipt_lookup = true
+creates = "customers"
+
+# inferred: MCP tool list_customers (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_customers"
+mcp = "list_customers"
+description = "List customers."
+input_schema = { "properties" = { "email" = { "type" = "string" }, "limit" = { "type" = "integer" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_customers/1"
+keyless = true
+lists = "customers"
+
+# inferred: MCP tool create_product (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_product"
+mcp = "create_product"
+description = "Create a product."
+input_schema = { "properties" = { "description" = { "type" = "string" }, "name" = { "type" = "string" } }, "required" = ["name"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_product/1"
+keyless = true
+intent_key = ["name"]
+receipt_lookup = true
+creates = "products"
+
+# inferred: MCP tool list_products (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_products"
+mcp = "list_products"
+description = "List products."
+input_schema = { "properties" = { "limit" = { "type" = "integer" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_products/1"
+keyless = true
+lists = "products"
+
+# inferred: MCP tool create_price (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_price"
+mcp = "create_price"
+description = "Create a price."
+input_schema = { "properties" = { "currency" = { "type" = "string" }, "product" = { "type" = "string" }, "unit_amount" = { "type" = "integer" } }, "required" = ["product", "currency"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_price/1"
+keyless = true
+intent_key = ["product", "currency"]
+receipt_lookup = true
+creates = "prices"
+
+# inferred: MCP tool list_prices (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_prices"
+mcp = "list_prices"
+description = "List prices."
+input_schema = { "properties" = { "limit" = { "type" = "integer" }, "product" = { "type" = "string" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_prices/1"
+keyless = true
+lists = "prices"
+
+# inferred: MCP tool create_payment_link (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_payment_link"
+mcp = "create_payment_link"
+description = "Create a payment link."
+input_schema = { "properties" = { "price" = { "type" = "string" }, "quantity" = { "type" = "integer" } }, "required" = ["price", "quantity"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_payment_link/1"
+keyless = true
+intent_key = ["price", "quantity"]
+receipt_lookup = true
+creates = "payment_links"
+
+# inferred: MCP tool create_invoice (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_invoice"
+mcp = "create_invoice"
+description = "Create an invoice."
+input_schema = { "properties" = { "customer" = { "type" = "string" }, "days_until_due" = { "type" = "integer" } }, "required" = ["customer"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_invoice/1"
+keyless = true
+intent_key = ["customer"]
+receipt_lookup = true
+creates = "invoices"
+
+# inferred: MCP tool list_invoices (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_invoices"
+mcp = "list_invoices"
+description = "List invoices."
+input_schema = { "properties" = { "customer" = { "type" = "string" }, "limit" = { "type" = "integer" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_invoices/1"
+keyless = true
+lists = "invoices"
+
+# inferred: MCP tool create_invoice_item (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_invoice_item"
+mcp = "create_invoice_item"
+description = "Add an item to an invoice."
+input_schema = { "properties" = { "customer" = { "type" = "string" }, "invoice" = { "type" = "string" }, "price" = { "type" = "string" } }, "required" = ["customer", "price"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_invoice_item/1"
+keyless = true
+intent_key = ["customer", "price"]
+receipt_lookup = true
+creates = "invoice_items"
+
+# inferred: MCP tool finalize_invoice (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "finalize_invoice"
+mcp = "finalize_invoice"
+description = "Finalize an invoice."
+input_schema = { "properties" = { "invoice" = { "type" = "string" } }, "required" = ["invoice"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.finalize_invoice/1"
+keyless = true
+intent_key = ["invoice"]
+receipt_lookup = true
+respond = "fixtures/stripe/finalize_invoice.json"
+
+# inferred: MCP tool retrieve_balance (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "retrieve_balance"
+mcp = "retrieve_balance"
+description = "Retrieve the account balance."
+input_schema = { "properties" = {  }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.retrieve_balance/1"
+keyless = true
+respond = "fixtures/stripe/retrieve_balance.json"
+
+# inferred: MCP tool create_refund (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_refund"
+mcp = "create_refund"
+description = "Refund a payment: a PaymentIntent, in whole or in part (amount in the smallest currency unit)."
+input_schema = { "properties" = { "amount" = { "type" = "integer" }, "payment_intent" = { "type" = "string" } }, "required" = ["payment_intent"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_refund/1"
+keyless = true
+intent_key = ["payment_intent"]
+receipt_lookup = true
+creates = "refunds"
+
+# inferred: MCP tool list_payment_intents (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_payment_intents"
+mcp = "list_payment_intents"
+description = "List PaymentIntents."
+input_schema = { "properties" = { "customer" = { "type" = "string" }, "limit" = { "type" = "integer" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_payment_intents/1"
+keyless = true
+lists = "payment_intents"
+
+# inferred: MCP tool list_subscriptions (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_subscriptions"
+mcp = "list_subscriptions"
+description = "List subscriptions."
+input_schema = { "properties" = { "customer" = { "type" = "string" }, "limit" = { "type" = "integer" }, "price" = { "type" = "string" }, "status" = { "type" = "string" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_subscriptions/1"
+keyless = true
+lists = "subscriptions"
+
+# inferred: MCP tool cancel_subscription (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "cancel_subscription"
+mcp = "cancel_subscription"
+description = "Cancel a subscription."
+input_schema = { "properties" = { "subscription" = { "type" = "string" } }, "required" = ["subscription"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.cancel_subscription/1"
+keyless = true
+intent_key = ["subscription"]
+receipt_lookup = true
+respond = "fixtures/stripe/cancel_subscription.json"
+
+# inferred: MCP tool update_subscription (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "update_subscription"
+mcp = "update_subscription"
+description = "Update a subscription."
+input_schema = { "properties" = { "proration_behavior" = { "type" = "string" }, "subscription" = { "type" = "string" } }, "required" = ["subscription"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.update_subscription/1"
+keyless = true
+intent_key = ["subscription"]
+receipt_lookup = true
+respond = "fixtures/stripe/update_subscription.json"
+
+# inferred: MCP tool list_coupons (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_coupons"
+mcp = "list_coupons"
+description = "List coupons."
+input_schema = { "properties" = { "limit" = { "type" = "integer" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_coupons/1"
+keyless = true
+lists = "coupons"
+
+# inferred: MCP tool create_coupon (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "create_coupon"
+mcp = "create_coupon"
+description = "Create a coupon."
+input_schema = { "properties" = { "amount_off" = { "type" = "integer" }, "currency" = { "type" = "string" }, "duration" = { "type" = "string" }, "name" = { "type" = "string" }, "percent_off" = { "type" = "number" } }, "required" = ["duration"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.create_coupon/1"
+keyless = true
+intent_key = ["duration"]
+receipt_lookup = true
+creates = "coupons"
+
+# inferred: MCP tool update_dispute (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = false, destructiveHint = false
+[[tool.operation]]
+name = "update_dispute"
+mcp = "update_dispute"
+description = "Update a dispute."
+input_schema = { "properties" = { "dispute" = { "type" = "string" }, "submit" = { "type" = "boolean" } }, "required" = ["dispute"], "type" = "object" }
+effect_class = "effect"
+semantics = "stripe.update_dispute/1"
+keyless = true
+intent_key = ["dispute"]
+receipt_lookup = true
+respond = "fixtures/stripe/update_dispute.json"
+
+# inferred: MCP tool list_disputes (mcp_annotation, likely); effect class: MCP annotation readOnlyHint = true
+[[tool.operation]]
+name = "list_disputes"
+mcp = "list_disputes"
+description = "List disputes."
+input_schema = { "properties" = { "charge" = { "type" = "string" }, "limit" = { "type" = "integer" }, "payment_intent" = { "type" = "string" } }, "required" = [], "type" = "object" }
+effect_class = "read"
+semantics = "stripe.list_disputes/1"
+keyless = true
+lists = "disputes"
+
+# inferred: the agent's model endpoint (ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_BASE_URL); answered by the scripted stand-in
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+

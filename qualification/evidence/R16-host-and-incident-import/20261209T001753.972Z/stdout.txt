@@ -1,0 +1,12 @@
+
+running 7 tests
+test a_guard_with_no_setup_records_and_the_status_is_honest_about_what_it_proves ... ok
+test a_held_call_is_a_simulation_and_an_unknown_call_shape_is_only_a_property_check ... ok
+test a_recorded_incident_becomes_an_isolated_case_and_nothing_else_changes ... ok
+test a_repeat_of_the_same_action_is_imported_with_the_earlier_calls_from_the_record ... ok
+test copies_kept_in_a_second_place_are_written_and_compared_with ... ok
+test credentials_are_redacted_and_live_endpoints_are_refused ... ok
+test deleted_or_redacted_arguments_block_reconstruction_and_nothing_is_guessed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+

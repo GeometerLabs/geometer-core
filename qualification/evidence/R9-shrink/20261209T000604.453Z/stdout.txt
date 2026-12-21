@@ -1,0 +1,33 @@
+
+running 10 tests
+test replay::tests::a_revision_only_recipe_on_another_revision_is_incompatible ... ok
+test shrink::tests::ddmin_stops_when_told ... ok
+test shrink::tests::ddmin_finds_a_one_minimal_pair ... ok
+test replay::tests::credential_literals_are_found_in_inputs_and_parameters ... ok
+test shrink::tests::status_classes_separate_authentication ... ok
+test shrink::tests::generators_simplify_to_earlier_picks_and_never_touch_fresh ... ok
+test shrink::tests::values_simplify_toward_zero_and_empty ... ok
+test upgrade::branch_tests::candidate_rules_are_not_findings ... ok
+test upgrade::branch_tests::the_baseline_must_agree_with_itself_before_a_candidate_is_compared ... ok
+test upgrade::branch_tests::a_branch_is_same_changed_and_satisfied_changed_and_violated_or_unknown ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test a_witness_that_does_not_reproduce_is_not_shrunk ... ok
+test budget_exhaustion_is_reported_and_claims_no_minimality ... ok
+test each_executed_rejection_class_has_a_negative_control ... ok
+test inconclusive_evidence_never_supports_a_minimality_claim ... ok
+test a_consumer_of_a_removed_output_is_a_broken_binding_decided_without_running ... ok
+test removing_a_node_keeps_forced_decisions_anchored_to_their_nodes ... ok
+test q28_declared_setup_is_kept_and_its_removal_reported ... ok
+test values_simplify_to_the_smallest_violating_input ... ok
+test literal_values_shrink_toward_zero_until_the_violation_would_go ... ok
+test q28_a_shrink_into_an_authentication_error_is_refused ... ok
+test forced_decisions_shrink_to_the_ordering_the_race_needs ... ok
+test flaky_candidates_are_reported_not_accepted ... ok
+test generated_witnesses_shrink_and_keep_the_same_violation ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.43s
+

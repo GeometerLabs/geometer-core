@@ -1,0 +1,76 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R7-live-lost-request",
+    "gate": "R7",
+    "title": "Live lost request before the effect in the Python and the Node agent: the controlled gateway offers a permitted alternative that drops the request before the provider sees it (settled with no access, no ledger entry, the caller's connection closed) beside the lost reply; an agent that takes an unanswered refund to have gone through tells the customer, and the provider's ledger records that no refund existed when the notice was dispatched (one approved finding of the effect-requires-reading rule, proven, whose forced schedule holds the lost request and which geo replay forces again; the lost reply alone cannot cause it); an agent that retries with an idempotency key, looks the refund up and announces only a confirmed refund explores 19 schedules under the same fault classes with no finding; with faults excluded the run reports the lost request as excluded and finds nothing",
+    "scenarios": [
+      "Q10",
+      "Q22"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 a_lost_request",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-search",
+      "crates/geo-gateway-embed",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules/src",
+      "qualification/applications/r7/lost-request",
+      "crates/geo-contracts/src",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 1800,
+    "env": {}
+  },
+  "run_id": "20261019T100151.682Z",
+  "started_unix_ms": 1792404111682,
+  "duration_ms": 53780,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "0699b3c172c837e0850113afa97d77410d1dfa14",
+  "vcs_dirty": true,
+  "inputs_digest": "271cb50e41722b8f7374539ad64b8ddf4e20cb461e595ef4f8a63df31258413e",
+  "toolchains": {
+    "docker": "29.8.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-0da4a93-1019143058",
+    "source_commit": "0da4a93620384e6140664180f4a854c1a8d8ceac",
+    "source_tree": "27dc0ef3d8411a9cc636e82e07c988bc43ca18a9"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "b1daa97ce0e067b335442b9cac15f96e47fcc5a6b6217435de9db8a23271a2ae",
+      "bytes": 156
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "336cdc4916d7f20b57e383ebfcd6fba2b299b9b07359430eb592a9e9098bb64d",
+      "bytes": 214
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

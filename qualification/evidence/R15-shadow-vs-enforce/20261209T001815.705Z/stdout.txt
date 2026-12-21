@@ -1,0 +1,17 @@
+
+running 4 tests
+test coverage_names_the_paths_a_binding_stops_and_the_ones_that_need_the_provider ... ok
+test a_number_written_another_way_than_its_rule_declares_is_refused_by_the_guard_alone ... ok
+test shadow_would_stop_exactly_what_explore_reports_and_enforce_leaves_nothing_to_report ... ok
+test a_call_outside_an_argument_bound_is_refused_and_explore_agrees ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 3 tests
+test a_bundle_with_shadow_only_rules_cannot_enforce ... ok
+test mcp_path_is_decided_like_the_rest_path ... ok
+test shadow_forwards_once_where_enforce_stops_the_same_call ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

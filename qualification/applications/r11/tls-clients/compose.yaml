@@ -1,0 +1,9 @@
+# Two clients on the trial network; nothing is configured to trust anything: the environment injects
+# its test CA into these containers' trust (files and variables) at creation.
+services:
+  node-client:
+    build: ./node
+    command: ["sleep", "infinity"]
+  py-client:
+    build: ./py
+    command: ["sleep", "infinity"]

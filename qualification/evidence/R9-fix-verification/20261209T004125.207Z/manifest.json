@@ -1,0 +1,77 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R9-fix-verification",
+    "gate": "R9",
+    "title": "A regression verified on a new revision: a real fix is no_longer_reproduced only with complete, exercising replay and neighbourhood runs; the unfixed revision is reproduced; a deleted endpoint, a 200 no-op, a forbidden endpoint, a removed or changed rule, a workload that no longer binds, a changed dependency, a new model version, incomplete evidence, an unverified reset, a diverged replay without (or with too few) neighbourhood trials are never reported fixed (inconclusive or incompatible, with the unmet requirement); an incomplete check-then-act fix that passes replay is caught by neighbourhood trials; up to 100 generated regressions (seeds without a violating schedule skipped), each checked against the unfixed revision (reproduced) and eight sabotaged variants, are never reported fixed (finite model)",
+    "scenarios": [
+      "Q30"
+    ],
+    "automation": [
+      "A22"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-replay --locked --test verify",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-replay",
+      "crates/geo-workloads/src",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-replay"
+    ],
+    "timeout_secs": 1800,
+    "env": {
+      "GEO_REPLAY_VERIFY_CASES": "100"
+    }
+  },
+  "run_id": "20261209T004125.207Z",
+  "started_unix_ms": 1796776885207,
+  "duration_ms": 7620,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "35fd1a98d7122f533a4464c50d47cc11aeb059b69e5c1aed492987b180663b57",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "4e45ee045dc9e8455cc6ec5c8872f30a32aef2ce51b2907733ea1308c658fa37",
+      "bytes": 284
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "fc64102abdfe411ad6bab0880ee11a559b23bb7ed51a773f7575d64970723e15",
+      "bytes": 461
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 5,
+    "failed": 0,
+    "detail": ""
+  }
+}

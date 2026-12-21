@@ -1,0 +1,4 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/approvals.rs (target/debug/deps/approvals-1b714edbb2d09020)
+     Running tests/review.rs (target/debug/deps/review-a30878490d5d5b8d)

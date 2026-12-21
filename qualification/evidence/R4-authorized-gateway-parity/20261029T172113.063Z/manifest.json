@@ -1,0 +1,77 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R4-authorized-gateway-parity",
+    "gate": "R4",
+    "title": "Authorized real application passes the same suites with and without gateways in front of its database; observation is complete (no drops or rejections) and wall-time ratio is recorded",
+    "scenarios": [],
+    "automation": [
+      "A03"
+    ],
+    "class": "independent",
+    "run": "python3 tools/authorized_run.py --parity",
+    "parser": "report:report.json",
+    "inputs": [
+      "tools/authorized_run.py",
+      "qualification/corpus/authorized.toml",
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-rules",
+      "adapters/boundaries/gateway",
+      "recipes",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 3600,
+    "env": {}
+  },
+  "run_id": "20261029T172113.063Z",
+  "started_unix_ms": 1793294473063,
+  "duration_ms": 336761,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "34525456ea0dfb71416d53f6494fc156598fcb35",
+  "vcs_dirty": true,
+  "inputs_digest": "dcfae459759197b8b91102065bd038389cd92ef2109adb10c454747a2bd8866d",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "178fce59edb17339d185fae329068097b1c2d8de9d053b4054224420be33a295",
+      "bytes": 578
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "288850dd39fcbb66a015cd8114c15f696ff38d793e2b5c6a24fca99282c4d2e5",
+      "bytes": 494
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

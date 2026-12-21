@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "id": "go-gjson",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 101 passed, 0 failed of 101 imported",
+      "revision": "sha256:780342d9a76eb2226e2eb8033395280f90ee07c2b481c346d2e9d4f43dbffdbb"
+    },
+    {
+      "id": "py-itsdangerous",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 297 passed, 0 failed of 297 imported",
+      "revision": "sha256:720ae7d08b85850b9aee38e5e41dd53ebf88ffd58039b40b462f2571e0fd8a92"
+    },
+    {
+      "id": "native-cjson",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 19 passed, 0 failed of 19 imported",
+      "revision": "sha256:578b7dc71bf0222c0b56e159a7eff578956efdeb723e40fb215fad755a971cef"
+    },
+    {
+      "id": "rw-jvm-spring",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 68 passed, 0 failed of 68 imported",
+      "revision": "sha256:f6ef6ab6ce01ae6adb2501902a96f16b1c4d256558e0c3c7173d2e5bef75eba6"
+    },
+    {
+      "id": "rw-go-gin",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 61 passed, 0 failed of 61 imported",
+      "revision": "sha256:eb1afbfa8a308e60a09fb3e2bcea649aa7d7722f9c41700b2609da5077c90955"
+    },
+    {
+      "id": "node-cookie",
+      "outcome": "pass",
+      "detail": "exit 0; 1 target run(s); 0 passed, 0 failed of 0 imported; exit-status only (runner without reporter; gap recorded)",
+      "revision": "sha256:7d6dee0c1e4c961e11838e76f6c3adc4762c6e08dbfa27cd1dd06dd16efc329b"
+    }
+  ]
+}

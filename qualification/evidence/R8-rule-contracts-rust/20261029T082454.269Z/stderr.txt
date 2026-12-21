@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/vectors.rs (target/debug/deps/vectors-abbb2d69ad2702ed)

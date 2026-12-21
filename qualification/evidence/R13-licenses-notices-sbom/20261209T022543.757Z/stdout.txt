@@ -1,0 +1,8 @@
+notices-script-passes-license-policy           pass  license check: /work/geometer/Cargo.toml
+licenses ok
+   notices: 246490 bytes; SBOMs: 4
+third-party-notices-cover-the-rust-workspace   pass  246430 bytes
+sbom-is-valid-cyclonedx-for-geo-guard-and-verify pass  {'sbom-geo-cli.cdx.json': ('CycloneDX', '1.5', 303), 'sbom-geo-guard.cdx.json': ('CycloneDX', '1.5', 187), 'sbom-geo-model-gateway.cdx.json': ('CycloneDX', '1.5', 115), 'sbom-geo-verify.cdx.json': ('CycloneDX', '1.5', 61)}
+sbom-generation-leaves-no-files-in-the-tree    pass  []
+negative-control-disallowed-license-fails-the-check pass  error[rejected]: failed to satisfy license requirements
+policy-passes-with-the-shipped-config          pass  

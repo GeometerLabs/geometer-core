@@ -1,0 +1,29 @@
+
+running 12 tests
+test model_setting::tests::default_is_no_model_and_nothing_is_written ... ok
+test model_setting::tests::cloud_names_and_plain_http_api_addresses_are_refused ... ok
+test model_setting::tests::an_environment_choice_of_a_hosted_model_still_needs_the_agreement ... ok
+test model_setting::tests::geometer_models_say_they_are_unavailable_without_a_gateway ... ok
+test model_setting::tests::limits_become_budgets ... ok
+test model_setting::tests::specs_parse_and_map_to_backends ... ok
+test model_setting::tests::a_newer_or_damaged_file_is_refused_not_guessed_at ... ok
+test model_setting::tests::geometer_models_need_the_token_stored_under_the_gateway_host_and_the_agreement ... ok
+test model_setting::tests::order_is_scope_env_then_general_env_then_file_then_none ... ok
+test model_setting::tests::a_hosted_choice_needs_the_notice_then_a_key_and_records_consent_per_scope ... ok
+test model_setting::tests::connected_keys_and_consent_use_the_provider_boundary_files_and_never_the_keychain_here ... ok
+test model_setting::tests::not_now_is_remembered_and_never_overrides_a_choice ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 204 filtered out; finished in 0.01s
+
+
+running 7 tests
+test setup_local_finds_the_running_ollama_and_downloads_with_progress ... ok
+test hosted_choices_are_refused_without_the_agreement_and_while_unavailable ... ok
+test the_default_is_no_model_and_asks_nothing_of_anyone ... ok
+test use_sets_a_scope_and_the_environment_overrides_it ... ok
+test your_own_api_needs_a_key_then_records_the_choice_and_the_agreement_but_never_the_key ... ok
+test forget_takes_back_the_agreement_and_the_key_and_price_records_a_price ... ok
+test rules_propose_uses_the_setting_only_when_one_is_chosen_and_the_model_flag_wins ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+

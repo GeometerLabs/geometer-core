@@ -1,0 +1,14 @@
+rw-node-express              pass  commit and none-declared license verified
+rw-python-fastapi            pass  commit and MIT license verified
+rw-go-gin                    pass  commit and MIT license verified
+rw-jvm-spring                pass  commit and MIT license verified
+native-cjson                 pass  commit and MIT license verified
+browser-rw-react             pass  commit and MIT license verified
+py-itsdangerous              pass  commit and BSD-3-Clause license verified
+go-gjson                     pass  commit and MIT license verified
+node-cookie                  pass  commit and MIT license verified
+mixed-voting-app             pass  commit and Apache-2.0 license verified
+heldout-node-hackathon       pass  commit and MIT license verified
+heldout-python-fullstack     pass  commit and MIT license verified
+heldout-jvm-petclinic        pass  commit and Apache-2.0 license verified
+heldout-go-clean-arch        pass  commit and MIT license verified

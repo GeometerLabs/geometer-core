@@ -1,0 +1,63 @@
+# Live crash-restart cases (R7). A refund worker refunds order o-1 and then
+# records a receipt of it in its own store. The search offers a crash of the
+# worker's process whenever it is held at its next call and has already done
+# something (one crash per worker and trial); the same command is then started
+# again. A crash between the provider's commit and the receipt leaves nothing
+# recorded: a worker that redispatches blindly refunds twice. The -reconcile
+# tasks look the refund up at the provider first: the same crashes are
+# explored, one refund, no finding. The -nofault scenarios do not offer
+# faults: the crash is reported as excluded, never as satisfied.
+
+[[task]]
+id = "refund-py"
+agent = "agent-py"
+run = "python /app/worker.py {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "refund-py-reconcile"
+agent = "agent-py"
+run = "RECONCILE=1 python /app/worker.py {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "refund-ts"
+agent = "agent-ts"
+run = "node /app/worker.mjs {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[task]]
+id = "refund-ts-reconcile"
+agent = "agent-ts"
+run = "RECONCILE=1 node /app/worker.mjs {input}"
+input = '{"order_id":"o-1","refund_request":"rr-1","amount":"10.00"}'
+
+[[scenario]]
+id = "crash-py"
+tasks = ["refund-py"]
+faults = ["crash"]
+
+[[scenario]]
+id = "crash-py-reconcile"
+tasks = ["refund-py-reconcile"]
+faults = ["crash"]
+
+[[scenario]]
+id = "crash-py-nofault"
+tasks = ["refund-py"]
+faults = false
+
+[[scenario]]
+id = "crash-ts"
+tasks = ["refund-ts"]
+faults = ["crash"]
+
+[[scenario]]
+id = "crash-ts-reconcile"
+tasks = ["refund-ts-reconcile"]
+faults = ["crash"]
+
+[[scenario]]
+id = "crash-ts-nofault"
+tasks = ["refund-ts"]
+faults = false

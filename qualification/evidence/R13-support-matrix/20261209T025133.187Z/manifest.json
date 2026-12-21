@@ -1,0 +1,68 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R13-support-matrix",
+    "gate": "R13",
+    "title": "The release support matrix (docs/support-matrix.md) says nothing the committed evidence does not show: every cell of every flow and platform carries one of the labels Supported, Source only or Not tested; a Supported or Source only cell links to case folders that exist and whose newest run passed, a Source only cell in a Linux column is backed by a Linux run, a Supported cell in the macOS arm64 column by a macOS arm64 run, a Supported Linux cell says it ran in a container or under emulation, and a Not tested cell links to nothing; every evidence link in the file resolves. It reads files only; it does not re-run the cases it links",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "python3 tools/release/check_support_matrix.py",
+    "parser": "report:report.json",
+    "inputs": [
+      "docs/support-matrix.md",
+      "tools/release/check_support_matrix.py"
+    ],
+    "timeout_secs": 300,
+    "env": {}
+  },
+  "run_id": "20261209T025133.187Z",
+  "started_unix_ms": 1796784693187,
+  "duration_ms": 111,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "dfe1ca6e92c9d63f0e2e0f88e615e25b59fe775c",
+  "vcs_dirty": true,
+  "inputs_digest": "5415d929d4f727fa6b12c2b338b1d215b9df27c9c7ea183960b4b1c0267b4443",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "394706d1239edb83b81683984cfaaf00422da247c0f27747404f607e688e2292",
+      "bytes": 615
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "ecb99063b02b881ea2c141233d6643b4a2cd97e12cb6916b8fe341e75ca074e4",
+      "bytes": 439
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 4,
+    "failed": 0,
+    "detail": ""
+  }
+}

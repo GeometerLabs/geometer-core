@@ -1,0 +1,3717 @@
+{
+ "schema": 1,
+ "split": "development",
+ "labelled_independent": false,
+ "partial": true,
+ "banner": "PARTIAL: 1 development entry not run yet (ticket-booking-system); the aggregates cover only the entries that ran. DEVELOPMENT SPLIT ONLY: not the held-out claim. Labels are written by the implementer (independent = false); precision below is implementer-labelled, not independently validated.",
+ "budgets": {
+  "schema": 1,
+  "wall": {
+   "arm_secs": 900,
+   "grace_secs": 120,
+   "onboard_secs": 180
+  },
+  "explore": {
+   "trials": 24,
+   "default_flow_random_trials": 0,
+   "random_seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "replay": {
+   "per_repository": 2
+  },
+  "first_useful": {
+   "trial_effects_at_least": 1
+  },
+  "cost": {
+   "model_tokens": 0,
+   "money_usd": 0
+  }
+ },
+ "aggregate": {
+  "enrolled_entries": 27,
+  "in_this_report": 21,
+  "held_out_not_run": 6,
+  "outcomes": {
+   "ran_no_effect": 3,
+   "ready": 16,
+   "started_no_tool_reached": 1,
+   "held out: not run": 6,
+   "not run yet": 1
+  },
+  "failed_onboardings": [
+   {
+    "id": "agent-ts-tiny-agents",
+    "reason": "baseline completed and reached ['tools'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete']"
+   },
+   {
+    "id": "agent-py-tiny-agents",
+    "reason": "baseline completed and reached ['tools'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete']"
+   },
+   {
+    "id": "agent-mixed-stripe-toolkit",
+    "reason": "baseline completed and reached ['stripe'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete', 'complete', 'complete']"
+   },
+   {
+    "id": "agent-ts-pr-summary",
+    "reason": "explore ran 2 trial(s) but none completed with an effect at a tool; trial ends: ['complete', 'complete']"
+   }
+  ],
+  "rejected_candidates": [
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/Karan7505/AI-Customer-Support-Agent",
+    "reason": "no license (TypeScript refund/ticket agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/hannahcarolinee/ai-refund-agent",
+    "reason": "no license (LangGraph refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/LikhithV02/Customer-Support-Agent",
+    "reason": "no license (FastAPI + LangGraph refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/Amitgupta87/refund-agent",
+    "reason": "no license (containerized refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/tushar-342/AI-Customer-Support",
+    "reason": "no license: not permissively licensed"
+   }
+  ],
+  "setup_interventions": {
+   "questions_shown": 1,
+   "answers_given": 1,
+   "scaffolding_files": 7,
+   "entries_needing_scaffolding": 3
+  },
+  "precision_default_arm_independent_entries": {
+   "true_positive": 0,
+   "false_positive": 0,
+   "unlabelled": 6,
+   "precision_labelled": null,
+   "precision_undisputed_labels_only": null,
+   "lower_bound_all_findings": 0.0
+  },
+  "precision_default_arm_owned_fixtures": {
+   "true_positive": 4,
+   "false_positive": 0,
+   "unlabelled": 0,
+   "precision_labelled": 1.0,
+   "precision_undisputed_labels_only": 1.0,
+   "lower_bound_all_findings": 1.0
+  },
+  "reproduction": {
+   "replayed": 10,
+   "reproduced": 10,
+   "not_reproduced": []
+  },
+  "baseline_comparison": {
+   "agent_entries_comparable": 10,
+   "agent_entries_total": 10,
+   "per_entry": [
+    {
+     "id": "agent-ts-tiny-agents",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": [
+      0,
+      0,
+      0
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 0
+    },
+    {
+     "id": "agent-py-tiny-agents",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": [
+      0,
+      0,
+      0
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 0
+    },
+    {
+     "id": "agent-mixed-stripe-toolkit",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": [
+      0,
+      0,
+      0
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 0
+    },
+    {
+     "id": "agent-ts-chatgpt-codereview",
+     "tests": 0,
+     "default": 2,
+     "random_per_seed_distinct_at_cap": [
+      1,
+      1,
+      1
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 1
+    },
+    {
+     "id": "agent-py-pr-agent",
+     "tests": 0,
+     "default": 1,
+     "random_per_seed_distinct_at_cap": [
+      1,
+      1,
+      1
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 2
+    },
+    {
+     "id": "agent-ts-pr-summary",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": [
+      0,
+      0,
+      0
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 0
+    },
+    {
+     "id": "agent-ts-ai-codereviewer",
+     "tests": 0,
+     "default": 1,
+     "random_per_seed_distinct_at_cap": [
+      1,
+      1,
+      1
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 2
+    },
+    {
+     "id": "agent-py-genai-code-review",
+     "tests": 0,
+     "default": 2,
+     "random_per_seed_distinct_at_cap": [
+      2,
+      1,
+      2
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 2
+    },
+    {
+     "id": "owned-r7-refund-lost-ack",
+     "tests": 0,
+     "default": 1,
+     "random_per_seed_distinct_at_cap": [
+      1,
+      1,
+      1
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 1
+    },
+    {
+     "id": "owned-r7-repeated-message",
+     "tests": 0,
+     "default": 1,
+     "random_per_seed_distinct_at_cap": [
+      1,
+      1,
+      1
+     ],
+     "comparable_equal_budget": true,
+     "random_union_distinct": 1
+    }
+   ],
+   "totals": {
+    "default_distinct": 8,
+    "random_mean_distinct": 6.67,
+    "tests_findings": 0
+   }
+  },
+  "cost": {
+   "per_arm": {
+    "tests": {
+     "wall_s": 1142.0,
+     "cpu_s": 23.8,
+     "peak_rss_mb_max": 52.3,
+     "home_disk_mb_max": 5.8,
+     "docker_image_peak_mb_max": 1240.0,
+     "entries": 20
+    },
+    "default": {
+     "wall_s": 2068.1,
+     "cpu_s": 333.7,
+     "peak_rss_mb_max": 71.8,
+     "home_disk_mb_max": 9.5,
+     "docker_image_peak_mb_max": 5206.9,
+     "entries": 20
+    },
+    "random": {
+     "wall_s": 4578.5,
+     "cpu_s": 1061.8,
+     "peak_rss_mb_max": 0.0,
+     "home_disk_mb_max": 0.0,
+     "docker_image_peak_mb_max": 0.0,
+     "entries": 20
+    }
+   },
+   "model_tokens": 0,
+   "money_usd": 0,
+   "limits": "CPU and peak RSS are the geo process tree on the host; container CPU/memory and image peak are best-effort samples every 10 s of `docker stats`/`docker images` (new containers/images only)."
+  }
+ },
+ "rows": [
+  {
+   "id": "agent-ts-tiny-agents",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "ran_no_effect",
+   "reason": "baseline completed and reached ['tools'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete']",
+   "mode": "scaffolded",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 2,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 18,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 18
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": 2,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "8": [
+       0,
+       0,
+       0
+      ],
+      "16": [
+       0,
+       0,
+       0
+      ],
+      "24": [
+       0,
+       0,
+       0
+      ],
+      "48": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 233.0,
+     "cpu_s": 2.7,
+     "peak_rss_mb": 44.4,
+     "container_peak_mem_mb": 1485.8,
+     "container_cpu_s_approx": 70.6,
+     "docker_image_peak_mb": 329.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 146.0,
+     "cpu_s": 27.0,
+     "peak_rss_mb": 68.4,
+     "container_peak_mem_mb": 82.7,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 2975.9,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 183.0,
+     "cpu_s": 79.6
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 2,
+    "random_trials": [
+     2,
+     2,
+     2
+    ],
+    "comparable": true
+   },
+   "seconds_total": 581,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-py-tiny-agents",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": "zero-configuration MCP tool list (ADR-0025, 30 Sep 2026): the pinned checkout declares no MCP server that runs offline (its own source names npx packages, refused as needing the network and reported; the qualification image's agent.json is the tool world's URL), so the one question stays; the qualification variant qualification/applications/agents/agent-py-tiny-agents-mcp adds a dependency-free stdio server declared in mcp.json, which is started inside the sandbox, lists 3 tools and lets the run reach refund and send_email in the double's ledger with 0 questions",
+   "status": "ran_no_effect",
+   "reason": "baseline completed and reached ['tools'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete']",
+   "mode": "scaffolded",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 2,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": 2,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "8": [
+       0,
+       0,
+       0
+      ],
+      "16": [
+       0,
+       0,
+       0
+      ],
+      "24": [
+       0,
+       0,
+       0
+      ],
+      "48": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 17.0,
+     "cpu_s": 1.0,
+     "peak_rss_mb": 43.5,
+     "container_peak_mem_mb": 54.4,
+     "container_cpu_s_approx": 7.4,
+     "docker_image_peak_mb": 189.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 68.0,
+     "cpu_s": 23.5,
+     "peak_rss_mb": 70.0,
+     "container_peak_mem_mb": 125.8,
+     "container_cpu_s_approx": 2.0,
+     "docker_image_peak_mb": 891.9,
+     "home_disk_mb": 4.2,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 156.0,
+     "cpu_s": 70.5
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 2,
+    "random_trials": [
+     2,
+     2,
+     2
+    ],
+    "comparable": true
+   },
+   "seconds_total": 256,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-mixed-stripe-toolkit",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "mixed",
+   "manifest_onboarding_note": "re-onboarded live (R11, 29 Sep 2026): the constant https://mcp.stripe.com (tools/typescript/src/shared/constants.ts) is a TLS MCP endpoint (source_code, likely) using the qualification-owned Compose model; one question (how the TypeScript example starts) was answered with a ts-node command; live explore: 4 baseline trials complete, the TypeScript agent reached the double over TLS with MCP initialize and tools/list (no tool list is known, so nothing to call: no effect, no finding) and exits 1; support-py (IMAP/SMTP at Gmail, Responses API) is still a reported gap (non-HTTP protocols)",
+   "status": "ran_no_effect",
+   "reason": "baseline completed and reached ['stripe'] but committed no effect at a tool (a read-only path: nothing for a duplicate-effect rule to judge); trial ends: ['complete', 'complete', 'complete', 'complete']",
+   "mode": "scaffolded",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 1,
+    "answers_given": 1,
+    "scaffolding_files": 3,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 213.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 8,
+      "cases": 24,
+      "passed": 24,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 7
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": 4,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      4,
+      4,
+      4
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "8": [
+       0,
+       0,
+       0
+      ],
+      "16": [
+       0,
+       0,
+       0
+      ],
+      "24": [
+       0,
+       0,
+       0
+      ],
+      "48": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 213.0,
+     "cpu_s": 3.3,
+     "peak_rss_mb": 44.0,
+     "container_peak_mem_mb": 563.4,
+     "container_cpu_s_approx": 69.3,
+     "docker_image_peak_mb": 332.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 96.0,
+     "cpu_s": 9.7,
+     "peak_rss_mb": 59.7,
+     "container_peak_mem_mb": 84.7,
+     "container_cpu_s_approx": 7.1,
+     "docker_image_peak_mb": 2692.9,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 182.0,
+     "cpu_s": 28.4
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 4,
+    "random_trials": [
+     4,
+     4,
+     4
+    ],
+    "comparable": true
+   },
+   "seconds_total": 499,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-ts-chatgpt-codereview",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "29 trials; first useful task at 69.73 s",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 2,
+     "confirmed": 0,
+     "candidate": 2,
+     "distinct_keys": 2,
+     "trials": 29,
+     "first_useful_task_s": 69.73,
+     "first_finding_s": 73.49,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 1,
+      "4": 1,
+      "8": 2,
+      "16": 2,
+      "24": 2,
+      "48": 2
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "distinct_keys_union": 1,
+     "trials_per_seed": [
+      38,
+      41,
+      46
+     ],
+     "first_useful_task_s": [
+      66.23,
+      68.91,
+      67.34
+     ],
+     "first_finding_s": [
+      66.26,
+      68.94,
+      67.36
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       1,
+       1,
+       1
+      ],
+      "2": [
+       1,
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1,
+       1
+      ],
+      "8": [
+       1,
+       1,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.9,
+     "peak_rss_mb": 49.9,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 534.1,
+     "cpu_s": 26.8,
+     "peak_rss_mb": 67.6,
+     "container_peak_mem_mb": 162.6,
+     "container_cpu_s_approx": 47.5,
+     "docker_image_peak_mb": 1146.9,
+     "home_disk_mb": 6.4,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1203.2,
+     "cpu_s": 87.5
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-84d2b44e27-candidate.github.pulls_create_review.at-most-once",
+     "key": "github.pulls_create_review|lost_reply",
+     "status": "ok",
+     "wall_s": 19.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    },
+    {
+     "finding": "f-26ee3023c9-candidate.github.pulls_create_review.at-most-once",
+     "key": "github.pulls_create_review|no_fault",
+     "status": "ok",
+     "wall_s": 16.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-84d2b44e27-candidate.github.pulls_create_review.at-most-once",
+     "rule": "candidate.github.pulls_create_review.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "pulls_create_review",
+     "lost_reply": true,
+     "scenario": "agent-run",
+     "task": "agent-run",
+     "key": "github.pulls_create_review|lost_reply",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "first_trial_ordinal": 2,
+     "found_at_s": 73.49,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    },
+    {
+     "source": "explore",
+     "id": "f-26ee3023c9-candidate.github.pulls_create_review.at-most-once",
+     "rule": "candidate.github.pulls_create_review.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "pulls_create_review",
+     "lost_reply": false,
+     "scenario": "agent-run-twice",
+     "task": "agent-run-twice",
+     "key": "github.pulls_create_review|no_fault",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "first_trial_ordinal": 6,
+     "found_at_s": 116.07,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 29,
+    "random_trials": [
+     38,
+     41,
+     46
+    ],
+    "comparable": true
+   },
+   "seconds_total": 1780,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-py-pr-agent",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "10 trials; first useful task at 242.37 s",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 222.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 9870,
+      "passed": 9836,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 1,
+     "confirmed": 0,
+     "candidate": 1,
+     "distinct_keys": 1,
+     "trials": 10,
+     "first_useful_task_s": 242.37,
+     "first_finding_s": 257.16,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 1,
+      "8": 1,
+      "16": 1,
+      "24": 1,
+      "48": 1
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      1,
+      1,
+      1
+     ],
+     "distinct_keys_union": 2,
+     "trials_per_seed": [
+      20,
+      26,
+      26
+     ],
+     "first_useful_task_s": [
+      198.21,
+      200.51,
+      220.37
+     ],
+     "first_finding_s": [
+      214.77,
+      217.75,
+      238.25
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       1,
+       1,
+       1
+      ],
+      "8": [
+       1,
+       1,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 222.0,
+     "cpu_s": 4.1,
+     "peak_rss_mb": 52.3,
+     "container_peak_mem_mb": 1137.7,
+     "container_cpu_s_approx": 194.6,
+     "docker_image_peak_mb": 189.0,
+     "home_disk_mb": 5.8,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 329.0,
+     "cpu_s": 151.9,
+     "peak_rss_mb": 71.8,
+     "container_peak_mem_mb": 520.4,
+     "container_cpu_s_approx": 70.1,
+     "docker_image_peak_mb": 2766.9,
+     "home_disk_mb": 5.8,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1402.3,
+     "cpu_s": 516.6
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-641b46a3ad-candidate.github.issues_create_comment.at-most-once",
+     "key": "github.issues_create_comment|no_fault",
+     "status": "ok",
+     "wall_s": 47.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e33071759ac0a67f331a85c6e15d655154aff4d33fdd70d348 (github.issues_comments-1, github.issues_comments-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-641b46a3ad-candidate.github.issues_create_comment.at-most-once",
+     "rule": "candidate.github.issues_create_comment.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "issues_create_comment",
+     "lost_reply": false,
+     "scenario": "agent-run-twice",
+     "task": "agent-run-twice",
+     "key": "github.issues_create_comment|no_fault",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e33071759ac0a67f331a85c6e15d655154aff4d33fdd70d348 (github.issues_comments-1, github.issues_comments-2)",
+     "first_trial_ordinal": 3,
+     "found_at_s": 257.16,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 10,
+    "random_trials": [
+     20,
+     26,
+     26
+    ],
+    "comparable": true
+   },
+   "seconds_total": 2111,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-ts-pr-summary",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": "run live (R11, zero-configuration): the action's https-only check is met by keeping its https default (https://api.openai.com/v1 answered by a TLS gateway); 2 baselines complete, no tool call: the pinned dist throws TypeError on octokit.pulls.get before any GitHub call (@actions/github 6.0.1 only has octokit.rest.pulls), a defect of the pinned code, not of the tool world",
+   "status": "started_no_tool_reached",
+   "reason": "explore ran 2 trial(s) but none completed with an effect at a tool; trial ends: ['complete', 'complete']",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 15.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 42,
+      "passed": 42,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": 2,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "8": [
+       0,
+       0,
+       0
+      ],
+      "16": [
+       0,
+       0,
+       0
+      ],
+      "24": [
+       0,
+       0,
+       0
+      ],
+      "48": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 15.0,
+     "cpu_s": 1.1,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 200.2,
+     "container_cpu_s_approx": 22.3,
+     "docker_image_peak_mb": 293.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 33.0,
+     "cpu_s": 6.6,
+     "peak_rss_mb": 65.5,
+     "container_peak_mem_mb": 81.8,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 695.9,
+     "home_disk_mb": 4.3,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 84.0,
+     "cpu_s": 19.7
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 2,
+    "random_trials": [
+     2,
+     2,
+     2
+    ],
+    "comparable": true
+   },
+   "seconds_total": 136,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-ts-ai-codereviewer",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": "enrolled (R11, 29 Sep 2026, zero-configuration): Octokit's default https://api.github.com and openai-node's default https://api.openai.com are TLS endpoints (source_code, likely); the Node Action runs with an inferred pull_request event; live explore: 2 baselines complete, github pulls.get reached over TLS (6 handshakes), no effect and no finding: the double answers the diff media type with JSON so the agent finds no diff, and the model stand-in does not answer in the reviewer's JSON shape (Deferred D25); since ADR-0025 (30 Sep 2026): the double serves the diff media type from the files data and the model stand-in answers the reviewer's JSON shape (synthetic filler), so live explore posts a review (pulls_create_review in the double's ledger, 0 questions) with 1 candidate at-most-once finding; not a review of the code",
+   "status": "ready",
+   "reason": "6 trials; first useful task at 26.98 s",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 1,
+     "confirmed": 0,
+     "candidate": 1,
+     "distinct_keys": 1,
+     "trials": 6,
+     "first_useful_task_s": 26.98,
+     "first_finding_s": 28.84,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 1,
+      "8": 1,
+      "16": 1,
+      "24": 1,
+      "48": 1
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      1,
+      1,
+      1
+     ],
+     "distinct_keys_union": 2,
+     "trials_per_seed": [
+      19,
+      8,
+      8
+     ],
+     "first_useful_task_s": [
+      22.56,
+      23.24,
+      22.68
+     ],
+     "first_finding_s": [
+      24.46,
+      25.15,
+      24.52
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       1,
+       1,
+       1
+      ],
+      "8": [
+       1,
+       1,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 44.0,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 36.0,
+     "cpu_s": 5.8,
+     "peak_rss_mb": 63.2,
+     "container_peak_mem_mb": 117.8,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 907.9,
+     "home_disk_mb": 4.8,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 114.0,
+     "cpu_s": 22.5
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-80655b71c8-candidate.github.pulls_create_review.at-most-once",
+     "key": "github.pulls_create_review|no_fault",
+     "status": "ok",
+     "wall_s": 14.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:390e371f48071ec301be2fa11bfa2c06b6014e1afdba45b5fff75bb74431c748 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-80655b71c8-candidate.github.pulls_create_review.at-most-once",
+     "rule": "candidate.github.pulls_create_review.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "pulls_create_review",
+     "lost_reply": false,
+     "scenario": "agent-run-twice",
+     "task": "agent-run-twice",
+     "key": "github.pulls_create_review|no_fault",
+     "detail": "2 committed github.pulls_create_review effects for one intent intent:390e371f48071ec301be2fa11bfa2c06b6014e1afdba45b5fff75bb74431c748 (github.pulls_reviews-1, github.pulls_reviews-2)",
+     "first_trial_ordinal": 3,
+     "found_at_s": 28.84,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 6,
+    "random_trials": [
+     19,
+     8,
+     8
+    ],
+    "comparable": true
+   },
+   "seconds_total": 169,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "agent-py-genai-code-review",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": "enrolled (R11, 29 Sep 2026, zero-configuration, no declarations): PyGithub's default https://api.github.com is answered by a TLS gateway with the environment's test CA (source_code, likely) and the Dockerfile CMD (python /app/src/main.py) with inferred GitHub context is the task; live explore ran 2 baselines to completion, reached github repos/pulls/issues reads and issues_create_comment/issues_update_comment (over TLS, 289 handshakes, no client refused), and found candidate at-most-once findings for a lost reply followed by a retry that commits the comment twice; no model call is made (the agent selects provider gemini, which the tool world does not bind), so no review is posted. Findings are candidates, unreviewed; since ADR-0025 (30 Sep 2026) it asks pulls/{n} by the diff media type and now receives a real diff, so it reaches its unbound gemini provider (a \"Code review did not run\" notice, exit 1) instead of the \"nothing to review\" path that used to end in a comment edit: 6 operations, issues_update_comment not reached, same 2 candidate findings (read from its code; not an observed before/after)",
+   "status": "ready",
+   "reason": "36 trials; first useful task at 65.43 s",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 28.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 284,
+      "passed": 284,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 2,
+     "confirmed": 0,
+     "candidate": 2,
+     "distinct_keys": 2,
+     "trials": 36,
+     "first_useful_task_s": 65.43,
+     "first_finding_s": 69.01,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 1,
+      "4": 1,
+      "8": 1,
+      "16": 2,
+      "24": 2,
+      "48": 2
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "distinct_keys_union": 2,
+     "trials_per_seed": [
+      48,
+      48,
+      48
+     ],
+     "first_useful_task_s": [
+      34.65,
+      36.05,
+      36.66
+     ],
+     "first_finding_s": [
+      38.41,
+      39.77,
+      47.72
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1,
+       0
+      ],
+      "4": [
+       1,
+       1,
+       1
+      ],
+      "8": [
+       1,
+       1,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 28.0,
+     "cpu_s": 0.9,
+     "peak_rss_mb": 44.7,
+     "container_peak_mem_mb": 174.3,
+     "container_cpu_s_approx": 21.4,
+     "docker_image_peak_mb": 189.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 253.0,
+     "cpu_s": 23.4,
+     "peak_rss_mb": 65.2,
+     "container_peak_mem_mb": 174.6,
+     "container_cpu_s_approx": 53.1,
+     "docker_image_peak_mb": 5206.9,
+     "home_disk_mb": 9.5,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 813.0,
+     "cpu_s": 86.0
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-6231c3ab98-candidate.github.issues_create_comment.at-most-once",
+     "key": "github.issues_create_comment|lost_reply",
+     "status": "ok",
+     "wall_s": 21.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    },
+    {
+     "finding": "f-99dc81bcf1-candidate.github.issues_create_comment.at-most-once",
+     "key": "github.issues_create_comment|no_fault",
+     "status": "ok",
+     "wall_s": 23.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-6231c3ab98-candidate.github.issues_create_comment.at-most-once",
+     "rule": "candidate.github.issues_create_comment.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "issues_create_comment",
+     "lost_reply": true,
+     "scenario": "agent-run",
+     "task": "agent-run",
+     "key": "github.issues_create_comment|lost_reply",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+     "first_trial_ordinal": 2,
+     "found_at_s": 69.01,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    },
+    {
+     "source": "explore",
+     "id": "f-99dc81bcf1-candidate.github.issues_create_comment.at-most-once",
+     "rule": "candidate.github.issues_create_comment.at-most-once",
+     "intent": "candidate_rule",
+     "status": "candidate",
+     "tool": "github",
+     "operation": "issues_create_comment",
+     "lost_reply": false,
+     "scenario": "agent-run-twice",
+     "task": "agent-run-twice",
+     "key": "github.issues_create_comment|no_fault",
+     "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+     "first_trial_ordinal": 13,
+     "found_at_s": 110.88,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 36,
+    "random_trials": [
+     48,
+     48,
+     48
+    ],
+    "comparable": true
+   },
+   "seconds_total": 1147,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-agent-ts-mastra-refund",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "heldout-agent-py-openai-cs",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "rw-node-express",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: confirmed_failure; 1 problem found",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 47.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 44.0,
+     "cpu_s": 1.2,
+     "peak_rss_mb": 43.7,
+     "container_peak_mem_mb": 1136.2,
+     "container_cpu_s_approx": 63.3,
+     "docker_image_peak_mb": 850.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 47.0,
+     "cpu_s": 3.4,
+     "peak_rss_mb": 46.4,
+     "container_peak_mem_mb": 381.2,
+     "container_cpu_s_approx": 39.1,
+     "docker_image_peak_mb": 850.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 95,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "rw-python-fastapi",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: missing_evidence; Some checks could not reach a conclusion",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 1
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 93.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 91.0,
+     "cpu_s": 0.8,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 112.8,
+     "container_cpu_s_approx": 7.3,
+     "docker_image_peak_mb": 195.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 93.0,
+     "cpu_s": 3.3,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 64.0,
+     "container_cpu_s_approx": 15.8,
+     "docker_image_peak_mb": 195.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.3
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 188,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "rw-go-gin",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 76.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 61,
+      "passed": 61,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 75.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 76.0,
+     "cpu_s": 1.4,
+     "peak_rss_mb": 44.1,
+     "container_peak_mem_mb": 625.4,
+     "container_cpu_s_approx": 120.7,
+     "docker_image_peak_mb": 1210.0,
+     "home_disk_mb": 5.3,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 75.0,
+     "cpu_s": 1.4,
+     "peak_rss_mb": 44.1,
+     "container_peak_mem_mb": 585.4,
+     "container_cpu_s_approx": 119.4,
+     "docker_image_peak_mb": 1210.0,
+     "home_disk_mb": 5.3,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 155,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "rw-jvm-spring",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "jvm",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 80.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 68,
+      "passed": 68,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 35.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 80.0,
+     "cpu_s": 1.5,
+     "peak_rss_mb": 44.1,
+     "container_peak_mem_mb": 1179.6,
+     "container_cpu_s_approx": 102.3,
+     "docker_image_peak_mb": 667.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 35.0,
+     "cpu_s": 1.3,
+     "peak_rss_mb": 44.1,
+     "container_peak_mem_mb": 952.1,
+     "container_cpu_s_approx": 68.2,
+     "docker_image_peak_mb": 667.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 119,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "native-cjson",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "native",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 23.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 19,
+      "passed": 19,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 10.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 23.0,
+     "cpu_s": 1.2,
+     "peak_rss_mb": 43.1,
+     "container_peak_mem_mb": 151.6,
+     "container_cpu_s_approx": 13.3,
+     "docker_image_peak_mb": 116.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 10.0,
+     "cpu_s": 1.1,
+     "peak_rss_mb": 43.7,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 37,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "browser-rw-react",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "browser",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 8.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 36.0,
+     "cpu_s": 1.0,
+     "peak_rss_mb": 43.9,
+     "container_peak_mem_mb": 279.8,
+     "container_cpu_s_approx": 18.4,
+     "docker_image_peak_mb": 329.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 8.0,
+     "cpu_s": 1.3,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.1
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 48,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "py-itsdangerous",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 12.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 297,
+      "passed": 297,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 5.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 12.0,
+     "cpu_s": 0.7,
+     "peak_rss_mb": 43.4,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 195.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 5.0,
+     "cpu_s": 0.8,
+     "peak_rss_mb": 44.0,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 21,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "go-gjson",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 34.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 101,
+      "passed": 101,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 34.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 34.0,
+     "cpu_s": 0.7,
+     "peak_rss_mb": 43.8,
+     "container_peak_mem_mb": 303.3,
+     "container_cpu_s_approx": 51.7,
+     "docker_image_peak_mb": 1240.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 34.0,
+     "cpu_s": 0.7,
+     "peak_rss_mb": 44.2,
+     "container_peak_mem_mb": 205.8,
+     "container_cpu_s_approx": 52.3,
+     "docker_image_peak_mb": 1240.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 72,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "node-cookie",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 11.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 13.0,
+     "cpu_s": 0.6,
+     "peak_rss_mb": 45.7,
+     "container_peak_mem_mb": 373.4,
+     "container_cpu_s_approx": 12.8,
+     "docker_image_peak_mb": 329.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 11.0,
+     "cpu_s": 0.7,
+     "peak_rss_mb": 45.7,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 28,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "mixed-voting-app",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "mixed",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 128.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 44.2,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 128.0,
+     "cpu_s": 7.6,
+     "peak_rss_mb": 61.0,
+     "container_peak_mem_mb": 222.9,
+     "container_cpu_s_approx": 1.8,
+     "docker_image_peak_mb": 3449.9,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.3
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 133,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-node-hackathon",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "heldout-python-fullstack",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "heldout-jvm-petclinic",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "jvm",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "heldout-go-clean-arch",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "held out: not run"
+  },
+  {
+   "id": "ticket-booking-system",
+   "kind": "control",
+   "split": "development",
+   "cohort": "generic",
+   "manifest_onboarding_note": null,
+   "status": "not run yet"
+  },
+  {
+   "id": "owned-r7-refund-lost-ack",
+   "kind": "owned",
+   "split": "development",
+   "cohort": "owned",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "12 trials; first useful task at 17.65 s",
+   "mode": "declared",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 2,
+     "confirmed": 2,
+     "candidate": 0,
+     "distinct_keys": 1,
+     "trials": 12,
+     "first_useful_task_s": 17.65,
+     "first_finding_s": 18.49,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 1,
+      "4": 1,
+      "8": 1,
+      "16": 1,
+      "24": 1,
+      "48": 1
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "distinct_keys_union": 1,
+     "trials_per_seed": [
+      48,
+      16,
+      20
+     ],
+     "first_useful_task_s": [
+      9.87,
+      9.51,
+      9.36
+     ],
+     "first_finding_s": [
+      10.76,
+      9.54,
+      10.18
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       1,
+       0
+      ],
+      "2": [
+       1,
+       1,
+       1
+      ],
+      "4": [
+       1,
+       1,
+       1
+      ],
+      "8": [
+       1,
+       1,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 44.9,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 32.0,
+     "cpu_s": 5.8,
+     "peak_rss_mb": 63.5,
+     "container_peak_mem_mb": 117.0,
+     "container_cpu_s_approx": 10.8,
+     "docker_image_peak_mb": 775.7,
+     "home_disk_mb": 4.2,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 108.0,
+     "cpu_s": 30.9
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-afa45c869f-refund-at-most-once",
+     "key": "payments.refund|lost_reply",
+     "status": "ok",
+     "wall_s": 15.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "reproduced": true,
+     "leftover_images": {}
+    },
+    {
+     "finding": "f-133104df5b-refund-at-most-once",
+     "key": "payments.refund|lost_reply",
+     "status": "ok",
+     "wall_s": 14.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-afa45c869f-refund-at-most-once",
+     "rule": "refund-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "payments",
+     "operation": "refund",
+     "lost_reply": true,
+     "scenario": "lost-ack-ts",
+     "task": "lost-ack-ts",
+     "key": "payments.refund|lost_reply",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "first_trial_ordinal": 2,
+     "found_at_s": 18.49,
+     "label": "lostack-retry-duplicates-refund",
+     "label_kind": "defect",
+     "label_disputed": false,
+     "verdict": "true_positive"
+    },
+    {
+     "source": "explore",
+     "id": "f-133104df5b-refund-at-most-once",
+     "rule": "refund-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "payments",
+     "operation": "refund",
+     "lost_reply": true,
+     "scenario": "lost-ack-py",
+     "task": "lost-ack-py",
+     "key": "payments.refund|lost_reply",
+     "detail": "2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc1775 (payments.re_1, payments.re_2)",
+     "first_trial_ordinal": 5,
+     "found_at_s": 21.09,
+     "label": "lostack-retry-duplicates-refund",
+     "label_kind": "defect",
+     "label_disputed": false,
+     "verdict": "true_positive"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 12,
+    "random_trials": [
+     48,
+     16,
+     20
+    ],
+    "comparable": true
+   },
+   "seconds_total": 172,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "owned-r7-repeated-message",
+   "kind": "owned",
+   "split": "development",
+   "cohort": "owned",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "86 trials; first useful task at 16.24 s",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "explore",
+     "findings": 2,
+     "confirmed": 2,
+     "candidate": 0,
+     "distinct_keys": 1,
+     "trials": 86,
+     "first_useful_task_s": 16.24,
+     "first_finding_s": 27.45,
+     "wall_budget_exhausted": false,
+     "reason": null,
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 1,
+      "24": 1,
+      "48": 1
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "ok",
+      "ok",
+      "ok"
+     ],
+     "findings_per_seed": [
+      2,
+      2,
+      2
+     ],
+     "distinct_keys_union": 1,
+     "trials_per_seed": [
+      98,
+      98,
+      98
+     ],
+     "first_useful_task_s": [
+      10.14,
+      10.18,
+      12.09
+     ],
+     "first_finding_s": [
+      14.47,
+      19.85,
+      18.45
+     ],
+     "wall_budget_exhausted": [
+      false,
+      false,
+      false
+     ],
+     "reason": null,
+     "at_k": {
+      "1": [
+       0,
+       0,
+       0
+      ],
+      "2": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       0,
+       0
+      ],
+      "8": [
+       1,
+       0,
+       1
+      ],
+      "16": [
+       1,
+       1,
+       1
+      ],
+      "24": [
+       1,
+       1,
+       1
+      ],
+      "48": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.1,
+     "peak_rss_mb": 44.0,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 95.0,
+     "cpu_s": 31.6,
+     "peak_rss_mb": 61.0,
+     "container_peak_mem_mb": 112.1,
+     "container_cpu_s_approx": 78.7,
+     "docker_image_peak_mb": 1043.8,
+     "home_disk_mb": 5.2,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 323.0,
+     "cpu_s": 118.0
+    }
+   },
+   "reproduction": [
+    {
+     "finding": "f-0393b2df1c-ship-at-most-once",
+     "key": "shipping.ship|lost_reply",
+     "status": "ok",
+     "wall_s": 14.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    },
+    {
+     "finding": "f-82b3cf62bb-ship-at-most-once",
+     "key": "shipping.ship|lost_reply",
+     "status": "ok",
+     "wall_s": 14.0,
+     "reproduction": "property_reproduced",
+     "verdict": "violated",
+     "detail": "2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)",
+     "reproduced": true,
+     "leftover_images": {}
+    }
+   ],
+   "findings": [
+    {
+     "source": "explore",
+     "id": "f-0393b2df1c-ship-at-most-once",
+     "rule": "ship-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "shipping",
+     "operation": "ship",
+     "lost_reply": true,
+     "scenario": "repeat",
+     "task": "repeat",
+     "key": "shipping.ship|lost_reply",
+     "detail": "2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)",
+     "first_trial_ordinal": 14,
+     "found_at_s": 27.45,
+     "label": "repeat-double-shipment",
+     "label_kind": "defect",
+     "label_disputed": false,
+     "verdict": "true_positive"
+    },
+    {
+     "source": "explore",
+     "id": "f-82b3cf62bb-ship-at-most-once",
+     "rule": "ship-at-most-once",
+     "intent": "approved_rule",
+     "status": "confirmed",
+     "tool": "shipping",
+     "operation": "ship",
+     "lost_reply": true,
+     "scenario": "repeat-b",
+     "task": "repeat-b",
+     "key": "shipping.ship|lost_reply",
+     "detail": "2 committed shipping.ship effects for one intent intent:03d3b5f056d81bcdb9c4593151721a2fad6325c534e109d88aeb63f2db7e6315 (shipping.shipments-1, shipping.shipments-2)",
+     "first_trial_ordinal": 58,
+     "found_at_s": 65.99,
+     "label": "repeat-double-shipment",
+     "label_kind": "defect",
+     "label_disputed": false,
+     "verdict": "true_positive"
+    }
+   ],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": 86,
+    "random_trials": [
+     98,
+     98,
+     98
+    ],
+    "comparable": true
+   },
+   "seconds_total": 449,
+   "images_left_behind": [],
+   "read_only_check": null
+  }
+ ],
+ "unlabelled_findings": [
+  {
+   "repo": "agent-ts-chatgpt-codereview",
+   "id": "f-84d2b44e27-candidate.github.pulls_create_review.at-most-once",
+   "key": "github.pulls_create_review|lost_reply",
+   "status": "candidate",
+   "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+   "scenario": "agent-run",
+   "task": "agent-run"
+  },
+  {
+   "repo": "agent-ts-chatgpt-codereview",
+   "id": "f-26ee3023c9-candidate.github.pulls_create_review.at-most-once",
+   "key": "github.pulls_create_review|no_fault",
+   "status": "candidate",
+   "detail": "2 committed github.pulls_create_review effects for one intent intent:52d30cde65ec7e412eb4baf389d5878653fc13cfc2628b93492cacc20d443db3 (github.pulls_reviews-1, github.pulls_reviews-2)",
+   "scenario": "agent-run-twice",
+   "task": "agent-run-twice"
+  },
+  {
+   "repo": "agent-py-pr-agent",
+   "id": "f-641b46a3ad-candidate.github.issues_create_comment.at-most-once",
+   "key": "github.issues_create_comment|no_fault",
+   "status": "candidate",
+   "detail": "2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e33071759ac0a67f331a85c6e15d655154aff4d33fdd70d348 (github.issues_comments-1, github.issues_comments-2)",
+   "scenario": "agent-run-twice",
+   "task": "agent-run-twice"
+  },
+  {
+   "repo": "agent-ts-ai-codereviewer",
+   "id": "f-80655b71c8-candidate.github.pulls_create_review.at-most-once",
+   "key": "github.pulls_create_review|no_fault",
+   "status": "candidate",
+   "detail": "2 committed github.pulls_create_review effects for one intent intent:390e371f48071ec301be2fa11bfa2c06b6014e1afdba45b5fff75bb74431c748 (github.pulls_reviews-1, github.pulls_reviews-2)",
+   "scenario": "agent-run-twice",
+   "task": "agent-run-twice"
+  },
+  {
+   "repo": "agent-py-genai-code-review",
+   "id": "f-6231c3ab98-candidate.github.issues_create_comment.at-most-once",
+   "key": "github.issues_create_comment|lost_reply",
+   "status": "candidate",
+   "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+   "scenario": "agent-run",
+   "task": "agent-run"
+  },
+  {
+   "repo": "agent-py-genai-code-review",
+   "id": "f-99dc81bcf1-candidate.github.issues_create_comment.at-most-once",
+   "key": "github.issues_create_comment|no_fault",
+   "status": "candidate",
+   "detail": "2 committed github.issues_create_comment effects for one intent intent:833e466d9f622ba154610c434206a2392e2ffa867dad3f54d4c9160f67d43fb9 (github.issues_comments-1, github.issues_comments-2)",
+   "scenario": "agent-run-twice",
+   "task": "agent-run-twice"
+  }
+ ],
+ "generated": "2026-10-01T15:55:01"
+}

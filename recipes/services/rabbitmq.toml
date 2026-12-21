@@ -1,0 +1,25 @@
+id = "rabbitmq"
+title = "RabbitMQ"
+images = ["rabbitmq", "library/rabbitmq", "bitnami/rabbitmq"]
+default_version = "4"
+image_template = "rabbitmq:{version}-alpine"
+license = "MPL-2.0 (image: Alpine packages, Erlang/OTP Apache-2.0)"
+port = 5672
+default_env = {}
+# CLI tools must run as the server user: run as root they create
+# /var/lib/rabbitmq/.erlang.cookie with root ownership during startup and the
+# server then fails to read it (measured 2026-09-26).
+exec_user = "rabbitmq"
+ready = '''rabbitmq-diagnostics -q check_running >/dev/null 2>&1 && rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1'''
+projection = "per vhost: queues (ready and unacknowledged message counts, durability, arguments), exchanges and bindings"
+digest = '''for vh in $(rabbitmqctl -q list_vhosts --no-table-headers | sort); do echo "vhost $vh"; rabbitmqctl -q -p "$vh" list_queues --no-table-headers name messages_ready messages_unacknowledged durable arguments | sort; rabbitmqctl -q -p "$vh" list_exchanges --no-table-headers name type durable | sort; rabbitmqctl -q -p "$vh" list_bindings --no-table-headers source_name destination_name destination_kind routing_key | sort; done'''
+targeted = "purge_queues"
+# Consumers are fenced (application processes stopped) before this runs, so
+# unacknowledged deliveries have been requeued; queues are deleted and the
+# recreated applications re-declare what they need.
+restore = '''set -e; for vh in $(rabbitmqctl -q list_vhosts --no-table-headers); do for q in $(rabbitmqctl -q -p "$vh" list_queues --no-table-headers name); do rabbitmqctl -q -p "$vh" delete_queue "$q" >/dev/null; done; done'''
+url = "amqp://guest:guest@{host}:5672/"
+env_hints = ["AMQP_URL", "RABBITMQ_URL", "BROKER_URL", "RABBITMQ_HOST", "CLOUDAMQP_URL"]
+url_schemes = ["amqp", "amqps"]
+libraries = { javascript = ["amqplib", "amqp-connection-manager", "rabbitmq-client"], python = ["pika", "aio-pika", "kombu", "celery"], go = ["github.com/rabbitmq/amqp091-go", "github.com/streadway/amqp"], jvm = ["com.rabbitmq:amqp-client", "org.springframework.amqp:spring-rabbit"] }
+limitations = ["Exchanges declared by applications persist across purge_queues (they are re-declared idempotently; the digest detects divergence).", "Delivery order/redelivery control is R7 work; this recipe provides provisioning and reset only."]

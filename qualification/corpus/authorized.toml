@@ -1,0 +1,14 @@
+# Authorized real applications (plan R0 corpus: "authorized real applications").
+# They are used in place and read-only; nothing is copied into this repository
+# and their source is not redistributed. A run is valid only at the pinned
+# commit with a clean working tree.
+
+[[app]]
+id = "user-ticket-booking"
+path = "../../random/ticket-booking-system"
+commit = "f5009bf583e8023a9fb687bde6ab2d2de5d71bc8"
+license = "UNLICENSED (private; authorized by its owner for local evaluation, 2026-09-26)"
+cohort = "node"
+shape = ["http_service", "sql", "orm_prisma", "migrations", "seed", "concurrency_tests"]
+# Expected on the pinned commit (observed 2026-09-26, not an independent label):
+expect = { unit_passed = 1, e2e_passed = 7, failed = 0 }

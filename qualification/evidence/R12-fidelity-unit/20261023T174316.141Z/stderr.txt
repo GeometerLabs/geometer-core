@@ -1,0 +1,87 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.2.17
+   Compiling deranged v0.5.8
+   Compiling geo-rules v0.1.0-alpha.1 (/work/geometer/crates/geo-rules)
+   Compiling ring v0.17.14
+   Compiling time v0.3.55
+   Compiling syn v3.0.6
+   Compiling rustls-webpki v0.103.15
+   Compiling yasna v0.6.0
+   Compiling rcgen v0.14.10
+   Compiling rustls v0.23.45
+   Compiling serde_json v1.0.151
+   Compiling serde_derive v1.0.229
+   Compiling geo-tls v0.1.0-alpha.1 (/work/geometer/crates/geo-tls)
+   Compiling serde v1.0.229
+   Compiling geo-gateway v0.1.0-alpha.1 (/work/geometer/adapters/boundaries/gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.87s
+     Running unittests src/lib.rs (target/debug/deps/geo_gateway-6742b4a20406b956)
+     Running unittests src/main.rs (target/debug/deps/geo_gateway-6b01ac98cd04c6d3)
+     Running tests/controlled.rs (target/debug/deps/controlled-0ed665c1c0dd92a6)
+     Running tests/emit.rs (target/debug/deps/emit-8dc020cc55446242)
+     Running tests/faults.rs (target/debug/deps/faults-5df03e1212414ffb)
+     Running tests/http.rs (target/debug/deps/http-4086066bb63f3394)
+     Running tests/inprocess.rs (target/debug/deps/inprocess-ba2631ac1f299ad3)
+     Running tests/r7_double.rs (target/debug/deps/r7_double-4a9855a3cb643b5a)
+     Running tests/recording.rs (target/debug/deps/recording-5c91cdc35ca6e9df)
+     Running tests/tls.rs (target/debug/deps/tls-6cf15797f9160c8f)
+     Running tests/track.rs (target/debug/deps/track-6dbf1546ee1bcce2)
+   Doc-tests geo_gateway
+   Compiling aho-corasick v1.1.5
+   Compiling serde v1.0.229
+   Compiling serde_yaml_ng v0.10.0
+   Compiling regex-automata v0.4.18
+   Compiling regex v1.13.1
+   Compiling geo-infer v0.1.0-alpha.1 (/work/geometer/adapters/discovery/infer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.53s
+     Running unittests src/lib.rs (target/debug/deps/geo_infer-e53893e551a5417a)
+     Running tests/onboarding.rs (target/debug/deps/onboarding-539251795d483c11)
+   Doc-tests geo_infer
+   Compiling geo-host v0.1.0-alpha.1 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+     Running tests/fidelity.rs (target/debug/deps/fidelity-097e69dcb1ea8dee)
+     Running tests/onboarding.rs (target/debug/deps/onboarding-52bbc6feb7a3b77a)
+   Compiling libc v0.2.189
+   Compiling serde_json v1.0.151
+   Compiling rustls v0.23.45
+   Compiling geo-artifacts v0.1.0-alpha.1 (/work/geometer/crates/geo-artifacts)
+   Compiling docker_credential v1.4.0
+   Compiling geo-discover v0.1.0-alpha.1 (/work/geometer/adapters/discovery/manifests)
+   Compiling errno v0.3.14
+   Compiling mio v1.2.3
+   Compiling socket2 v0.6.5
+   Compiling getrandom v0.2.17
+   Compiling getrandom v0.4.3
+   Compiling signal-hook-registry v1.4.8
+   Compiling ring v0.17.14
+   Compiling rand v0.10.3
+   Compiling tempfile v3.27.0
+   Compiling tokio v1.53.1
+   Compiling ferroid v2.0.0
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0-alpha.1 (/work/geometer/crates/geo-tls)
+   Compiling tokio-util v0.7.19
+   Compiling tokio-stream v0.1.19
+   Compiling tokio-rustls v0.26.5
+   Compiling astral-tokio-tar v0.6.4
+   Compiling h2 v0.4.19
+   Compiling tower v0.5.3
+   Compiling axum v0.8.9
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.21
+   Compiling hyper-timeout v0.5.2
+   Compiling hyperlocal v0.9.1
+   Compiling hyper-rustls v0.27.10
+   Compiling tonic v0.14.6
+   Compiling tonic-prost v0.14.6
+   Compiling bollard-buildkit-proto v0.8.1
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0-alpha.1 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.75s
+     Running tests/plan.rs (target/debug/deps/plan-dd818e409eb84742)
+     Running tests/recording_tools.rs (target/debug/deps/recording_tools-02530bb80c621b74)

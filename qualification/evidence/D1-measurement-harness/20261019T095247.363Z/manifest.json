@@ -1,0 +1,67 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "D1-measurement-harness",
+    "gate": "R15",
+    "title": "The with/without comparison harness (tools/decide_measure.py), labelled: an unreviewed input (the implementer-made example) supports no conclusion and says so, too few cases are not compared, the follow rate is reported apart and never as usefulness, reviewed cases without named reviewers count as unreviewed, and reviewed independent cases are compared within themselves only. No reviewed cases exist: reviewers and cases are owner-provided",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "python3 tools/test_decide_measure.py -v",
+    "parser": "unittest",
+    "inputs": [
+      "tools/decide_measure.py",
+      "tools/test_decide_measure.py",
+      "qualification/applications/decide"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261019T095247.363Z",
+  "started_unix_ms": 1792403567363,
+  "duration_ms": 100,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "39155607216a9c20f5b9d58e7f2a78a7eadb44bd",
+  "vcs_dirty": true,
+  "inputs_digest": "ff462ca3e683db4fcf8db9cf6cbfef6e668f662163c4571bfabdd83634f402db",
+  "toolchains": {
+    "docker": "29.8.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-0da4a93-1019143058",
+    "source_commit": "0da4a93620384e6140664180f4a854c1a8d8ceac",
+    "source_tree": "27dc0ef3d8411a9cc636e82e07c988bc43ca18a9"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "085db3175a9aff205fc167181d73dd482781966762dd51f81655f2407bee08b2",
+      "bytes": 668
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 4,
+    "failed": 0,
+    "detail": ""
+  }
+}

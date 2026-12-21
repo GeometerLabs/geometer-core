@@ -1,0 +1,10 @@
+# Owned Q42 fixture: the application uses a declared database and an
+# undeclared payment endpoint (hardcoded hostname), plus a hardcoded IP.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: pw
+  app:
+    build: ./app
+    depends_on: [db]

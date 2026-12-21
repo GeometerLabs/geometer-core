@@ -1,0 +1,80 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R18-local-model-setup",
+    "gate": "R18",
+    "title": "The free local model against a fake Ollama and a fake release download: a running Ollama is used first, an installed one is started on a private loopback port with OLLAMA_KEEP_ALIVE=0 and stopped afterwards, and with none the pinned release is downloaded into the home, verified against its sha256 before it is unpacked or run (a mismatch is deleted and refused, a partial download is continued with a range request, a changed program is not run, only https or this computer may serve it); memory and disk are checked first in words and suggest the API, the pull streams plain-words progress, resumes after a dropped connection, reports a refusal and cancels by closing the connection; only the pinned model is downloaded; the setting is shown, chosen (not now, a hosted API only after the notice and consent, a Geometer model refused) and set up, and the environment overrides it for CI, through the functions `geo model` calls (the local API endpoints this was tested through were removed, ADR-0069); rules and review never call a model even with a local one chosen, and a suggestion made through the chosen server is recorded, replayed and reviewable. The embedded pin names the release, its MIT licence and a 64-digit sha256",
+    "scenarios": [
+      "Q56"
+    ],
+    "automation": [
+      "A40"
+    ],
+    "class": "live_owned",
+    "run": "cargo test -p geo-host --locked --lib local_model && cargo test -p geo-host --locked --test model_setting",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host/src/local_model.rs",
+      "crates/geo-host/ollama-release.toml",
+      "crates/geo-host/src/model_setting.rs",
+      "crates/geo-host/src/app/model.rs",
+      "crates/geo-host/tests/model_setting.rs",
+      "adapters/models"
+    ],
+    "crates": [
+      "geo-host"
+    ],
+    "timeout_secs": 1800,
+    "env": {
+      "CARGO_INCREMENTAL": "0",
+      "GEO_MODEL_KEY_STORE": "file"
+    }
+  },
+  "run_id": "20261209T000729.892Z",
+  "started_unix_ms": 1796774849892,
+  "duration_ms": 2504,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "eb1e150be529ad41524d0c424de37bd9079dbc361eeb4645469833e7cd8448f2",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "871f402f930de60861bc4215cf8ddba647d09480e6b8297e4ec039391b110872",
+      "bytes": 375
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "a03e4368e7144c1020b07b03bf92ee7c1d0d55a2e8e478ece11e95570a37d1fc",
+      "bytes": 2072
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 23,
+    "failed": 0,
+    "detail": ""
+  }
+}

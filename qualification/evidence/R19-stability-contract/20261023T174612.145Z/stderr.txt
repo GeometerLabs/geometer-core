@@ -1,0 +1,3 @@
+   Compiling geo-contracts v0.1.0-alpha.1 (/work/geometer/crates/geo-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/vectors.rs (target/debug/deps/vectors-b945cf6b3baf524a)

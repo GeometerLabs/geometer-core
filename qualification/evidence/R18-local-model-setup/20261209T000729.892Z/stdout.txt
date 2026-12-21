@@ -1,0 +1,34 @@
+
+running 4 tests
+test local_model::tests::urls_must_be_https_or_this_computer ... ok
+test local_model::tests::resources_say_what_is_missing_in_words ... ok
+test local_model::tests::model_files_are_found_where_ollama_keeps_them ... ok
+test local_model::tests::the_embedded_pin_is_complete_and_hex ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 212 filtered out; finished in 0.00s
+
+
+running 20 tests
+test a_refused_pull_is_reported_in_words_and_not_retried ... ok
+test an_existing_running_ollama_is_used_and_the_model_is_pulled_with_plain_progress ... ok
+test only_https_or_this_computer_may_serve_the_release ... ok
+test only_the_pinned_model_is_downloaded_others_are_told_how ... ok
+test a_stored_model_choice_never_makes_review_explore_or_ci_call_a_model ... ok
+test the_check_setting_chooses_the_model_a_model_change_check_tries ... ok
+test the_default_config_reads_the_environment_without_touching_the_network ... ok
+test the_environment_overrides_the_stored_setting_for_ci ... ok
+test the_estimate_before_a_check_uses_the_check_setting_like_the_start_does ... ok
+test the_real_local_ollama_is_detected_and_nothing_is_pulled ... ignored, reads this machine's real Ollama; run by the R18-setting-real-ollama-detect case
+test the_setting_shows_chooses_and_sets_up_the_model ... ok
+test too_little_memory_or_disk_is_refused_before_anything_is_downloaded ... ok
+test a_download_that_does_not_match_the_pin_is_refused_deleted_and_never_run ... ok
+test a_partial_download_is_continued_not_restarted ... ok
+test a_changed_download_on_disk_is_not_run ... ok
+test an_installed_ollama_is_started_privately_with_no_model_kept_loaded_and_stopped_afterwards ... ok
+test with_no_ollama_the_pinned_release_is_downloaded_verified_and_used ... ok
+test suggesting_rules_uses_the_chosen_local_model_once_and_the_suggestions_are_reviewable ... ok
+test cancelling_stops_the_download_and_closes_the_connection ... ok
+test a_dropped_download_resumes_by_pulling_again ... ok
+
+test result: ok. 19 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.01s
+

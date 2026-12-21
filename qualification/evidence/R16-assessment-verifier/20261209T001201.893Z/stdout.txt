@@ -1,0 +1,31 @@
+
+running 11 tests
+test an_unsigned_assessment_is_unsigned_and_a_bare_record_reads_as_a_bundle ... ok
+test a_signed_bundle_verifies_against_the_key_the_reader_trusts ... ok
+test a_wrong_issuer_is_never_trusted_because_the_bundle_names_its_key ... ok
+test a_signature_cannot_be_moved_stripped_or_relabelled ... ok
+test a_wrong_subject_or_rule_fails_its_binding_and_the_report_no_longer_applies ... ok
+test expiry_unsupported_and_hybrid_suites ... ok
+test tampering_with_the_manifest_is_detected_with_or_without_a_new_id ... ok
+test changed_missing_and_withheld_evidence_are_told_apart ... ok
+test withdrawal_supersession_and_invalidation_are_separate_and_never_change_results ... ok
+test status_must_be_recent_signed_and_about_this_assessment ... ok
+test revoked_retired_rotated_and_recovered_keys ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+running 10 tests
+test the_refund_agent_example_is_labelled_and_built_from_the_real_sample ... ok
+test every_problem_code_is_exercised_by_a_vector ... ok
+test verdicts_map_to_outcomes_without_ever_proving ... ok
+test status_statement_and_renewal_hashes_are_domain_separated ... ok
+test signatures_and_status_events_are_outside_what_they_hash ... ok
+test unknown_schema_versions_and_wrong_ids_are_refused ... ok
+test codec_vectors_roundtrip_or_reject_with_the_declared_class ... ok
+test binding_vectors_name_the_wrong_binding ... ok
+test manifests_decode_validate_and_derive_their_ids ... ok
+test refusal_vectors_decode_but_fail_validation_with_exactly_their_codes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

@@ -1,0 +1,58 @@
+[[case]]
+id = "R0-gate-checker"
+gate = "R0"
+title = "Gate checker re-derives outcomes and rejects forged, tampered and stale evidence"
+class = "contract_vectors"
+run = "cargo test -p geo-qual --locked"
+parser = "cargo-test"
+inputs = ["tools/geo-qual"]
+crates = ["geo-qual"]
+
+[[case]]
+id = "R0-clean-build-without-donors"
+gate = "R0"
+title = "Product builds and tests from a copy with no donor checkouts reachable"
+class = "live_owned"
+run = "tools/clean-build-check.sh"
+parser = "exit"
+inputs = [".", ":(exclude)qualification/evidence", ":(exclude)qualification/status.toml", ":(exclude)docs"]
+timeout_secs = 2400
+
+[[case]]
+id = "R0-no-donor-references"
+gate = "R0"
+title = "No product source references a donor checkout by path"
+class = "live_owned"
+run = "tools/donor-reference-check.sh"
+parser = "exit"
+inputs = [".", ":(exclude)qualification/evidence", ":(exclude)qualification/status.toml", ":(exclude)docs"]
+
+[[case]]
+id = "R0-donor-recovery"
+gate = "R0"
+title = "Every donor has a verified recovery archive containing its recorded HEAD"
+class = "live_owned"
+run = "python3 tools/verify_donors.py"
+parser = "report:report.json"
+inputs = ["provenance", "tools/verify_donors.py"]
+
+[[case]]
+id = "R0-corpus-pins"
+gate = "R0"
+title = "External corpus commits are fetchable and declared licenses match"
+class = "live_owned"
+run = "tools/corpus-check.sh"
+parser = "report:report.json"
+inputs = ["qualification/corpus", "tools/corpus.py", "tools/corpus-check.sh"]
+timeout_secs = 1200
+
+[[case]]
+id = "R0-sandbox-probe"
+gate = "R0"
+title = "Container sandbox, PTY, process ownership, disconnect, limits and cleanup measured"
+scenarios = ["Q40", "Q44"]
+class = "live_owned"
+run = "python3 tools/probes/sandbox_probe.py"
+parser = "report:report.json"
+inputs = ["tools/probes"]
+timeout_secs = 600

@@ -1,0 +1,20 @@
+{
+ "commit": "52d6e0254a25633984655f58efda4728abab76f4",
+ "donor": "agents",
+ "files": [
+  { "path": "bundle/backup/age.ts", "to": "apps/fleet/src/backup/age.ts", "sha256": "b8b092c8c9d0fc5bab5b05e7e35776e6ec96f141e8cc49bc38bc7eb8498b78be" },
+  { "path": "bundle/test/age.test.ts", "to": "apps/fleet/test/age.test.ts", "sha256": "54a8f011761d918305ce0300692ce43348f0f30bed0b7ed25f97dc62f9a857e9" }
+ ],
+ "id": "fleet-backup-age",
+ "into": ["apps/fleet/src/backup/age.ts", "apps/fleet/test/age.test.ts"],
+ "kind": "code port (age X25519 file encryption with node:crypto only)",
+ "license": "Apache-2.0 (agents/LICENSE)",
+ "semantics_kept": [
+  "the age v1 file format for X25519 recipients: header, MAC, 64 KiB ChaCha20-Poly1305 chunks; bech32 keys with the checksum check",
+  "generateIdentity, recipientOf, decrypt and the plain-reason errors are unchanged"
+ ],
+ "semantics_changed": [
+  "encrypt() takes one recipient or a list and writes one stanza for each, so a second (offline) key can open a copy",
+  "the header comment says who holds which half in fleet; the donor's remark about a test against the live age tool is removed (no age tool is available here)"
+ ]
+}

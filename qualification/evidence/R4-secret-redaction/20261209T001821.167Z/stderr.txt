@@ -1,0 +1,18 @@
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running tests/redact.rs (target/debug/deps/redact-0ad6152e7dad48ac)
+   Compiling rustls v0.23.45
+   Compiling rand v0.10.3
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling rcgen v0.14.10
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-discover v0.1.0 (/work/geometer/adapters/discovery/manifests)
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling ferroid v2.0.0
+   Compiling tokio-rustls v0.26.5
+   Compiling hyper-rustls v0.27.10
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.83s
+     Running tests/plan.rs (target/debug/deps/plan-3e92b432f4535740)

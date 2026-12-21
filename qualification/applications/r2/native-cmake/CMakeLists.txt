@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(fxnative C)
+add_library(clamp clamp.c)
+add_executable(clamp_test clamp_test.c)
+target_link_libraries(clamp_test clamp)
+enable_testing()
+add_test(NAME clamp_bounds COMMAND clamp_test)

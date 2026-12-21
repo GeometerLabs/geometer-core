@@ -1,0 +1,84 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R8-rules-cli",
+    "gate": "R8",
+    "title": "geo rules propose lists the owned store's candidates with sources, bindings per mode, seed check and rejections without starting anything; geo rules review records accept/enable-ci/reject per digest and changes what geo explore gates; the rule set Explore runs for the R4 refund agents is unchanged",
+    "scenarios": [
+      "Q26",
+      "Q67"
+    ],
+    "automation": [
+      "A15"
+    ],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-host --locked --test rules && cargo test -p geo-cli --locked --test rules_cli",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/cli/src",
+      "apps/cli/tests/rules_cli.rs",
+      "crates/geo-host/src",
+      "crates/geo-host/tests/rules.rs",
+      "crates/geo-env/src",
+      "crates/geo-rules/src",
+      "crates/geo-workloads/src",
+      "adapters/discovery/manifests/src",
+      "qualification/applications/r4/refund-agent",
+      "qualification/applications/r5/store",
+      "recipes/services"
+    ],
+    "crates": [
+      "geo-host",
+      "geo-cli"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T004139.527Z",
+  "started_unix_ms": 1796776899527,
+  "duration_ms": 3908,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "5a8ade89a24e0efb300ff138b69b643ffea0f18a2d5f5d599b37824e5fc97998",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "ab08b75c2098bba3da2f18d0b7c4f25e0e55e2c2f11cee1314e3dc0dcbd1b23c",
+      "bytes": 412
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "310deca0218e642fa278cdb2c100eb55d98d6e40445b6cc5232571e8d3dc1208",
+      "bytes": 507
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 4,
+    "failed": 0,
+    "detail": ""
+  }
+}

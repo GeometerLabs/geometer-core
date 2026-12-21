@@ -1,0 +1,239 @@
+[r12 17:10:08] === agent-py-pr-agent (development, corpus)
+[r12 17:14:22] tests: running, 120 s
+[r12 17:16:22] tests: running, 240 s
+[r12 17:18:56] default: running, 120 s
+[r12 17:20:56] default: running, 240 s
+[r12 17:21:54] default: scenario agent-run: agent-run in agent (1 actor(s)); hold limit 20s
+[r12 17:22:01] default: trial explore-786ed59db7d5-g2 (agent-run): baseline; complete
+[r12 17:22:08] default: trial explore-786ed59db7d5-g3 (agent-run): lost reply on agent-run/github.issues_create_comment:1; complete
+[r12 17:22:08] default: scenario agent-run-twice: agent-run-twice in agent (1 actor(s)); hold limit 20s
+[r12 17:22:20] default: trial explore-786ed59db7d5-g4 (agent-run-twice): baseline; complete
+[r12 17:22:20] default:   finding f-d5e340b160-candidate.github.issues_create_comment.at-most-once (candidate_rule): 2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e3
+[r12 17:22:31] default: trial explore-786ed59db7d5-g5 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:22:43] default: trial explore-786ed59db7d5-g6 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:22:55] default: trial explore-786ed59db7d5-g7 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:22:56] default: running, 360 s
+[r12 17:23:06] default: trial explore-786ed59db7d5-g8 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:23:18] default: trial explore-786ed59db7d5-g9 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; complet
+[r12 17:23:29] default: trial explore-786ed59db7d5-g10 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:23:41] default: trial explore-786ed59db7d5-g11 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:26:44] random-seed0: running, 120 s
+[r12 17:28:44] random-seed0: running, 240 s
+[r12 17:28:52] random-seed0: scenario agent-run: agent-run in agent (1 actor(s)); hold limit 20s
+[r12 17:28:59] random-seed0: trial explore-40d978050b6f-g2 (agent-run): baseline; complete
+[r12 17:29:06] random-seed0: trial explore-40d978050b6f-g3 (agent-run): lost reply on agent-run/github.issues_create_comment:1; complete
+[r12 17:29:07] random-seed0: scenario agent-run-twice: agent-run-twice in agent (1 actor(s)); hold limit 20s
+[r12 17:29:18] random-seed0: trial explore-40d978050b6f-g4 (agent-run-twice): baseline; complete
+[r12 17:29:18] random-seed0:   finding f-56e106a7b7-candidate.github.issues_create_comment.at-most-once (candidate_rule): 2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e3
+[r12 17:29:30] random-seed0: trial explore-40d978050b6f-g5 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; complet
+[r12 17:29:41] random-seed0: trial explore-40d978050b6f-g6 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply o
+[r12 17:29:53] random-seed0: trial explore-40d978050b6f-g7 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:30:05] random-seed0: trial explore-40d978050b6f-g8 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:30:17] random-seed0: trial explore-40d978050b6f-g9 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:30:28] random-seed0: trial explore-40d978050b6f-g10 (agent-run-twice): interleaving agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run
+[r12 17:30:40] random-seed0: trial explore-40d978050b6f-g11 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:30:44] random-seed0: running, 360 s
+[r12 17:30:52] random-seed0: trial explore-40d978050b6f-g12 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:31:03] random-seed0: trial explore-40d978050b6f-g13 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:31:15] random-seed0: trial explore-40d978050b6f-g14 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:31:27] random-seed0: trial explore-40d978050b6f-g15 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:31:38] random-seed0: trial explore-40d978050b6f-g16 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:31:50] random-seed0: trial explore-40d978050b6f-g17 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:32:01] random-seed0: trial explore-40d978050b6f-g18 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:32:13] random-seed0: trial explore-40d978050b6f-g19 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:32:25] random-seed0: trial explore-40d978050b6f-g20 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:32:36] random-seed0: trial explore-40d978050b6f-g21 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:32:44] random-seed0: running, 480 s
+[r12 17:34:45] random-seed1: running, 120 s
+[r12 17:36:45] random-seed1: running, 240 s
+[r12 17:36:55] random-seed1: scenario agent-run: agent-run in agent (1 actor(s)); hold limit 20s
+[r12 17:37:02] random-seed1: trial explore-ab9f88f5ed04-g2 (agent-run): lost reply on agent-run/github.issues_create_comment:1; complete
+[r12 17:37:09] random-seed1: trial explore-ab9f88f5ed04-g3 (agent-run): baseline; complete
+[r12 17:37:09] random-seed1: scenario agent-run-twice: agent-run-twice in agent (1 actor(s)); hold limit 20s
+[r12 17:37:21] random-seed1: trial explore-ab9f88f5ed04-g4 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:37:21] random-seed1:   finding f-df17a265aa-candidate.github.issues_create_comment.at-most-once (candidate_rule): 2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e3
+[r12 17:37:33] random-seed1: trial explore-ab9f88f5ed04-g5 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:37:45] random-seed1: trial explore-ab9f88f5ed04-g6 (agent-run-twice): baseline; complete
+[r12 17:37:56] random-seed1: trial explore-ab9f88f5ed04-g7 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:38:08] random-seed1: trial explore-ab9f88f5ed04-g8 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:38:19] random-seed1: trial explore-ab9f88f5ed04-g9 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply o
+[r12 17:38:31] random-seed1: trial explore-ab9f88f5ed04-g10 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:38:43] random-seed1: trial explore-ab9f88f5ed04-g11 (agent-run-twice): interleaving agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run
+[r12 17:38:45] random-seed1: running, 360 s
+[r12 17:38:55] random-seed1: trial explore-ab9f88f5ed04-g12 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:39:06] random-seed1: trial explore-ab9f88f5ed04-g13 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:39:18] random-seed1: trial explore-ab9f88f5ed04-g14 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:39:30] random-seed1: trial explore-ab9f88f5ed04-g15 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:39:41] random-seed1: trial explore-ab9f88f5ed04-g16 (agent-run-twice): interleaving agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run-twice > agent-run
+[r12 17:39:53] random-seed1: trial explore-ab9f88f5ed04-g17 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:40:05] random-seed1: trial explore-ab9f88f5ed04-g18 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:40:16] random-seed1: trial explore-ab9f88f5ed04-g19 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:40:28] random-seed1: trial explore-ab9f88f5ed04-g20 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:40:40] random-seed1: trial explore-ab9f88f5ed04-g21 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:40:45] random-seed1: running, 480 s
+[r12 17:40:51] random-seed1: trial explore-ab9f88f5ed04-g22 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:41:03] random-seed1: trial explore-ab9f88f5ed04-g23 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:41:15] random-seed1: trial explore-ab9f88f5ed04-g24 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:41:26] random-seed1: trial explore-ab9f88f5ed04-g25 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:41:38] random-seed1: trial explore-ab9f88f5ed04-g26 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:41:50] random-seed1: trial explore-ab9f88f5ed04-g27 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:43:59] random-seed2: running, 120 s
+[r12 17:45:59] random-seed2: running, 240 s
+[r12 17:46:09] random-seed2: scenario agent-run: agent-run in agent (1 actor(s)); hold limit 20s
+[r12 17:46:16] random-seed2: trial explore-481f1c425c46-g2 (agent-run): lost reply on agent-run/github.issues_create_comment:1; complete
+[r12 17:46:23] random-seed2: trial explore-481f1c425c46-g3 (agent-run): baseline; complete
+[r12 17:46:23] random-seed2: scenario agent-run-twice: agent-run-twice in agent (1 actor(s)); hold limit 20s
+[r12 17:46:35] random-seed2: trial explore-481f1c425c46-g4 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:46:35] random-seed2:   finding f-fb35b80e16-candidate.github.issues_create_comment.at-most-once (candidate_rule): 2 committed github.issues_create_comment effects for one intent intent:46917e5b57d505e3
+[r12 17:46:47] random-seed2: trial explore-481f1c425c46-g5 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:46:59] random-seed2: trial explore-481f1c425c46-g6 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply o
+[r12 17:47:10] random-seed2: trial explore-481f1c425c46-g7 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:47:22] random-seed2: trial explore-481f1c425c46-g8 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:47:34] random-seed2: trial explore-481f1c425c46-g9 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:47:46] random-seed2: trial explore-481f1c425c46-g10 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:47:58] random-seed2: trial explore-481f1c425c46-g11 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:47:59] random-seed2: running, 360 s
+[r12 17:48:09] random-seed2: trial explore-481f1c425c46-g12 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:48:21] random-seed2: trial explore-481f1c425c46-g13 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1; complete
+[r12 17:48:33] random-seed2: trial explore-481f1c425c46-g14 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:48:45] random-seed2: trial explore-481f1c425c46-g15 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:48:57] random-seed2: trial explore-481f1c425c46-g16 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:49:09] random-seed2: trial explore-481f1c425c46-g17 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:49:20] random-seed2: trial explore-481f1c425c46-g18 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:49:32] random-seed2: trial explore-481f1c425c46-g19 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:49:44] random-seed2: trial explore-481f1c425c46-g20 (agent-run-twice): lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply on agent-run-twice/github.issues_create_comment:2; complete
+[r12 17:49:56] random-seed2: trial explore-481f1c425c46-g21 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:49:59] random-seed2: running, 480 s
+[r12 17:50:08] random-seed2: trial explore-481f1c425c46-g22 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:50:20] random-seed2: trial explore-481f1c425c46-g23 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:50:32] random-seed2: trial explore-481f1c425c46-g24 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github:GET__api_v3_user:1, lost reply 
+[r12 17:50:44] random-seed2: trial explore-481f1c425c46-g25 (agent-run-twice): baseline; complete
+[r12 17:50:56] random-seed2: trial explore-481f1c425c46-g26 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1; complete
+[r12 17:51:09] random-seed2: trial explore-481f1c425c46-g27 (agent-run-twice): lost reply on agent-run-twice/github.issues_create_comment:1, lost reply on agent-run-twice/github.issues_create_comment:2; comple
+[r12 17:51:19] agent-py-pr-agent: ready: 10 trials; first useful task at 305.25 s
+[r12 17:51:19] === py-itsdangerous (development, corpus)
+[r12 17:51:37] ci: project /work/geometer/.geometer/corpus/py-itsdangerous
+[r12 17:51:44] ci: kept checks
+[r12 17:51:46] py-itsdangerous: ready: geo ci: no_problems_within_limits; No test failed, but only the project's own tests ran
+[r12 17:51:46] === owned-r7-refund-lost-ack (development, owned)
+[r12 17:52:10] default: scenario lost-ack-ts: lost-ack-ts in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:52:11] default: trial explore-8684c89092e9-g2 (lost-ack-ts): baseline; complete
+[r12 17:52:12] default: trial explore-8684c89092e9-g3 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:52:12] default:   finding f-0cc368e2d8-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:52:13] default: trial explore-8684c89092e9-g4 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:52:13] default: scenario lost-ack-py: lost-ack-py in agent-py (1 actor(s)); hold limit 20s
+[r12 17:52:14] default: trial explore-8684c89092e9-g5 (lost-ack-py): baseline; complete
+[r12 17:52:15] default: trial explore-8684c89092e9-g6 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:52:15] default:   finding f-fc1de8876f-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:52:16] default: trial explore-8684c89092e9-g7 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:52:16] default: scenario lost-ack-ts-idem: lost-ack-ts-idem in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:52:17] default: trial explore-8684c89092e9-g8 (lost-ack-ts-idem): baseline; complete
+[r12 17:52:18] default: trial explore-8684c89092e9-g9 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:52:19] default: trial explore-8684c89092e9-g10 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:52:19] default: scenario lost-ack-py-idem: lost-ack-py-idem in agent-py (1 actor(s)); hold limit 20s
+[r12 17:52:20] default: trial explore-8684c89092e9-g11 (lost-ack-py-idem): baseline; complete
+[r12 17:52:21] default: trial explore-8684c89092e9-g12 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:52:22] default: trial explore-8684c89092e9-g13 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:53:05] random-seed0: scenario lost-ack-ts: lost-ack-ts in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:53:06] random-seed0: trial explore-48f02223c414-g2 (lost-ack-ts): baseline; complete
+[r12 17:53:07] random-seed0: trial explore-48f02223c414-g3 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:53:07] random-seed0:   finding f-7169ea08c6-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:53:08] random-seed0: trial explore-48f02223c414-g4 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:53:09] random-seed0: trial explore-48f02223c414-g5 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:53:10] random-seed0: trial explore-48f02223c414-g6 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:53:11] random-seed0: trial explore-48f02223c414-g7 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:53:12] random-seed0: trial explore-48f02223c414-g8 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:53:13] random-seed0: trial explore-48f02223c414-g9 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:53:14] random-seed0: trial explore-48f02223c414-g10 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:53:15] random-seed0: trial explore-48f02223c414-g11 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:53:16] random-seed0: trial explore-48f02223c414-g12 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:53:17] random-seed0: trial explore-48f02223c414-g13 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:53:17] random-seed0: scenario lost-ack-py: lost-ack-py in agent-py (1 actor(s)); hold limit 20s
+[r12 17:53:18] random-seed0: trial explore-48f02223c414-g14 (lost-ack-py): baseline; complete
+[r12 17:53:19] random-seed0: trial explore-48f02223c414-g15 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:53:19] random-seed0:   finding f-72e274016e-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:53:20] random-seed0: trial explore-48f02223c414-g16 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:53:21] random-seed0: trial explore-48f02223c414-g17 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:53:22] random-seed0: trial explore-48f02223c414-g18 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:53:23] random-seed0: trial explore-48f02223c414-g19 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:53:24] random-seed0: trial explore-48f02223c414-g20 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:53:25] random-seed0: trial explore-48f02223c414-g21 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:53:26] random-seed0: trial explore-48f02223c414-g22 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:53:27] random-seed0: trial explore-48f02223c414-g23 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:53:28] random-seed0: trial explore-48f02223c414-g24 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:53:29] random-seed0: trial explore-48f02223c414-g25 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:53:30] random-seed0: scenario lost-ack-ts-idem: lost-ack-ts-idem in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:53:30] random-seed0: trial explore-48f02223c414-g26 (lost-ack-ts-idem): baseline; complete
+[r12 17:53:31] random-seed0: trial explore-48f02223c414-g27 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:53:32] random-seed0: trial explore-48f02223c414-g28 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:53:33] random-seed0: trial explore-48f02223c414-g29 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:53:34] random-seed0: trial explore-48f02223c414-g30 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:53:35] random-seed0: trial explore-48f02223c414-g31 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:53:36] random-seed0: trial explore-48f02223c414-g32 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:53:37] random-seed0: trial explore-48f02223c414-g33 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:53:38] random-seed0: trial explore-48f02223c414-g34 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:53:39] random-seed0: trial explore-48f02223c414-g35 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:53:40] random-seed0: trial explore-48f02223c414-g36 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:53:41] random-seed0: trial explore-48f02223c414-g37 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:53:41] random-seed0: scenario lost-ack-py-idem: lost-ack-py-idem in agent-py (1 actor(s)); hold limit 20s
+[r12 17:53:42] random-seed0: trial explore-48f02223c414-g38 (lost-ack-py-idem): baseline; complete
+[r12 17:53:43] random-seed0: trial explore-48f02223c414-g39 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:53:44] random-seed0: trial explore-48f02223c414-g40 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:53:45] random-seed0: trial explore-48f02223c414-g41 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:53:46] random-seed0: trial explore-48f02223c414-g42 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:53:47] random-seed0: trial explore-48f02223c414-g43 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:53:48] random-seed0: trial explore-48f02223c414-g44 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:53:50] random-seed0: trial explore-48f02223c414-g45 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:53:51] random-seed0: trial explore-48f02223c414-g46 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:53:52] random-seed0: trial explore-48f02223c414-g47 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:53:53] random-seed0: trial explore-48f02223c414-g48 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:53:54] random-seed0: trial explore-48f02223c414-g49 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:54:07] random-seed1: scenario lost-ack-ts: lost-ack-ts in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:54:08] random-seed1: trial explore-c38a9abdc08a-g2 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:54:08] random-seed1:   finding f-fff180764a-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:54:09] random-seed1: trial explore-c38a9abdc08a-g3 (lost-ack-ts): baseline; complete
+[r12 17:54:10] random-seed1: trial explore-c38a9abdc08a-g4 (lost-ack-ts): interleaving lost-ack-ts; complete
+[r12 17:54:11] random-seed1: trial explore-c38a9abdc08a-g5 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:54:11] random-seed1: scenario lost-ack-py: lost-ack-py in agent-py (1 actor(s)); hold limit 20s
+[r12 17:54:12] random-seed1: trial explore-c38a9abdc08a-g6 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:54:12] random-seed1:   finding f-4196cdbe9f-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:54:13] random-seed1: trial explore-c38a9abdc08a-g7 (lost-ack-py): baseline; complete
+[r12 17:54:14] random-seed1: trial explore-c38a9abdc08a-g8 (lost-ack-py): interleaving lost-ack-py; complete
+[r12 17:54:15] random-seed1: trial explore-c38a9abdc08a-g9 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:54:15] random-seed1: scenario lost-ack-ts-idem: lost-ack-ts-idem in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:54:16] random-seed1: trial explore-c38a9abdc08a-g10 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:54:17] random-seed1: trial explore-c38a9abdc08a-g11 (lost-ack-ts-idem): baseline; complete
+[r12 17:54:18] random-seed1: trial explore-c38a9abdc08a-g12 (lost-ack-ts-idem): interleaving lost-ack-ts-idem; complete
+[r12 17:54:19] random-seed1: trial explore-c38a9abdc08a-g13 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:54:19] random-seed1: scenario lost-ack-py-idem: lost-ack-py-idem in agent-py (1 actor(s)); hold limit 20s
+[r12 17:54:20] random-seed1: trial explore-c38a9abdc08a-g14 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:54:21] random-seed1: trial explore-c38a9abdc08a-g15 (lost-ack-py-idem): baseline; complete
+[r12 17:54:22] random-seed1: trial explore-c38a9abdc08a-g16 (lost-ack-py-idem): interleaving lost-ack-py-idem; complete
+[r12 17:54:23] random-seed1: trial explore-c38a9abdc08a-g17 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:54:38] random-seed2: scenario lost-ack-ts: lost-ack-ts in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:54:39] random-seed2: trial explore-62a665cf8299-g2 (lost-ack-ts): baseline; complete
+[r12 17:54:40] random-seed2: trial explore-62a665cf8299-g3 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:54:40] random-seed2:   finding f-23a1c0f176-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:54:41] random-seed2: trial explore-62a665cf8299-g4 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:54:42] random-seed2: trial explore-62a665cf8299-g5 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1, lost reply on lost-ack-ts/payments.refund:2; complete
+[r12 17:54:43] random-seed2: trial explore-62a665cf8299-g6 (lost-ack-ts): lost reply on lost-ack-ts/payments.refund:1; complete
+[r12 17:54:43] random-seed2: scenario lost-ack-py: lost-ack-py in agent-py (1 actor(s)); hold limit 20s
+[r12 17:54:44] random-seed2: trial explore-62a665cf8299-g7 (lost-ack-py): baseline; complete
+[r12 17:54:45] random-seed2: trial explore-62a665cf8299-g8 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:54:45] random-seed2:   finding f-1c6632e9f7-refund-at-most-once (approved_rule): 2 committed payments.refund effects for one intent intent:9bb6e1d51735978442d0097bcea858f8c85bb27fe883b7af747b8c40a2bc17
+[r12 17:54:46] random-seed2: trial explore-62a665cf8299-g9 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:54:47] random-seed2: trial explore-62a665cf8299-g10 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1, lost reply on lost-ack-py/payments.refund:2; complete
+[r12 17:54:48] random-seed2: trial explore-62a665cf8299-g11 (lost-ack-py): lost reply on lost-ack-py/payments.refund:1; complete
+[r12 17:54:48] random-seed2: scenario lost-ack-ts-idem: lost-ack-ts-idem in agent-ts (1 actor(s)); hold limit 20s
+[r12 17:54:49] random-seed2: trial explore-62a665cf8299-g12 (lost-ack-ts-idem): baseline; complete
+[r12 17:54:50] random-seed2: trial explore-62a665cf8299-g13 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:54:51] random-seed2: trial explore-62a665cf8299-g14 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:54:52] random-seed2: trial explore-62a665cf8299-g15 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1, lost reply on lost-ack-ts-idem/payments.refund:2; complete
+[r12 17:54:53] random-seed2: trial explore-62a665cf8299-g16 (lost-ack-ts-idem): lost reply on lost-ack-ts-idem/payments.refund:1; complete
+[r12 17:54:53] random-seed2: scenario lost-ack-py-idem: lost-ack-py-idem in agent-py (1 actor(s)); hold limit 20s
+[r12 17:54:54] random-seed2: trial explore-62a665cf8299-g17 (lost-ack-py-idem): baseline; complete
+[r12 17:54:55] random-seed2: trial explore-62a665cf8299-g18 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:54:56] random-seed2: trial explore-62a665cf8299-g19 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:54:57] random-seed2: trial explore-62a665cf8299-g20 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1, lost reply on lost-ack-py-idem/payments.refund:2; complete
+[r12 17:54:58] random-seed2: trial explore-62a665cf8299-g21 (lost-ack-py-idem): lost reply on lost-ack-py-idem/payments.refund:1; complete
+[r12 17:55:03] owned-r7-refund-lost-ack: ready: 12 trials; first useful task at 22.44 s

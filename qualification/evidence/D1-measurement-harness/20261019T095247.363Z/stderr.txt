@@ -1,0 +1,9 @@
+test_reviewed_independent_cases_are_compared_within_themselves (__main__.Harness.test_reviewed_independent_cases_are_compared_within_themselves) ... ok
+test_reviewed_without_reviewers_counts_as_unreviewed_and_bad_input_is_refused (__main__.Harness.test_reviewed_without_reviewers_counts_as_unreviewed_and_bad_input_is_refused) ... ok
+test_the_example_is_labelled_and_supports_no_conclusion (__main__.Harness.test_the_example_is_labelled_and_supports_no_conclusion) ... ok
+test_too_few_cases_are_not_compared (__main__.Harness.test_too_few_cases_are_not_compared) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

@@ -1,0 +1,556 @@
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+ Downloading crates ...
+  Downloaded asn1-rs-derive v0.6.0
+  Downloaded async-stream v0.3.6
+  Downloaded astral-tokio-tar v0.6.4
+  Downloaded hyperlocal v0.9.1
+  Downloaded atomic-waker v1.1.2
+  Downloaded cfg_aliases v0.2.2
+  Downloaded asn1-rs-impl v0.2.0
+  Downloaded crypto-common v0.2.2
+  Downloaded icu_properties v2.3.0
+  Downloaded opaque-debug v0.3.1
+  Downloaded filedescriptor v0.8.3
+  Downloaded inout v0.1.4
+  Downloaded num-iter v0.1.46
+  Downloaded http-body v1.1.0
+  Downloaded sponge-cursor v0.1.0
+  Downloaded structmeta-derive v0.3.0
+  Downloaded hyper-timeout v0.5.2
+  Downloaded iana-time-zone v0.1.65
+  Downloaded openssl-probe v0.2.1
+  Downloaded hashlink v0.12.2
+  Downloaded sync_wrapper v1.0.2
+  Downloaded subtle v2.6.1
+  Downloaded signature v3.0.0
+  Downloaded tonic-prost v0.14.6
+  Downloaded universal-hash v0.5.1
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded zerofrom v0.1.8
+  Downloaded rcgen v0.14.10
+  Downloaded zeroize v1.9.0
+  Downloaded zerovec v0.11.8
+  Downloaded zerovec-derive v0.11.6
+  Downloaded yasna v0.6.0
+  Downloaded try-lock v0.2.5
+  Downloaded xattr v1.6.1
+  Downloaded tungstenite v0.29.0
+  Downloaded url v2.5.8
+  Downloaded tokio-util v0.7.19
+  Downloaded quick-xml v0.37.5
+  Downloaded portable-atomic v1.15.0
+  Downloaded tower v0.5.3
+  Downloaded vcpkg v0.2.15
+  Downloaded serde_with v3.23.0
+  Downloaded zerocopy v0.8.59
+  Downloaded tonic v0.14.6
+  Downloaded shake v0.1.0
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustls v0.23.45
+  Downloaded rustix v1.1.5
+  Downloaded nix v0.31.3
+  Downloaded nix v0.28.0
+  Downloaded rusqlite v0.40.2
+  Downloaded writeable v0.6.4
+  Downloaded tokio-stream v0.1.19
+  Downloaded tinyvec v1.13.3
+  Downloaded tracing v0.1.44
+  Downloaded regex v1.13.1
+  Downloaded itertools v0.14.0
+  Downloaded tracing-attributes v0.1.31
+  Downloaded tokio-rustls v0.26.5
+  Downloaded jiff-core v0.1.1
+  Downloaded regex-automata v0.4.18
+  Downloaded jiff v0.2.37
+  Downloaded idna v1.1.0
+  Downloaded utf8_iter v1.0.4
+  Downloaded tokio-macros v2.7.2
+  Downloaded num-bigint v0.4.8
+  Downloaded nom v7.1.3
+  Downloaded mio v1.2.3
+  Downloaded x509-parser v0.18.1
+  Downloaded want v0.3.1
+  Downloaded untrusted v0.9.0
+  Downloaded libc v0.2.189
+  Downloaded tower-service v0.3.3
+  Downloaded tower-layer v0.3.3
+  Downloaded tokio-tungstenite v0.29.0
+  Downloaded tinystr v0.8.4
+  Downloaded time-macros v0.2.32
+  Downloaded schemars v1.2.2
+  Downloaded rand v0.10.3
+  Downloaded rand v0.9.5
+  Downloaded log v0.4.34
+  Downloaded icu_normalizer v2.3.0
+  Downloaded zerotrie v0.2.5
+  Downloaded yoke v0.8.3
+  Downloaded tokio v1.53.1
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded tracing-core v0.1.36
+  Downloaded time v0.3.55
+  Downloaded syn v2.0.119
+  Downloaded rustls-webpki v0.103.15
+  Downloaded minimal-lexical v0.2.1
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded chrono v0.4.45
+  Downloaded schemars v0.9.0
+  Downloaded ryu v1.0.23
+  Downloaded rustls-pki-types v1.15.1
+  Downloaded num-traits v0.2.19
+  Downloaded ml-dsa v0.1.1
+  Downloaded prost-types v0.14.4
+  Downloaded indexmap v1.9.3
+  Downloaded yoke-derive v0.8.3
+  Downloaded socket2 v0.6.5
+  Downloaded smallvec v1.16.2
+  Downloaded serde_yaml_ng v0.10.0
+  Downloaded serde_with_macros v3.23.0
+  Downloaded rand_core v0.10.1
+  Downloaded pin-project v1.1.13
+  Downloaded ring v0.17.14
+  Downloaded synstructure v0.14.0
+  Downloaded spki v0.7.3
+  Downloaded shlex v2.0.1
+  Downloaded serial2 v0.2.38
+  Downloaded semver v1.0.28
+  Downloaded rand_core v0.9.5
+  Downloaded prost-derive v0.14.4
+  Downloaded prost v0.14.4
+  Downloaded portable-pty v0.9.0
+  Downloaded once_cell v1.21.4
+  Downloaded matchit v0.8.4
+  Downloaded litemap v0.8.3
+  Downloaded testcontainers v0.28.0
+  Downloaded signal-hook-registry v1.4.8
+  Downloaded serde_path_to_error v0.1.20
+  Downloaded rand_core v0.6.4
+  Downloaded rand_chacha v0.9.0
+  Downloaded pem v4.0.0
+  Downloaded keccak v0.2.2
+  Downloaded icu_properties_data v2.3.0
+  Downloaded hyper-util v0.1.21
+  Downloaded hyper v1.11.1
+  Downloaded h2 v0.4.19
+  Downloaded futures-util v0.3.34
+  Downloaded bollard v0.21.1
+  Downloaded axum v0.8.9
+  Downloaded aho-corasick v1.1.5
+  Downloaded time-core v0.1.9
+  Downloaded thiserror-impl v2.0.21
+  Downloaded thiserror-impl v1.0.69
+  Downloaded thiserror v2.0.21
+  Downloaded thiserror v1.0.69
+  Downloaded synstructure v0.13.2
+  Downloaded slab v0.4.12
+  Downloaded rustls-native-certs v0.8.4
+  Downloaded ref-cast v1.0.27
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded powerfmt v0.2.0
+  Downloaded pkg-config v0.3.34
+  Downloaded pkcs8 v0.10.2
+  Downloaded parse-display v0.11.0
+  Downloaded num-rational v0.4.2
+  Downloaded num-integer v0.1.47
+  Downloaded num v0.4.3
+  Downloaded module-lattice v0.2.3
+  Downloaded icu_locale_core v2.3.0
+  Downloaded icu_collections v2.3.0
+  Downloaded http v1.5.0
+  Downloaded hashbrown v0.12.3
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded der v0.7.10
+  Downloaded darling_core v0.24.1
+  Downloaded cc v1.5.1
+  Downloaded bytes v1.12.1
+  Downloaded bollard-stubs v1.53.1-rc.29.3.1
+  Downloaded bollard-buildkit-proto v0.8.1
+  Downloaded base64 v0.23.1
+  Downloaded asn1-rs v0.7.2
+  Downloaded shell-words v1.1.1
+  Downloaded serde_repr v0.1.21
+  Downloaded rusticata-macros v4.1.0
+  Downloaded poly1305 v0.8.0
+  Downloaded pin-project-lite v0.2.17
+  Downloaded pin-project-internal v1.1.13
+  Downloaded oid-registry v0.8.1
+  Downloaded num-complex v0.4.6
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded getrandom v0.4.3
+  Downloaded der-parser v10.0.0
+  Downloaded base64 v0.22.1
+  Downloaded rustc_version v0.4.1
+  Downloaded ref-cast-impl v1.0.27
+  Downloaded signature v2.2.0
+  Downloaded sha1 v0.10.7
+  Downloaded serde_urlencoded v0.7.1
+  Downloaded rustc-hash v2.1.3
+  Downloaded icu_provider v2.3.1
+  Downloaded const-oid v0.9.6
+  Downloaded getrandom v0.3.4
+  Downloaded getrandom v0.2.17
+  Downloaded futures v0.3.34
+  Downloaded ferroid v2.0.0
+  Downloaded data-encoding v2.11.1
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded darling v0.24.1
+  Downloaded chacha20poly1305 v0.10.1
+  Downloaded bitflags v2.13.2
+  Downloaded autocfg v1.5.1
+  Downloaded async-trait v0.1.92
+  Downloaded hyper-rustls v0.27.10
+  Downloaded hybrid-array v0.4.15
+  Downloaded httparse v1.10.1
+  Downloaded foldhash v0.2.0
+  Downloaded find-msvc-tools v0.1.14
+  Downloaded either v1.18.0
+  Downloaded chacha20 v0.10.2
+  Downloaded base64ct v1.8.3
+  Downloaded structmeta v0.3.0
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded parse-display-derive v0.11.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded futures-channel v0.3.34
+  Downloaded fallible-iterator v0.3.0
+  Downloaded ed25519 v2.2.3
+  Downloaded digest v0.11.3
+  Downloaded deranged v0.5.8
+  Downloaded defmt-macros v1.1.1
+  Downloaded cmov v0.5.4
+  Downloaded chacha20 v0.9.1
+  Downloaded potential_utf v0.1.6
+  Downloaded percent-encoding v2.3.2
+  Downloaded num-conv v0.2.2
+  Downloaded mime v0.3.17
+  Downloaded ident_case v1.0.1
+  Downloaded ctutils v0.4.3
+  Downloaded cipher v0.4.4
+  Downloaded bs58 v0.5.1
+  Downloaded bit-vec v0.9.1
+  Downloaded futures-core v0.3.34
+  Downloaded docker_credential v1.4.0
+  Downloaded defmt-parser v1.0.0
+  Downloaded bitflags v1.3.2
+  Downloaded lazy_static v1.5.0
+  Downloaded httpdate v1.0.3
+  Downloaded http-body-util v0.1.5
+  Downloaded futures-io v0.3.34
+  Downloaded futures-executor v0.3.34
+  Downloaded fallible-streaming-iterator v0.1.9
+  Downloaded displaydoc v0.2.7
+  Downloaded defmt v1.1.1
+  Downloaded axum-core v0.5.6
+  Downloaded home v0.5.12
+  Downloaded futures-task v0.3.34
+  Downloaded futures-sink v0.3.34
+  Downloaded futures-macro v0.3.34
+  Downloaded form_urlencoded v1.2.2
+  Downloaded fnv v1.0.7
+  Downloaded etcetera v0.11.0
+  Downloaded errno v0.3.14
+  Downloaded downcast-rs v1.2.1
+  Downloaded dyn-clone v1.0.20
+  Downloaded ctrlc v3.5.2
+  Downloaded cpufeatures v0.3.1
+  Downloaded cfg_aliases v0.1.1
+  Downloaded async-stream-impl v0.3.6
+  Downloaded aead v0.5.2
+  Downloaded darling_macro v0.24.1
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded libsqlite3-sys v0.38.2
+   Compiling libc v0.2.189
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling memchr v2.8.3
+   Compiling foldhash v0.2.0
+   Compiling syn v3.0.6
+   Compiling syn v2.0.119
+   Compiling bytes v1.12.1
+   Compiling hashbrown v0.17.1
+   Compiling pin-project-lite v0.2.17
+   Compiling indexmap v2.14.2
+   Compiling zeroize v1.9.0
+   Compiling futures-core v0.3.34
+   Compiling find-msvc-tools v0.1.14
+   Compiling generic-array v0.14.7
+   Compiling serde_json v1.0.151
+   Compiling once_cell v1.21.4
+   Compiling shlex v2.0.1
+   Compiling base64 v0.22.1
+   Compiling futures-sink v0.3.34
+   Compiling cc v1.5.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling http v1.5.0
+   Compiling smallvec v1.16.2
+   Compiling digest v0.10.7
+   Compiling slab v0.4.12
+   Compiling futures-channel v0.3.34
+   Compiling errno v0.3.14
+   Compiling socket2 v0.6.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling mio v1.2.3
+   Compiling httparse v1.10.1
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling tracing-core v0.1.36
+   Compiling getrandom v0.3.4
+   Compiling autocfg v1.5.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling http-body v1.1.0
+   Compiling zerocopy v0.8.59
+   Compiling subtle v2.6.1
+   Compiling ring v0.17.14
+   Compiling num-traits v0.2.19
+   Compiling sha2 v0.10.9
+   Compiling rand_core v0.10.1
+   Compiling tower-service v0.3.3
+   Compiling fnv v1.0.7
+   Compiling try-lock v0.2.5
+   Compiling atomic-waker v1.1.2
+   Compiling want v0.3.1
+   Compiling ryu v1.0.23
+   Compiling httpdate v1.0.3
+   Compiling thiserror v2.0.21
+   Compiling synstructure v0.14.0
+   Compiling geo-contracts v0.1.0-alpha.2 (/work/geometer/crates/geo-contracts)
+   Compiling rand_core v0.9.5
+   Compiling getrandom v0.2.17
+   Compiling rustls-pki-types v1.15.1
+   Compiling bitflags v2.13.2
+   Compiling untrusted v0.9.0
+   Compiling log v0.4.34
+   Compiling regex-syntax v0.8.11
+   Compiling percent-encoding v2.3.2
+   Compiling http-body-util v0.1.5
+   Compiling form_urlencoded v1.2.2
+   Compiling sha1 v0.10.7
+   Compiling either v1.18.0
+   Compiling tracing-attributes v0.1.31
+   Compiling sync_wrapper v1.0.2
+   Compiling tower-layer v0.3.3
+   Compiling writeable v0.6.4
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling futures-macro v0.3.34
+   Compiling zerofrom-derive v0.1.8
+   Compiling tokio v1.53.1
+   Compiling futures-util v0.3.34
+   Compiling yoke-derive v0.8.3
+   Compiling zerofrom v0.1.8
+   Compiling tracing v0.1.44
+   Compiling zerovec-derive v0.11.6
+   Compiling displaydoc v0.2.7
+   Compiling yoke v0.8.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling thiserror-impl v2.0.21
+   Compiling rand_chacha v0.9.0
+   Compiling zerovec v0.11.8
+   Compiling rand v0.9.5
+   Compiling serde v1.0.229
+   Compiling tinystr v0.8.4
+   Compiling data-encoding v2.11.1
+   Compiling cmov v0.5.4
+   Compiling litemap v0.8.3
+   Compiling ctutils v0.4.3
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.3.0
+   Compiling zerotrie v0.2.5
+   Compiling itertools v0.14.0
+   Compiling tungstenite v0.29.0
+   Compiling utf8_iter v1.0.4
+   Compiling icu_normalizer_data v2.3.0
+   Compiling rustls v0.23.45
+   Compiling icu_properties_data v2.3.0
+   Compiling mime v0.3.17
+   Compiling icu_collections v2.3.0
+   Compiling axum-core v0.5.6
+   Compiling icu_provider v2.3.1
+   Compiling rustls-webpki v0.103.15
+   Compiling hybrid-array v0.4.15
+   Compiling serde_urlencoded v0.7.1
+   Compiling pin-project-internal v1.1.13
+   Compiling tokio-util v0.7.19
+   Compiling prost-derive v0.14.4
+   Compiling h2 v0.4.19
+   Compiling tower v0.5.3
+   Compiling tokio-stream v0.1.19
+   Compiling tokio-tungstenite v0.29.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling deranged v0.5.8
+   Compiling aho-corasick v1.1.5
+   Compiling time-core v0.1.9
+   Compiling powerfmt v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling num-conv v0.2.2
+   Compiling matchit v0.8.4
+   Compiling prost v0.14.4
+   Compiling pin-project v1.1.13
+   Compiling async-trait v0.1.92
+   Compiling num-integer v0.1.47
+   Compiling semver v1.0.28
+   Compiling regex-automata v0.4.18
+   Compiling time v0.3.55
+   Compiling ident_case v1.0.1
+   Compiling darling_core v0.24.1
+   Compiling rustc_version v0.4.1
+   Compiling icu_properties v2.3.0
+   Compiling hyper v1.11.1
+   Compiling icu_normalizer v2.3.0
+   Compiling regex v1.13.1
+   Compiling hyper-util v0.1.21
+   Compiling crypto-common v0.2.2
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_spanned v1.1.1
+   Compiling portable-atomic v1.15.0
+   Compiling rustix v1.1.5
+   Compiling pkg-config v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling bollard-buildkit-proto v0.8.1
+   Compiling cpufeatures v0.3.1
+   Compiling chacha20 v0.10.2
+   Compiling darling_macro v0.24.1
+   Compiling digest v0.11.3
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling idna_adapter v1.2.2
+   Compiling curve25519-dalek v4.1.3
+   Compiling num-bigint v0.4.8
+   Compiling prost-types v0.14.4
+   Compiling axum v0.8.9
+   Compiling hyper-timeout v0.5.2
+   Compiling libsqlite3-sys v0.38.2
+   Compiling structmeta-derive v0.3.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling openssl-probe v0.2.1
+   Compiling rustls-native-certs v0.8.4
+   Compiling num-rational v0.4.2
+   Compiling structmeta v0.3.0
+   Compiling idna v1.1.0
+   Compiling darling v0.24.1
+   Compiling rand v0.10.3
+   Compiling tokio-rustls v0.26.5
+   Compiling num-iter v0.1.46
+   Compiling serde_repr v0.1.21
+   Compiling async-stream-impl v0.3.6
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling num-complex v0.4.6
+   Compiling inout v0.1.4
+   Compiling keccak v0.2.2
+   Compiling thiserror v1.0.69
+   Compiling base64 v0.23.1
+   Compiling unsafe-libyaml v0.2.11
+   Compiling cfg_aliases v0.1.1
+   Compiling signature v2.2.0
+   Compiling sponge-cursor v0.1.0
+   Compiling ed25519 v2.2.3
+   Compiling shake v0.1.0
+   Compiling pem v4.0.0
+   Compiling xattr v1.6.1
+   Compiling num v0.4.3
+   Compiling nix v0.28.0
+   Compiling serde_yaml_ng v0.10.0
+   Compiling cipher v0.4.4
+   Compiling async-stream v0.3.6
+   Compiling hyper-rustls v0.27.10
+   Compiling tonic v0.14.6
+   Compiling parse-display-derive v0.11.0
+   Compiling url v2.5.8
+   Compiling serde_with_macros v3.23.0
+   Compiling hyperlocal v0.9.1
+   Compiling signature v3.0.0
+   Compiling yasna v0.6.0
+   Compiling module-lattice v0.2.3
+   Compiling futures-executor v0.3.34
+   Compiling thiserror-impl v1.0.69
+   Compiling universal-hash v0.5.1
+   Compiling hashlink v0.12.2
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling rustc-hash v2.1.3
+   Compiling home v0.5.12
+   Compiling fallible-iterator v0.3.0
+   Compiling opaque-debug v0.3.1
+   Compiling geo-gateway-embed v0.1.0-alpha.2 (/work/geometer/crates/geo-gateway-embed)
+   Compiling cfg_aliases v0.2.2
+   Compiling parse-display v0.11.0
+   Compiling nix v0.31.3
+   Compiling poly1305 v0.8.0
+   Compiling tonic-prost v0.14.6
+   Compiling astral-tokio-tar v0.6.4
+   Compiling rcgen v0.14.10
+   Compiling ml-dsa v0.1.1
+   Compiling futures v0.3.34
+   Compiling serde_with v3.23.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling chacha20 v0.9.1
+   Compiling ferroid v2.0.0
+   Compiling geo-discover v0.1.0-alpha.2 (/work/geometer/adapters/discovery/manifests)
+   Compiling docker_credential v1.4.0
+   Compiling aead v0.5.2
+   Compiling etcetera v0.11.0
+   Compiling chacha20poly1305 v0.10.1
+   Compiling geo-tls v0.1.0-alpha.2 (/work/geometer/crates/geo-tls)
+   Compiling geo-verify v0.1.0-alpha.2 (/work/geometer/crates/geo-verify)
+   Compiling filedescriptor v0.8.3
+   Compiling geo-workloads v0.1.0-alpha.2 (/work/geometer/crates/geo-workloads)
+   Compiling geo-rules v0.1.0-alpha.2 (/work/geometer/crates/geo-rules)
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling serial2 v0.2.38
+   Compiling downcast-rs v1.2.1
+   Compiling shell-words v1.1.1
+   Compiling geo-host v0.1.0-alpha.2 (/work/geometer/crates/geo-host)
+   Compiling clap_derive v4.6.7
+   Compiling portable-pty v0.9.0
+   Compiling geo-gateway v0.1.0-alpha.2 (/work/geometer/adapters/boundaries/gateway)
+   Compiling geo-replay v0.1.0-alpha.2 (/work/geometer/crates/geo-replay)
+   Compiling rusqlite v0.40.2
+   Compiling geo-evidence v0.1.0-alpha.2 (/work/geometer/crates/geo-evidence)
+   Compiling geo-artifacts v0.1.0-alpha.2 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-infer v0.1.0-alpha.2 (/work/geometer/adapters/discovery/infer)
+   Compiling geo-models v0.1.0-alpha.2 (/work/geometer/adapters/models)
+   Compiling geo-search v0.1.0-alpha.2 (/work/geometer/crates/geo-search)
+   Compiling quick-xml v0.37.5
+   Compiling ctrlc v3.5.2
+   Compiling clap v4.6.7
+   Compiling geo-mcp-relay v0.1.0-alpha.2 (/work/geometer/crates/geo-mcp-relay)
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0-alpha.2 (/work/geometer/crates/geo-env)
+   Compiling geo-cli v0.1.0-alpha.2 (/work/geometer/apps/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 37s
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET / -> 303
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET /assets/index-BzG4l26x.css -> 200
+geo open: GET /assets/index-CBf7xHE1.js -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-400-normal-CW0RaeGs.woff2 -> 200
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-500-normal-B9HHJjqV.woff2 -> 200
+geo open: GET /assets/dm-sans-latin-700-normal-DvUfVpUG.woff2 -> 200
+[geo open] geo open: GET /assets/dm-mono-latin-400-normal-4GdczIuU.woff2 -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-600-normal-Aqo67rzb.woff2 -> 200
+[geo open] geo open: GET /api/geo-command -> 200
+[geo open] geo open: GET /api/practice -> 200
+geo open: GET /api/projects -> 200
+[geo open] geo open: GET /api/docker -> 200
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET / -> [geo open] 303
+[geo open] geo open: GET / -> 200
+[geo open] geo open: GET /assets/index-BzG4l26x.css -> 200
+[geo open] geo open: GET /assets/index-CBf7xHE1.js -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-400-normal-CW0RaeGs.woff2 -> 200[geo open] 
+[geo open] geo open: GET /api/session -> 200
+[geo open] geo open: GET /assets/dm-sans-latin-700-normal-DvUfVpUG.woff2 -> 200
+geo open: GET /assets/dm-sans-latin-500-normal-B9HHJjqV.woff2 -> 200
+[geo open] geo open: GET /assets/dm-mono-latin-400-normal-4GdczIuU.woff2 -> 200
+[geo open] geo open: GET /api/projects -> 403
+[geo open] geo open: GET /api/projects -> 200
+[geo open] geo open: GET /assets/anything.js -> 403
+[geo open] geo open: GET / -> 403
+[geo open] geo open: GET /api/session -> 403
+[geo open] geo open: POST /api/projects -> 403
+[geo open] geo open: POST /api/projects -> 403
+[geo open] geo open: GET /api/projects -> 200

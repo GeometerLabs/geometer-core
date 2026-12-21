@@ -1,0 +1,3 @@
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running tests/faults.rs (target/debug/deps/faults-d6b5e7c78202562e)

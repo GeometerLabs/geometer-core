@@ -1,0 +1,11 @@
+
+running 6 tests
+test an_unexercised_rule_never_passes ... ok
+test reads_have_no_effects_to_count ... ok
+test an_aborted_attempt_is_not_a_committed_effect ... ok
+test independent_intents_are_a_valid_repeat ... ok
+test legitimate_fan_out_is_not_a_duplicate_effect ... ok
+test a_violation_in_the_seed_is_reported_as_pre_existing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

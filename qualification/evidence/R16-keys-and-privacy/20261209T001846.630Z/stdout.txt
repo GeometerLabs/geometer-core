@@ -1,0 +1,11 @@
+
+running 6 tests
+test csv_cells_cannot_run_as_formulas ... ok
+test a_tenant_export_holds_only_that_tenant_and_access_is_scoped ... ok
+test deleting_and_redacting_payloads_keeps_the_chain_and_says_what_is_unavailable ... ok
+test key_loss_is_recovered_without_stopping_the_ledger ... ok
+test a_compromised_key_distrusts_what_no_anchor_pins ... ok
+test key_rotation_keeps_old_anchors_valid_and_revocation_invalidates_later_signatures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.57s
+

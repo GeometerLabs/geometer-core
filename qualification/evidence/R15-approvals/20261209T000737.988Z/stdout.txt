@@ -1,0 +1,16 @@
+
+running 11 tests
+test a_policy_change_invalidates_approvals_issued_under_the_old_policy ... ok
+test a_notification_without_a_nonce_or_with_a_reused_one_is_refused ... ok
+test a_forged_notification_changes_nothing_and_a_signed_one_approves ... ok
+test an_approval_dispatches_the_exact_call_once ... ok
+test approvals_expire_and_can_be_revoked ... ok
+test changed_arguments_or_identity_never_use_an_approval ... ok
+test a_tenant_collision_shares_neither_approvals_nor_intents ... ok
+test a_call_a_person_denied_is_refused_for_a_day_without_asking_again ... ok
+test every_approving_voter_is_checked_again_when_the_approval_is_used ... ok
+test one_deny_refuses_and_nobody_who_asked_decides ... ok
+test two_of_three_approve_a_large_refund_and_one_answer_alone_does_not ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

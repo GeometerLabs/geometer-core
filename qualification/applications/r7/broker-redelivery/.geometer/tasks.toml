@@ -1,0 +1,84 @@
+# Live consumer-side redelivery cases (R7). A consumer receives order message
+# m-1, ships it and acknowledges it. The search offers two faults: the
+# acknowledgment is lost on the way to the broker (which then keeps the
+# message and delivers it again), and the consumer's process crashes (it is
+# restarted, polls again and is delivered the message again if it had not yet
+# acknowledged). A consumer that ships every message it receives ships twice.
+# The -idem consumer uses the message id as the shipping provider's
+# Idempotency-Key: the same faults are explored, one effect, no finding. The
+# -nofault scenarios do not offer faults: the lost acknowledgment and the
+# crash are reported as excluded, never as satisfied.
+
+[[task]]
+id = "consumer-py"
+agent = "consumer-py"
+run = "python /app/consumer.py {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "consumer-py-idem"
+agent = "consumer-py"
+run = "IDEMPOTENT=1 python /app/consumer.py {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "consumer-ts"
+agent = "consumer-ts"
+run = "node /app/consumer.mjs {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "consumer-ts-idem"
+agent = "consumer-ts"
+run = "IDEMPOTENT=1 node /app/consumer.mjs {input}"
+input = '{"queue":"orders"}'
+
+[[scenario]]
+id = "ack-loss-py"
+tasks = ["consumer-py"]
+faults = ["ack_loss"]
+
+[[scenario]]
+id = "ack-loss-py-idem"
+tasks = ["consumer-py-idem"]
+faults = ["ack_loss"]
+
+[[scenario]]
+id = "consumer-crash-py"
+tasks = ["consumer-py"]
+faults = ["crash"]
+
+[[scenario]]
+id = "consumer-crash-py-idem"
+tasks = ["consumer-py-idem"]
+faults = ["crash"]
+
+[[scenario]]
+id = "redelivery-py-nofault"
+tasks = ["consumer-py"]
+faults = false
+
+[[scenario]]
+id = "ack-loss-ts"
+tasks = ["consumer-ts"]
+faults = ["ack_loss"]
+
+[[scenario]]
+id = "ack-loss-ts-idem"
+tasks = ["consumer-ts-idem"]
+faults = ["ack_loss"]
+
+[[scenario]]
+id = "consumer-crash-ts"
+tasks = ["consumer-ts"]
+faults = ["crash"]
+
+[[scenario]]
+id = "consumer-crash-ts-idem"
+tasks = ["consumer-ts-idem"]
+faults = ["crash"]
+
+[[scenario]]
+id = "redelivery-ts-nofault"
+tasks = ["consumer-ts"]
+faults = false

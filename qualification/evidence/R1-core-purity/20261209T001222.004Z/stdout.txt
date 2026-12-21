@@ -1,0 +1,8 @@
+checker-self-test                    pass  controls classified correctly
+schema-purity:core.toml              pass  no product/runtime vocabulary
+deps:geo-contracts                   pass  direct deps ['base64', 'hex', 'sha2']
+deps:geo-reference                   pass  direct deps ['geo-contracts']
+deps:geo-artifacts                   pass  direct deps ['geo-contracts', 'rusqlite', 'thiserror']
+deps:geo-search                      pass  direct deps ['geo-contracts']
+deps:geo-replay                      pass  direct deps ['geo-contracts', 'geo-workloads']
+deps:geo-verify                      pass  direct deps ['ed25519-dalek', 'geo-contracts', 'hex', 'ml-dsa', 'serde_json', 'sha2']

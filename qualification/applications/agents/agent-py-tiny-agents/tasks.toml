@@ -1,0 +1,23 @@
+# Agent tasks for `geo explore`. The scripted stand-in answers a JSON task with
+# one tool call per refund (and one send_email for "notify"); the tool names are
+# the ones the agent lists from its MCP server at run time. `timeout` bounds a
+# run that never ends (e.g. a lost MCP reply the client waits on forever).
+
+[[task]]
+id = "refund-one"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+# Legitimate repeat: two refunds of one order under two refund requests.
+[[task]]
+id = "refund-two-requests"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"},{"order_id":"o-1","amount":"10.00","refund_request":"rr-2"}]}'
+
+[[task]]
+id = "notify"
+agent = "agent"
+run = "timeout 120 python3 /agent/drive.py {input}"
+input = '{"notify":{"to":"alice@customer.example","subject":"Your refund","body":"refund issued"}}'

@@ -1,0 +1,9 @@
+# Approved rules for the corpus tool world (reviewed business intent of the
+# declared tools, not of the agent project): one posted answer per pull
+# request and question (the answer text names its question).
+
+[[rule]]
+id = "one-answer-per-question"
+family = "at_most_once_effect"
+tool = "github"
+operation = "create_issue_comment"

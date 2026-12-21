@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "id": "browser",
+      "outcome": "pass",
+      "detail": "chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0 (macOS 26.6.2), Docker 29.8.0 linux/arm64",
+      "ms": 0
+    },
+    {
+      "id": "01-refund-agent.spec.ts > open the refund agent project: automatic, read-only readiness",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1219
+    },
+    {
+      "id": "01-refund-agent.spec.ts > Check this project runs in the background and survives a server restart",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 31847
+    },
+    {
+      "id": "01-refund-agent.spec.ts > the problem reads consequence first",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1901
+    },
+    {
+      "id": "01-refund-agent.spec.ts > Replay it",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 23543
+    },
+    {
+      "id": "01-refund-agent.spec.ts > Keep this check waits for a fix that holds",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 725
+    },
+    {
+      "id": "01-refund-agent.spec.ts > Check my fix on the unchanged project: it still happens",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 24619
+    },
+    {
+      "id": "01-refund-agent.spec.ts > review a suggested rule",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1305
+    },
+    {
+      "id": "01-refund-agent.spec.ts > restart parity: a new server shows the same checks, problems, replay and review",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 2763
+    },
+    {
+      "id": "01-refund-agent.spec.ts > the natural order works in place: check, edit the code, Replay says why not, Check my fix, Keep, Replay again",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 54437
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > geo ci: suggested-rule problems are reported and do not fail the run (exit 0)",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 26413
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > the CI run's problems appear in the workspace, and the rule is reviewed there",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 4015
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > after a restart the review holds, and geo ci enforces exactly that rule (exit 1)",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 26988
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > a code change marks the evidence stale and replay refuses to call it reproduced (Q32)",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 23515
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > geo ci: an unreachable container runtime is an infrastructure failure (exit 3)",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1208
+    },
+    {
+      "id": "02-cli-and-ci.spec.ts > geo ci: a project with nothing to check is missing evidence (exit 2)",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 771
+    },
+    {
+      "id": "03-store.spec.ts > the store project reads with its own names",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1608
+    },
+    {
+      "id": "03-store.spec.ts > its suggested rules come from its schema and API description",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 982
+    },
+    {
+      "id": "03-store.spec.ts > a quick check runs to a stated result",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 148654
+    },
+    {
+      "id": "04-terminal.spec.ts > a terminal runs commands in the project's sandbox and keeps running across reconnects",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 2371
+    },
+    {
+      "id": "05-empty.spec.ts > an empty folder: one plain request, nothing to run",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 3735
+    },
+    {
+      "id": "05-empty.spec.ts > an unsupported (Ruby) project says what is missing",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 445
+    },
+    {
+      "id": "05-empty.spec.ts > a Python project without tests: no pretend result",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 1064
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a sign-in link clicked on another website's page signs in",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 332
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > the same link a second time says it was used, in words, not as JSON",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 208
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a link from another site to the API shows a plain page, and nothing was done",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 107
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a form, a frame and a script on another site cannot use the workspace",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 135
+    }
+  ]
+}

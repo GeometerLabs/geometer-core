@@ -1,0 +1,27 @@
+
+running 10 tests
+test rendering_is_reproducible_and_never_executes_evidence ... ok
+test an_unfinished_or_unsuitable_check_is_refused_or_reported_incomplete ... ok
+test write_export_for_other_platforms ... ignored
+test a_report_from_a_finished_check_is_signed_complete_and_honest ... ok
+test no_planted_secret_leaks_into_the_report_or_an_export ... ok
+test a_report_is_checked_from_its_text_with_the_key_the_person_chose ... ok
+test an_export_verifies_elsewhere_and_a_public_copy_is_a_separate_report ... ok
+test withdrawal_invalidation_deleted_evidence_renewal_and_a_changed_project ... ok
+test issuance_is_idempotent_serialized_versioned_and_never_half_listed ... ok
+test a_hybrid_report_verifies_and_a_reader_requiring_hybrid_refuses_a_classical_one ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.77s
+
+
+running 1 test
+test assessment::secrets::tests::finds_tokens_assignments_and_keys_but_not_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 215 filtered out; finished in 0.00s
+
+
+running 1 test
+test tests::commit_records_is_all_or_nothing_and_never_overwrites ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+

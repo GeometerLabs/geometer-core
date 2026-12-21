@@ -1,0 +1,68 @@
+{
+  "status": 200,
+  "body": {
+    "commit": {
+      "author": {
+        "html_url": "https://github.com/octocat",
+        "id": 583231,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      },
+      "comments_url": "https://api.github.com/repos/octocat/Hello-World/commits/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d/comments",
+      "commit": {
+        "author": {
+          "date": "2012-03-06T23:06:50Z",
+          "email": "octocat@nowhere.com",
+          "name": "The Octocat"
+        },
+        "comment_count": 77,
+        "committer": {
+          "date": "2012-03-06T23:06:50Z",
+          "email": "octocat@nowhere.com",
+          "name": "The Octocat"
+        },
+        "message": "Merge pull request #6 from Spaceghost/patch-1\n\nNew line at end of file.",
+        "tree": {
+          "sha": "b4eecafa9be2f2006ce1b709d6857b07069b4608",
+          "url": "https://api.github.com/repos/octocat/Hello-World/git/trees/b4eecafa9be2f2006ce1b709d6857b07069b4608"
+        },
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+        "verification": {
+          "payload": null,
+          "reason": "unsigned",
+          "signature": null,
+          "verified": false,
+          "verified_at": null
+        }
+      },
+      "committer": {
+        "html_url": "https://github.com/octocat",
+        "id": 583231,
+        "login": "octocat",
+        "type": "User",
+        "url": "https://api.github.com/users/octocat"
+      },
+      "html_url": "https://github.com/octocat/Hello-World/commit/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "parents": [
+        {
+          "html_url": "https://github.com/octocat/Hello-World/commit/553c2077f0edc3d5dc5d17262f6aa498e69d6f8e",
+          "sha": "553c2077f0edc3d5dc5d17262f6aa498e69d6f8e",
+          "url": "https://api.github.com/repos/octocat/Hello-World/commits/553c2077f0edc3d5dc5d17262f6aa498e69d6f8e"
+        }
+      ],
+      "sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "url": "https://api.github.com/repos/octocat/Hello-World/commits/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"
+    },
+    "name": "main",
+    "protected": false,
+    "protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "checks": [],
+        "contexts": [],
+        "enforcement_level": "off"
+      }
+    }
+  }
+}

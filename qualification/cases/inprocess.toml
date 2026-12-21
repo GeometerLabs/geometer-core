@@ -1,0 +1,48 @@
+# In-process tools of framework agents (plan section 7 item 3, section 9.1 M1; ADR-0042; Explanation section 42).
+# Gate R4 owns the observation contract (the hooks against the real frameworks, the gateway and double protocol,
+# inference, the report); gate R11 owns the live framework cells. Owned fixtures and independent agents are reported
+# apart; what the hook sees inside an agent's process is never a confirmed effect.
+
+[[case]]
+id = "R4-inprocess-hooks"
+gate = "R4"
+title = "The in-process hooks against the real frameworks, with no container and no model: the OpenAI Agents SDK hook (openai-agents 0.24.0 from PyPI, its own ScriptedModel driving a real Runner) wraps every FunctionTool built after it is installed, with exact capture (the SDK's invoker kept), each call offered to a fake tool world with its arguments and the tool's file:line, the run-context fields it changed reported, a lost reply running the tool and then taking the SDK's own failure path (the model sees 'Please try again') so a retry runs it again, a lost request failing before the tool runs and reporting nothing as run, an idempotent tool reporting no change on a repeat, a raising tool reported and handled by the SDK, hosted tools listed as not observed with the reason; the Mastra hook (@mastra/core 1.67.0 from npm, real Tool, Agent and Mastra objects) wraps the tools of every registered agent and its delegates once, offers each call with the tool's id and source, reports an unknown effect (Mastra hands tools no state to compare), runs a lost reply then throws a timeout, fails a lost request before it runs, runs calls one at a time, and lists a provider-defined tool as not observed"
+class = "contract_vectors"
+run = "python3 tools/inprocess_shims.py"
+parser = "report:report.json"
+inputs = ["adapters/boundaries/inprocess", "tools/inprocess_shims.py"]
+timeout_secs = 1800
+
+[[case]]
+id = "R4-inprocess-unit"
+gate = "R4"
+title = "The in-process tool world without containers: an in-process binding (route INPROCESS) makes the controlled gateway hold the hook's calls with their fault alternatives and tell the hook which one was permitted (lost-request, lost-reply) instead of closing the connection; the hook's hello and outcome reports pass unheld as observation-channel activity; the recording double keeps an in-process effect unknown until the hook reports a run-context change and never confirms one without it, keeps reads out of the ledger and names a tool nothing declared after itself; the stand-in retries a result that says to try again once and continues a tour on tools not used yet; tools.toml inprocess = true reaches gateway and double with no receipt lookup and is refused on other doubles; inference writes the binding for OpenAI Agents SDK and Mastra projects (one operation per tool, effect class from the name, the run in the intent key, the hook and GEO_INPROCESS_URL baked into the generated image, the tools' service settings pointed at the tool world) and endpoint discovery leaves the hook's host alone; narration names the agent's own tool; geo ci lists every problem it counts (finding 5 and M2 changes ride along: code expressions are not model names, a file download is not a model address)"
+class = "contract_vectors"
+run = "cargo test -p geo-gateway --locked && cargo test -p geo-infer --locked && cargo test -p geo-env --locked --test recording_tools && cargo test -p geo-host --locked --lib"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/gateway", "adapters/discovery/infer", "adapters/boundaries/inprocess", "crates/geo-env", "crates/geo-host", "crates/geo-contracts/src", "crates/geo-rules/src"]
+crates = ["geo-gateway", "geo-infer", "geo-env", "geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "R11-inprocess-live-owned"
+gate = "R11"
+title = "Owned framework agents with in-process tools (OpenAI Agents SDK, Mastra), live with zero configuration: hooks observe every tool call before it runs, a lost reply at the in-process refund tool is found as a duplicate refund confirmed by the payments double's own ledger and replays from a clean reset, the idempotent store credit stays clean, geo ci lists what it found"
+class = "live_owned"
+run = "python3 tools/inprocess_live.py sdk-refund-desk mastra-refund-desk"
+parser = "report:report.json"
+inputs = ["tools/inprocess_live.py", "qualification/applications/inprocess", "adapters/boundaries/inprocess", "adapters/boundaries/gateway", "adapters/discovery/infer", "crates/geo-host", "crates/geo-env", "crates/geo-gateway-embed", "apps/cli"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R11-inprocess-live-independent"
+gate = "R11"
+title = "Independent framework agents with in-process tools (openai-cs-agents-demo, Mastra's refund-agent template at pinned commits), live with zero configuration: their tools are observed through the hooks, nothing is claimed beyond what was observed, and the report says what was attempted"
+class = "live_owned"
+run = "python3 tools/inprocess_live.py openai-cs-agents-demo mastra-refund-agent"
+parser = "report:report.json"
+inputs = ["tools/inprocess_live.py", "qualification/applications/inprocess", "adapters/boundaries/inprocess", "adapters/boundaries/gateway", "adapters/discovery/infer", "crates/geo-host", "crates/geo-env", "crates/geo-gateway-embed", "apps/cli"]
+crates = ["geo-cli"]
+timeout_secs = 3600

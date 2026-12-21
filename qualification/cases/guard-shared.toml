@@ -1,0 +1,38 @@
+# ADR-0052 slices 10-11 (shared state). New cases start as not required; the gate's required list changes only with
+# evidence. The Postgres cases need Docker (the official image, pulled once and kept).
+
+[[case]]
+id = "R15-prod-evidence-outbox"
+gate = "R15"
+title = "Evidence from several replicas (ADR-0052 slice 10), on PostgreSQL: three Guard replicas keep no ledger of their own and write each decision's entries to the database in the decision's own transaction; one ledger writer (an advisory lock) appends them to one hash-linked chain whose export verifies against an anchor; a replica saving a decision another replica recorded repeats nothing; a writer killed between an append and its mark is replaced by one that continues with no gap and no repeat; entries wait in the database while no writer runs. The existing evidence, provider and telemetry tests run on both stores"
+scenarios = []
+class = "live_owned"
+run = "GEO_GUARD_TEST_STORE=postgres cargo test -p geo-guard --locked --features test-hooks --test outbox --test evidence --test provider --test telemetry"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-evidence/src", "crates/geo-verify/src", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 1800
+
+[[case]]
+id = "R15-prod-race"
+gate = "R15"
+title = "Race across replicas (ADR-0052 slice 11), real geo-guard processes over one PostgreSQL database: three replicas, eight agent workers retrying the same refunds through every replica, 10,000 refund intents against the payments stand-in whose reply to 10% of refunds is lost, and a replica killed outright and started again every 30 s. The stand-in's ledger is the oracle: one provider effect for every intent an agent was told succeeded and none for one it was refused, no per-payment-intent cap exceeded, every approval used once (two workers on each approved call), no intent left unknown once the provider's records settled. Also: replicas stopped by SIGTERM and replaced one at a time under load complete every call once. Not the Kubernetes RollingUpdate itself (kind was not run)"
+scenarios = []
+class = "live_owned"
+run = "GEO_PROD_INTENTS=10000 GEO_PROD_KILL_SECS=30 GEO_PROD_WORKERS=8 GEO_PROD_REPLICAS=3 GEO_GUARD_TEST_STORE=postgres cargo test -p geo-guard --locked --features test-hooks --test prod_race"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-evidence/src", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 3600
+
+[[case]]
+id = "R15-prod-store-outage"
+gate = "R15"
+title = "The shared database goes away (ADR-0052 slice 11), real geo-guard processes with a PostgreSQL container of the test's own: stopped, paused and partitioned (a relay swallows the traffic) while agents keep calling: under the declared fail-closed policy for a refund when the store is unavailable the provider receives nothing new while the database is down, and when it is back every call completes with one effect per intent and no intent left unknown; and a failover from a primary killed outright to a standby with synchronous replication, promoted while the Guards keep calling: no refund an agent was told succeeded is missing from the promoted standby and none was made twice. The partition is made by the test's own relay, not toxiproxy. Asynchronous replication is not qualified"
+scenarios = []
+class = "live_owned"
+run = "GEO_GUARD_TEST_STORE=postgres cargo test -p geo-guard --locked --features test-hooks --test prod_store_outage -- --test-threads=1"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-evidence/src", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 1800

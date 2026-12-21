@@ -1,0 +1,2 @@
+{ "name": "fx-node-npm", "version": "1.0.0", "type": "module", "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "start": "node src/server.mjs" } }

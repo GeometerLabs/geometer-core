@@ -1,0 +1,4 @@
+runs-on-linux-x86_64                           pass  Linux x86_64; Docker 29.9.1 linux/amd64
+tarball-built                                  pass  geo-0.1.0-alpha.1-linux-x86_64.tar.gz, 23664089 bytes
+digests-agree                                  pass  geo-0.1.0-alpha.1-linux-x86_64.tar.gz: OK | release.json: linux-x86_64, 23664089 bytes, signed False, notarized False
+one-line-installer-installs-it                 FAIL  Please run this as yourself, not as an administrator or with sudo: Geometer installs for one user.

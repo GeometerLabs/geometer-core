@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "id": "browser",
+      "outcome": "pass",
+      "detail": "chromium 153.0.8010.12 (headless), Playwright 1.63.0, darwin arm64 25.6.0 (macOS 26.6.2), Docker 29.8.0 linux/arm64",
+      "ms": 0
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a sign-in link clicked on another website's page signs in",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 811
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > the same link a second time says it was used, in words, not as JSON",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 205
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a link from another site to the API shows a plain page, and nothing was done",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 106
+    },
+    {
+      "id": "06-signin-from-another-site.spec.ts > a form, a frame and a script on another site cannot use the workspace",
+      "outcome": "pass",
+      "detail": "",
+      "ms": 187
+    }
+  ]
+}

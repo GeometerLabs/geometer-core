@@ -1,0 +1,118 @@
+{
+  "captured": "2026-09-26",
+  "policy": "Donor checkouts are excluded from root Git (.gitignore). New code must not reference donor paths. Retire a donor only after its replacement's behaviors are covered (plan.md \u00a73).",
+  "donors": [
+    {
+      "name": "engine",
+      "disposition": "Port selected primitives/algorithms per reuse-inventory \u00a73 (geo-ir serialization, geo-causality, geo-explore after reference parity, checkers, replay/shrink); each port gets provenance/ports/<id>.json",
+      "head": "16d08149d60a4cf5d325624b620f9697742570ae",
+      "branch": "automatic-oracles",
+      "branches": {
+        "automatic-oracles": "16d08149d60a4cf5d325624b620f9697742570ae",
+        "main": "fb684f8b2b605bd8e11ac3613a5907df6371a4a9"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/engine.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "73fec2fe98cdeff48d01dfcdfab60adf3541b1d45dbbe14e9995210df4bad388",
+      "retired": {
+        "date": "2026-10-02",
+        "archive": "https://github.com/GeometerLabs/engine",
+        "archived_read_only": true,
+        "tag": "retired-2026-10-02",
+        "main": "16d08149d60a4cf5d325624b620f9697742570ae",
+        "note": "main fast-forwarded to all local work, pushed, tagged and archived on GitHub; the local checkout was removed; this record's bundle remains the second copy"
+      }
+    },
+    {
+      "name": "geometer-sdk",
+      "disposition": "Port adapter ideas (pg interception, SQL access classification, Testcontainers recipes, traffic/schema importers) through new contracts; replace CLI composition root",
+      "head": "53e3606abc5c1999b2ec69236993225039904bf6",
+      "branch": "automatic-oracles",
+      "branches": {
+        "automatic-oracles": "53e3606abc5c1999b2ec69236993225039904bf6",
+        "main": "e05cb94b503b1182a0714e7c8b97cd67a890e725"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/geometer-sdk.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "9b3127f26305aadc904209b2c71034adbd69dd1a28933f1d4d0f6fd549a26623",
+      "retired": {
+        "date": "2026-10-02",
+        "archive": "https://github.com/GeometerLabs/geometer-sdk",
+        "archived_read_only": true,
+        "tag": "retired-2026-10-02",
+        "main": "53e3606abc5c1999b2ec69236993225039904bf6",
+        "note": "main fast-forwarded to all local work, pushed, tagged and archived on GitHub; the local checkout was removed; this record's bundle remains the second copy"
+      }
+    },
+    {
+      "name": "workbench",
+      "disposition": "Selective UI reuse (React views, Tauri shell lessons); replace separate persistence/import seam with shared host/store",
+      "head": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+      "branch": "automatic-oracles",
+      "branches": {
+        "automatic-oracles": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+        "main": "003dc640d4ccdab0951d744aff0c64a24134989d"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/workbench.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "ef05765ae363741ffc139568009a1817b057f5ba392d81992c6ee06669f5567b",
+      "retired": {
+        "date": "2026-10-02",
+        "archive": "https://github.com/GeometerLabs/workbench",
+        "archived_read_only": true,
+        "tag": "retired-2026-10-02",
+        "main": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+        "note": "main fast-forwarded to all local work, pushed, tagged and archived on GitHub; the local checkout was removed; this record's bundle remains the second copy"
+      }
+    },
+    {
+      "name": "studio",
+      "disposition": "Preserve as historical reference; no automatic port",
+      "head": "8bcf9f84c7ae6041140999f542003c72eb9d0591",
+      "branch": "main",
+      "branches": {
+        "main": "8bcf9f84c7ae6041140999f542003c72eb9d0591"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/studio.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "1869941d71cee1b0c3bf91a73bdac7a8ca90f634ab3ec5d9d6c560a7533c3ec3"
+    },
+    {
+      "name": "trust",
+      "disposition": "Preserve as historical reference; no automatic port",
+      "head": "bb2e517293945251218d511732baaa2fb88be559",
+      "branch": "master",
+      "branches": {
+        "master": "bb2e517293945251218d511732baaa2fb88be559"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/trust.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "f6f1614f94e82f334285af908a4a762f6726c0b145b5576f4d798b7174532d86"
+    },
+    {
+      "name": "semantic",
+      "disposition": "Separate research; no automatic port",
+      "head": "86c2db7b1f3b5c773b1455278fb574dcd9ea0678",
+      "branch": "main",
+      "branches": {
+        "main": "86c2db7b1f3b5c773b1455278fb574dcd9ea0678"
+      },
+      "dirty_files": 0,
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/semantic.bundle",
+      "archive_kind": "git-bundle --all (verified with git bundle verify)",
+      "archive_sha256": "b0590943791fd32321a42c5130cf7e407fe8eb5b2aa1c42dd1d31642184eefb2"
+    },
+    {
+      "name": "researcher",
+      "disposition": "Preserve independently (not a git repository; tar archive); no dependency",
+      "archive": "../.geometer/rebuild/2026-09-26/bundles/researcher.tar.gz",
+      "archive_kind": "tar.gz of working directory",
+      "archive_sha256": "325e77b43336201dd6a0ff6f9878ddbabbe14bd40c24e597ec8de5674debed1c"
+    }
+  ]
+}

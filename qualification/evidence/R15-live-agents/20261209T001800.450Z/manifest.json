@@ -1,0 +1,77 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-live-agents",
+    "gate": "R15",
+    "title": "The R4 refund agents (Python, and TypeScript with the official MCP SDK) as real processes against the scripted model and the payments/email doubles through the Guard with per-agent credentials in their tool URLs: shadow forwards each agent's email to an address outside the allowed set once and enforce stops it before dispatch (the agent sees the MCP tool error) while the allowed refunds pass in both; two agents refunding in parallel against a 100.00 cap get exactly two 45.00 refunds; the R7 lost-ack fixture refunds twice without the Guard (blind retry) and once with it (outcome unknown, then reconciled by receipt lookup). Needs python3, node and npm (npm ci of the agent's one dependency on first use)",
+    "scenarios": [
+      "Q57",
+      "Q59",
+      "Q60",
+      "Q71"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test agents",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules",
+      "crates/geo-contracts/src",
+      "qualification/applications/r4/refund-agent"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 1200,
+    "env": {}
+  },
+  "run_id": "20261209T001800.450Z",
+  "started_unix_ms": 1796775480450,
+  "duration_ms": 3007,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "415c416f8828a4b7412136079c947cce595c2662e01720d0d33262ec8a2afb01",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "c17df21a3dc1a8f1cb1a1d3e8a035c000c9bfa79da8d6bb036a3c8cf584e094b",
+      "bytes": 219
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "112abf531f220d3906aa13af5e49e7b72cca5bedc317a56e678cc156f75e82b6",
+      "bytes": 336
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 3,
+    "failed": 0,
+    "detail": ""
+  }
+}

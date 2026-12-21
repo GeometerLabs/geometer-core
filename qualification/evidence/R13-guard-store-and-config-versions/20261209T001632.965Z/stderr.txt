@@ -1,0 +1,6 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.79s
+     Running tests/ops_prod.rs (target/debug/deps/ops_prod-66bab0d39a7b1c5c)
+     Running tests/reload.rs (target/debug/deps/reload-aad38495656d877a)
+     Running tests/store_schema.rs (target/debug/deps/store_schema-61ecbcc5eb21343f)
+     Running tests/telemetry.rs (target/debug/deps/telemetry-fbce7945ed13799f)

@@ -1,0 +1,18 @@
+# R9 declarations for the R4 refund agents (project directory:
+# qualification/applications/r4/refund-agent, or a changed checkout of it such
+# as ../refund-agent-fixed): the Python agent only, with an explicit tool
+# client timeout, a SIGTERM-aware idle process and a trivial healthcheck (as in
+# r7/refund-lost-ack), so a fix verification builds one image.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

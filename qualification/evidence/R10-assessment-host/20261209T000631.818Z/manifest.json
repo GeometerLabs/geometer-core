@@ -1,0 +1,78 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R10-assessment-host",
+    "gate": "R10",
+    "title": "Reports from finished checks in the host (C2): only accepted rules are assessed and suggested ones counted in the notes; per-rule outcomes from the valid runs (a double refund is violation_found, a rule without evidence unknown, an unreached rule not exercised) with the counterexample, its run record, the runtime ledger entry and the provider's confirmed refunds cited; signed with this computer's key and verified here as unchanged and still applying; issuance interrupted after the objects or after assembly lists nothing; three concurrent creations of one check give one report; creating again returns it; a second check of the same revision and rules is version 2 and supersedes version 1 without changing its results; a restart keeps the reports and page bytes; HTML and Markdown are reproducible, the stored pages are those renderings, planted script, image, event-attribute, javascript and outside links stay text, every tag is one the renderer writes, links stay inside the bundle, nothing loads, and constraints come before findings, limits and reproduction; planted passwords and tokens never reach the signed record or an export (private evidence withheld by default, secret-looking files withheld even when private evidence is exported, the signing key never leaves); an exported folder verifies with the exported key file, changed evidence is caught, a public copy is a separate redacted derivative and the original is unchanged; renewal, a changed project (no longer applies, results unchanged), deleted required evidence (listed as deleted, marked no longer applying), withdrawal; unfinished, unsuitable and removed checks are refused or reported incomplete; a report is created with the same id as the CLI and CI path, shown, and checked from its file's text with the key the person chose (a key inside the file is never used), and an export with no folder named lands in Geometer's home (synthetic finished check, no container; the workspace routes this was tested through were removed, ADR-0069)",
+    "scenarios": [
+      "Q31",
+      "Q32"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-host --locked --test assessment && cargo test -p geo-host --locked --lib assessment::secrets && cargo test -p geo-artifacts --locked --lib commit_records",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-host",
+      "crates/geo-artifacts",
+      "crates/geo-verify",
+      "crates/geo-evidence",
+      "crates/geo-contracts/src",
+      "crates/geo-rules/src",
+      "qualification/applications/r4/refund-agent/.geometer"
+    ],
+    "crates": [
+      "geo-host",
+      "geo-artifacts"
+    ],
+    "timeout_secs": 2400,
+    "env": {}
+  },
+  "run_id": "20261209T000631.818Z",
+  "started_unix_ms": 1796774791818,
+  "duration_ms": 5861,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "438b344fba7ff381678134d036bd5851fe5d7253e8f33a317b359580cc127142",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "dbd2a6f798f1e0f5548bc938253717b80f183efec94cdfa1fe48bddf3af7c86b",
+      "bytes": 599
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "1bca6125a4ef40d867b095508ca8858b923c72b4c4e0c905fb07e25a27c9b636",
+      "bytes": 1246
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 11,
+    "failed": 0,
+    "detail": ""
+  }
+}

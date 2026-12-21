@@ -1,0 +1,8 @@
+
+running 3 tests
+test a_scripted_upgrade_finds_a_changed_branch_that_violates_a_rule_and_reports_the_rest_separately ... ok
+test a_small_budget_leaves_scenarios_unknown_and_never_reports_satisfied_for_an_unfinished_conversation ... ok
+test hosted_and_cloud_candidates_are_refused_before_anything_starts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 57.92s
+

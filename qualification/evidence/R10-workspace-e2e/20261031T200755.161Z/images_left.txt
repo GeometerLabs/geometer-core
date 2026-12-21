@@ -1,0 +1,8 @@
+geo-img-e4e0768605f-worker:local fedec82cc546
+geo-img-e4e0768605f-api:local 831dc635e4a4
+geo-img-e4e0768605f-agent-py:local 0791d32d9766
+geo-img-e4e0768605f-agent-ts:local 8e0413aeb3bf
+geo-gw-e4e0768605f:local cc80fe488e38
+rabbitmq:4-alpine 21577d148f4f
+postgres:16-alpine 0cefaabd882e
+coredns/coredns:1.12.1 e8c262566636

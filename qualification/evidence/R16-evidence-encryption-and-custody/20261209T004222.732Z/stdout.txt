@@ -1,0 +1,13 @@
+
+running 8 tests
+test a_data_key_lost_outside_geometer_is_reported_as_lost_not_deleted ... ok
+test a_redacted_view_is_encrypted_too ... ok
+test payloads_written_before_encryption_stay_readable_and_are_sealed_later ... ok
+test payloads_are_encrypted_at_rest_and_bound_to_their_entry ... ok
+test without_the_key_encryption_key_payloads_stay_locked_until_it_is_restored ... ok
+test the_rotation_schedule_says_when_the_signing_key_is_due ... ok
+test crypto_shredding_destroys_the_data_keys_so_kept_copies_cannot_be_opened ... ok
+test signing_seeds_keep_their_old_file_names_and_can_move_to_another_store ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.12s
+

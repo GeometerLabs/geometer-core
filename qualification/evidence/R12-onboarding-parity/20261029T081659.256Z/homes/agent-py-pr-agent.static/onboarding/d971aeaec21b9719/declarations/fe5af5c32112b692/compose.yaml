@@ -1,0 +1,30 @@
+# Qualification-owned Compose model for the unmodified pr-agent checkout
+# (qualification/corpus/agents.toml: agent-py-pr-agent), passed with
+# `--declarations`. The project directory is the pinned checkout; the
+# Dockerfile comes from this directory.
+#
+# Settings are pr-agent's own (Dynaconf, environment variables with `__`
+# nesting), pointing it at the tool world without a source change:
+# - GITHUB.BASE_URL: the GitHub Enterprise API root, here the recording HTTP
+#   double at http://github.example/api/v3 (see tools.toml);
+# - OPENAI.API_BASE / OPENAI.KEY: litellm's OpenAI endpoint at model.example;
+# - CONFIG.PUBLISH_OUTPUT_PROGRESS=false: no temporary "Preparing answer..."
+#   comment (a documented setting), so one question is one comment.
+# Tokens and keys are test values.
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent.Dockerfile
+    environment:
+      CONFIG__GIT_PROVIDER: github
+      CONFIG__MODEL: gpt-4o-mini
+      CONFIG__FALLBACK_MODELS: '["gpt-4o-mini"]'
+      CONFIG__PUBLISH_OUTPUT_PROGRESS: "false"
+      GITHUB__DEPLOYMENT_TYPE: user
+      GITHUB__USER_TOKEN: ghp_test_corpus_not_a_real_token
+      GITHUB__BASE_URL: http://github.example/api/v3
+      OPENAI__KEY: sk-test-corpus-agent
+      OPENAI__API_BASE: http://model.example/v1
+      LOG_LEVEL: INFO
+    command: ["sleep", "infinity"]

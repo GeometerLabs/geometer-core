@@ -1,0 +1,14 @@
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling rcgen v0.14.10
+   Compiling rustls-webpki v0.103.15
+   Compiling rustls v0.23.45
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling geo-models v0.1.0 (/work/geometer/adapters/models)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.46s
+     Running tests/consent_env.rs (target/debug/deps/consent_env-d76e0a1c98ee9394)
+     Running tests/models.rs (target/debug/deps/models-d67b11380a8b1168)
+     Running tests/openai.rs (target/debug/deps/openai-b7968beb0c4c83db)

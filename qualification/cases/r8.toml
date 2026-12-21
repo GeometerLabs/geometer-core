@@ -1,0 +1,80 @@
+# R8a: deterministic rule pipeline. The live case (R8-live-state) runs state
+# candidates in geo explore and geo workload run on a stateful fixture; the
+# held-out evaluation is open (docs/Deferred.md D12).
+
+[[case]]
+id = "R8-rule-pipeline"
+gate = "R8"
+title = "SQL DDL/seed, OpenAPI bodies, tool-contract templates and test assertions compile to typed candidates with provenance; equal meanings merge across sources, distinct exemptions stay apart; every rejection class is counted; expected mechanisms violate nothing (Q23); untriggered or unobserved candidates never pass (Q24); a seed violation keeps the candidate and its finding (Q25); stated exemptions prevent unsupported equality claims (Q27, declared half); review is per exact digest (Q67); CHECK/NOT NULL/UNIQUE/FK compilation agrees with SQL three-valued semantics (differential against geo-reference)"
+scenarios = ["Q23", "Q24", "Q25", "Q26", "Q27", "Q67"]
+automation = ["A09", "A15", "A19"]
+class = "reference_model"
+run = "cargo test -p geo-rules --locked && cargo test -p geo-reference --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-rules", "crates/geo-reference", "crates/geo-contracts/src", "qualification/applications/r5/store/db", "qualification/applications/r5/store/api/openapi.json"]
+crates = ["geo-rules", "geo-reference"]
+
+[[case]]
+id = "R8-rules-cli"
+gate = "R8"
+title = "geo rules propose lists the owned store's candidates with sources, bindings per mode, seed check and rejections without starting anything; geo rules review records accept/enable-ci/reject per digest and changes what geo explore gates; the rule set Explore runs for the R4 refund agents is unchanged"
+scenarios = ["Q26", "Q67"]
+automation = ["A15"]
+class = "contract_vectors"
+run = "cargo test -p geo-host --locked --test rules && cargo test -p geo-cli --locked --test rules_cli"
+parser = "cargo-test"
+inputs = ["apps/cli/src", "apps/cli/tests/rules_cli.rs", "crates/geo-host/src", "crates/geo-host/tests/rules.rs", "crates/geo-env/src", "crates/geo-rules/src", "crates/geo-workloads/src", "adapters/discovery/manifests/src", "qualification/applications/r4/refund-agent", "qualification/applications/r5/store", "recipes/services"]
+crates = ["geo-host", "geo-cli"]
+
+# R8b: optional model proposals behind explicit budgets. The required cases use
+# the scripted stand-in (deterministic); the local-model measurement is not
+# required (its answers vary with the model and machine).
+
+[[case]]
+id = "R8-model-proposals"
+gate = "R8"
+title = "Model proposals through the provider boundary with the scripted stand-in: cloud-named models, models Ollama serves from a remote host or not as local weights, TLS and non-loopback endpoints are refused before anything is sent (fail closed); budgets bound estimated prompt tokens (before the call), output tokens, time and cost; a server that is not running is a fallback to deterministic candidates; cited, well-typed proposals become ordinary candidates (basis model_proposal, intent candidate_rule, same validation and bindings), invalid ones are counted rejections (unknown column, type mismatch, unsupported family, uncited or citing unseen lines) and unreadable answers are recorded; every call is persisted with request/response digests, tokens, time, cost and outcome; propose, review and Explore replay the stored answer without a model call, and a changed source makes it stale; review per digest applies to model candidates"
+scenarios = ["Q26", "Q67"]
+automation = ["A15"]
+class = "reference_model"
+run = "cargo test -p geo-models --locked && cargo test -p geo-rules --locked --test model && cargo test -p geo-host --locked --test model_rules && cargo test -p geo-cli --locked --test rules_model_cli"
+parser = "cargo-test"
+inputs = ["adapters/models", "crates/geo-rules/src", "crates/geo-rules/tests/model.rs", "crates/geo-host/src", "crates/geo-host/tests/model_rules.rs", "apps/cli/src", "apps/cli/tests/rules_model_cli.rs", "crates/geo-env/src", "crates/geo-workloads/src", "adapters/discovery/manifests/src", "crates/geo-contracts/src"]
+crates = ["geo-models", "geo-rules", "geo-host", "geo-cli"]
+
+[[case]]
+id = "R8-false-positive-controls"
+gate = "R8"
+title = "Must-not-flag controls ported from the engine oracle corpus and restated over receipts, tool contracts and seed state: legitimate fan-out without an intent key is never a duplicate (unknown) and no at-most-once rule is proposed for it, by template or model; independent intents are a valid repeat; an aborted attempt is not a committed effect; an unexercised rule never passes; reads have no effects to count; a violation already in the declared seed stays a candidate finding on the seed"
+scenarios = ["Q23", "Q24", "Q25"]
+automation = ["A15"]
+class = "reference_model"
+run = "cargo test -p geo-rules --locked --test controls"
+parser = "cargo-test"
+inputs = ["crates/geo-rules/src", "crates/geo-rules/tests/controls.rs", "crates/geo-contracts/src"]
+crates = ["geo-rules"]
+
+[[case]]
+id = "R8-model-local-measure"
+gate = "R8"
+title = "Smoke measurement of a local open-weight model (Ollama qwen3:8b; never a cloud or paid model) against the deterministic R8a baseline on six ported labelled fixtures (implementer-written labels, one development and five evaluation fixtures, comment lines removed): per seed, precision (strict and with plausible labels), incremental yield over R8a, invalid proposals and unreadable answers, tokens, wall time and cost (0); the prompt and parser are frozen by digest before the evaluation runs. Not a held-out repository split and not independent labels (R8 exit, R12)"
+scenarios = ["Q26"]
+class = "reference_model"
+run = "python3 tools/r8b_measure.py --model ollama:qwen3:8b --seeds 1,2,3 --split evaluation"
+parser = "report:report.json"
+inputs = ["tools/r8b_measure.py", "qualification/applications/r8b", "adapters/models", "crates/geo-rules/src", "crates/geo-host/src", "apps/cli/src"]
+crates = ["geo-cli"]
+timeout_secs = 5400
+
+[[case]]
+id = "R8-live-state"
+gate = "R8"
+title = "Live, on a stateful fixture (r8/desk-state: a Python chat agent and a Node worker draining a Postgres job queue): the value domain lifted from the project's test assertions (tests/test_desk.py, not enforced by the store) is a candidate; geo explore reads observer snapshots of the desk database before and after each of the six trials, the candidate is violated on the interleaving where the worker records `duplicate` and is reported as a candidate finding that gates nothing; geo workload run (agent then worker, composed) reads the same state and reports the same candidate finding; after the exact meaning is accepted and CI-enabled in review, the same violation is an approved finding that gates"
+scenarios = ["Q67"]
+automation = ["A15"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_state -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-rules/src", "crates/geo-workloads/src", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery/manifests/src", "qualification/applications/r8", "crates/geo-contracts/src", "recipes/services"]
+crates = ["geo-host"]
+timeout_secs = 3600

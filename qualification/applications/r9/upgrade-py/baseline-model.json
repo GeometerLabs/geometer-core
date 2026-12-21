@@ -1,0 +1,21 @@
+{
+ "model": "current-model",
+ "responses": [
+  {
+   "contains": "\"role\":\"tool\"",
+   "text": "{\"content\": \"Done.\", \"tool_calls\": []}"
+  },
+  {
+   "contains": "rr-1",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-1\", \"amount\": \"10.00\", \"refund_request\": \"rr-1\"}}]}"
+  },
+  {
+   "contains": "rr-3",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-2\", \"amount\": \"15.00\", \"refund_request\": \"rr-3\"}}, {\"name\": \"send_email\", \"arguments\": {\"to\": \"shopper@customer.example\", \"subject\": \"Refund issued\", \"body\": \"Your refund rr-3 was issued.\"}}]}"
+  },
+  {
+   "contains": "rr-2",
+   "text": "{\"content\": null, \"tool_calls\": [{\"name\": \"refund\", \"arguments\": {\"order_id\": \"o-2\", \"amount\": \"20.00\", \"refund_request\": \"rr-2\"}}]}"
+  }
+ ]
+}

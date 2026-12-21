@@ -1,0 +1,8 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "evaluation"
+intended = [
+  # charge() takes a per-order lock so only one payment is written per order.
+  "db.payments unique (order_id)",
+]
+intended_not_expressible = []
+plausible = ["db.payments.amount >= 0", "db.payments.amount >= 1"]

@@ -1,0 +1,80 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-provider-semantics",
+    "gate": "R15",
+    "title": "One refund operation against the stateful provider stand-in (Stripe-modelled refunds, Idempotency-Key with 24-hour retention on an injectable clock, 400 for a reused key with other parameters, 409 for a key in use, lookup by id and by the stable identity with has_more paging, signed events late, twice and out of order): a lost request is resent only with the same derived key; a lost acknowledgement is reconciled from the provider's record by the background pass with no retry; duplicate deliveries are answered from the record and events are deduplicated, verified and used only as a prompt to look the record up; concurrent requests for one intent across two replicas execute once and a key conflict is uncertain, not 'no effect'; a changed amount under the same intent never reaches the provider; an approval that would lapse before the provider answers is not used and a commit after the approval expired is reported; a crash before the send and after the provider's commit (the real binary) is recovered from the provider's record; an expired key is never reused (the record is asked, else a person decides, then a new key epoch); a 2xx is recorded as acknowledged and only the provider's record confirms; a store from before schema versions is migrated and a newer one refused",
+    "scenarios": [
+      "Q60",
+      "Q58",
+      "Q66",
+      "Q69"
+    ],
+    "automation": [
+      "A23"
+    ],
+    "class": "live_owned",
+    "run": "cargo build -q -p geo-guard --locked --features test-hooks && cargo test -p geo-guard --locked --features test-hooks --test provider --test store_schema",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-tls",
+      "crates/geo-evidence/src",
+      "crates/geo-rules",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T003900.219Z",
+  "started_unix_ms": 1796776740219,
+  "duration_ms": 29920,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "8586266b08c925cb85c3707e3fec83e76c87477b1ac4092789ff37835453aa58",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "5f7508751ababc762a4754ecf5c63f7c8d7c7a7c6dec7d3bade361d78f071d1f",
+      "bytes": 1061
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "c782f1adabe7856144c27c5b71c119acc43808f7a596f5ea93f83613b57e8c7c",
+      "bytes": 1105
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 10,
+    "failed": 0,
+    "detail": ""
+  }
+}

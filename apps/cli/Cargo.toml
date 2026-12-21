@@ -1,0 +1,42 @@
+[package]
+name = "geo-cli"
+description = "The geo command-line interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "geo"
+path = "src/main.rs"
+
+[dependencies]
+geo-contracts.workspace = true
+geo-charter = { path = "../../crates/geo-charter" }
+geo-host = { path = "../../crates/geo-host" }
+geo-discover = { path = "../../adapters/discovery/manifests" }
+geo-env = { path = "../../crates/geo-env" }
+geo-infer = { path = "../../adapters/discovery/infer" }
+geo-mcp-relay = { path = "../../crates/geo-mcp-relay" }
+anyhow.workspace = true
+toml.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+ctrlc = { version = "3", features = ["termination"] }
+# `geo mcp serve` keeps stdout for the protocol alone (dup/dup2); already in the lockfile through geo-host.
+libc = "0.2"
+
+[dev-dependencies]
+tempfile.workspace = true
+# In-process OpenAI-compatible stand-in server (plain and TLS) for hosted-model tests.
+geo-models = { path = "../../adapters/models", features = ["standin"] }
+geo-gateway = { path = "../../adapters/boundaries/gateway" }
+portable-pty = "0.9"
+# Prove tests write evidence directly and run the standalone verifier binary.
+geo-evidence = { path = "../../crates/geo-evidence" }
+# Assessment tests share the host's synthetic finished check (crates/geo-host/tests/support).
+geo-rules = { path = "../../crates/geo-rules" }
+geo-verify = { path = "../../crates/geo-verify" }
+# The guard-mode wrapper test builds a policy bundle and a Guard configuration.
+sha2.workspace = true
+hex.workspace = true

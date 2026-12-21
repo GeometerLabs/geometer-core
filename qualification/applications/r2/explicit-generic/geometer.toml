@@ -1,0 +1,5 @@
+image = "debian:bookworm-slim"
+
+[[target]]
+kind = "test"
+command = ["sh", "./selftest.sh"]

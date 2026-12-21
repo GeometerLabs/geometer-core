@@ -1,0 +1,11 @@
+# The public keys Guard checks fleet's licence lease with (plan B13, ADR-0062), built into the binary by build.rs.
+#
+# PLACEHOLDER: this file holds no key. A Guard built from it checks no lease, so it restricts no shop.
+# A release build names the file of fleet's production public keys instead, with an absolute path:
+#
+#   GEO_GUARD_LICENCE_KEYS=/path/to/licence-keys.production.txt cargo build --release -p geo-guard
+#
+# One key per line: the 64 hexadecimal characters fleet's `licence key show` prints ("Public half (32 bytes, hex)"),
+# optionally followed by `# a note`. Several lines carry several keys, for a rotation. Only public halves belong here;
+# fleet's private key never leaves fleet. The tests use RFC 8032's published test key through the same variable
+# (tests/fixtures/licence-test-key.txt).

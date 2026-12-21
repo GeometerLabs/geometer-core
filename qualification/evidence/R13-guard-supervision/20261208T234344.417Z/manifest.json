@@ -1,0 +1,73 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R13-guard-supervision",
+    "gate": "R13",
+    "title": "Supervision with the real binary: geo-guard supervise starts the Guard, a Guard killed outright (SIGKILL) is started again with backoff and keeps its store, supervisor.json records the restart and the last exit, and stopping the supervisor stops the Guard; through the CLI, the start-at-login item is shown without --confirm, written into HOME (a temporary one in the test, never loaded with launchctl) with --confirm and removed with --remove; admin and agent rotation and a verified backup through the CLI",
+    "scenarios": [
+      "Q62"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo build -q -p geo-guard --locked && cargo test -p geo-guard --locked --test supervise && cargo test -p geo-cli --locked --test guard_cli",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-contracts/src",
+      "qualification/applications/r7/refund-lost-ack"
+    ],
+    "crates": [
+      "geo-guard",
+      "geo-cli"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261208T234344.417Z",
+  "started_unix_ms": 1796773424417,
+  "duration_ms": 67459,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+  "vcs_dirty": true,
+  "inputs_digest": "d30f592e23c57826f8f6bfa6ec566b6796905815ac809cf372d56512d56de61d",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "31c8fd05b107b56429a06e8fcd4259cf7c2919e5187b8198b0dbd0e86db4ac9d",
+      "bytes": 1913
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "655b0dad5326ac690b7c0ab1374154d3c558b631849673a30d6c7cfa02a035c8",
+      "bytes": 557
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 4,
+    "failed": 0,
+    "detail": ""
+  }
+}

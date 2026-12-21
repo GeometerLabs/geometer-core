@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_wrong_tenant_is_refused_by_credential_and_by_claim ... ok
+test direct_credentials_bypass_the_guard_and_holding_the_credential_is_the_boundary ... ok
+test text_in_any_script_is_refused_or_sent_like_any_other_call_never_a_500 ... ok
+test an_unguarded_route_is_refused_in_enforce_and_recorded_as_a_bypass_in_shadow ... ok
+test the_principal_comes_from_the_credential_never_the_request ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+

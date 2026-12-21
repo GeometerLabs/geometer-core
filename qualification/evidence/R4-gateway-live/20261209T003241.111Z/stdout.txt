@@ -1,0 +1,11 @@
+
+running 6 tests
+test gateways_observe_committed_rolled_back_and_attributed_effects ... ok
+test observer_loss_is_reported_and_makes_rules_unknown ... ok
+test gateway_evidence_moves_to_the_new_trial_after_reset ... ok
+test q12_q13_oversell_is_found_and_legitimate_backorder_is_exempt ... ok
+test q10_lost_commit_reply_is_unknown_until_state_resolves_it ... ok
+test typed_rules_over_gateway_evidence_and_observer_state ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 82.29s
+

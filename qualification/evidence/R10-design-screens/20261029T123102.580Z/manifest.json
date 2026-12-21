@@ -1,0 +1,88 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R10-design-screens",
+    "gate": "R10",
+    "title": "The restyled workspace (ADR-0047) in a real browser (Chromium through Playwright, version recorded) against the real geo open host serving this commit's web build, with no containers: every restyled screen (guided Welcome, Welcome with Docker missing, project overview with the first-check path, checks, a running and a finished check, problems found, a problem with its fix-and-keep path, Guard's guided setup, assessment reports, rules, history, containers, model settings; phase 2 added the problem, Guard and reports; phase 3 added Prove, empty and with a record whose trace, pills and guided export and incident steps are checked) passes axe-core in light and in dark with colour contrast on and the Help panel open; at 390 px and at the Desktop minimum (760 x 560) no page scrolls sideways; a problem arriving in a running check's trace is joined to the run that caused it and animates once, and under reduced motion the same meaning appears with no movement (no animation on the live markers either); the guided Welcome works by keyboard (arrow keys, End, Enter) and a heading focused by navigation shows no box. The running and finished check, the problem, Prove's record and Docker missing are served from captured host responses (labelled in the spec); the guided flows were written and checked by the implementer, not by a first-time person",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cd apps/web && npm ci --no-audit --no-fund && npm run build && cd ../.. && cargo build -p geo-cli --locked && cd apps/web && GEO_WEB_DIR=$PWD/dist npx playwright test -c playwright.design.config.ts",
+    "parser": "report:report.json",
+    "inputs": [
+      "apps/web/src",
+      "apps/web/e2e-design",
+      "apps/web/e2e/host.ts",
+      "apps/web/e2e/global-setup.ts",
+      "apps/web/e2e/global-teardown.ts",
+      "apps/web/e2e/qual-reporter.ts",
+      "apps/web/playwright.design.config.ts",
+      "apps/web/package.json",
+      "apps/web/package-lock.json",
+      "apps/web/index.html",
+      "apps/web/vite.config.ts",
+      "crates/geo-host",
+      "apps/cli",
+      "qualification/applications/r4/refund-agent",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 1800,
+    "env": {
+      "CARGO_INCREMENTAL": "0"
+    }
+  },
+  "run_id": "20261029T123102.580Z",
+  "started_unix_ms": 1793277062580,
+  "duration_ms": 251308,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "7bb7758b05b58bfec766452e0626838e126ed9bd",
+  "vcs_dirty": true,
+  "inputs_digest": "b956b1889d05efb78c1066e2053ff2de92e33a5a78bb2e2220daaa8a7ad282d8",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "browser.json",
+      "sha256": "d16a8989248d3bcda48f739f6ebc117a10432169ef66957d97903ac70cf6d701",
+      "bytes": 337
+    },
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "a67c5497bf7e2ae1fe75d6d2b3cbad1ab744b1ee258f33d1a802afb6b63a73c9",
+      "bytes": 1310
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "86ae0e6b38ebbab319d4335f16c8d6e5f827226371b738bc6155010aae7c7fad",
+      "bytes": 565
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "bd77359c8cb5b803fbf99ec0552605cb412a3dad64fa05a14f5f48216103788a",
+      "bytes": 2268
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 7,
+    "failed": 0,
+    "detail": ""
+  }
+}

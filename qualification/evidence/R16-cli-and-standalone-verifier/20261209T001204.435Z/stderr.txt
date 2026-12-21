@@ -1,0 +1,3 @@
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running tests/prove_cli.rs (target/debug/deps/prove_cli-7604147e5ac4fbb7)

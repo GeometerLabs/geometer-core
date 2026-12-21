@@ -1,0 +1,32 @@
+
+running 12 tests
+test derive::tests::the_derived_dockerfile_pins_the_base_and_restores_the_user ... ok
+test derive::tests::the_placing_report_is_read ... ok
+test images::tests::pulled_images_are_kept_only_with_room_to_spare ... ok
+test inplace::tests::keepalives_are_recognised_and_code_is_not ... ok
+test derive::tests::a_spec_is_read_from_the_file_the_inference_writes ... ok
+test inplace::tests::snapshot_output_is_parsed ... ok
+test plan::simulated_env_tests::simulated_values_keep_the_shape_of_a_secret_and_never_a_real_one ... ok
+test runtime::network_failure_tests::only_a_missing_network_at_start_counts ... ok
+test runtime::tests::dockerfile_bases_skip_stages_variables_and_scratch ... ok
+test runtime::tests::a_wrapped_mcp_configuration_is_exported_as_it_was ... ok
+test recipes::tests::recipes_parse_and_match_by_repository_only ... ok
+test plan::simulated_env_tests::a_missing_env_file_with_an_example_is_read_with_simulated_values ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+
+running 10 tests
+test inferred_plan_from_libraries_marks_versions_assumed ... ok
+test credential_shaped_values_are_protected_whatever_their_name ... ok
+test a_manifest_line_with_an_exclusion_pin_names_the_model_client ... ok
+test shell_environment_never_enters_the_plan ... ok
+test hostile_compose_is_refused_or_dropped_with_gaps ... ok
+test shop_keeps_two_postgres_identities_and_translates_mounts ... ok
+test undeclared_and_tls_endpoints_and_stdio_mcp_servers_are_gaps ... ok
+test inline_credentials_become_references_outside_the_plan ... ok
+test external_declarations_plan_an_unmodified_project ... ok
+test agents_and_their_endpoints_are_discovered_statically ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "checker-self-test",
+      "outcome": "pass",
+      "detail": "controls classified correctly"
+    },
+    {
+      "id": "schema-purity:core.toml",
+      "outcome": "pass",
+      "detail": "no product/runtime vocabulary"
+    },
+    {
+      "id": "deps:geo-contracts",
+      "outcome": "pass",
+      "detail": "direct deps ['base64', 'hex', 'sha2']"
+    },
+    {
+      "id": "deps:geo-reference",
+      "outcome": "pass",
+      "detail": "direct deps ['geo-contracts']"
+    },
+    {
+      "id": "deps:geo-artifacts",
+      "outcome": "pass",
+      "detail": "direct deps ['geo-contracts', 'rusqlite', 'thiserror']"
+    },
+    {
+      "id": "deps:geo-search",
+      "outcome": "pass",
+      "detail": "direct deps ['geo-contracts']"
+    },
+    {
+      "id": "deps:geo-replay",
+      "outcome": "pass",
+      "detail": "direct deps ['geo-contracts', 'geo-workloads']"
+    },
+    {
+      "id": "deps:geo-verify",
+      "outcome": "pass",
+      "detail": "direct deps ['ed25519-dalek', 'geo-contracts', 'hex', 'ml-dsa', 'serde_json', 'sha2']"
+    }
+  ]
+}

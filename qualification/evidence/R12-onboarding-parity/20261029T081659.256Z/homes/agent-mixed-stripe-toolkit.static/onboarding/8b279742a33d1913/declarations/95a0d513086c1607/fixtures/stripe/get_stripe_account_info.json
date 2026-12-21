@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "business_profile": {
+      "name": "Simulated account"
+    },
+    "id": "acct_sim",
+    "object": "account",
+    "simulated": "simulated, modelled on Stripe's public docs"
+  }
+}

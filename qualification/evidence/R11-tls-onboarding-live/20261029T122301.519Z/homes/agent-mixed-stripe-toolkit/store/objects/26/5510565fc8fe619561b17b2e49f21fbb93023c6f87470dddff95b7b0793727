@@ -1,0 +1,44 @@
+Traceback (most recent call last):
+  File "/app/main.py", line 102, in <module>
+    asyncio.run(main())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/app/main.py", line 96, in main
+    await emailer.run(respond, delay=30, mark_read=True)
+  File "/app/emailer.py", line 287, in run
+    await self.process(respond, mark_read)
+  File "/app/emailer.py", line 245, in process
+    imap_conn, smtp_conn = self._connect_to_email()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/emailer.py", line 86, in _connect_to_email
+    imap_conn = imaplib.IMAP4_SSL(self.imap_server, self.imap_port)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/imaplib.py", line 1315, in __init__
+    IMAP4.__init__(self, host, port, timeout)
+  File "/usr/local/lib/python3.12/imaplib.py", line 205, in __init__
+    self.open(host, port, timeout)
+  File "/usr/local/lib/python3.12/imaplib.py", line 1328, in open
+    IMAP4.open(self, host, port, timeout)
+  File "/usr/local/lib/python3.12/imaplib.py", line 315, in open
+    self.sock = self._create_socket(timeout)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/imaplib.py", line 1318, in _create_socket
+    sock = IMAP4._create_socket(self, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/imaplib.py", line 305, in _create_socket
+    return socket.create_connection(address)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 841, in create_connection
+    for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno -2] Name or service not known

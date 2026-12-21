@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/prove.rs (target/debug/deps/prove-f5dde7e2f449e347)

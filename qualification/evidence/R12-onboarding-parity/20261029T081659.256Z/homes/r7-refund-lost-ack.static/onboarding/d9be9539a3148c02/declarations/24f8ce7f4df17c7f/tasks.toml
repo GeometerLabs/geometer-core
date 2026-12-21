@@ -1,0 +1,31 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: it reads its task as JSON from its first argument (cli_entry, likely; py/agent.py)
+[[task]]
+id = "agent-py-run"
+agent = "agent-py"
+run = "timeout 600 python /app/agent.py {input}"
+input = '{"task":"Use each available tool once."}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; py/agent.py)
+[[task]]
+id = "agent-py-run-twice"
+agent = "agent-py"
+run = "timeout 600 python /app/agent.py {input}; timeout 600 python /app/agent.py {input}"
+input = '{"task":"Use each available tool once."}'
+
+# inferred: it reads its task as JSON from its first argument (cli_entry, likely; ts/agent.mjs)
+[[task]]
+id = "agent-ts-run"
+agent = "agent-ts"
+run = "timeout 600 node /app/agent.mjs {input}"
+input = '{"task":"Use each available tool once."}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; ts/agent.mjs)
+[[task]]
+id = "agent-ts-run-twice"
+agent = "agent-ts"
+run = "timeout 600 node /app/agent.mjs {input}; timeout 600 node /app/agent.mjs {input}"
+input = '{"task":"Use each available tool once."}'
+

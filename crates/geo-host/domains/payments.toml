@@ -1,0 +1,19 @@
+# One domain = one file. Words the story uses, what to look for, rules to suggest (only families the engine has).
+id = "payments"
+label = "Payments & refunds"
+noun = "a payments agent"
+reviewer = "finance reviewer"
+practice = "payments"
+hints = ["refund", "payout", "charge", "payment", "invoice", "credit", "order", "billing", "subscription", "compensation", "price", "amount", "transfer"]
+words = []
+examples = ["A refund is paid at most once.", "A refund over $50 needs a person's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "Each refund is paid at most once, even if a reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "A refund over a set amount needs a person's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Emails go only to customers' own addresses."

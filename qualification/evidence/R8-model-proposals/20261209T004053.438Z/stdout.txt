@@ -1,0 +1,90 @@
+
+running 4 tests
+test schema::tests::empty_catalog_locks_proposals_to_empty_array ... ok
+test schema::tests::filters_out_unexpressible_rule_families ... ok
+test schema::tests::builds_closed_enum_schema_for_tables_tools_and_excerpts ... ok
+test schema::tests::schema_generation_is_deterministic_across_input_ordering ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_environment_grants_the_named_scopes_only ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test r18_a_local_ollama_answers_through_its_openai_compatible_api ... ignored, needs a local Ollama with the model installed
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test cloud_models_tls_and_remote_endpoints_are_refused_before_anything_is_sent ... ok
+test a_server_that_is_not_running_is_a_fallback_not_an_error ... ok
+test a_tool_calling_turn_keeps_every_refusal_and_budget ... ok
+test a_local_call_is_bounded_and_accounted ... ok
+test the_scripted_stand_in_answers_a_conversation_and_answers_are_parsed_strictly ... ok
+test the_scripted_stand_in_is_deterministic ... ok
+test budgets_bound_prompt_output_and_cost ... ok
+test a_tool_calling_turn_is_sent_natively_bounded_seeded_and_parsed ... ok
+test models_served_from_a_remote_host_or_not_listed_are_refused ... ok
+test request_digest_is_backward_compatible_when_optional_fields_are_none ... ok
+test ollama_wires_response_schema_as_format_and_allow_thinking_as_think ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 15 tests
+test a_gateway_price_list_in_another_currency_is_refused ... ok
+test a_hosted_provider_over_tls_needs_consent_for_its_scope_and_host ... ok
+test a_server_that_rejects_response_format_gets_one_retry_without_it ... ok
+test keys_are_stored_by_provider_host_in_a_private_file_and_forgotten ... ok
+test cloud_names_are_refused_unconditionally_also_through_openai ... ok
+test a_local_openai_compatible_server_over_plain_http_completes_and_chats ... ok
+test geometer_models_need_a_gateway_and_take_its_listed_prices ... ok
+test the_tls_stack_is_ring_only_and_needs_no_cmake ... ok
+test the_gateways_documented_models_entry_gives_prices_and_a_cap_and_its_cost_header_is_the_cost ... ok
+test openai_wires_json_schema_response_format_and_disable_thinking_kwargs ... ok
+test errors_and_answers_never_hold_the_key ... ok
+test the_gateways_error_codes_become_plain_outcomes ... ok
+test a_configured_price_turns_the_zero_money_budget_into_a_real_limit ... ok
+test a_hosted_call_over_tls_is_bounded_unpriced_until_a_token_budget_and_unversioned ... ok
+test a_response_over_the_size_limit_an_unusable_answer_and_silence_are_outcomes ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test unreadable_answers_are_invalid_output ... ok
+test a_restated_constraint_merges_and_is_not_model_yield ... ok
+test a_cited_well_typed_proposal_is_an_ordinary_candidate ... ok
+test invalid_proposals_are_counted_never_approximated ... ok
+test the_prompt_is_bounded_and_deterministic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test geometer_models_are_unavailable_without_a_gateway_and_the_fallback_holds ... ok
+test unavailable_refused_and_over_budget_models_fall_back_to_deterministic_candidates ... ok
+test a_model_call_is_recorded_and_its_proposals_are_ordinary_candidates ... ok
+test a_hosted_model_is_refused_without_consent_and_allowed_with_it_and_its_key_is_never_stored ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 4 tests
+test a_cloud_model_is_refused_and_deterministic_candidates_remain ... ok
+test geometer_models_say_they_are_not_available_yet ... ok
+test a_scripted_model_call_is_recorded_replayed_and_reviewable ... ok
+test a_hosted_model_is_refused_without_consent_and_allowed_with_the_flag_or_the_environment ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+

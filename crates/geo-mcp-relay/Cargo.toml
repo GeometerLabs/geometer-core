@@ -1,0 +1,13 @@
+[package]
+name = "geo-mcp-relay"
+description = "Line-delimited JSON-RPC relay for MCP: stdio to a child process, and stdio to a Streamable HTTP server. Shared by geo mcp proxy and geo-guard mcp-stdio (ADR-0053)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

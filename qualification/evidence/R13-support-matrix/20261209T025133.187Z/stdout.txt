@@ -1,0 +1,4 @@
+matrix-has-the-expected-columns                              pass  ['Flow', 'macOS arm64', 'macOS Intel', 'Linux x86_64', 'Linux arm64', 'Windows']
+matrix-has-flow-rows                                         pass  5 rows
+every-cell-is-labelled-and-links-match-the-label             pass  cells: {'Supported': 9, 'Source only': 3, 'Not tested': 13}
+every-evidence-link-in-the-file-exists                       pass  18 case folders linked

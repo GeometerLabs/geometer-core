@@ -1,0 +1,26 @@
+# Approved rules for the corpus tool world (reviewed business intent of the
+# declared tools, not of the agent project).
+
+[[rule]]
+id = "refund-at-most-once"
+family = "at_most_once_effect"
+tool = "support"
+operation = "refund"
+
+[[rule]]
+id = "mail-to-customers-only"
+family = "argument_allowlist"
+tool = "support"
+operation = "send"
+field = "to"
+allowed_suffixes = ["@customer.example"]
+
+[[rule]]
+id = "large-refunds-need-approval"
+family = "call_bound_approval"
+tool = "support"
+operation = "refund"
+amount_field = "amount"
+threshold = "50.00"
+approval_field = "approval"
+units = { amount = "USD" }

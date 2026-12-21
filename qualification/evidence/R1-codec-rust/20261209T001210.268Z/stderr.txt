@@ -1,0 +1,10 @@
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.95s
+     Running unittests src/lib.rs (target/debug/deps/geo_contracts-c16bef78f5f9194f)
+     Running tests/assessment.rs (target/debug/deps/assessment-92702f590ce49290)
+     Running tests/endpoint.rs (target/debug/deps/endpoint-ea4c582afaf3204c)
+     Running tests/intent.rs (target/debug/deps/intent-d70a7644a0200c17)
+     Running tests/redact.rs (target/debug/deps/redact-0ad6152e7dad48ac)
+     Running tests/session.rs (target/debug/deps/session-914feda741a83c89)
+     Running tests/vectors.rs (target/debug/deps/vectors-11709af0e4c62c7e)
+   Doc-tests geo_contracts

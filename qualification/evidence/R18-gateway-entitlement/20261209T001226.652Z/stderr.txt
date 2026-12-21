@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/gateway.rs (target/debug/deps/gateway-9e82529134d2c3d0)

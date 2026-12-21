@@ -1,0 +1,9 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "evaluation"
+intended = [
+  # The test states "a single webhook delivery charges the order exactly once";
+  # the handler has a duplicate guard for one charge per order.
+  "db.charges unique (order_id)",
+]
+intended_not_expressible = []
+plausible = ["db.charges.amount_cents >= 0", "db.charges.amount_cents >= 1"]

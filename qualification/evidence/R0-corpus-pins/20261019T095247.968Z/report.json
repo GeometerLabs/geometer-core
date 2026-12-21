@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "rw-node-express",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and none-declared license verified"
+    },
+    {
+      "id": "rw-python-fastapi",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "rw-go-gin",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "rw-jvm-spring",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "native-cjson",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "browser-rw-react",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "py-itsdangerous",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and BSD-3-Clause license verified"
+    },
+    {
+      "id": "go-gjson",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "node-cookie",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "mixed-voting-app",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and Apache-2.0 license verified"
+    },
+    {
+      "id": "heldout-node-hackathon",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "heldout-python-fullstack",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    },
+    {
+      "id": "heldout-jvm-petclinic",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and Apache-2.0 license verified"
+    },
+    {
+      "id": "heldout-go-clean-arch",
+      "split": "development",
+      "outcome": "pass",
+      "detail": "commit and MIT license verified"
+    }
+  ]
+}

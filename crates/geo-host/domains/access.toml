@@ -1,0 +1,21 @@
+id = "access"
+label = "Access & permissions"
+noun = "an access-management agent"
+reviewer = "security lead"
+practice = "payments"
+hints = ["permission", "permissions", "role", "entitlement", "revoke", "privilege", "access", "offboard", "onboard", "membership", "invite"]
+words = [["customers", "employees"], ["customer", "employee"]]
+examples = ["A role is granted at most once per request.", "An admin role needs a security lead's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "A role or permission is granted at most once per request, even if the directory's reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "An admin or high-privilege role needs a security lead's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Access is granted only to accounts in the company directory."
+[[rule]]
+family = "exclusive_effects"
+text = "An account is either granted a role or revoked from it by one request, never both."

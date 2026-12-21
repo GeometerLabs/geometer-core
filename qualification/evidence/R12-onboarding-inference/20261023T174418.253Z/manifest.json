@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.1",
+  "case": {
+    "id": "R12-onboarding-inference",
+    "gate": "R12",
+    "title": "Static onboarding without containers: geo-infer (endpoints from settings, host-name settings and image configuration; operations from an OpenAPI description, the pinned GitHub description, source and observed traffic; effect classes from HTTP methods and MCP annotations with unknown kept conservative and reported; entity and intent keys; idempotency only when described; tasks from action.yml, README, image drivers, scripts and entry files with servers and setup commands excluded; Compose synthesis for a Dockerfile and for a node Action; the size budget of the double's spec; declared-versus-inferred comparison including a duplicate rule proposed where the declaration says no identity); the host (de-declared refund agent onboarded with nothing written to the project and a deterministic generated directory in the home, declared files winning with a merge report, complete declarations bypassing inference, one grouped question and a counted answer, plain-words readiness without Geometer vocabulary, export for review that never overwrites); the recording double's request log keeping only key names and undeclared MCP calls, the scripted stand-in's tour of offered tools, keyless operations and fixture files in tools.toml, the generated directory excluded from declarations digests",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-infer --locked && cargo test -p geo-host --locked --lib --test onboarding --test app && cargo test -p geo-gateway --locked && cargo test -p geo-env --locked --test recording_tools",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/discovery/infer",
+      "crates/geo-host",
+      "crates/geo-env",
+      "adapters/boundaries/gateway",
+      "qualification/applications/r4/refund-agent",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 3600,
+    "env": {
+      "CARGO_INCREMENTAL": "0"
+    }
+  },
+  "run_id": "20261023T174418.253Z",
+  "started_unix_ms": 1792777458253,
+  "duration_ms": 44216,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "f2813b9183f987e1a0ef8d4fa420262d88b6c201",
+  "vcs_dirty": true,
+  "inputs_digest": "67e3522765cee44bf9f38efdba8cee686e0135f8c0a15717948a0652422e2d63",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7585ea4-1023223443",
+    "source_commit": "7585ea44e3451bdfc9ecf3ed28dc4a80e59026d2",
+    "source_tree": "3aa7ecd2cec15b616a88355e7bc5345cccfcca70"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "ef61cd91e8d563fcca74d3b0d3072e5ff5cd71e15fca035ac4cf899acde85729",
+      "bytes": 2633
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "e8befb31b5688b51171c1b55b22972dacb0511435f7b11210678bf674b241c3a",
+      "bytes": 25225
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 299,
+    "failed": 0,
+    "detail": ""
+  }
+}

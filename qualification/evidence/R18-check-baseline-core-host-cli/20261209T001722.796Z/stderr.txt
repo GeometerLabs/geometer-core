@@ -1,0 +1,24 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling aho-corasick v1.1.5
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+   Compiling syn v3.0.6
+   Compiling regex-automata v0.4.18
+   Compiling serde_derive v1.0.229
+   Compiling regex v1.13.1
+   Compiling serde v1.0.229
+   Compiling serde_yaml_ng v0.10.0
+   Compiling geo-workloads v0.1.0 (/work/geometer/crates/geo-workloads)
+   Compiling geo-replay v0.1.0 (/work/geometer/crates/geo-replay)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.18s
+     Running unittests src/lib.rs (target/debug/deps/geo_replay-960cb5e87793c6f4)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.80s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-46381a9ca13921c8)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.55s
+     Running tests/live_upgrade.rs (target/debug/deps/live_upgrade-3e78bfef5be38784)
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running tests/upgrade_cli.rs (target/debug/deps/upgrade_cli-d7608dadaea5d368)
+     Running tests/upgrade_estimate_cli.rs (target/debug/deps/upgrade_estimate_cli-e89c48b1a1a20181)

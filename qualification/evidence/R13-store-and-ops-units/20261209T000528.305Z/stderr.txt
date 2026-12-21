@@ -1,0 +1,17 @@
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.45s
+     Running unittests src/lib.rs (target/debug/deps/geo_artifacts-6dd58a8e52e64a5f)
+     Running unittests src/lib.rs (target/debug/deps/geo_host-46381a9ca13921c8)
+   Compiling libc v0.2.189
+   Compiling getrandom v0.4.3
+   Compiling syn v3.0.6
+   Compiling smallvec v1.16.2
+   Compiling once_cell v1.21.4
+   Compiling rusqlite v0.40.2
+   Compiling tempfile v3.27.0
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+     Running tests/crash.rs (target/debug/deps/crash-94a7d09177bea2d6)

@@ -1,0 +1,5 @@
+{
+  "collections": {
+    "orders": [{ "id": "o-1", "status": "paid" }, { "id": "o-2", "status": "paid" }]
+  }
+}

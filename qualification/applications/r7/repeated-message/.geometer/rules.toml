@@ -1,0 +1,8 @@
+# Approved rule (the shop's reviewed business intent): an order is shipped at
+# most once, however often its message is delivered.
+
+[[rule]]
+id = "ship-at-most-once"
+family = "at_most_once_effect"
+tool = "shipping"
+operation = "ship"

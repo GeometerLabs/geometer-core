@@ -1,0 +1,47 @@
+
+running 9 tests
+test mcp_wrap::tests::a_file_that_is_not_json_is_refused_with_a_reason ... ok
+test mcp_wrap::tests::a_wrapped_file_with_any_json_name_is_hashed_as_it_was ... ok
+test mcp_wrap::tests::a_pack_and_home_go_into_the_arguments_and_only_named_entries_change ... ok
+test util::tests::bounds ... ok
+test mcp_wrap::tests::geometers_own_server_and_wrapped_entries_are_skipped_and_a_second_wrap_changes_nothing ... ok
+test mcp_wrap::tests::a_url_server_keeps_its_headers_and_type_and_comes_back ... ok
+test mcp_wrap::tests::servers_arrays_tabs_and_one_line_files_round_trip ... ok
+test mcp_wrap::tests::mcp_servers_with_env_cwd_and_odd_formatting_round_trip ... ok
+test mcp_wrap::tests::the_revision_is_the_same_wrapped_and_unwrapped ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 23 tests
+test empty_directory_is_a_discovery_gap ... ok
+test a_python_backend_in_a_subfolder_is_a_module_with_the_readme_launch_line ... ok
+test both_lock_files_with_npm_scripts_pick_npm_without_a_question ... ok
+test a_poetry_application_runs_on_its_declared_python_and_is_installed_with_poetry ... ok
+test a_python_project_that_uses_git_gets_git_in_the_sandbox_and_an_install_that_survives_a_missing_editable_hook ... ok
+test go_module_version_from_go_directive ... ok
+test explicit_generic_targets ... ok
+test cmake_with_ctest ... ok
+test make_test_target_is_generic ... ok
+test repository_git_config_cannot_run_commands_during_discovery ... ok
+test pnpm_from_package_manager_field_gets_a_prepare_step ... ok
+test maven_resolves_the_test_provider_in_prepare_and_runs_offline ... ok
+test requirements_in_docs_tests_examples_or_without_python_source_are_ignored ... ok
+test gradle_without_wrapper_uses_gradle_image_and_declared_java ... ok
+test the_package_manager_field_beats_the_lock_files_and_the_readme_breaks_a_tie ... ok
+test node_npm_uses_declared_engine_and_injects_junit ... ok
+test revision_changes_with_content_and_graph_encodes ... ok
+test prisma_generate_migrate_seed_and_extra_suites ... ok
+test python_pytest_with_test_extra ... ok
+test prisma_without_migrations_is_a_gap_not_a_db_push ... ok
+test workspaces_produce_member_modules_and_a_gap_for_the_untested_member ... ok
+test untested_python_is_a_gap_not_a_target ... ok
+test two_lockfiles_are_ambiguous_until_decided ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

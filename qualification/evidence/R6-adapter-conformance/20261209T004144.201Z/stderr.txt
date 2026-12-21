@@ -1,0 +1,3 @@
+   Compiling geo-search v0.1.0 (/work/geometer/crates/geo-search)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.67s
+     Running tests/conformance.rs (target/debug/deps/conformance-6854b75196ba2540)

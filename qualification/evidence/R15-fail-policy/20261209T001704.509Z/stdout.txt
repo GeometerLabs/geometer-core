@@ -1,0 +1,11 @@
+
+running 6 tests
+test fail_open_on_a_store_bound_operation_is_refused_with_the_reason ... ok
+test an_upstream_outage_never_dispatches_and_fail_open_cannot_apply ... ok
+test a_stale_policy_follows_the_expiry_contract ... ok
+test a_hold_policy_parks_the_call_until_a_person_approves_that_exact_call ... ok
+test an_evaluation_timeout_follows_the_declared_policy_per_operation ... ok
+test a_full_ledger_follows_the_declared_policy_and_the_bypass_goes_to_the_fallback_log ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.47s
+

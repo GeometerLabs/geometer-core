@@ -1,0 +1,55 @@
+disk-baseline-check-on-the-image               pass  completed 2 problems found, 287 MB free
+disk-gate-refuses-in-plain-words               pass  50 MB free: geo: The disk is full: only 49 MB is free where Geometer keeps its records (/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/mnt-geohome/home), and a check needs at least 100 MB. Free some space and try again. Nothing was started and nothing was lost.
+
+disk-gate-cli-refuses                          pass  geo: The disk is full: only 49 MB is free where Geometer keeps its records (/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/mnt-geohome/home), and a check needs at least 100 MB. Free some space and try again. Nothing was started and nothing was lost.
+disk-gate-created-no-check-record              pass  ['check-62a4db607289']
+disk-full-mid-check-plain-outcome              pass  20 KB left when it filled | failed | The check stopped because the disk is full | infrastructure_failure | error "No space left on device: the disk filled up while the check ran, so its results may be incomplete"
+disk-full-check-is-not-reported-as-a-pass      pass  20 KB left when it filled | failed | The check stopped because the disk is full | infrastructure_failure | error "No space left on device: the disk filled up while the check ran, so its results may be incomplete"
+disk-full-store-intact                         pass  integrity_check ok, 36 evidence files hashed, 0 bad
+disk-full-earlier-results-still-readable       pass  2 problems before, 4 after
+disk-full-doctor-ok-afterwards                 pass   Docker 29.8.0 (Docker Desktop) is running.
+ok         Disk space: 292 MB free where the records are kept.
+ok         Records: Your records are up to date (format 2).
+ok         Evidence: All 36 stored evidence files match their fingerprints.
+ok         Running checks: No check was left running by a
+disk-full-no-leftover-containers               pass  containers [] volumes []
+disk-image-detached-and-deleted                pass  
+cancel-record-says-stopped                     pass  cancelled | Stopped before completion | stopped
+cancel-leaves-no-containers-or-networks        pass  ([], [])
+cancel-campaign-is-not-left-running            pass  {'explore-1cc1ceee6a73': 'interrupted'}
+cancel-doctor-healthy                          pass  e kept.
+ok         Records: Your records are up to date (format 2).
+ok         Evidence: All 5 stored evidence files match their fingerprints.
+ok         Running checks: No check was left running by a process that ended.
+ok         Leftovers: No leftover containers, networks or images from Geometer.
+stale-worker-killed-mid-run-left-containers    pass  pid 3383 SIGKILLed; containers before 11, after kill 11
+stale-worker-reconciled-as-interrupted-in-words pass  interrupted | Stopped before completion: the check's process ended unexpectedly
+stale-worker-containers-removed                pass  cleanup {'campaigns_interrupted': [], 'resources_removed': 19, 'cleanup_error': None}; left ([], [])
+stale-worker-campaign-interrupted-not-completed pass  {'explore-52a1b05c12dd': 'interrupted'}
+stale-worker-doctor-healthy                    pass   kept.
+ok         Records: Your records are up to date (format 2).
+ok         Evidence: All 10 stored evidence files match their fingerprints.
+ok         Running checks: No check was left running by a process that ended.
+ok         Leftovers: No leftover containers, networks or images from Geometer.
+corrupt-baseline-check                         pass  completed 2 problems
+corrupt-doctor-detects-digest-mismatch-and-quarantines pass  2 evidence file(s) were damaged (their contents no longer match their fingerprints). Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-o
+corrupt-report-names-the-affected-check        pass  2 evidence file(s) were damaged (their contents no longer match their fingerprints). Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-o
+corrupt-nothing-corrupt-left-in-the-store      pass  integrity ok, 28 files, 0 bad
+corrupt-second-doctor-run-is-calm              pass  2 evidence file(s) found damaged earlier are set aside and unavailable. Affected: the check on refund-agent that started 2026-12-09 02:35 UTC (its report and any problems from it cannot be shown in full); the explore record explore-4cfd0857353a; the problem f-b65caaf477-refund-at-most-once. Run thos
+corrupt-problem-view-says-its-evidence-was-damaged pass  {"damaged": ["f-b65caaf477-refund-at-most-once"], "expected": ["f-b65caaf477-refund-at-most-once"], "shown": {"f-b65caaf477-refund-at-most-once": "A rule you rely on broke. This is a confirmed problem within this check. Part of the evidence for this problem (2 file(s)) was damaged on disk and set as
+corrupt-rerun-produces-fresh-evidence          pass  completed 2 problems found
+corrupt-after-rerun-all-evidence-verifies      pass  All 36 stored evidence files match their fingerprints. | damaged [('model_tape', 'sha256:7078ccedad5b'), ('effect_receipts', 'sha256:7ddc9badc179')] | still set aside [] | store ok, 36 files, 0 bad
+dependency-no-docker-daemon-explore            pass  geo: Docker Desktop is installed but not running. To set it up, run `geo doctor --fix` in a terminal: it shows the exact commands and asks before it runs them.
+dependency-no-docker-daemon-doctor             pass  ok         Adapters: The adapter bundle for 0.1.0-rc2 is intact (10 files).
+needs you  Docker: Docker Desktop is installed but not running. To set it up, run `geo doctor --fix` in a terminal: it shows the exact commands and asks before it runs them.
+ok         Disk space: 20344 MB free where the rec
+dependency-no-docker-daemon-app-check          pass  geo: Docker is not running, so nothing was started. Start Docker (open Docker Desktop, or start your Docker engine) and try again.
+
+dependency-no-check-record-created             pass  
+dependency-docker-not-installed                pass  geo: Docker is not installed. Geometer runs your project in containers: separate, isolated environments on this computer, so nothing touches your own files. Containers need Docker or Colima, which are free. Install Docker Desktop from docker.com (free for personal use and small companies), start it,
+dependency-unsupported-docker-version          pass  geo: Docker 19.03.15 is older than Geometer supports (version 24 or newer), so nothing was started. Update Docker and try again.
+dependency-damaged-adapter-refused-in-plain-words pass  geo: The adapter bundle's gateway (geo-gateway-aarch64-unknown-linux-musl) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer.
+dependency-doctor-restores-the-adapter-bundle  pass  fixed      Adapters: The adapter bundle did not match this Geometer (The adapter bundle's gateway (geo-gateway-aarch64-unknown-linux-musl) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its install
+dependency-missing-recipe-refused              pass  geo: The adapter bundle is missing recipe:redis (recipes/redis.toml), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer.
+dependency-missing-recipe-restored             pass  
+dependency-wrong-candidate-bundle-refused      pass  geo: This Geometer is version 0.1.0-rc2 but the adapter bundle beside it is for version 0.1.0-rc1, so no check was started to avoid running with the wrong pieces. Run `geo doctor` to restore it, or install Geometer again with its installer.

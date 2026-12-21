@@ -1,0 +1,73 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-scoped-limits",
+    "gate": "R15",
+    "title": "Scoped spend limits by atomic reservation (Q59): 16 concurrent refunds from two agents through two Guard replicas over one store against a 100.00 cap admit exactly three 30.00 refunds and the provider sees exactly those; a definite refusal or an unreachable provider returns capacity, a lost reply keeps it (unknown outcome); shadow counts would-overspend in a separate namespace and touches no enforcement state; a limit that cannot be enforced atomically (the quantity also changes outside the Guard) and a call missing the scope field are refused or reported as unsupported, never waved through",
+    "scenarios": [
+      "Q59"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test limits",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001843.968Z",
+  "started_unix_ms": 1796775523968,
+  "duration_ms": 1754,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "8586266b08c925cb85c3707e3fec83e76c87477b1ac4092789ff37835453aa58",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "cc45fd9d4317cc7b20337bf72ecac317ef4e1e5cac4af5e5ae350e1b6a9aec7c",
+      "bytes": 219
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "b985028d8237fd35fd8f64f808d67135f4cebaba3db691bdf418a281896928c0",
+      "bytes": 518
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 5,
+    "failed": 0,
+    "detail": ""
+  }
+}

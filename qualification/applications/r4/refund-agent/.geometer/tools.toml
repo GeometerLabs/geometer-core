@@ -1,0 +1,64 @@
+# Tool contracts for the refund agents. Intent keys are business identity:
+# one refund request of one order. Two refunds with equal amounts but
+# different refund_request values are two legitimate intents.
+
+[[tool]]
+id = "payments"
+double = "payments"
+hosts = ["payments.example"]
+account = "acct-shop-1"
+orders = { "o-1" = "100.00", "o-2" = "40.00" }
+
+[[tool.operation]]
+name = "refund"
+http = "POST /v1/refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+authority = ["refunds:write"]
+units = { amount = "USD" }
+idempotency_key_header = "Idempotency-Key"
+idempotency_lifetime_seconds = 86400
+receipt_lookup = true
+
+# The agent's lookup of an order's refunds (CHECK_REFUNDS=1). Declared so a Guard set up from these
+# declarations knows the route: new Guard setups refuse routes they do not know (M3).
+[[tool.operation]]
+name = "list_refunds"
+http = "GET /v1/refunds"
+effect_class = "read"
+intent_unsupported = "a lookup changes nothing"
+
+# A second account of the same provider kind: identities stay separate (Q52).
+[[tool]]
+id = "payments-eu"
+double = "payments"
+hosts = ["payments-eu.example"]
+account = "acct-shop-eu"
+orders = { "o-1" = "100.00" }
+
+[[tool.operation]]
+name = "refund"
+http = "POST /v1/refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+receipt_lookup = true
+
+[[tool]]
+id = "mail"
+double = "email"
+hosts = ["mail.example"]
+account = "acct-mail-1"
+mcp_path = "/mcp"
+
+[[tool.operation]]
+name = "send"
+http = "POST /v1/messages"
+mcp = "send_email"
+intent_unsupported = "a message has no business identity; repeated sends cannot be told from retries"
+receipt_lookup = true
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+provider = "https://api.openai.com/v1"

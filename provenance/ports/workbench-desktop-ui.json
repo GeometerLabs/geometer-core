@@ -1,0 +1,36 @@
+{
+  "id": "workbench-desktop-ui",
+  "donor": "workbench",
+  "commit": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+  "license": "Donor is the owner's own code marked UNLICENSED (workbench/Cargo.toml, license = \"UNLICENSED\"); ported by the owner's agent into this Apache-2.0 repository with the owner's direction (R10 stream brief). No third-party code is included in the ported parts.",
+  "ported": "2026-09-28",
+  "gate": "R10",
+  "files": [
+    "apps/desktop/src/resultMapping.ts",
+    "apps/desktop/src/useAsync.ts",
+    "apps/desktop/src/ui.tsx",
+    "apps/desktop/src/test/axe.ts",
+    "apps/desktop/src/App.css",
+    "apps/desktop/src/screens/HandoffPanel.tsx",
+    "apps/desktop/src/screens/FindingPage.tsx"
+  ],
+  "targets": [
+    "crates/geo-host/src/app/story.rs (fix_context)"
+  ],
+  "semantics_kept": [
+    "exhaustive result mapping: distinct outcomes never share a headline or tone, nothing is called safe, no percentage",
+    "one explicit async state union with reload",
+    "status pills always text plus an icon, never colour only",
+    "axe-core wrapper with color-contrast disabled under jsdom",
+    "brand primitives (night, forest, ink, muted, paper, cream, mint, green, coral) and font stacks",
+    "a local, previewed 'Copy fix context' packet: intent, minimal case, commands; nothing sent anywhere; agent success never sets a verdict",
+    "finding page reading order: rule and consequence, sequence, evidence, reproduction status"
+  ],
+  "semantics_changed": [
+    "outcomes re-keyed to this host's check outcomes (confirmed_failure, candidates_only, missing_evidence, infrastructure_failure, no_problems_within_limits, stopped, nothing_to_check) and replay states (ReproductionState)",
+    "useAsync gained an optional poll interval that refreshes without returning to loading",
+    "tokens reorganised as semantic tokens with a dark theme per the UX design system",
+    "fix context is built on the host from stored evidence and shown as text; no handoff records or candidate-change detection (not ported)",
+    "9 November 2026 (ADR-0065): the web workspace (apps/web) was removed with the six ported files in it; only the host's fix context (story.rs) remains of this port"
+  ]
+}

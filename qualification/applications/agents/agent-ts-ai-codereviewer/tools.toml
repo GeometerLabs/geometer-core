@@ -1,0 +1,8 @@
+# Only the model can be bound. Recorded gap, not a double: GitHub is reached
+# through @octokit/rest constructed without baseUrl (library default
+# https://api.github.com), which no configuration changes.
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

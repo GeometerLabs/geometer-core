@@ -1,0 +1,86 @@
+   Compiling syn v3.0.6
+   Compiling syn v2.0.119
+   Compiling time-macros v0.2.32
+   Compiling deranged v0.5.8
+   Compiling serde_json v1.0.151
+   Compiling tracing v0.1.44
+   Compiling futures-task v0.3.34
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+   Compiling futures-util v0.3.34
+   Compiling geo-mcp-relay v0.1.0 (/work/geometer/crates/geo-mcp-relay)
+   Compiling time v0.3.55
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.53.1
+   Compiling synstructure v0.13.2
+   Compiling yasna v0.6.0
+   Compiling rcgen v0.14.10
+   Compiling thiserror v2.0.21
+   Compiling asn1-rs-derive v0.6.0
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling asn1-rs-impl v0.2.0
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling curve25519-dalek v4.1.3
+   Compiling asn1-rs v0.7.2
+   Compiling serde v1.0.229
+   Compiling geo-gateway v0.1.0 (/work/geometer/adapters/boundaries/gateway)
+   Compiling serde_yaml_ng v0.10.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling geo-verify v0.1.0 (/work/geometer/crates/geo-verify)
+   Compiling der-parser v10.0.0
+   Compiling oid-registry v0.8.1
+   Compiling x509-parser v0.18.1
+   Compiling geo-evidence v0.1.0 (/work/geometer/crates/geo-evidence)
+   Compiling tokio-util v0.7.19
+   Compiling tokio-rustls v0.26.5
+   Compiling h2 v0.4.19
+   Compiling tokio-postgres v0.7.18
+   Compiling postgres v0.19.14
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.21
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.29s
+     Running unittests src/lib.rs (target/debug/deps/geo_guard-cac9bf34c2fd445d)
+     Running unittests src/main.rs (target/debug/deps/geo_guard-2505ed658235872e)
+     Running tests/agents.rs (target/debug/deps/agents-0ca357991c39a30a)
+     Running tests/approvals.rs (target/debug/deps/approvals-1b714edbb2d09020)
+     Running tests/bypass.rs (target/debug/deps/bypass-bfa8a8a8ebe946b3)
+     Running tests/compile.rs (target/debug/deps/compile-80d93b8145986502)
+     Running tests/container.rs (target/debug/deps/container-80d012de5bd970a4)
+     Running tests/deploy_files.rs (target/debug/deps/deploy_files-b3d086b600d3787b)
+     Running tests/evidence.rs (target/debug/deps/evidence-ad4055b8d4c0a439)
+     Running tests/failure.rs (target/debug/deps/failure-3d6589dcb7a97d72)
+     Running tests/hardening.rs (target/debug/deps/hardening-2559d1b23c748410)
+     Running tests/leases.rs (target/debug/deps/leases-aa6f6310585f6115)
+     Running tests/licence.rs (target/debug/deps/licence-3c8a3a7ac135b4a9)
+     Running tests/licence_format.rs (target/debug/deps/licence_format-7a884c4d41f123ac)
+     Running tests/limits.rs (target/debug/deps/limits-235cee4cb55ce0e8)
+     Running tests/mcp.rs (target/debug/deps/mcp-02b6984d3e6fff21)
+     Running tests/mcp_evidence.rs (target/debug/deps/mcp_evidence-406b8ff2755c1c8a)
+     Running tests/ops.rs (target/debug/deps/ops-74a4c864ae91dfbd)
+     Running tests/ops_prod.rs (target/debug/deps/ops_prod-66bab0d39a7b1c5c)
+     Running tests/pg_store.rs (target/debug/deps/pg_store-92356a5fdaf96da4)
+     Running tests/reload.rs (target/debug/deps/reload-aad38495656d877a)
+     Running tests/review.rs (target/debug/deps/review-a30878490d5d5b8d)
+     Running tests/same_rule.rs (target/debug/deps/same_rule-a3f380ad9a21e381)
+     Running tests/selfcheck.rs (target/debug/deps/selfcheck-14a9f565ffc7e810)
+     Running tests/shadow_enforce.rs (target/debug/deps/shadow_enforce-daf29c239db89a64)
+     Running tests/signals.rs (target/debug/deps/signals-693f4bbd904ac744)
+warning: upstream_headers.Authorization is written in plain text in the configuration file. Keep it out of the file: use ${env:NAME} or ${file:/path}.
+127.0.0.1:1: Connection refused (os error 111)
+geo-guard: stop requested; draining for 400 ms, then finishing calls in flight
+geo-guard: stop requested; draining for 400 ms, then finishing calls in flight
+geo-guard: stopped cleanly
+geo-guard: stopped cleanly
+     Running tests/store_schema.rs (target/debug/deps/store_schema-61ecbcc5eb21343f)
+     Running tests/store_trait.rs (target/debug/deps/store_trait-82ed46cb1a3e3aae)
+     Running tests/streams.rs (target/debug/deps/streams-498935987153bc9d)
+     Running tests/supervise.rs (target/debug/deps/supervise-01e8570a0b261ad9)
+     Running tests/telemetry.rs (target/debug/deps/telemetry-fbce7945ed13799f)
+     Running tests/tls.rs (target/debug/deps/tls-02dfe391cc5edfd7)
+     Running tests/tool_pins.rs (target/debug/deps/tool_pins-33124ed981c3fbaf)
+     Running tests/transport.rs (target/debug/deps/transport-3841c1f0ee2c27ef)
+     Running tests/transport_tls.rs (target/debug/deps/transport_tls-250748156365a253)
+   Doc-tests geo_guard

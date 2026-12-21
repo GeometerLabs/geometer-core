@@ -1,0 +1,836 @@
+{
+ "base_paths": [
+  ""
+ ],
+ "dialect": "stripe",
+ "env_hints": [],
+ "hosts": [
+  "api.stripe.com",
+  "mcp.stripe.com"
+ ],
+ "mcp_hosts": [
+  "mcp.stripe.com"
+ ],
+ "mcp_tools": [
+  {
+   "behaviour": {
+    "respond": {
+     "note": "documentation search is not simulated",
+     "results": []
+    }
+   },
+   "description": "Search the Stripe documentation.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "language": {
+      "type": "string"
+     },
+     "question": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "type": "object"
+   },
+   "name": "search_documentation",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "business_profile": {
+      "name": "Simulated account"
+     },
+     "id": "acct_sim",
+     "object": "account",
+     "simulated": "simulated, modelled on Stripe's public docs"
+    }
+   },
+   "description": "Get the Stripe account the key belongs to.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "get_stripe_account_info",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "customers"
+   },
+   "description": "Create a customer.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "name": "create_customer",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "customers"
+   },
+   "description": "List customers.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_customers",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "products"
+   },
+   "description": "Create a product.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "name": "create_product",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "products"
+   },
+   "description": "List products.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_products",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "prices"
+   },
+   "description": "Create a price.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "currency": {
+      "type": "string"
+     },
+     "product": {
+      "type": "string"
+     },
+     "unit_amount": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "product",
+     "currency"
+    ],
+    "type": "object"
+   },
+   "name": "create_price",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "prices"
+   },
+   "description": "List prices.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "type": "integer"
+     },
+     "product": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_prices",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "payment_links"
+   },
+   "description": "Create a payment link.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "price": {
+      "type": "string"
+     },
+     "quantity": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "price",
+     "quantity"
+    ],
+    "type": "object"
+   },
+   "name": "create_payment_link",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "creates": "invoices"
+   },
+   "description": "Create an invoice.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "customer": {
+      "type": "string"
+     },
+     "days_until_due": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "customer"
+    ],
+    "type": "object"
+   },
+   "name": "create_invoice",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "invoices"
+   },
+   "description": "List invoices.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "customer": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_invoices",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "invoice_items"
+   },
+   "description": "Add an item to an invoice.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "customer": {
+      "type": "string"
+     },
+     "invoice": {
+      "type": "string"
+     },
+     "price": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "customer",
+     "price"
+    ],
+    "type": "object"
+   },
+   "name": "create_invoice_item",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "id": "${args.invoice}",
+     "object": "invoice",
+     "simulated": "simulated, modelled on Stripe's public docs",
+     "status": "open"
+    }
+   },
+   "description": "Finalize an invoice.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "invoice": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "invoice"
+    ],
+    "type": "object"
+   },
+   "name": "finalize_invoice",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "available": [
+      {
+       "amount": 0,
+       "currency": "usd"
+      }
+     ],
+     "livemode": false,
+     "object": "balance",
+     "pending": [
+      {
+       "amount": 0,
+       "currency": "usd"
+      }
+     ],
+     "simulated": "simulated, modelled on Stripe's public docs"
+    }
+   },
+   "description": "Retrieve the account balance.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "retrieve_balance",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "refunds"
+   },
+   "description": "Refund a payment: a PaymentIntent, in whole or in part (amount in the smallest currency unit).",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "amount": {
+      "type": "integer"
+     },
+     "payment_intent": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "payment_intent"
+    ],
+    "type": "object"
+   },
+   "name": "create_refund",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "payment_intents"
+   },
+   "description": "List PaymentIntents.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "customer": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_payment_intents",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "lists": "subscriptions"
+   },
+   "description": "List subscriptions.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "customer": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "price": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_subscriptions",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "id": "${args.subscription}",
+     "object": "subscription",
+     "simulated": "simulated, modelled on Stripe's public docs",
+     "status": "canceled"
+    }
+   },
+   "description": "Cancel a subscription.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "subscription": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "subscription"
+    ],
+    "type": "object"
+   },
+   "name": "cancel_subscription",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "id": "${args.subscription}",
+     "object": "subscription",
+     "simulated": "simulated, modelled on Stripe's public docs",
+     "status": "active"
+    }
+   },
+   "description": "Update a subscription.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "proration_behavior": {
+      "type": "string"
+     },
+     "subscription": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "subscription"
+    ],
+    "type": "object"
+   },
+   "name": "update_subscription",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "coupons"
+   },
+   "description": "List coupons.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_coupons",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "coupons"
+   },
+   "description": "Create a coupon.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "amount_off": {
+      "type": "integer"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "duration": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "percent_off": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "duration"
+    ],
+    "type": "object"
+   },
+   "name": "create_coupon",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "respond": {
+     "id": "${args.dispute}",
+     "object": "dispute",
+     "simulated": "simulated, modelled on Stripe's public docs",
+     "status": "under_review"
+    }
+   },
+   "description": "Update a dispute.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "dispute": {
+      "type": "string"
+     },
+     "submit": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "dispute"
+    ],
+    "type": "object"
+   },
+   "name": "update_dispute",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "lists": "disputes"
+   },
+   "description": "List disputes.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "charge": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "payment_intent": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_disputes",
+   "read_only": true
+  }
+ ],
+ "operations": [
+  {
+   "id": "charges/retrieve",
+   "method": "GET",
+   "params": [
+    {
+     "in": "path",
+     "name": "charge",
+     "required": true
+    }
+   ],
+   "path": "/v1/charges/{charge}",
+   "status": 200,
+   "summary": "Retrieve a charge"
+  },
+  {
+   "id": "charges/list",
+   "method": "GET",
+   "params": [
+    {
+     "in": "query",
+     "name": "customer",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "payment_intent",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "starting_after",
+     "required": false
+    }
+   ],
+   "path": "/v1/charges",
+   "status": 200,
+   "summary": "List all charges"
+  },
+  {
+   "id": "payment-intents/retrieve",
+   "method": "GET",
+   "params": [
+    {
+     "in": "path",
+     "name": "intent",
+     "required": true
+    }
+   ],
+   "path": "/v1/payment_intents/{intent}",
+   "status": 200,
+   "summary": "Retrieve a PaymentIntent"
+  },
+  {
+   "id": "payment-intents/list",
+   "method": "GET",
+   "params": [
+    {
+     "in": "query",
+     "name": "customer",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "starting_after",
+     "required": false
+    }
+   ],
+   "path": "/v1/payment_intents",
+   "status": 200,
+   "summary": "List all PaymentIntents"
+  },
+  {
+   "body": {
+    "encoding": "form",
+    "properties": {
+     "amount": "integer",
+     "charge": "string",
+     "currency": "string",
+     "customer": "string",
+     "metadata": "object",
+     "payment_intent": "string",
+     "reason": "string",
+     "refund_application_fee": "boolean",
+     "reverse_transfer": "boolean"
+    },
+    "required": []
+   },
+   "id": "refunds/create",
+   "idempotency_header": "Idempotency-Key",
+   "method": "POST",
+   "params": [],
+   "path": "/v1/refunds",
+   "status": 200,
+   "summary": "Create a refund"
+  },
+  {
+   "id": "refunds/list",
+   "method": "GET",
+   "params": [
+    {
+     "in": "query",
+     "name": "charge",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "payment_intent",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false
+    },
+    {
+     "in": "query",
+     "name": "starting_after",
+     "required": false
+    }
+   ],
+   "path": "/v1/refunds",
+   "status": 200,
+   "summary": "List all refunds"
+  },
+  {
+   "id": "refunds/retrieve",
+   "method": "GET",
+   "params": [
+    {
+     "in": "path",
+     "name": "refund",
+     "required": true
+    }
+   ],
+   "path": "/v1/refunds/{refund}",
+   "status": 200,
+   "summary": "Retrieve a refund"
+  }
+ ],
+ "provenance": {
+  "commit": "acbfbb292b3d88d209d4511006c2a89a46c11f8e",
+  "description_version": "public docs, October 2026",
+  "file": "tools/modelcontextprotocol/manifest.json",
+  "license": "MIT (stripe/ai; tool names only). The operations and schemas are Geometer's own text, simulated, modelled on Stripe's public docs",
+  "source": "Geometer's summary of https://docs.stripe.com/api and https://docs.stripe.com/mcp (public documentation); MCP tool names from https://github.com/stripe/ai tools/modelcontextprotocol/manifest.json",
+  "source_sha256": "4519ae9ccecb4855a808a77587622d5ec6e90bffa8b6f179bff178a1e016b4ac"
+ },
+ "provider": "stripe",
+ "schema": "geometer-provider-description/1",
+ "seed": {
+  "charges": [
+   {
+    "amount": 4999,
+    "amount_captured": 4999,
+    "amount_refunded": 0,
+    "created": 1699990001,
+    "currency": "usd",
+    "customer": "cus_sim0001",
+    "id": "ch_sim0001",
+    "livemode": false,
+    "object": "charge",
+    "paid": true,
+    "payment_intent": "pi_sim0001",
+    "refunded": false,
+    "status": "succeeded"
+   },
+   {
+    "amount": 12000,
+    "amount_captured": 12000,
+    "amount_refunded": 0,
+    "created": 1699990002,
+    "currency": "usd",
+    "customer": "cus_sim0002",
+    "id": "ch_sim0002",
+    "livemode": false,
+    "object": "charge",
+    "paid": true,
+    "payment_intent": "pi_sim0002",
+    "refunded": false,
+    "status": "succeeded"
+   },
+   {
+    "amount": 2550,
+    "amount_captured": 2550,
+    "amount_refunded": 0,
+    "created": 1699990003,
+    "currency": "usd",
+    "customer": "cus_sim0003",
+    "id": "ch_sim0003",
+    "livemode": false,
+    "object": "charge",
+    "paid": true,
+    "payment_intent": "pi_sim0003",
+    "refunded": false,
+    "status": "succeeded"
+   }
+  ],
+  "payment_intents": [
+   {
+    "amount": 4999,
+    "amount_received": 4999,
+    "created": 1699990001,
+    "currency": "usd",
+    "customer": "cus_sim0001",
+    "description": "Order 1234",
+    "id": "pi_sim0001",
+    "latest_charge": "ch_sim0001",
+    "livemode": false,
+    "metadata": {
+     "order_id": "1234"
+    },
+    "object": "payment_intent",
+    "status": "succeeded"
+   },
+   {
+    "amount": 12000,
+    "amount_received": 12000,
+    "created": 1699990002,
+    "currency": "usd",
+    "customer": "cus_sim0002",
+    "description": "Order 1235",
+    "id": "pi_sim0002",
+    "latest_charge": "ch_sim0002",
+    "livemode": false,
+    "metadata": {
+     "order_id": "1235"
+    },
+    "object": "payment_intent",
+    "status": "succeeded"
+   },
+   {
+    "amount": 2550,
+    "amount_received": 2550,
+    "created": 1699990003,
+    "currency": "usd",
+    "customer": "cus_sim0003",
+    "description": "Order 1236",
+    "id": "pi_sim0003",
+    "latest_charge": "ch_sim0003",
+    "livemode": false,
+    "metadata": {
+     "order_id": "1236"
+    },
+    "object": "payment_intent",
+    "status": "succeeded"
+   }
+  ],
+  "refunds": []
+ },
+ "url_rewrites": [],
+ "web_hosts": [
+  "stripe.com"
+ ]
+}

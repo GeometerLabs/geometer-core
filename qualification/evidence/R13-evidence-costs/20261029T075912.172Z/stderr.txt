@@ -1,0 +1,5 @@
+   Compiling geo-contracts v0.1.0-alpha.2 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-contracts)
+   Compiling geo-verify v0.1.0-alpha.2 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-verify)
+   Compiling geo-evidence v0.1.0-alpha.2 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-evidence)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.72s
+     Running tests/measure.rs (target/release/deps/measure-10cc35e89f45cfc9)

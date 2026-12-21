@@ -1,0 +1,17 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: tools.example (from /agent/agent.json:url)
+[[tool]]
+id = "tools"
+double = "http"
+hosts = ["tools.example"]
+account = "acct-tools"
+mcp_path = "/mcp"
+
+# inferred: the agent's model endpoint (/agent/agent.json:endpointUrl, ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, OPENAI_BASE_URL); answered by the scripted stand-in
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+

@@ -1,0 +1,18 @@
+id = "redis"
+title = "Redis-compatible key-value store (Redis, Valkey)"
+images = ["redis", "library/redis", "valkey/valkey", "bitnami/valkey", "bitnami/redis"]
+default_version = "7.2"
+image_template = "redis:{version}"
+license = "Redis <=7.2: BSD-3-Clause; Valkey: BSD-3-Clause (newer Redis releases use other licenses: check the pinned tag)"
+port = 6379
+default_env = {}
+ready = '''C=redis-cli; command -v valkey-cli >/dev/null 2>&1 && C=valkey-cli; $C ping 2>/dev/null | grep -q PONG'''
+projection = "every key in every database: name, type, TTL presence and DUMP payload"
+digest = '''C=redis-cli; command -v valkey-cli >/dev/null 2>&1 && C=valkey-cli; for db in $($C INFO keyspace | sed -n 's/^db\([0-9]*\):.*/\1/p'); do $C -n $db --scan | sort | while IFS= read -r k; do p=$($C -n $db PTTL "$k"); if [ "$p" -ge 0 ] 2>/dev/null; then ttl=ttl; else ttl=persist; fi; echo "$db|$k|$($C -n $db TYPE "$k")|$ttl|$($C -n $db --no-raw DUMP "$k")"; done; done'''
+targeted = "flush"
+restore = '''C=redis-cli; command -v valkey-cli >/dev/null 2>&1 && C=valkey-cli; $C FLUSHALL >/dev/null && $C SCRIPT FLUSH >/dev/null'''
+url = "redis://{host}:6379"
+env_hints = ["REDIS_URL", "REDIS_HOST", "CACHE_URL", "VALKEY_URL"]
+url_schemes = ["redis", "rediss", "valkey"]
+libraries = { javascript = ["redis", "ioredis", "iovalkey"], python = ["redis", "valkey"], go = ["github.com/redis/go-redis", "github.com/go-redis/redis", "github.com/gomodule/redigo"], jvm = ["redis.clients:jedis", "io.lettuce:lettuce-core"] }
+limitations = ["Pub/sub subscriptions and client-side state are not in the projection (application processes are recreated).", "TTL values are projected as presence only; wall-clock expiry is not controlled."]

@@ -1,0 +1,1 @@
+user-ticket-booking    pass  exit 0; targets ['generate', 'install', 'launch', 'migrate', 'seed', 'test']; passed per suite [1, 7]; failed 0; containers left 0

@@ -1,0 +1,3 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/session.rs (target/debug/deps/session-7db86d5ae393f097)
+     Running tests/vectors.rs (target/debug/deps/vectors-abbb2d69ad2702ed)

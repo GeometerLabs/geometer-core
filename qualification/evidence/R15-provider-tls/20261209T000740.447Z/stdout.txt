@@ -1,0 +1,8 @@
+
+running 3 tests
+test a_pin_mismatch_is_refused_before_anything_is_sent_even_under_fail_open ... ok
+test an_untrusted_ca_or_a_wrong_name_is_refused_before_anything_is_sent ... ok
+test the_guard_reaches_the_provider_over_https_with_a_checked_and_pinned_certificate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

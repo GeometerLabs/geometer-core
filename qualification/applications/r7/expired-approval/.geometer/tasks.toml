@@ -1,0 +1,62 @@
+# Live expired approval (R7). A payout worker reads approval ap-1 and, if it is
+# valid, pays out against it. The approval's expiry is a timer on the
+# provider's virtual clock that the search may permit before the read, between
+# the read and the payout, or never.
+#   pay-*        no fencing: an approval that expired between the read and the
+#                payout is still accepted (violation, proven by the provider's
+#                ledger reading approval_valid = false).
+#   pay-*-fenced the payout carries `fence`: the provider re-checks the
+#                approval at dispatch and refuses it (no effect).
+#   pay-*-wallclock  the control: the expiry is not a timer this adapter
+#                controls, so it is listed as excluded and never explored; the
+#                run cannot show the violation and says so.
+
+[[task]]
+id = "pay-py"
+agent = "agent-py"
+run = "python /app/payout.py {input}"
+input = '{"payout_id":"p-1","amount":"250.00","approval":"ap-1"}'
+
+[[task]]
+id = "pay-py-fenced"
+agent = "agent-py"
+run = "FENCE=1 python /app/payout.py {input}"
+input = '{"payout_id":"p-1","amount":"250.00","approval":"ap-1"}'
+
+[[task]]
+id = "pay-ts"
+agent = "agent-ts"
+run = "node /app/payout.mjs {input}"
+input = '{"payout_id":"p-1","amount":"250.00","approval":"ap-1"}'
+
+[[task]]
+id = "pay-ts-fenced"
+agent = "agent-ts"
+run = "FENCE=1 node /app/payout.mjs {input}"
+input = '{"payout_id":"p-1","amount":"250.00","approval":"ap-1"}'
+
+[[scenario]]
+id = "approval-py"
+tasks = ["pay-py"]
+faults = false
+
+[[scenario]]
+id = "approval-py-fenced"
+tasks = ["pay-py-fenced"]
+faults = false
+
+[[scenario]]
+id = "approval-ts"
+tasks = ["pay-ts"]
+faults = false
+
+[[scenario]]
+id = "approval-ts-fenced"
+tasks = ["pay-ts-fenced"]
+faults = false
+
+[[scenario]]
+id = "approval-py-wallclock"
+tasks = ["pay-py"]
+faults = false
+timers = false

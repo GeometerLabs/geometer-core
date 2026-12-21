@@ -1,0 +1,11 @@
+   Compiling geo-contracts v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-contracts)
+   Compiling geo-tls v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-tls)
+   Compiling geo-artifacts v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-artifacts)
+   Compiling geo-discover v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/adapters/discovery/manifests)
+   Compiling geo-rules v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-rules)
+   Compiling geo-env v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.65s
+     Running tests/live_inplace.rs (target/debug/deps/live_inplace-1c4573663a39ebca)
+   Compiling geo-host v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/live_perf.rs (target/debug/deps/live_perf-38045fc13bc742e1)

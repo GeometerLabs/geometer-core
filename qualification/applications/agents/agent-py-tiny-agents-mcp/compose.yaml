@@ -1,0 +1,15 @@
+# Qualification-owned Compose model for the unmodified huggingface_hub checkout
+# (qualification/corpus/agents.toml: agent-py-tiny-agents), passed with
+# `--declarations`. The project directory is the pinned checkout; the
+# Dockerfile below is not in the project and comes from this directory.
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent.Dockerfile
+    environment:
+      # No Hub access is needed: the agent is configured from a local file.
+      # (HF_HUB_OFFLINE=1 cannot be used: it refuses every HTTP request of the
+      # library, including the configured model endpoint.)
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    command: ["sleep", "infinity"]

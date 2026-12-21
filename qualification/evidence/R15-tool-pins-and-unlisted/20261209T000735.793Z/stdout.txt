@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_list_in_sse_framing_is_read_and_an_unreadable_one_holds_calls ... ok
+test watching_records_a_would_hold_for_a_changed_tool_and_still_forwards_once ... ok
+test a_changed_http_tool_contract_in_a_new_bundle_holds_that_operation ... ok
+test unlisted_tools_are_refused_in_every_mode_only_when_the_setting_says_so ... ok
+test a_changed_tool_description_holds_its_calls_until_a_person_reviews_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+

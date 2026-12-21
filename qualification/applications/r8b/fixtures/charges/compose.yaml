@@ -1,0 +1,9 @@
+# Qualification-owned Compose model for a ported labelled fixture (R8b
+# measurement): one Postgres service initialised from db/.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d

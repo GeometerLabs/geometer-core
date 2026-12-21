@@ -1,0 +1,42 @@
+
+running 18 tests
+test crates::tests::an_unreadable_embed_is_an_error ... ok
+test model::tests::a_case_without_crates_serialises_as_before ... ok
+test model::tests::a_command_that_builds_a_crate_must_name_it_or_keep_the_lock ... ok
+test check::prune_tests::prune_keeps_the_newest_run_with_a_manifest_and_anything_newer ... ok
+test parse::tests::cargo_sums_and_failures ... ok
+test parse::tests::cargo_zero_tests_is_unexercised_not_pass ... ok
+test parse::tests::green_exit_with_failures_in_log_still_fails ... ok
+test parse::tests::timeout_and_truncation_never_pass ... ok
+test parse::tests::report_without_file_is_error_and_bad_case_fails ... ok
+test parse::tests::unittest_counts ... ok
+test run::tests::platform_records_host_and_runner ... ok
+test run::tests::run_id_formats_utc ... ok
+test crates::tests::closure_follows_dev_edges_of_named_crates_only ... ok
+test crates::tests::a_build_script_must_say_what_it_reads_and_builds ... ok
+test crates::tests::an_embedded_lock_is_an_input_unless_declared_opaque ... ok
+test crates::tests::a_dependency_outside_the_closure_does_not_stale_the_case ... ok
+test crates::tests::sources_of_the_closure_stale_and_tests_of_other_crates_do_not ... ok
+test crates::tests::the_release_number_and_member_list_do_not_stale_but_profiles_do ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 7 tests
+test no_evidence_is_unsupported ... ok
+test hand_written_manifest_is_rejected ... ok
+T-case                                   pass         passed=2 failed=0 50ms 
+T-case                                   pass         passed=2 failed=0 50ms 
+T-case                                   pass         passed=2 failed=0 50ms 
+T-case                                   pass         passed=2 failed=0 50ms 
+T-case                                   pass         passed=2 failed=0 51ms 
+test real_run_supports_claim ... ok
+test tampered_log_is_rejected ... ok
+test failing_raw_log_behind_pass_manifest_is_rejected ... ok
+test changed_inputs_make_evidence_stale ... ok
+T-case                                   pass         passed=2 failed=0 50ms 
+T-case                                   pass         passed=2 failed=0 50ms 
+test prune_keeps_only_the_latest_run_and_check_still_passes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+

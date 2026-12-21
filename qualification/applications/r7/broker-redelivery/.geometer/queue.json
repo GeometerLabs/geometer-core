@@ -1,0 +1,5 @@
+{
+  "collections": {
+    "messages": [{ "id": "m-1", "queue": "orders", "message_id": "m-1", "order_id": "o-1" }]
+  }
+}

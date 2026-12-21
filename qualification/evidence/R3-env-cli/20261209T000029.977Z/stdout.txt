@@ -1,0 +1,8 @@
+
+running 2 tests
+test sigkill_during_provisioning_is_reconciled_by_ownership ... ok
+test env_up_outlives_the_command_is_kept_by_gc_and_down_removes_everything has been running for over 60 seconds
+test env_up_outlives_the_command_is_kept_by_gc_and_down_removes_everything ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.57s
+

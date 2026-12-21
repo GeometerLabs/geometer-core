@@ -1,0 +1,37 @@
+# R6 mixed-services fixture (owned): a refund desk where the same refund
+# request can arrive twice, through a chat agent (Python, model + tools) and
+# through a web form that queues a job in Postgres for a Node worker. Both
+# call the payments provider by hostname (answered by the controlled tool
+# world in .geometer/tools.toml). The agent is a copy of the R4 Python
+# refund agent (qualification/applications/r4/refund-agent/py).
+services:
+  desk-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: deskpw
+      POSTGRES_DB: desk
+    volumes:
+      - ./db/desk.sql:/docker-entrypoint-initdb.d/01-desk.sql
+  worker:
+    build: ./worker
+    environment:
+      DB_URL: postgres://desk:deskpw@desk-db:5432/desk
+      PAYMENTS_URL: http://payments.example
+      TOOL_TIMEOUT_MS: "30000"
+    depends_on: [desk-db]
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-py:
+    build: ./agent
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-desk-key
+      AGENT_RETRIES: "1"
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

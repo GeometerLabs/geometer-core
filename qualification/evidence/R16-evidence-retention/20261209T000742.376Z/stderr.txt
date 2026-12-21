@@ -1,0 +1,3 @@
+   Compiling geo-evidence v0.1.0 (/work/geometer/crates/geo-evidence)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running tests/reliable.rs (target/debug/deps/reliable-93fcf8f5bb8fd657)

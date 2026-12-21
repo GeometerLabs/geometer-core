@@ -1,0 +1,39 @@
+# ADR-0052 slices 8-9: Guard on the shared PostgreSQL store, and leases with fencing tokens. New cases, not in any
+# gate's required_cases. They need Docker (the official postgres image, started by the tests with `docker run`).
+
+[[case]]
+id = "R15-pg-call-path"
+gate = "R15"
+title = "Live (Docker): the shadow/enforce, approvals, limits, recovery and failure tests run on PostgreSQL instead of SQLite: calls decided, admitted and settled in the shared store, with the same results; a COMMIT cut before it arrives sends nothing and one applied with its reply lost sends once"
+scenarios = ["Q59", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --features test-hooks --test shadow_enforce --test approvals --test limits --test recovery --test failure --test pg_store"
+parser = "cargo-test"
+env = { GEO_GUARD_TEST_STORE = "postgres" }
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 1800
+
+[[case]]
+id = "R15-pg-whole-suite"
+gate = "R15"
+title = "Live (Docker): the whole geo-guard test suite on PostgreSQL (ops, fail policy, review authority, tool pins, provider), migrations from empty and from the previous version, versions N and N+1 on one database, and an older Guard refused"
+scenarios = ["Q59", "Q60"]
+class = "live_owned"
+run = "GEO_GUARD_LICENCE_KEYS=$PWD/adapters/boundaries/guard/tests/fixtures/licence-test-key.txt cargo test -p geo-guard --locked --features test-hooks"
+parser = "cargo-test"
+env = { GEO_GUARD_TEST_STORE = "postgres" }
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src", "crates/geo-evidence/src", "crates/geo-verify/src"]
+crates = ["geo-guard"]
+timeout_secs = 3000
+
+[[case]]
+id = "R15-leases-fencing"
+gate = "R15"
+title = "Leases and fencing tokens: a replica paused past its lease writes late and is fenced, the newer attempt's record is kept; reconciliation on another replica settles only after the lease and looks each intent up once; three replicas send one refund once per request id. On SQLite here; the Postgres variant is R15-pg-whole-suite"
+scenarios = ["Q59", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --features test-hooks --test leases --test recovery"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]

@@ -1,0 +1,77 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R7-hostile-content",
+    "gate": "R7",
+    "title": "Hostile tickets as input alternatives and recorded model responses as data alternatives: the argument-allowlist and call-bound-approval rules (geo-rules on provider receipts) are violated exactly by the complying responses, never by a quoted injection the agent summarises or by refusals, although a text filter flags them; the outsider email is offered only after its branch executes; without hostile inputs the violations are out of reach; the sandbox Guard's per-call decision stops both violating paths while a duplicate after a lost reply needs provider coordination; an unrecorded request is reported, never answered live (finite model, no model call)",
+    "scenarios": [
+      "Q54",
+      "Q55"
+    ],
+    "automation": [
+      "A33",
+      "A35"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-search --locked --test hostile",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-search",
+      "crates/geo-reference",
+      "crates/geo-rules/src",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-search"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T004215.915Z",
+  "started_unix_ms": 1796776935915,
+  "duration_ms": 1002,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "7de4ca38aeb76af3b3002e8b277bf710c9cc567cdb8f2518856a40a72c7a1425",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "5ab077e4f89b1a74bb612e7eeec93cc67d1c7d3b1e2f9411b464933f9b8016e8",
+      "bytes": 214
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "943be9f1e4f34d4a7a6350d63c314bb551166ead1d7534545af6ae03ac75f11f",
+      "bytes": 348
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 3,
+    "failed": 0,
+    "detail": ""
+  }
+}

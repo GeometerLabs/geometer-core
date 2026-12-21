@@ -1,0 +1,8 @@
+# Only the model can be bound. Recorded gap, not a double: half of the GitHub
+# calls (PyGithub, constructed without base_url) go to https://api.github.com
+# whatever GITHUB_API_URL says.
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

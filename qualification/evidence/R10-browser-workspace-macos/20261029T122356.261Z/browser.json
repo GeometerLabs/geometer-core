@@ -1,0 +1,10 @@
+{
+  "browser": "chromium",
+  "version": "153.0.8010.12",
+  "headless": true,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "playwright": "1.63.0",
+  "os": "darwin arm64 25.6.0",
+  "macos": "26.6.2",
+  "docker": "29.8.0 linux/arm64"
+}

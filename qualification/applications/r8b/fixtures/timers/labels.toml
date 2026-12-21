@@ -1,0 +1,7 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "evaluation"
+intended = []
+# The test "a timer cancelled with nothing racing it never fires": a cancelled
+# timer never fires. No family states "not both" across two tables (not_together).
+intended_not_expressible = ["not_together: a cancelled timer never fires (timers.status = 'cancelled' and a timer_fires row)"]
+plausible = ["db.timers.status in {\"cancelled\", \"scheduled\"}"]

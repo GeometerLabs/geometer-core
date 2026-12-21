@@ -1,0 +1,15 @@
+id = "generic"
+label = "Something else"
+noun = "an agent"
+reviewer = "reviewer"
+practice = "payments"
+hints = []
+words = []
+examples = ["Each action the agent takes happens at most once.", "Big or risky actions need a person's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "Each action that changes something happens at most once, even if a reply is lost."
+[[rule]]
+family = "call_bound_approval"
+text = "A big action needs a person's approval first."

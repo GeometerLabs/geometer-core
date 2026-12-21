@@ -1,0 +1,33 @@
+
+running 4 tests
+test geometer_models_say_they_are_not_available_yet ... ok
+test a_cloud_model_is_refused_and_deterministic_candidates_remain ... ok
+test a_scripted_model_call_is_recorded_replayed_and_reviewable ... ok
+test a_hosted_model_is_refused_without_consent_and_allowed_with_the_flag_or_the_environment ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+
+running 3 tests
+test a_project_without_scenarios_says_so_before_starting_containers ... ok
+test a_consented_hosted_candidate_passes_the_gate_and_an_unpriced_one_needs_a_token_budget ... ok
+test cloud_remote_and_unconsented_hosted_candidates_are_refused_before_anything_starts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 4 tests
+test geometer_models_are_unavailable_without_a_gateway_and_the_fallback_holds ... ok
+test unavailable_refused_and_over_budget_models_fall_back_to_deterministic_candidates ... ok
+test a_model_call_is_recorded_and_its_proposals_are_ordinary_candidates ... ok
+test a_hosted_model_is_refused_without_consent_and_allowed_with_it_and_its_key_is_never_stored ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 2 tests
+test app::tests::a_model_change_check_refuses_cloud_and_missing_models_in_words_before_anything_starts ... ok
+test upgrade::tests::a_chat_turn_with_a_hosted_model_is_recorded_without_its_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 214 filtered out; finished in 0.13s
+

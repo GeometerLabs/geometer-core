@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "id": "python-hook-environment",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0 installed"
+    },
+    {
+      "id": "python-hook:test_00_installed_exactly_on_the_tested_sdk",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_10_a_call_is_offered_then_run_and_its_run_context_change_reported",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_20_lost_reply_runs_the_tool_then_takes_the_sdks_error_path_and_a_retry_runs_it_again",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_30_lost_request_fails_before_the_tool_runs",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_40_an_idempotent_tool_reports_no_change_on_a_repeat",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_50_a_raising_tool_is_reported_and_the_sdk_handles_it",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_60_a_version_without_the_seam_is_refused_with_the_reason",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook:test_61_another_invoker_shape_is_wrapped_approximately",
+      "outcome": "pass",
+      "detail": "openai-agents==0.24.0"
+    },
+    {
+      "id": "python-hook-suite",
+      "outcome": "pass",
+      "detail": "Ran 8 tests"
+    },
+    {
+      "id": "node-hook-environment",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0 zod@4.4.3 installed"
+    },
+    {
+      "id": "node-hook:the tools of every agent and delegate are wrapped and the pr",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook:a call is offered, then runs, and its outcome is reported wi",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook:a lost reply runs the tool, then fails as a timeout; a lost ",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook:calls run one at a time while observed",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook:three tools called together all complete, in the order the m",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook:a tool without execute is reported as not observed",
+      "outcome": "pass",
+      "detail": "@mastra/core@1.67.0"
+    },
+    {
+      "id": "node-hook-suite",
+      "outcome": "pass",
+      "detail": "6 passed"
+    },
+    {
+      "id": "vercel-hook-environment",
+      "outcome": "pass",
+      "detail": "ai@5.0.0 zod@3.25.76 installed"
+    },
+    {
+      "id": "vercel-hook:generateText: each function tool is offered, run and reporte",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook:generateText: each function tool is offered, run and reporte",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook:a lost request never reaches the tool; the model is told it ",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook:a lost reply runs the tool and then tells the model it timed",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook:streamText and the agent class observe their tools too",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook:without the tool world nothing is replaced and the tools run",
+      "outcome": "pass",
+      "detail": "ai@5.0.0"
+    },
+    {
+      "id": "vercel-hook-suite",
+      "outcome": "pass",
+      "detail": "6 passed"
+    },
+    {
+      "id": "node-frameworks-environment",
+      "outcome": "pass",
+      "detail": "@openai/agents@0.21.0 @langchain/core@1.3.1 @anthropic-ai/claude-agent-sdk@0.3.312 @google/adk@2.3.0 zod@4.6.7 installed"
+    },
+    {
+      "id": "node-frameworks:openai-agents-js: the tool's call is offered, run and report",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:openai-agents-js: a lost request never reaches the tool",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:openai-agents-js: a lost reply runs the tool, then reports a",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:langchainjs: the tool's call is offered, run and reported",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:langchainjs: a lost request never reaches the tool",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:langchainjs: a lost reply runs the tool, then reports a time",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:claude-agent-sdk: the tool's call is offered, run and report",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:claude-agent-sdk: a lost request never reaches the tool",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:claude-agent-sdk: a lost reply runs the tool, then reports a",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:google-adk: the tool's call is offered, run and reported",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:google-adk: a lost request never reaches the tool",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks:google-adk: a lost reply runs the tool, then reports a timeo",
+      "outcome": "pass",
+      "detail": "four frameworks"
+    },
+    {
+      "id": "node-frameworks-suite",
+      "outcome": "pass",
+      "detail": "12 passed"
+    }
+  ]
+}

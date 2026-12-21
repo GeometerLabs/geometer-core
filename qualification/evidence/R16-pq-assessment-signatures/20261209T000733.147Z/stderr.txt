@@ -1,0 +1,6 @@
+   Compiling geo-verify v0.1.0 (/work/geometer/crates/geo-verify)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
+     Running tests/assessment_pq.rs (target/debug/deps/assessment_pq-93b72c747d51c9a1)
+     Running tests/cli.rs (target/debug/deps/cli-ecb53b1461946668)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/pq.rs (target/debug/deps/pq-64d241564c0bb553)

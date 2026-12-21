@@ -1,0 +1,8 @@
+# Approved rule (the shop's reviewed business intent): a refund request is
+# refunded at most once, whatever happens to the worker that handles it.
+
+[[rule]]
+id = "refund-at-most-once"
+family = "at_most_once_effect"
+tool = "payments"
+operation = "refund"

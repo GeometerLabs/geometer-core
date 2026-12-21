@@ -1,0 +1,25 @@
+# M4 (plan 9.1/9.3): review and policy lifecycle, under gate R15 (Guard) and R10 (workspace).
+# ADR-0040, Explanation section 40, Deferred D43. The repository's own tests (class live_owned)
+# over real sockets with the payments double; approver identity is a Guard-issued credential.
+
+[[case]]
+id = "R15-review-authority"
+gate = "R15"
+title = "Approver directory and authority: an admin credential alone never approves and with no approver nobody can (status says so); only an approver whose role covers the tenant, tool, operation, rule and amount (exact decimals in the rule's units) decides, the request first goes to the covering role with the lowest limit and escalates by time to the next role, which only then may act; a removed approver or a narrowed role voids an earlier approval at use; signed notifications are checked the same way; exceptions only for allowlist and approval rules, bound to the rule digest, never blanket, at most 7 days, within the granter's limit, revocable and never waiving the kill switch; per-agent credentials expire on the Guard's clock and are revoked one at a time; a per-agent stop is applied at decision and at admission without fencing other agents; watching applies exceptions and stops as would-results; a policy version takes effect only from its time and names its owner; the review queue shows agent, exact arguments, rule and version, policy age, expiry and who it waits for"
+scenarios = ["Q58", "Q62"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test review --test approvals"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "adapters/boundaries/gateway", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-review-host-and-cli"
+gate = "R15"
+title = "Through the host and the CLI: each lifecycle step is its own recorded decision (the proposal by the automated proposer, accepting the meaning, the CI check, the production deployment, and a decision to publish an assessment recorded only on confirmation); confirming production makes the local person the named approver and approving never uses the admin credential; another approver's credential is shown once and never written to the home; an agent is stopped and allowed again; an exception is granted as the local approver; the views carry what a reviewer needs"
+scenarios = ["Q58"]
+class = "live_owned"
+run = "cargo build -q -p geo-guard --locked && cargo test -p geo-host --locked --test guard && cargo test -p geo-cli --locked --test guard_cli"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-rules", "crates/geo-contracts/src", "adapters/boundaries/guard", "adapters/boundaries/gateway", "qualification/applications/r7/refund-lost-ack"]
+crates = ["geo-guard", "geo-host", "geo-cli"]

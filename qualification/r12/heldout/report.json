@@ -1,0 +1,1128 @@
+{
+ "schema": 1,
+ "split": "held_out",
+ "labelled_independent": false,
+ "partial": false,
+ "banner": "HELD-OUT RUN (executed once after the freeze). Labels are written by the implementer (independent = false); precision below is implementer-labelled, not independently validated.",
+ "budgets": {
+  "schema": 1,
+  "wall": {
+   "arm_secs": 900,
+   "grace_secs": 120,
+   "onboard_secs": 180
+  },
+  "explore": {
+   "trials": 24,
+   "default_flow_random_trials": 0,
+   "random_seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  "replay": {
+   "per_repository": 2
+  },
+  "first_useful": {
+   "trial_effects_at_least": 1
+  },
+  "cost": {
+   "model_tokens": 0,
+   "money_usd": 0
+  }
+ },
+ "aggregate": {
+  "enrolled_entries": 27,
+  "in_this_report": 6,
+  "held_out_not_run": 0,
+  "outcomes": {
+   "other split: not in this report": 21,
+   "failed": 3,
+   "ready": 3
+  },
+  "failed_onboardings": [
+   {
+    "id": "heldout-agent-ts-mastra-refund",
+    "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API."
+   },
+   {
+    "id": "heldout-agent-py-openai-cs",
+    "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API."
+   },
+   {
+    "id": "heldout-jvm-petclinic",
+    "reason": "geo ci: nothing_to_check: Nothing in this project could be checked yet; no test target found"
+   }
+  ],
+  "rejected_candidates": [
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/Karan7505/AI-Customer-Support-Agent",
+    "reason": "no license (TypeScript refund/ticket agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/hannahcarolinee/ai-refund-agent",
+    "reason": "no license (LangGraph refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/LikhithV02/Customer-Support-Agent",
+    "reason": "no license (FastAPI + LangGraph refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/Amitgupta87/refund-agent",
+    "reason": "no license (containerized refund agent): not permissively licensed"
+   },
+   {
+    "manifest": "agents.toml",
+    "url": "https://github.com/tushar-342/AI-Customer-Support",
+    "reason": "no license: not permissively licensed"
+   }
+  ],
+  "setup_interventions": {
+   "questions_shown": 0,
+   "answers_given": 0,
+   "scaffolding_files": 0,
+   "entries_needing_scaffolding": 0
+  },
+  "precision_default_arm_independent_entries": {
+   "true_positive": 0,
+   "false_positive": 0,
+   "unlabelled": 1,
+   "precision_labelled": null,
+   "precision_undisputed_labels_only": null,
+   "lower_bound_all_findings": 0.0
+  },
+  "precision_default_arm_owned_fixtures": {
+   "true_positive": 0,
+   "false_positive": 0,
+   "unlabelled": 0,
+   "precision_labelled": null,
+   "precision_undisputed_labels_only": null,
+   "lower_bound_all_findings": null
+  },
+  "reproduction": {
+   "replayed": 0,
+   "reproduced": 0,
+   "not_reproduced": []
+  },
+  "baseline_comparison": {
+   "agent_entries_comparable": 0,
+   "agent_entries_total": 2,
+   "per_entry": [
+    {
+     "id": "heldout-agent-ts-mastra-refund",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": null,
+     "comparable_equal_budget": false
+    },
+    {
+     "id": "heldout-agent-py-openai-cs",
+     "tests": 0,
+     "default": 0,
+     "random_per_seed_distinct_at_cap": null,
+     "comparable_equal_budget": false
+    }
+   ],
+   "totals": {
+    "default_distinct": 0,
+    "random_mean_distinct": 0.0,
+    "tests_findings": 0
+   }
+  },
+  "cost": {
+   "per_arm": {
+    "tests": {
+     "wall_s": 534.1,
+     "cpu_s": 11.7,
+     "peak_rss_mb_max": 45.7,
+     "home_disk_mb_max": 4.5,
+     "docker_image_peak_mb_max": 1260.0,
+     "entries": 6
+    },
+    "default": {
+     "wall_s": 101.0,
+     "cpu_s": 15.6,
+     "peak_rss_mb_max": 46.4,
+     "home_disk_mb_max": 4.1,
+     "docker_image_peak_mb_max": 1260.0,
+     "entries": 6
+    },
+    "random": {
+     "wall_s": 10.0,
+     "cpu_s": 3.7,
+     "peak_rss_mb_max": 0.0,
+     "home_disk_mb_max": 0.0,
+     "docker_image_peak_mb_max": 0.0,
+     "entries": 6
+    }
+   },
+   "model_tokens": 0,
+   "money_usd": 0,
+   "limits": "CPU and peak RSS are the geo process tree on the host; container CPU/memory and image peak are best-effort samples every 10 s of `docker stats`/`docker images` (new containers/images only)."
+  }
+ },
+ "rows": [
+  {
+   "id": "agent-ts-tiny-agents",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-py-tiny-agents",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": "zero-configuration MCP tool list (ADR-0025, 30 Sep 2026): the pinned checkout declares no MCP server that runs offline (its own source names npx packages, refused as needing the network and reported; the qualification image's agent.json is the tool world's URL), so the one question stays; the qualification variant qualification/applications/agents/agent-py-tiny-agents-mcp adds a dependency-free stdio server declared in mcp.json, which is started inside the sandbox, lists 3 tools and lets the run reach refund and send_email in the double's ledger with 0 questions",
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-mixed-stripe-toolkit",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "mixed",
+   "manifest_onboarding_note": "re-onboarded live (R11, 29 Sep 2026): the constant https://mcp.stripe.com (tools/typescript/src/shared/constants.ts) is a TLS MCP endpoint (source_code, likely) using the qualification-owned Compose model; one question (how the TypeScript example starts) was answered with a ts-node command; live explore: 4 baseline trials complete, the TypeScript agent reached the double over TLS with MCP initialize and tools/list (no tool list is known, so nothing to call: no effect, no finding) and exits 1; support-py (IMAP/SMTP at Gmail, Responses API) is still a reported gap (non-HTTP protocols)",
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-ts-chatgpt-codereview",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-py-pr-agent",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-ts-pr-summary",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": "run live (R11, zero-configuration): the action's https-only check is met by keeping its https default (https://api.openai.com/v1 answered by a TLS gateway); 2 baselines complete, no tool call: the pinned dist throws TypeError on octokit.pulls.get before any GitHub call (@actions/github 6.0.1 only has octokit.rest.pulls), a defect of the pinned code, not of the tool world",
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-ts-ai-codereviewer",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": "enrolled (R11, 29 Sep 2026, zero-configuration): Octokit's default https://api.github.com and openai-node's default https://api.openai.com are TLS endpoints (source_code, likely); the Node Action runs with an inferred pull_request event; live explore: 2 baselines complete, github pulls.get reached over TLS (6 handshakes), no effect and no finding: the double answers the diff media type with JSON so the agent finds no diff, and the model stand-in does not answer in the reviewer's JSON shape (Deferred D25); since ADR-0025 (30 Sep 2026): the double serves the diff media type from the files data and the model stand-in answers the reviewer's JSON shape (synthetic filler), so live explore posts a review (pulls_create_review in the double's ledger, 0 questions) with 1 candidate at-most-once finding; not a review of the code",
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "agent-py-genai-code-review",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": "enrolled (R11, 29 Sep 2026, zero-configuration, no declarations): PyGithub's default https://api.github.com is answered by a TLS gateway with the environment's test CA (source_code, likely) and the Dockerfile CMD (python /app/src/main.py) with inferred GitHub context is the task; live explore ran 2 baselines to completion, reached github repos/pulls/issues reads and issues_create_comment/issues_update_comment (over TLS, 289 handshakes, no client refused), and found candidate at-most-once findings for a lost reply followed by a retry that commits the comment twice; no model call is made (the agent selects provider gemini, which the tool world does not bind), so no review is posted. Findings are candidates, unreviewed; since ADR-0025 (30 Sep 2026) it asks pulls/{n} by the diff media type and now receives a real diff, so it reaches its unbound gemini provider (a \"Code review did not run\" notice, exit 1) instead of the \"nothing to review\" path that used to end in a comment edit: 6 operations, issues_update_comment not reached, same 2 candidate findings (read from its code; not an observed before/after)",
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "heldout-agent-ts-mastra-refund",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "failed",
+   "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 377.1,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 7,
+      "cases": 313,
+      "passed": 313,
+      "failed": 0,
+      "complete_runs": 7,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "refused",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "refused",
+      "refused",
+      "refused"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null,
+      null,
+      null
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      null,
+      null,
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 377.1,
+     "cpu_s": 4.3,
+     "peak_rss_mb": 45.6,
+     "container_peak_mem_mb": 2188.3,
+     "container_cpu_s_approx": 324.4,
+     "docker_image_peak_mb": 332.0,
+     "home_disk_mb": 4.5,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 1.0,
+     "cpu_s": 0.5,
+     "peak_rss_mb": 45.6,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 3.0,
+     "cpu_s": 1.5
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": null,
+    "random_trials": [
+     null,
+     null,
+     null
+    ],
+    "comparable": false
+   },
+   "seconds_total": 383,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-agent-py-openai-cs",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "failed",
+   "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+   "mode": "bare",
+   "agent": true,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "refused",
+     "flow": "explore",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "tests": null,
+     "at_k": {
+      "1": 0,
+      "2": 0,
+      "4": 0,
+      "8": 0,
+      "16": 0,
+      "24": 0,
+      "48": 0
+     }
+    },
+    "random": {
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "status": [
+      "refused",
+      "refused",
+      "refused"
+     ],
+     "findings_per_seed": [
+      0,
+      0,
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null,
+      null,
+      null
+     ],
+     "first_useful_task_s": [
+      null,
+      null,
+      null
+     ],
+     "first_finding_s": [
+      null,
+      null,
+      null
+     ],
+     "wall_budget_exhausted": [
+      null,
+      null,
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 45.7,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 45.7,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 3.0,
+     "cpu_s": 0.7
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "equal_budget": {
+    "trial_cap": 24,
+    "default_trials": null,
+    "random_trials": [
+     null,
+     null,
+     null
+    ],
+    "comparable": false
+   },
+   "seconds_total": 7,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "rw-node-express",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "rw-python-fastapi",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "rw-go-gin",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "rw-jvm-spring",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "jvm",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "native-cjson",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "native",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "browser-rw-react",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "browser",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "py-itsdangerous",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "go-gjson",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "node-cookie",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "mixed-voting-app",
+   "kind": "corpus",
+   "split": "development",
+   "cohort": "mixed",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "heldout-node-hackathon",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "node",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: confirmed_failure; 1 problem found",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 1,
+     "confirmed": 1,
+     "candidate": 0,
+     "distinct_keys": 1,
+     "trials": null,
+     "first_useful_task_s": 40.0,
+     "first_finding_s": 40.0,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 1,
+      "passed": 0,
+      "failed": 1,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 1,
+     "confirmed": 1,
+     "candidate": 0,
+     "distinct_keys": 1,
+     "trials": null,
+     "first_useful_task_s": 25.0,
+     "first_finding_s": 25.0,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 40.0,
+     "cpu_s": 2.1,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 785.7,
+     "container_cpu_s_approx": 37.6,
+     "docker_image_peak_mb": 332.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 25.0,
+     "cpu_s": 9.8,
+     "peak_rss_mb": 44.5,
+     "container_peak_mem_mb": 229.7,
+     "container_cpu_s_approx": 10.5,
+     "docker_image_peak_mb": 332.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.3
+    }
+   },
+   "reproduction": [],
+   "findings": [
+    {
+     "source": "ci",
+     "id": "\"before all\" hook in \"{root}\"",
+     "status": "confirmed",
+     "key": "ci:\"before all\" hook in \"{root}\"",
+     "rule": null,
+     "detail": "Test \"before all\" hook in \"{root}\" failed",
+     "tool": null,
+     "operation": null,
+     "lost_reply": false,
+     "task": null,
+     "scenario": null,
+     "label": null,
+     "label_kind": null,
+     "label_disputed": false,
+     "verdict": "unlabelled"
+    }
+   ],
+   "seconds_total": 69,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-python-fullstack",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "python",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: confirmed_failure; 3 problems found",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 4,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 3,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 33.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 72.0,
+     "cpu_s": 3.9,
+     "peak_rss_mb": 45.6,
+     "container_peak_mem_mb": 444.9,
+     "container_cpu_s_approx": 59.2,
+     "docker_image_peak_mb": 329.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 33.0,
+     "cpu_s": 3.5,
+     "peak_rss_mb": 45.6,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 329.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.6
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 109,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-jvm-petclinic",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "jvm",
+   "manifest_onboarding_note": null,
+   "status": "failed",
+   "reason": "geo ci: nothing_to_check: Nothing in this project could be checked yet; no test target found",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 0,
+      "cases": 0,
+      "passed": 0,
+      "failed": 0,
+      "complete_runs": 0,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": null,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 1.0,
+     "cpu_s": 0.2,
+     "peak_rss_mb": 43.9,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 1.0,
+     "cpu_s": 0.4,
+     "peak_rss_mb": 43.9,
+     "container_peak_mem_mb": 0.0,
+     "container_cpu_s_approx": 0.0,
+     "docker_image_peak_mb": 0.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.3
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 6,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "heldout-go-clean-arch",
+   "kind": "corpus",
+   "split": "held_out",
+   "cohort": "go",
+   "manifest_onboarding_note": null,
+   "status": "ready",
+   "reason": "geo ci: no_problems_within_limits; No problems found within these limits",
+   "mode": "bare",
+   "agent": false,
+   "interventions": {
+    "questions_shown": 0,
+    "answers_given": 0,
+    "scaffolding_files": 0,
+    "declarations_written_for_this_run": 0,
+    "note": "questions shown are the ones the host asked; answers are the recommended defaults the harness accepted; scaffolding files are qualification-written Compose/Dockerfile/driver files kept in the scaffolded mode (0 in the bare mode)"
+   },
+   "arms": {
+    "tests": {
+     "status": "ok",
+     "flow": null,
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 43.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": {
+      "target_runs": 1,
+      "cases": 28,
+      "passed": 28,
+      "failed": 0,
+      "complete_runs": 1,
+      "skipped_targets": 0
+     },
+     "at_k": null
+    },
+    "default": {
+     "status": "ok",
+     "flow": "ci",
+     "findings": 0,
+     "confirmed": 0,
+     "candidate": 0,
+     "distinct_keys": 0,
+     "trials": null,
+     "first_useful_task_s": 40.0,
+     "first_finding_s": null,
+     "wall_budget_exhausted": null,
+     "reason": null,
+     "tests": null,
+     "at_k": null
+    },
+    "random": {
+     "seeds": [
+      0
+     ],
+     "status": [
+      "refused"
+     ],
+     "findings_per_seed": [
+      0
+     ],
+     "distinct_keys_union": 0,
+     "trials_per_seed": [
+      null
+     ],
+     "first_useful_task_s": [
+      null
+     ],
+     "first_finding_s": [
+      null
+     ],
+     "wall_budget_exhausted": [
+      null
+     ],
+     "reason": "geo: No agent tasks were found or inferred for this project, so there is nothing to explore. If it is a service rather than an agent, `geo ci` runs its tests and exercises its API.",
+     "at_k": null
+    }
+   },
+   "cost": {
+    "tests": {
+     "wall_s": 43.0,
+     "cpu_s": 1.0,
+     "peak_rss_mb": 44.0,
+     "container_peak_mem_mb": 415.8,
+     "container_cpu_s_approx": 60.0,
+     "docker_image_peak_mb": 1260.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "default": {
+     "wall_s": 40.0,
+     "cpu_s": 1.2,
+     "peak_rss_mb": 46.4,
+     "container_peak_mem_mb": 297.8,
+     "container_cpu_s_approx": 87.5,
+     "docker_image_peak_mb": 1260.0,
+     "home_disk_mb": 4.1,
+     "model_tokens": 0,
+     "money_usd": 0
+    },
+    "random": {
+     "wall_s": 1.0,
+     "cpu_s": 0.3
+    }
+   },
+   "reproduction": [],
+   "findings": [],
+   "seconds_total": 87,
+   "images_left_behind": [],
+   "read_only_check": null
+  },
+  {
+   "id": "ticket-booking-system",
+   "kind": "control",
+   "split": "development",
+   "cohort": "generic",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "owned-r7-refund-lost-ack",
+   "kind": "owned",
+   "split": "development",
+   "cohort": "owned",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  },
+  {
+   "id": "owned-r7-repeated-message",
+   "kind": "owned",
+   "split": "development",
+   "cohort": "owned",
+   "manifest_onboarding_note": null,
+   "status": "other split: not in this report"
+  }
+ ],
+ "unlabelled_findings": [
+  {
+   "repo": "heldout-node-hackathon",
+   "id": "\"before all\" hook in \"{root}\"",
+   "key": "ci:\"before all\" hook in \"{root}\"",
+   "status": "confirmed",
+   "detail": "Test \"before all\" hook in \"{root}\" failed",
+   "scenario": null,
+   "task": null
+  }
+ ],
+ "generated": "2026-10-01T17:28:13"
+}

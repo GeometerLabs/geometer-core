@@ -1,0 +1,3 @@
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running tests/faults.rs (target/debug/deps/faults-2a91e7cba59f3d4a)

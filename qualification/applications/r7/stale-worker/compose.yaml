@@ -1,0 +1,22 @@
+# R7 stale-worker fixture (owned): two workers compete for one job lock (a
+# lease with a 30 second lifetime on the lock service's virtual clock: no wall
+# time ever consumes it) and do the job while they hold it. The lock service
+# is the recording double declared in .geometer/tools.toml. One worker in
+# Python and one in Node.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      JOBS_URL: http://jobs.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      JOBS_URL: http://jobs.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

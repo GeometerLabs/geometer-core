@@ -1,0 +1,13 @@
+
+running 8 tests
+test a_blind_retry_after_a_partial_effect_repeats_the_first_part ... ok
+test an_unknown_fault_class_is_refused ... ok
+test a_partial_effect_is_offered_only_on_a_multi_part_call ... ok
+test a_class_the_host_did_not_enable_is_not_offered ... ok
+test a_lost_request_never_reaches_the_provider_and_settles_with_no_access ... ok
+test a_lost_acknowledgment_replaces_the_lost_request_on_an_acknowledging_operation ... ok
+test a_crash_notice_drops_the_crashed_actors_held_calls_and_nothing_else ... ok
+test a_partial_effect_commits_a_prefix_and_loses_the_reply_and_a_keyed_retry_completes_it ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -1,0 +1,57 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: mail.example (from EMAIL_URL)
+[[tool]]
+id = "mail"
+double = "http"
+hosts = ["mail.example"]
+account = "acct-mail"
+mcp_path = "/mcp"
+
+# inferred: POST /v1/messages (source_code, assumed); effect class: POST creates or changes something
+[[tool.operation]]
+name = "create_message"
+http = "POST /v1/messages"
+effect_class = "effect"
+semantics = "mail.create_message/1"
+keyless = true
+intent_unsupported = "no argument of this operation is known (no description names one and no call was observed carrying any)"
+receipt_lookup = true
+idempotency_key_header = "idempotency-key"
+creates = "messages"
+
+# inferred: payments.example (from PAYMENTS_URL)
+[[tool]]
+id = "payments"
+double = "http"
+hosts = ["payments.example"]
+account = "acct-payments"
+
+# inferred: GET /v1/refunds (source_code, likely); effect class: GET is a read
+[[tool.operation]]
+name = "list_refunds"
+http = "GET /v1/refunds"
+effect_class = "read"
+semantics = "payments.list_refunds/1"
+keyless = true
+lists = "refunds"
+
+# inferred: POST /v1/refunds (source_code, assumed); effect class: POST creates or changes something
+[[tool.operation]]
+name = "create_refund"
+http = "POST /v1/refunds"
+effect_class = "effect"
+semantics = "payments.create_refund/1"
+keyless = true
+intent_unsupported = "no argument of this operation is known (no description names one and no call was observed carrying any)"
+receipt_lookup = true
+idempotency_key_header = "idempotency-key"
+creates = "refunds"
+
+# inferred: the agent's model endpoint (ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, MODEL_URL, OPENAI_BASE_URL); answered by the scripted stand-in
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+

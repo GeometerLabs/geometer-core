@@ -1,0 +1,6 @@
+
+running 1 test
+test refund_and_shipment_race_is_found_and_a_claim_excludes_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 27.19s
+

@@ -1,0 +1,9 @@
+
+running 3 tests
+test an_explorer_permits_only_what_the_adapter_offered ... ok
+test live_reexecution_discovers_actors_and_operations_absent_from_the_first_trial ... ok
+test generated_models_keep_every_verdict_class_under_reduction has been running for over 60 seconds
+test generated_models_keep_every_verdict_class_under_reduction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 372.71s
+

@@ -1,0 +1,9 @@
+# Approved rule (the shop's reviewed business intent): an order is refunded or
+# shipped, never both.
+
+[[rule]]
+id = "refund-or-ship"
+family = "exclusive_effects"
+tool = "orders"
+operations = ["refund", "ship"]
+entity = ["order_id"]

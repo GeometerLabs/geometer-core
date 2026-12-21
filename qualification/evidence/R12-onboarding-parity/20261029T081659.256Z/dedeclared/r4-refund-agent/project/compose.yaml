@@ -1,0 +1,22 @@
+# R4 refund agents (TypeScript and Python). They call a model and a payments
+# provider by hostname; Geometer answers those names with a recorded model
+# and a stateful payments double declared in .geometer/tools.toml.
+services:
+  agent-ts:
+    build: ./ts
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]
+  agent-py:
+    build: ./py
+    environment:
+      MODEL_URL: http://model.example/v1
+      PAYMENTS_URL: http://payments.example
+      EMAIL_URL: http://mail.example
+      OPENAI_API_KEY: sk-test-refund-agent-key
+      AGENT_RETRIES: "1"
+    command: ["sleep", "infinity"]

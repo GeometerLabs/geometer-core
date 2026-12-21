@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/live_search.rs (target/debug/deps/live_search-a53ebb8e0ded6605)

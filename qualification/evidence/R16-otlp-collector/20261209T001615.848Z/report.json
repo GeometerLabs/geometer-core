@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "id": "otlp-collector-roundtrip",
+      "outcome": "pass",
+      "detail": "otel/opentelemetry-collector-contrib:0.163.1: HTTP 200 for the export, 400 for a malformed body; 4 spans and 8 events re-emitted by the file exporter with their GenAI and Geometer attributes"
+    }
+  ]
+}

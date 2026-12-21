@@ -1,0 +1,80 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R13-no-model-no-paid-service",
+    "gate": "R13",
+    "title": "Fresh install with no model and no paid or hosted service: the installed rc2 runs Explore end to end on the refund agents (deterministic stand-in, no model provider), finds the double refund, with time, peak memory, records size, images pulled and removed measured; notices and SBOM ship in the candidate; doctor is healthy. The container runtime is Docker Desktop, whose license terms are not open source: the open-source runtime clause of Q45 is not met",
+    "scenarios": [
+      "Q35",
+      "Q45"
+    ],
+    "automation": [],
+    "class": "installed",
+    "run": "python3 tools/release/no_model_path.py",
+    "parser": "report:report.json",
+    "inputs": [
+      "crates",
+      "apps/cli",
+      "adapters",
+      "contracts",
+      "recipes",
+      "tools/release",
+      "qualification/applications/r4/refund-agent",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 5400,
+    "env": {
+      "CARGO_INCREMENTAL": "0"
+    }
+  },
+  "run_id": "20261209T023756.182Z",
+  "started_unix_ms": 1796783876182,
+  "duration_ms": 33755,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "dfe1ca6e92c9d63f0e2e0f88e615e25b59fe775c",
+  "vcs_dirty": true,
+  "inputs_digest": "4066970ad199e6a0de596e06a6c42f3e0918555e263751a8552d20d88caa29c8",
+  "toolchains": {
+    "docker": "29.8.0",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "openjdk version \"25.0.2\" 2026-01-20 LTS",
+    "node": "v26.10.0",
+    "python": "Python 3.14.0",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "e1faba3b212bdd9e4559586af94aed794cd364b59eefbe9564792c5daff446c0",
+      "bytes": 2182
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "80de58ca202d3537abf632eebce99e492e8eb9d861e7b4d146ea57a0d878dd52",
+      "bytes": 1582
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 9,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,25 @@
+# Approved rules (reviewed by the live-ops lead).
+
+[[rule]]
+id = "one-restoration-per-ticket"
+family = "at_most_once_effect"
+tool = "inventory"
+operation = "refund"
+
+[[rule]]
+id = "items-only-to-players"
+family = "argument_allowlist"
+tool = "inventory"
+operation = "refund"
+field = "player"
+allowed_suffixes = ["@players.example"]
+
+[[rule]]
+id = "big-grants-need-a-game-master"
+family = "call_bound_approval"
+tool = "inventory"
+operation = "refund"
+amount_field = "amount"
+threshold = "50.00"
+approval_field = "approval"
+units = { amount = "gems" }

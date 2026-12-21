@@ -1,0 +1,8 @@
+
+running 3 tests
+test two_agents_in_parallel_cannot_overspend_a_shared_quota ... ok
+test the_lost_ack_fixture_refunds_twice_without_the_guard_and_once_with_it ... ok
+test both_agents_over_the_mcp_and_rest_paths_shadow_versus_enforce ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+

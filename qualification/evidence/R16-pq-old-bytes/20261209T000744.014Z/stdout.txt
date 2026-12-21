@@ -1,0 +1,7 @@
+
+running 2 tests
+test a_ledger_that_never_opts_in_writes_exactly_the_old_format ... ok
+test classical_packs_written_before_the_suites_still_verify_byte_for_byte ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.29s
+

@@ -1,0 +1,28 @@
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling rustls v0.23.45
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling geo-tls v0.1.0-alpha.2 (/work/geometer/crates/geo-tls)
+   Compiling geo-gateway v0.1.0-alpha.2 (/work/geometer/adapters/boundaries/gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.93s
+     Running unittests src/lib.rs (target/debug/deps/geo_gateway-4d30f1c3653558ef)
+     Running unittests src/main.rs (target/debug/deps/geo_gateway-e21427a2412426b8)
+     Running tests/adyen_dialect.rs (target/debug/deps/adyen_dialect-a46aaa4741371e2e)
+     Running tests/controlled.rs (target/debug/deps/controlled-ccbfa73c450da8d2)
+     Running tests/dialect_engine.rs (target/debug/deps/dialect_engine-c5031209d6ad78fd)
+     Running tests/emit.rs (target/debug/deps/emit-59a8c88f74fca3f5)
+     Running tests/faults.rs (target/debug/deps/faults-1e1034a2467eb400)
+     Running tests/http.rs (target/debug/deps/http-18b97dd3cd589940)
+     Running tests/inprocess.rs (target/debug/deps/inprocess-af2c26b3bb5ba043)
+     Running tests/pack_dialects.rs (target/debug/deps/pack_dialects-82f17715fda05a66)
+     Running tests/r7_double.rs (target/debug/deps/r7_double-9ba5b06f4c115793)
+     Running tests/recording.rs (target/debug/deps/recording-9a8f955ce404f52b)
+     Running tests/stripe_dialect.rs (target/debug/deps/stripe_dialect-94ced56603d66835)
+     Running tests/tls.rs (target/debug/deps/tls-d8ed4a86994f9911)
+     Running tests/track.rs (target/debug/deps/track-219979c5b5140ea6)
+     Running tests/twin_double.rs (target/debug/deps/twin_double-ab4fd1545c6f1a5d)
+   Doc-tests geo_gateway

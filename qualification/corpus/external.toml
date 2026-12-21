@@ -1,0 +1,176 @@
+# Independent external corpus (qualification.md §3), pinned 2026-09-26 via
+# `git ls-remote <url> HEAD`. Sources are fetched into an ignored cache by the
+# corpus tooling; nothing here is vendored.
+#
+# Labeling status: NO case below carries an independent bug label yet. The
+# author of Geometer's detectors and prompts must not be the labeler
+# (qualification.md §3), so `labels = "pending_independent_review"` is an
+# explicit gap, not a placeholder to be filled by the implementer.
+#
+# `split = "held_out"` repositories must not be used while developing
+# detectors, prompts or discovery heuristics; only frozen evaluation runs read them.
+
+[[repo]]
+id = "rw-node-express"
+url = "https://github.com/gothinkster/node-express-realworld-example-app"
+commit = "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b"
+license = "none-declared"
+access = "public source; no license file: local evaluation only, no redistribution of source or derived fixtures"
+cohort = "node"
+shape = ["http_service", "sql", "multi_entity", "auth"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "rw-python-fastapi"
+url = "https://github.com/nsidnev/fastapi-realworld-example-app"
+commit = "029eb7781c60d5f563ee8990a0cbfb79b244538c"
+license = "MIT"
+access = "public; repository archived upstream (2022) - pinned as-is"
+cohort = "python"
+shape = ["http_service", "sql", "multi_entity", "auth", "has_tests", "compose"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "rw-go-gin"
+url = "https://github.com/gothinkster/golang-gin-realworld-example-app"
+commit = "626c372d259472148d93303f74aa9b9a1cdcef24"
+license = "MIT"
+access = "public"
+cohort = "go"
+shape = ["http_service", "sql", "multi_entity", "auth", "has_tests"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "rw-jvm-spring"
+url = "https://github.com/gothinkster/spring-boot-realworld-example-app"
+commit = "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a"
+license = "MIT"
+access = "public"
+cohort = "jvm"
+shape = ["http_service", "sql", "multi_entity", "auth", "has_tests", "gradle_wrapper"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "native-cjson"
+url = "https://github.com/DaveGamble/cJSON"
+commit = "6d9f2443ab071f86e5d9b43025a40929ec41c46c"
+license = "MIT"
+access = "public"
+cohort = "native"
+shape = ["library", "no_database", "has_tests", "fuzz_targets", "cmake"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "browser-rw-react"
+url = "https://github.com/gothinkster/react-redux-realworld-example-app"
+commit = "ee72eba4056392c95a27bc48d385d3f54ba38a18"
+license = "MIT"
+access = "public; archived upstream"
+cohort = "browser"
+shape = ["browser_app", "no_database"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "py-itsdangerous"
+url = "https://github.com/pallets/itsdangerous"
+commit = "672971d66a2ef9f85151e53283113f33d642dabd"
+license = "BSD-3-Clause"
+access = "public"
+cohort = "python"
+shape = ["library", "no_database", "has_tests"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "go-gjson"
+url = "https://github.com/tidwall/gjson"
+commit = "8d89927eff414537088a6092d53fecf6711c1e75"
+license = "MIT"
+access = "public"
+cohort = "go"
+shape = ["library", "no_database", "has_tests"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "node-cookie"
+url = "https://github.com/jshttp/cookie"
+commit = "51c485421a95ee796de6d8dab53a5ade0a20db8a"
+license = "MIT"
+access = "public"
+cohort = "node"
+shape = ["library", "no_database", "has_tests"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "mixed-voting-app"
+url = "https://github.com/dockersamples/example-voting-app"
+commit = "63e9150ca17af4ed05880d4245e486481f73fcb4"
+license = "Apache-2.0"
+access = "public"
+cohort = "mixed"
+shape = ["mixed_language", "compose", "worker", "redis", "sql", "no_tests"]
+split = "development"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "heldout-node-hackathon"
+url = "https://github.com/sahat/hackathon-starter"
+commit = "410fccec23f6d4b509397b408ba7745f0f469027"
+license = "MIT"
+access = "public"
+cohort = "node"
+shape = ["http_service", "document_store", "auth", "has_tests"]
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "heldout-python-fullstack"
+url = "https://github.com/fastapi/full-stack-fastapi-template"
+commit = "cb740b656d7a0a6c5e12c7bf8e50343ec94ee9c7"
+license = "MIT"
+access = "public"
+cohort = "python"
+shape = ["http_service", "sql", "auth", "has_tests", "compose", "browser_app"]
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "heldout-jvm-petclinic"
+url = "https://github.com/spring-projects/spring-petclinic"
+commit = "818c4136ea971c21674525f9053de0d9c7ad8cfe"
+license = "Apache-2.0"
+access = "public"
+cohort = "jvm"
+shape = ["http_service", "sql", "has_tests", "maven_wrapper"]
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+
+[[repo]]
+id = "heldout-go-clean-arch"
+url = "https://github.com/bxcodec/go-clean-arch"
+commit = "e06c6d0cb37069b0ef56e3df67f80ca130a1ab82"
+license = "MIT"
+access = "public"
+cohort = "go"
+shape = ["http_service", "sql", "has_tests", "compose"]
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+
+# Recorded gaps (R0 exit requires them to be explicit):
+# - No .NET service, Ruby/PHP or native concurrent (sanitizer) target is pinned yet;
+#   mixed-voting-app's worker is .NET and covers .NET execution only.
+# - No customer/authorized private application is available.
+# - Reference hardware for performance targets is this single developer machine
+#   (macOS arm64, 10 CPU, 16 GiB); no second reference machine exists.

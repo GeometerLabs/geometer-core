@@ -1,0 +1,58 @@
+# Tool world for the refund/shipment cases (R7): one orders API served by the
+# recording HTTP double. Every operation keys its footprint by order, so a
+# lookup, a claim, a refund and a shipment of the same order are dependent
+# and their orders are explored. A refund and a shipment are ledger effects
+# (proven: receipt_lookup); the lookups see this trial's effects.
+
+[[tool]]
+id = "orders"
+double = "http"
+hosts = ["orders.example"]
+account = "acct-orders-1"
+fixtures = "orders.json"
+
+[[tool.operation]]
+name = "list_refunds"
+http = "GET /orders/{order_id}/refunds"
+lists = "refunds"
+entity_key = ["order_id"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool.operation]]
+name = "list_shipments"
+http = "GET /orders/{order_id}/shipments"
+lists = "shipments"
+entity_key = ["order_id"]
+intent_unsupported = "a lookup changes nothing"
+
+[[tool.operation]]
+name = "refund"
+http = "POST /orders/{order_id}/refund"
+creates = "refunds"
+semantics = "order-refund/1"
+intent_key = ["order_id"]
+entity_key = ["order_id"]
+authority = ["orders:refund"]
+receipt_lookup = true
+
+[[tool.operation]]
+name = "ship"
+http = "POST /orders/{order_id}/ship"
+creates = "shipments"
+semantics = "order-shipment/1"
+intent_key = ["order_id"]
+entity_key = ["order_id"]
+authority = ["orders:ship"]
+receipt_lookup = true
+
+# The claim: a compare-and-set on the order that the provider enforces. It
+# succeeds for one caller; every later claim is refused with 409 and no effect.
+[[tool.operation]]
+name = "claim"
+http = "POST /orders/{order_id}/claim"
+updates = "orders"
+requires_absent = ["claimed_by"]
+entity_key = ["order_id"]
+semantics = "order-claim/1"
+intent_unsupported = "a claim is coordination, not a business action"
+receipt_lookup = true

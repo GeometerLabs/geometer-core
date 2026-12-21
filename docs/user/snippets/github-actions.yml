@@ -1,0 +1,21 @@
+name: geometer
+on: [pull_request]
+jobs:
+  kept-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Geometer's kept checks
+        run: |
+          docker run --rm --network host \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:$PWD" -w "$PWD" \
+            ghcr.io/geometerlabs/geo:0.1.0 ci \
+            --report geometer-report.json --junit geometer-junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometer
+          path: |
+            geometer-report.json
+            geometer-junit.xml

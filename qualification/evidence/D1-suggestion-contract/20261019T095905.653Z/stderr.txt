@@ -1,0 +1,10 @@
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.51s
+     Running tests/vectors.rs (target/debug/deps/vectors-11709af0e4c62c7e)
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.054s
+
+OK

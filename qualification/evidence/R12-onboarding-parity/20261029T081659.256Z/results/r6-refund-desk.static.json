@@ -1,0 +1,305 @@
+{
+ "schema": "geometer-inference/1",
+ "root": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/dedeclared/r6-refund-desk/project",
+ "active": true,
+ "dir": "/Users/navaltharun/Work/geometer/monorepo/qualification/evidence/R12-onboarding-parity/20261029T081659.256Z/homes/r6-refund-desk.static/onboarding/b126ac1b7c67a8dd/declarations/e9f4e1684dbcec99",
+ "declarations": null,
+ "declared": {
+  "tools": [],
+  "models": [],
+  "tasks": [],
+  "rules": []
+ },
+ "inferred": {
+  "tools": [
+   {
+    "id": "mail",
+    "host": "mail.example",
+    "operations": 1,
+    "reads": 0,
+    "effects": 1,
+    "unknown": 0,
+    "observed": false
+   },
+   {
+    "id": "payments",
+    "host": "payments.example",
+    "operations": 2,
+    "reads": 1,
+    "effects": 1,
+    "unknown": 0,
+    "observed": false
+   }
+  ],
+  "models": [
+   {
+    "id": "model",
+    "host": "model.example"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "agent-py-run",
+    "agent": "agent-py",
+    "run": "timeout 600 python /app/agent.py {input}",
+    "source": "cli_entry",
+    "confidence": "likely",
+    "at": "agent/agent.py"
+   },
+   {
+    "id": "agent-py-run-twice",
+    "agent": "agent-py",
+    "run": "timeout 600 python /app/agent.py {input}; timeout 600 python /app/agent.py {input}",
+    "source": "default",
+    "confidence": "assumed",
+    "at": "agent/agent.py"
+   }
+  ],
+  "candidate_rules": [],
+  "environment": false,
+  "counts": {
+   "tools": 2,
+   "operations": 4,
+   "effect_classes": 3,
+   "intent_keys": 2,
+   "idempotency": 2,
+   "tasks": 2,
+   "facts": 19
+  }
+ },
+ "facts": [
+  {
+   "kind": "tool",
+   "subject": "mail",
+   "detail": "the agent is configured to call http://mail.example (EMAIL_URL)",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service agent-py: EMAIL_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "tool",
+   "subject": "payments",
+   "detail": "the agent is configured to call http://payments.example (PAYMENTS_URL, PAYMENTS_URL)",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service agent-py: PAYMENTS_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "model",
+   "subject": "model",
+   "detail": "the agent's model endpoint http://model.example (ANTHROPIC_BASE_URL, GOOGLE_GEMINI_BASE_URL, GOOGLE_VERTEX_BASE_URL, MODEL_URL, OPENAI_BASE_URL) is answered by a scripted stand-in",
+   "source": "environment_variable",
+   "source_plain": "a setting in your environment",
+   "at": "service agent-py: ANTHROPIC_BASE_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "mail.mcp",
+   "detail": "MCP endpoint /mcp",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:118",
+   "confidence": "likely"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "mail.create_message",
+   "detail": "no duplicate rule: no argument of this operation is known (no description names one and no call was observed carrying any)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "agent/agent.py:139; idempotency header sent at agent/agent.py",
+   "confidence": "certain"
+  },
+  {
+   "kind": "idempotency",
+   "subject": "mail.create_message",
+   "detail": "the provider deduplicates on the idempotency-key header",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:139; idempotency header sent at agent/agent.py",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "mail.create_message",
+   "detail": "POST /v1/messages",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:139; idempotency header sent at agent/agent.py",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "mail.create_message",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "agent/agent.py:139; idempotency header sent at agent/agent.py",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "double",
+   "subject": "mail",
+   "detail": "answered by the recording HTTP double: 1 routes, 0 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "service agent-py: EMAIL_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "operation",
+   "subject": "payments.list_refunds",
+   "detail": "GET /v1/refunds",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:127",
+   "confidence": "likely"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "payments.list_refunds",
+   "detail": "read: GET is a read",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "agent/agent.py:127",
+   "confidence": "likely"
+  },
+  {
+   "kind": "intent_key",
+   "subject": "payments.create_refund",
+   "detail": "no duplicate rule: no argument of this operation is known (no description names one and no call was observed carrying any)",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "agent/agent.py:136; idempotency header sent at agent/agent.py",
+   "confidence": "certain"
+  },
+  {
+   "kind": "idempotency",
+   "subject": "payments.create_refund",
+   "detail": "the provider deduplicates on the idempotency-key header",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:136; idempotency header sent at agent/agent.py",
+   "confidence": "likely"
+  },
+  {
+   "kind": "operation",
+   "subject": "payments.create_refund",
+   "detail": "POST /v1/refunds",
+   "source": "source_code",
+   "source_plain": "your source code",
+   "at": "agent/agent.py:136; idempotency header sent at agent/agent.py",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "effect_class",
+   "subject": "payments.create_refund",
+   "detail": "effect: POST creates or changes something",
+   "source": "http_method",
+   "source_plain": "the HTTP method",
+   "at": "agent/agent.py:136; idempotency header sent at agent/agent.py",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "double",
+   "subject": "payments",
+   "detail": "answered by the recording HTTP double: 2 routes, 0 with responses taken from the description's own examples",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "service agent-py: PAYMENTS_URL",
+   "confidence": "certain"
+  },
+  {
+   "kind": "task",
+   "subject": "agent-py-run",
+   "detail": "run timeout 600 python /app/agent.py {input} in agent-py: it reads its task as JSON from its first argument",
+   "source": "cli_entry",
+   "source_plain": "your command-line entry point",
+   "at": "agent/agent.py",
+   "confidence": "likely"
+  },
+  {
+   "kind": "input",
+   "subject": "agent-py-run",
+   "detail": "input {\"task\":\"Use each available tool once.\"}",
+   "source": "provider_description",
+   "source_plain": "the provider's published API description",
+   "at": "agent/agent.py",
+   "confidence": "assumed"
+  },
+  {
+   "kind": "task",
+   "subject": "agent-py-run-twice",
+   "detail": "the same request as agent-py-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say",
+   "source": "default",
+   "source_plain": "a default",
+   "at": "agent/agent.py",
+   "confidence": "assumed"
+  }
+ ],
+ "assumptions": [
+  {
+   "subject": "mail.create_message",
+   "kind": "operation",
+   "detail": "POST /v1/messages"
+  },
+  {
+   "subject": "mail.create_message",
+   "kind": "effect_class",
+   "detail": "effect: POST creates or changes something"
+  },
+  {
+   "subject": "payments.create_refund",
+   "kind": "operation",
+   "detail": "POST /v1/refunds"
+  },
+  {
+   "subject": "payments.create_refund",
+   "kind": "effect_class",
+   "detail": "effect: POST creates or changes something"
+  },
+  {
+   "subject": "agent-py-run",
+   "kind": "input",
+   "detail": "input {\"task\":\"Use each available tool once.\"}"
+  },
+  {
+   "subject": "agent-py-run-twice",
+   "kind": "task",
+   "detail": "the same request as agent-py-run run twice in a row: whether the agent repeats an effect is for the duplicate rule to say"
+  }
+ ],
+ "question": null,
+ "unobserved_tools": [
+  "mail",
+  "payments"
+ ],
+ "mcp_servers": [],
+ "observed_calls": 0,
+ "merge": {
+  "files": {
+   "tools.toml": "inferred",
+   "tasks.toml": "inferred",
+   "rules.toml": "none (candidates come from the tool contracts)",
+   "compose.yaml": "the project's own"
+  },
+  "agree": [],
+  "conflicts": [],
+  "declared_only": [],
+  "inferred_only": [],
+  "declared_tools_not_found": [],
+  "declared_rules_matching_candidates": [],
+  "candidates_without_declared_rule": [],
+  "shadow_tasks": 2,
+  "winner": "declared"
+ },
+ "interventions": {
+  "questions_shown": 0,
+  "answers": 0
+ },
+ "stale_answers": [],
+ "probe_output": null
+}

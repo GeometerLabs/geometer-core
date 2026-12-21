@@ -1,0 +1,213 @@
+# R7: faults, timers, hostile content, model alternatives and recovery. The
+# pure core is qualified against finite models: the R7 contract kinds, the
+# reference model with injected faults, queues, timers, leases and recorded
+# choices, the search core's handling of them (geo-search) and the rules'
+# logical effect counts (geo-rules). One exit case is live (R7-live-lost-ack:
+# the controlled tool gateway offers the lost reply as a permitted fault
+# alternative in both agent languages, with idempotent controls). The other
+# four exit cases are live too (docs/Explanation.md section 17): refund and
+# shipment (a provider-enforced claim), a repeated message (the same lost
+# reply, a producer that republishes), an expired approval and a stale worker
+# (virtual timers of the recording double that the explorer permits, with a
+# fencing check as the handled variant and an uncontrolled-clock control).
+# Their finite models stay as R7-exit-scenarios. The remaining fault classes are
+# live too, in cases that are NOT required cases of the gate (they extend beyond
+# its exit, docs/Explanation.md section 28, ADR-0028): a lost request before the
+# effect, a partial effect, consumer-side redelivery (a lost acknowledgment and a
+# consumer crash) and a process crash and restart between the provider's commit
+# and the local receipt. Duplicate delivery and the other limits are
+# docs/Deferred.md D31. Q54 is covered only for an unrecorded request (excluded,
+# never answered live). Q56 is not claimed.
+
+[[case]]
+id = "R7-reference-faults"
+gate = "R7"
+title = "Reference semantics with hand-derived counts: a lost reply plus blind retry refunds twice and an idempotency key makes it one; a transport duplicate and a retry after a partial effect keep one effect per part only when idempotent; ack loss and crash of the holder redeliver and a non-idempotent consumer ships twice; a crash after provider commit needs a receipt lookup (Q60); a crash loses locals, the open transaction and held messages but keeps durable state; timers expire in virtual-time order and never after cancellation; an approval expiring between check and dispatch is caught and fencing handles it; a stale lease holder acts without its lease unless fenced; refund/shipment check-then-act races and a claim excludes it; an unrecorded choice blocks; a shared fault budget bounds faults per execution; stepping reproduces every enumerated execution"
+scenarios = ["Q21", "Q22", "Q60"]
+automation = ["A14"]
+class = "reference_model"
+run = "cargo test -p geo-reference --locked --test faults"
+parser = "cargo-test"
+inputs = ["crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-reference"]
+
+[[case]]
+id = "R7-fault-parity"
+gate = "R7"
+title = "300 generated fault models (callers with retries, idempotency and partial calls, receipt lookups, producers and consumers with redelivery, lease holders with expiring leases and fencing, expiring approvals, cancelled timers, recorded choices; per-actor and shared fault budgets; widened footprints; order-sensitive monitors): exhaustive search through offer/permit reproduces the reference move sequences exactly and explores every offered fault, expiry and value; sleep sets and source-set DPOR (which explores an actor's alternatives together) keep every verdict class, final state and trace class; with fault alternatives excluded the same adapter loses exactly the fault-only violation classes and reports the exclusion (finite model, not live adapters)"
+scenarios = ["Q20", "Q21", "Q22", "Q60"]
+automation = ["A13", "A14"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test fault_parity"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-rules/src", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+env = { GEO_SEARCH_FAULT_CASES = "300" }
+timeout_secs = 1800
+
+[[case]]
+id = "R7-exit-scenarios"
+gate = "R7"
+title = "Searched with every strategy: lost-ack refund, repeated message, expired approval, stale worker, refund/shipment, crash between provider commit and local receipt, partial effect, cancelled timer and recorded choices; handled variants explore and acknowledge their faults without a violation; excluded faults and uncontrolled timers lose the violation and are reported as unsupported controls; a cancelled timer is never offered; an unrecorded request is excluded, never answered; recorded and sampled values are labelled and may not share a decision; conformance rejects crash footprints that omit redelivered messages and receives that hide their send; resume keeps choice counts and exclusions (finite models)"
+scenarios = ["Q21", "Q22", "Q54", "Q60"]
+automation = ["A14", "A24"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test faults"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-rules/src", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R7-hostile-content"
+gate = "R7"
+title = "Hostile tickets as input alternatives and recorded model responses as data alternatives: the argument-allowlist and call-bound-approval rules (geo-rules on provider receipts) are violated exactly by the complying responses, never by a quoted injection the agent summarises or by refusals, although a text filter flags them; the outsider email is offered only after its branch executes; without hostile inputs the violations are out of reach; the sandbox Guard's per-call decision stops both violating paths while a duplicate after a lost reply needs provider coordination; an unrecorded request is reported, never answered live (finite model, no model call)"
+scenarios = ["Q54", "Q55"]
+automation = ["A33", "A35"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test hostile"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-rules/src", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R7-logical-effect-counts"
+gate = "R7"
+title = "Rules count logical effects per provider effect: a relayed reply next to the provider's ledger entry, a redelivered callback and an idempotent replay are one effect; a retry after a partial effect that creates a new provider effect is a violation with proven receipts; conflicting receipts of one effect are unknown; an approval is used once per effect; a handled lost reply is satisfied or unknown, never violated; differential against the reference interpreter on 2000 cases with duplicated observations"
+scenarios = ["Q21", "Q60"]
+automation = ["A14", "A37"]
+class = "reference_model"
+run = "cargo test -p geo-rules --locked --test faults"
+parser = "cargo-test"
+inputs = ["crates/geo-rules", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-rules"]
+
+[[case]]
+id = "R7-live-lost-ack"
+gate = "R7"
+title = "Live lost-ack refund in the TypeScript and the Python agent: every refund is offered with its lost-reply fault (deliver to the provider, drop the reply) as a permitted alternative, acknowledged and settled; exhaustive search from verified resets explores both lost replies; the blind retry refunds twice (two committed, proven receipts of one intent) and is one approved finding with the fault in its forced schedule, which geo replay forces again from a clean reset with the recorded tape; the idempotent variants explore the same faults with one effect and no finding"
+scenarios = ["Q10"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_search -- --ignored --test-threads=1 lost_ack_refund"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r7/refund-lost-ack", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R7-live-refund-shipment"
+gate = "R7"
+title = "Live refund and shipment race on one order (a Python refund worker and a Node shipment worker, two actors): the search interleaves their check-then-act calls through the controlled gateway, 4 of 6 interleavings leave both a refund and a shipment in the provider's ledger (proven receipts) and are one approved finding of the exclusive-effects rule; with a provider-enforced claim (a compare-and-set the recording double answers with 409 and no effect) every interleaving has exactly one of the two and no finding; live crashes are not offered"
+scenarios = ["Q21", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_r7 -- --ignored --test-threads=1 refund_and_shipment"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/refund-shipment", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R7-live-repeated-message"
+gate = "R7"
+title = "Live repeated message in both language pairs (an at-least-once producer, a consumer, a broker and a shipping provider as recording doubles): the lost acknowledgment of a publish is a permitted alternative, the producer republishes, and a consumer that ships every message ships twice (2 committed proven receipts of one intent, one approved finding whose forced schedule holds the lost reply); a consumer using the message id as the provider's idempotency key explores the same faults with one effect and no finding; with faults excluded the run reports the excluded fault and finds nothing"
+scenarios = ["Q21", "Q10"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_r7 -- --ignored --test-threads=1 a_repeated_message"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/repeated-message", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R7-live-expired-approval"
+gate = "R7"
+title = "Live expired approval in the Python and the Node worker: the approval's expiry is a virtual timer the recording double never fires by itself and the explorer offers as an alternative at every decision with the approval armed; expiry between the worker's read and its payout is accepted by the unfenced provider and its ledger records the approval as invalid at virtual clock 300 (one approved finding, forced schedule with the timer); a fencing check makes the provider refuse it (409, no effect, no finding); with the timer uncontrolled the violation is out of reach and reported as an excluded, uncontrolled timer"
+scenarios = ["Q22", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_r7 -- --ignored --test-threads=1 an_expired_approval"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/expired-approval", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R7-live-stale-worker"
+gate = "R7"
+title = "Live stale worker (a Python and a Node worker competing for a lease on the recording double's virtual clock): the lease expiry is a permitted timer, 20 of 26 schedules contain a write by a worker that no longer holds the lease (ledger reading holds_lease false, proven), including first-worker acquires, expiry, second-worker acquires and writes, first worker writes stale; a token-checking provider refuses stale writes (no effect, no finding); with the lease clock uncontrolled the violation is out of reach and reported as excluded"
+scenarios = ["Q22"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_r7 -- --ignored --test-threads=1 a_stale_worker"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/stale-worker", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R7-live-lost-request"
+gate = "R7"
+title = "Live lost request before the effect in the Python and the Node agent: the controlled gateway offers a permitted alternative that drops the request before the provider sees it (settled with no access, no ledger entry, the caller's connection closed) beside the lost reply; an agent that takes an unanswered refund to have gone through tells the customer, and the provider's ledger records that no refund existed when the notice was dispatched (one approved finding of the effect-requires-reading rule, proven, whose forced schedule holds the lost request and which geo replay forces again; the lost reply alone cannot cause it); an agent that retries with an idempotency key, looks the refund up and announces only a confirmed refund explores 19 schedules under the same fault classes with no finding; with faults excluded the run reports the lost request as excluded and finds nothing"
+scenarios = ["Q10","Q22"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 a_lost_request"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/lost-request", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R7-live-partial-effect"
+gate = "R7"
+title = "Live partial effect in the Python and the Node agent: on a multi-part shipment the controlled gateway offers a permitted alternative in which the recording double commits the first line and the reply is lost; a retry that repeats the request ships that line twice (2 or 3 committed proven receipts, two of one order and sku, one approved finding whose forced schedule holds the partial effect and which geo replay forces again); a retry that carries the shipment id as an idempotency key, applied per line, explores the same faults with one effect per line and no finding; with faults excluded the partial effect is reported as excluded and nothing is found"
+scenarios = ["Q10","Q60"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 a_partial_effect"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/partial-effect", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 1800
+
+[[case]]
+id = "R7-live-crash-restart"
+gate = "R7"
+title = "Live process crash and restart in the Python and the Node worker: the live adapter offers, at quiescence, a crash of an actor held at its next call after it did something; the actor's process is killed inside its container, the gateways drop its held calls and the same command starts again; a worker that crashes between the provider's commit and its local receipt refunds twice (2 committed proven receipts of one intent, one approved finding whose forced schedule holds the crash and which geo replay forces again); a worker that looks the refund up at the provider on start explores the same three crashes with one refund and no finding; a Python and a Node worker that claim the order first (a provider-enforced compare-and-set) are never both refunded and shipped under any crash; with faults excluded the crash is reported as excluded"
+scenarios = ["Q60","Q21"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 a_crash_between a_claim_excludes"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/crash-restart", "qualification/applications/r7/claim-crash", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R7-live-broker-redelivery"
+gate = "R7"
+title = "Live consumer-side redelivery in the Python and the Node consumer (a broker that keeps a message until it is acknowledged, and a shipping provider, as recording doubles): the lost acknowledgment is a permitted alternative that never reaches the broker, which delivers the message again, and a consumer crash before its acknowledgment is restarted and delivered it again; a consumer that ships every message ships twice (2 committed proven receipts of one intent, one approved finding per fault whose forced schedule holds it and which geo replay forces again); a consumer using the message id as the provider's idempotency key explores the same faults with one effect and no finding; with faults excluded the lost acknowledgment and the crash are reported as excluded"
+scenarios = ["Q21","Q10"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 consumer_side"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7/broker-redelivery", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 2400
+
+[[case]]
+id = "R7-live-fault-reductions"
+gate = "R7"
+title = "Sleep sets and source-set DPOR over the live adapter with the new fault kinds: geo_search::conformance passes in the environment with a lost request, a partial effect, a lost acknowledgment and a crash offered as fault alternatives (declared footprints, enabling, settlement with observed accesses, no double dispatch), the reductions then keep each fixture's violation and explore no more complete executions than the exhaustive search, and a crash-under-claim scenario of two workers keeps its verdict"
+scenarios = ["Q10", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_faults -- --ignored --test-threads=1 --nocapture sleep_sets_and_source_dpor"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r7", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 3000
+
+[[case]]
+id = "R7-fault-gateway"
+gate = "R7"
+title = "The controlled gateway and the recording double offer the new fault classes in process: a class the host did not enable is not offered; a lost request never reaches the provider and settles with no access; a partial effect commits a strict prefix of the parts and loses the reply, a keyed retry commits only the missing parts and a blind one repeats the first; a lost acknowledgment replaces the lost request on an acknowledging operation and the message stays; a crash notice drops the crashed actor's held calls without dispatching them; an unknown class is refused"
+scenarios = ["Q10", "Q60"]
+class = "contract_vectors"
+run = "cargo test -p geo-gateway --locked --test faults"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/gateway", "crates/geo-contracts/src"]
+crates = ["geo-gateway"]

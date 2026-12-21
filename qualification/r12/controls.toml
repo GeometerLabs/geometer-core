@@ -1,0 +1,31 @@
+# Extra entries of the R12 denominator that are not in qualification/corpus/{agents,external}.toml.
+# Part of the freeze manifest (digested with the budgets).
+
+schema = 1
+
+# Retained generic / no-SQL control used in place, read-only: the harness compares a tree digest and
+# `git status` before and after every step and fails the entry if either changed.
+[[control]]
+id = "ticket-booking-system"
+path = "/Users/navaltharun/Work/random/ticket-booking-system"
+readonly = true
+split = "development"
+cohort = "generic"
+role = "in-place read-only control: a service with its own tests and Postgres, no agent"
+shape = ["http_service", "sql", "has_tests", "read_only_in_place"]
+
+# Owned fixtures with a known seeded defect and its repaired variant, outside the independent denominator.
+# They exist for "defects and repairs" and "legitimate repeated actions" (declared in the fixture's own
+# .geometer/ or declarations directory; the harness passes it with --declarations).
+[[owned]]
+id = "owned-r7-refund-lost-ack"
+path = "qualification/applications/r4/refund-agent"
+declarations = "qualification/applications/r7/refund-lost-ack"
+split = "development"
+role = "owned: refund agents that retry after a lost reply (defect) and their -idem tasks (repaired variant sends the provider's Idempotency-Key)"
+
+[[owned]]
+id = "owned-r7-repeated-message"
+path = "qualification/applications/r7/repeated-message"
+split = "development"
+role = "owned: a message repeated on purpose (legitimate repeated action)"

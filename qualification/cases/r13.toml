@@ -1,0 +1,103 @@
+# R13: installed release and operations for the free local Explore product
+# (macOS arm64 only; unsigned local candidates; Docker Desktop as the runtime).
+# The scripts are in tools/release; they install into scratch prefixes only and
+# build two candidates (0.1.0-rc1 from the pinned previous source, 0.1.0-rc2
+# from this tree). Hold the live-Docker lock around the Docker-backed cases.
+
+[[case]]
+id = "R13-store-and-ops-units"
+gate = "R13"
+title = "Store format versions and migration (a pre-versioning store is adopted, a format-1 store migrates to 2 keeping every result, a newer store is refused and left untouched, a failed backup changes nothing, rollback restores the backup and sets newer records aside), adapter bundle verification (fresh, damaged, missing, another candidate's, disagreeing with the program) and repair, damaged evidence quarantined and named by check/problem, republishing never trusts a damaged file, retention (newest N per project, everything behind findings and kept checks, young evidence, dry run, space reported), doctor (evidence, reports affected check), disk-gate message, reserve file"
+scenarios = ["Q37"]
+automation = ["A02"]
+class = "contract_vectors"
+run = "cargo test -p geo-artifacts -p geo-host --locked --lib && cargo test -p geo-artifacts --locked --test crash"
+parser = "cargo-test"
+inputs = ["crates/geo-artifacts", "crates/geo-host/src", "crates/geo-host/Cargo.toml", "crates/geo-env/src/recipes.rs", "recipes"]
+crates = ["geo-artifacts", "geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 1800
+
+[[case]]
+id = "R13-two-installed-candidates"
+gate = "R13"
+title = "Two successive installed candidates (rc1 from the pinned previous source at store format 1, rc2 from this tree at format 2) in a scratch prefix, each with a real Docker-backed check of the refund agents: install, automatic backup then migration on upgrade, old results readable and equal, a new check runs, the older candidate refuses the newer store, rollback restores the earlier version and its records (independent SQLite/digest verification, newer records set aside not deleted), upgrade again, uninstall removes the install and keeps records, system prefixes are refused; rc1 has no geo-guard or geo-verify, rc2 ships and links them, rollback removes the links, the second upgrade restores them"
+scenarios = ["Q38"]
+automation = ["A02"]
+class = "installed"
+run = "python3 tools/release/two_candidates.py"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "qualification/applications/r4/refund-agent", "Cargo.toml", "Cargo.lock"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400
+
+[[case]]
+id = "R13-recovery"
+gate = "R13"
+title = "Recovery on the installed candidate: disk full (a 300 MB hdiutil image as the home: the free-space gate refuses in words, and a real out-of-space failure mid-check is a plain outcome with the store intact and the earlier results readable, image detached and deleted), stale worker (SIGKILL mid-check; the next geo process to look (`geo app show`) marks it interrupted in words, interrupts its campaign and removes its containers by ownership label), cancellation (no containers or networks left, record says stopped), corrupted artifacts (flipped bytes are detected by digest, quarantined, the affected check named, re-running gives fresh evidence), dependency mismatch (no Docker daemon, no Docker, an unsupported Docker version, a damaged, incomplete or wrong-candidate adapter bundle: each refused in words with a fix; doctor restores the bundle)"
+scenarios = ["Q37", "Q44"]
+class = "installed"
+run = "python3 tools/release/recovery_check.py"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "qualification/applications/r4/refund-agent", "Cargo.toml", "Cargo.lock"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 7200
+
+[[case]]
+id = "R13-licenses-notices-sbom"
+gate = "R13"
+title = "License policy and notices from open-source tools: cargo-deny fails a disallowed or unknown license (negative control), cargo-about writes the notice texts for the Rust workspace (geo, geo-guard, geo-verify, geo-model-gateway), cargo-cyclonedx writes their four SBOMs (the model gateway joined the bundle in B73) and no npm code is named (none ships since the web workspace was removed, ADR-0065); notices ship in the candidate"
+class = "installed"
+run = "python3 tools/release/license_check.py"
+parser = "report:report.json"
+inputs = ["tools/release", "Cargo.toml", "Cargo.lock", "crates", "adapters", "apps/cli", "apps/model-gateway"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3600
+
+[[case]]
+id = "R13-installed-restart-parity"
+gate = "R13"
+title = "Record parity on the installed rc2 (the host half of the retired R13-installed-ui-and-restart-parity, ADR-0065; the local API restart it used to make was removed with the API, ADR-0069): the installed CLI and its adapter bundle verify, then a check started by one geo process runs on in its detached worker after that process exited, and separate geo processes read the same checks, problems and kept checks while it runs, after it finishes and when idle (the problem is kept through `geo regression keep` on a pseudo-terminal)"
+scenarios = ["Q31", "Q32"]
+class = "installed"
+run = "python3 tools/release/restart_parity.py"
+parser = "report:report.json"
+inputs = ["crates", "apps", "adapters", "contracts", "recipes", "tools/release", "qualification/applications", "Cargo.toml", "Cargo.lock"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400
+
+[[case]]
+id = "R13-no-model-no-paid-service"
+gate = "R13"
+title = "Fresh install with no model and no paid or hosted service: the installed rc2 runs Explore end to end on the refund agents (deterministic stand-in, no model provider), finds the double refund, with time, peak memory, records size, images pulled and removed measured; notices and SBOM ship in the candidate; doctor is healthy. The container runtime is Docker Desktop, whose license terms are not open source: the open-source runtime clause of Q45 is not met"
+scenarios = ["Q35", "Q45"]
+class = "installed"
+run = "python3 tools/release/no_model_path.py"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "qualification/applications/r4/refund-agent", "Cargo.toml", "Cargo.lock"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400
+
+[[case]]
+id = "R13-installed-guard-prove"
+gate = "R13"
+title = "Guard and Prove in the installed candidate (R15/R16 shipping), scratch prefix, no Docker: geo-guard and geo-verify are listed with digests in the adapter bundle of the CLI install, linked onto the PATH, covered by THIRD_PARTY_NOTICES and their own SBOMs; a changed or missing geo-guard is refused in words with the fix and a reinstall repairs it; through the installed geo's `geo guard` commands (the local API and, before it, the Desktop app's copy of it were removed, ADR-0065 and ADR-0069) on the R7 refund fixture: the one question answered watch, start watching finds the bundled geo-guard, a refund call is recorded, promotion needs confirmation, two large refunds are held, one approved (that call, once) and one denied, the kill switch stops new calls; after the geo command that started it has exited Guard (its own process, parent launchd) keeps serving and the installed CLI manages it; export the evidence pack and verify it with the shipped geo-verify from the prefix in a bare environment (VERIFIED against the anchor; no anchor is unverifiable; a tampered and a truncated pack fail); the previous candidate (no Guard) upgraded to rc2, rolled back and upgraded again keeps Guard files, the running Guard and the evidence ledger (a later export verifies against the earlier anchor), rc1 cannot manage the Guard, and uninstall stops the Guards it started and keeps records. The refund calls are made by a script with the agent credential against a Python payments double (the R4 agents' process tests are R15-live-agents)"
+scenarios = ["Q37", "Q38", "Q57", "Q58", "Q62"]
+class = "installed"
+run = "python3 tools/release/guard_prove_installed.py"
+parser = "report:report.json"
+inputs = ["crates", "apps/cli", "adapters", "contracts", "recipes", "tools/release", "qualification/applications/r7/refund-lost-ack", "Cargo.toml", "Cargo.lock"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 5400
+
+[[case]]
+id = "R13-explore-performance"
+gate = "R13"
+title = "Explore performance: every trial of a live lost-ack run reports its phase times (reset and its parts, quiescence, evidence) and what decided each wait (event bell or stall bound, flush barrier or timer); agent containers are reset in place and the receipt proves it (process set, docker diff, checksums), with recreation and the reason when it cannot; the mean trial is below 0.7 times and the evidence flush below 0.2 times the recorded pre-change baseline (qualification/perf/baseline.json); the findings and schedule classes equal those of a GEO_PERF_LEGACY run; the in-place negative controls (daemon, added files, changed image file, /dev/shm, changed start-up file, non-keepalive container) hold"
+class = "live_owned"
+run = "cargo test -p geo-env --locked --test live_inplace -- --ignored --test-threads=1 && cargo test -p geo-host --locked --test live_perf -- --ignored --test-threads=1"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "qualification/applications/r4/refund-agent", "qualification/applications/r7/refund-lost-ack", "qualification/applications/perf", "qualification/perf"]
+crates = ["geo-env", "geo-host"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 3000

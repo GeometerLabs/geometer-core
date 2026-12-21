@@ -1,0 +1,75 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R6-frontier-and-reach",
+    "gate": "R6",
+    "title": "An encoded frontier resumes random, exhaustive, sleep-set and source-DPOR searches to exactly the executions of an uninterrupted run; resume never renews a budget and a different dependence policy is refused; reach reports decisions, unexplored alternatives, pruned alternatives and exhausted budgets, never a percentage; depth cuts void reduction soundness in the report; divergent replays and non-fresh resets halt the search; seeded random walks are reproducible and never invent a violation",
+    "scenarios": [
+      "Q20"
+    ],
+    "automation": [
+      "A13",
+      "A24"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-search --locked --test frontier",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-search",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-search"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T004152.828Z",
+  "started_unix_ms": 1796776912828,
+  "duration_ms": 2305,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "7de4ca38aeb76af3b3002e8b277bf710c9cc567cdb8f2518856a40a72c7a1425",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "a25dd611a0e3c9b9cb9e65188ce854a4728408e962c5a4166feb5d59ac2ee0a4",
+      "bytes": 216
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "e8b4bbaedaef7621a15d3f946fc23916e581c75ee0bda1d0ad5563abef1151ad",
+      "bytes": 838
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 10,
+    "failed": 0,
+    "detail": ""
+  }
+}

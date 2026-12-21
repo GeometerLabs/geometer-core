@@ -1,0 +1,7 @@
+
+running 2 tests
+test status_export_verify_and_tampering_through_the_cli_and_the_standalone_verifier ... ok
+test keys_rotate_revoke_and_payloads_are_removed_with_a_tombstone ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+

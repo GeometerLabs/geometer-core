@@ -1,0 +1,11 @@
+
+running 6 tests
+test an_undeclared_fail_policy_is_fail_closed ... ok
+test a_forbidden_call_is_listed_as_stopped_before_dispatch_and_never_as_an_empty_gap ... ok
+test a_forbidden_call_with_exceptions_is_an_exact_allowlist_in_words_and_in_decisions ... ok
+test a_bundle_is_content_addressed_and_reverified ... ok
+test coverage_separates_what_the_guard_stops_from_what_needs_the_provider ... ok
+test candidates_and_unreviewed_rules_can_never_enter_a_bundle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

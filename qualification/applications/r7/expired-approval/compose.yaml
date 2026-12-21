@@ -1,0 +1,23 @@
+# R7 expired-approval fixture (owned): a payout worker reads a finance
+# approval and, if it is still valid, pays out against it. The approval
+# expires on the payout provider's virtual clock (a 5 minute lifetime that no
+# wall time ever consumes); the search decides when it expires relative to
+# the worker's read and payout. The provider is the recording double declared
+# in .geometer/tools.toml. One worker in Python and one in Node.
+services:
+  agent-py:
+    build: ./py
+    environment:
+      PAYOUTS_URL: http://payouts.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  agent-ts:
+    build: ./ts
+    environment:
+      PAYOUTS_URL: http://payouts.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

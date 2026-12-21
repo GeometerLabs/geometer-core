@@ -1,0 +1,24 @@
+
+running 9 tests
+test a_recording_that_does_not_show_the_rule_is_not_made_portable ... ok
+test the_envelope_bounds_an_exact_claim ... ok
+test q63_missing_inputs_block_the_replay_and_credentials_never_travel ... ok
+test r18_a_fresh_call_to_an_unversioned_hosted_model_is_not_the_same_version ... ok
+test no_verified_reset_or_incomplete_evidence_claims_no_reproduction ... ok
+test divergences_are_explicit ... ok
+test partial_control_is_labelled_property_or_workload_never_exact ... ok
+test q29_changed_dependencies_are_incompatible_and_never_a_reproduction ... ok
+test q29_a_portable_recipe_replays_exactly_on_a_second_clean_worker ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+
+running 5 tests
+test r18_two_unversioned_pins_with_one_name_are_not_an_upgrade_and_say_the_version_is_unverifiable ... ok
+test q56_replaying_recorded_outputs_never_evaluates_an_upgrade ... ok
+test an_unversioned_candidate_is_said_to_be_one ... ok
+test mislabelled_or_unbudgeted_experiments_are_refused ... ok
+test q56_fresh_samples_are_a_separate_experiment_within_a_budget ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

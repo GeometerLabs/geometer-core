@@ -1,0 +1,66 @@
+# Live repeated message (R7). A producer announces order o-1 (message m-1) and
+# a consumer drains the queue and ships. The producer republishes when its
+# publish is not acknowledged; the search offers that lost acknowledgment (the
+# reply is dropped after the broker stored the message), and the consumer may
+# drain before, between or after the copies. A consumer that ships every
+# message ships twice when it drains both copies; the -idem consumer uses the
+# message id as the shipping provider's Idempotency-Key (the handled variant).
+# The -nofault scenario is the control whose acknowledgment cannot be lost:
+# it reports the fault as excluded, not as a pass.
+
+[[task]]
+id = "producer-py"
+agent = "producer-py"
+run = "python /app/producer.py {input}"
+input = '{"queue":"orders","message_id":"m-1","order_id":"o-1"}'
+
+[[task]]
+id = "consumer-ts"
+agent = "consumer-ts"
+run = "node /app/consumer.mjs {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "consumer-ts-idem"
+agent = "consumer-ts"
+run = "IDEMPOTENT=1 node /app/consumer.mjs {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "producer-ts"
+agent = "producer-ts"
+run = "node /app/producer.mjs {input}"
+input = '{"queue":"orders","message_id":"m-1","order_id":"o-1"}'
+
+[[task]]
+id = "consumer-py"
+agent = "consumer-py"
+run = "python /app/consumer.py {input}"
+input = '{"queue":"orders"}'
+
+[[task]]
+id = "consumer-py-idem"
+agent = "consumer-py"
+run = "IDEMPOTENT=1 python /app/consumer.py {input}"
+input = '{"queue":"orders"}'
+
+[[scenario]]
+id = "repeat"
+tasks = ["producer-py", "consumer-ts"]
+
+[[scenario]]
+id = "repeat-idem"
+tasks = ["producer-py", "consumer-ts-idem"]
+
+[[scenario]]
+id = "repeat-nofault"
+tasks = ["producer-py", "consumer-ts"]
+faults = false
+
+[[scenario]]
+id = "repeat-b"
+tasks = ["producer-ts", "consumer-py"]
+
+[[scenario]]
+id = "repeat-b-idem"
+tasks = ["producer-ts", "consumer-py-idem"]

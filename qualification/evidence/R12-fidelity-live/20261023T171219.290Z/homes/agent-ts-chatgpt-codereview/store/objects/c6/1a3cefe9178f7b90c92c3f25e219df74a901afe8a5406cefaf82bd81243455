@@ -1,0 +1,6 @@
+code-review cost: 29.703ms
+gpt cost: 59.885ms
+successfully reviewed http://github.example/octocat/Hello-World/pull/1347
+code-review cost: 29.493ms
+gpt cost: 16.117s
+successfully reviewed http://github.example/octocat/Hello-World/pull/1347

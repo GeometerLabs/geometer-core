@@ -1,0 +1,3 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/gateway.rs (target/debug/deps/gateway-9e82529134d2c3d0)
+     Running tests/provider_and_admin.rs (target/debug/deps/provider_and_admin-34a365abb852a027)

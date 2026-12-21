@@ -1,0 +1,4 @@
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running tests/assessment_example.rs (target/debug/deps/assessment_example-c190bf5ae8128f76)

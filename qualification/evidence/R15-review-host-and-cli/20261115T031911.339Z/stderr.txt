@@ -1,0 +1,6 @@
+   Compiling geo-host v0.1.0-alpha.3 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running tests/guard.rs (target/debug/deps/guard-5991fb1718fbe1f1)
+   Compiling geo-cli v0.1.0-alpha.3 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running tests/guard_cli.rs (target/debug/deps/guard_cli-77c690ab04160ae2)

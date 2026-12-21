@@ -1,0 +1,6 @@
+   Compiling getrandom v0.4.3
+   Compiling tempfile v3.27.0
+   Compiling geo-qual v0.1.0 (/work/geometer/tools/geo-qual)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running unittests src/main.rs (target/debug/deps/geo_qual-94883f74072c3b07)
+     Running tests/forgery.rs (target/debug/deps/forgery-d0f9262d5298fdf3)

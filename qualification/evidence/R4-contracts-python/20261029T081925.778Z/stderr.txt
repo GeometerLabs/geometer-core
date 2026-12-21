@@ -1,0 +1,9 @@
+test_geo1_migration (tests.test_vectors.Vectors.test_geo1_migration) ... ok
+test_negative_rejected_with_class (tests.test_vectors.Vectors.test_negative_rejected_with_class) ... ok
+test_positive_roundtrip (tests.test_vectors.Vectors.test_positive_roundtrip) ... ok
+test_vectors (tests.test_intent.Intents.test_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.059s
+
+OK

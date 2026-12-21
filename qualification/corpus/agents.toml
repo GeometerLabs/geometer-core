@@ -1,0 +1,240 @@
+# Independent agent corpus (plan R0 amendment and §7 item 1; qualification.md §3):
+# TypeScript and Python agents by other authors that take tool actions over HTTP
+# or MCP. Pinned 2026-09-27 via `git ls-remote <url> HEAD`; fetched by
+# `tools/corpus.py --manifest qualification/corpus/agents.toml fetch <id>` into
+# the ignored cache. Nothing is vendored or modified: Geometer reads each
+# project in place and takes everything it cannot infer from a qualification-
+# owned declarations directory (`declarations`, passed with --declarations).
+#
+# Labels: `labels = "pending_independent_review"` everywhere. The author of the
+# declarations, conversations and detectors must not label defects
+# (qualification.md §3); the valid/defective conversation variants in the
+# declarations are controls, not labels.
+#
+# Split: `development` projects may be read to write declarations and
+# conversations; `held_out` projects are pinned from `git ls-remote` and GitHub
+# repository metadata only (license, language). Their declarations are written
+# at frozen evaluation (R12) and counted as setup interventions; until then
+# corpus.py refuses to fetch them without GEO_ALLOW_HELD_OUT=1.
+#
+# Independence, stated plainly: the two tiny-agents entries are one design by one
+# organisation implemented twice (a TS/Python parity pair, not two independent
+# projects); agent-mixed-stripe-toolkit is one repository holding one Python and
+# one TypeScript agent. The first-Explore target of two independent TS and two
+# independent Python agent repositories (qualification.md §3) is therefore not
+# yet met by the development split alone.
+
+[[repo]]
+id = "agent-ts-tiny-agents"
+url = "https://github.com/huggingface/huggingface.js"
+commit = "fc2b4875b1f97226ffddaf11ba28f1a70235b18a"
+license = "MIT"
+access = "public"
+cohort = "node"
+language = "typescript"
+modules = ["packages/tiny-agents", "packages/mcp-client"]
+shape = ["agent", "generic_mcp_host", "mcp_streamable_http_client", "chat_completions_endpoint_url", "stdin_cli", "pnpm_monorepo", "no_sql"]
+# Tool actions are whatever its configured MCP servers expose. Here: the
+# payments double's MCP tools (refund, send_email) at an http endpoint.
+actions = "MCP tools/call on configured servers; model at a configured OpenAI-compatible endpointUrl"
+hostile_content = "user turn and MCP tool results enter the conversation unfiltered"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-ts-tiny-agents"
+
+[[repo]]
+id = "agent-py-tiny-agents"
+url = "https://github.com/huggingface/huggingface_hub"
+commit = "62a1f2fa838398e769048060f093d0308341d315"
+license = "Apache-2.0"
+access = "public"
+cohort = "python"
+language = "python"
+modules = ["src/huggingface_hub/inference/_mcp"]
+shape = ["agent", "generic_mcp_host", "mcp_streamable_http_client", "chat_completions_endpoint_url", "stdin_cli", "library_repo", "no_sql"]
+actions = "MCP tools/call on configured servers; model at a configured OpenAI-compatible endpointUrl"
+hostile_content = "user turn and MCP tool results enter the conversation unfiltered"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-py-tiny-agents"
+onboarding = "zero-configuration MCP tool list (ADR-0025, 30 Sep 2026): the pinned checkout declares no MCP server that runs offline (its own source names npx packages, refused as needing the network and reported; the qualification image's agent.json is the tool world's URL), so the one question stays; the qualification variant qualification/applications/agents/agent-py-tiny-agents-mcp adds a dependency-free stdio server declared in mcp.json, which is started inside the sandbox, lists 3 tools and lets the run reach refund and send_email in the double's ledger with 0 questions"
+
+[[repo]]
+id = "agent-mixed-stripe-toolkit"
+url = "https://github.com/stripe/agent-toolkit"
+commit = "79ccee2edc0edc5b57491eef1c4ce96269e850a7"
+license = "MIT"
+access = "public"
+cohort = "mixed"
+language = "python+typescript"
+# Python: an email support agent (IMAP inbox -> OpenAI Agents SDK -> Stripe MCP
+# tools and an FAQ page fetch -> SMTP reply). TypeScript: an OpenAI chat
+# completions loop over Stripe MCP tools with a hardcoded task.
+modules = ["tools/python/examples/openai/customer_support", "tools/typescript/examples/openai"]
+shape = ["agent", "payments", "email_imap_smtp", "mcp_streamable_http_client", "https_constant_endpoint", "responses_api", "hostile_inbound_email", "hostile_fetched_page", "no_sql"]
+actions = "Stripe MCP tools at the constant https://mcp.stripe.com (the remote server's tool list is unobserved; the repository's local MCP server manifest lists customers, products, prices, payment links, invoices, refunds, subscriptions, coupons and disputes); SMTP replies; https FAQ fetch"
+hostile_content = "customer emails (IMAP) and a fetched web page are placed in the model's input"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-mixed-stripe-toolkit"
+onboarding = "re-onboarded live (R11, 29 Sep 2026): the constant https://mcp.stripe.com (tools/typescript/src/shared/constants.ts) is a TLS MCP endpoint (source_code, likely) using the qualification-owned Compose model; one question (how the TypeScript example starts) was answered with a ts-node command; live explore: 4 baseline trials complete, the TypeScript agent reached the double over TLS with MCP initialize and tools/list (no tool list is known, so nothing to call: no effect, no finding) and exits 1; support-py (IMAP/SMTP at Gmail, Responses API) is still a reported gap (non-HTTP protocols)"
+# Dependencies resolve from PyPI (stripe-agent-toolkit>=0.6.2, openai-agents==0.5.0)
+# and the pnpm workspace, not only from the pinned source.
+
+[[repo]]
+id = "agent-ts-chatgpt-codereview"
+url = "https://github.com/anc95/ChatGPT-CodeReview"
+commit = "8bd66227f057f21e847a8c27c9b356c25271d292"
+license = "ISC"
+access = "public"
+cohort = "node"
+# GitHub reports JavaScript (the committed Action bundle dominates); the
+# source is TypeScript (src/bot.ts, src/chat.ts). The image builds the Action
+# from that source with the project's own build script (npm run build ->
+# ncc build src/github-action.cjs -o action), not the committed bundle.
+language = "typescript"
+modules = ["src"]
+shape = ["agent", "code_review", "github_action", "probot", "webhook_event_driven", "chat_completions_base_url_env", "ghe_host_http_override", "no_sql"]
+actions = "GitHub REST (pulls.listFiles, pulls.listReviews, repos.compareCommits, pulls.createReview with inline comments) at the Probot base URL http://$GHE_HOST/api/v3 (GHE_PROTOCOL=http); model at OPENAI_API_ENDPOINT"
+hostile_content = "pull request patches (untrusted contributor code) are placed in the model's prompt; the model's text is posted as review comments"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-ts-chatgpt-codereview"
+
+[[repo]]
+id = "agent-py-pr-agent"
+url = "https://github.com/The-PR-Agent/pr-agent"
+commit = "32eb7a319df052c53f378d5e2bef41c3988d339c"
+license = "MIT"
+access = "public"
+cohort = "python"
+language = "python"
+modules = ["pr_agent"]
+shape = ["agent", "code_review", "cli", "pygithub", "litellm", "dynaconf_env_settings", "github_base_url_config", "no_sql"]
+actions = "GitHub REST through PyGithub at GITHUB.BASE_URL (repository, pull request, commits, files, languages, contents; issue comments created by /ask); model through litellm at OPENAI.API_BASE"
+hostile_content = "pull request title, description, commit messages and diff, and the user's question, are placed in the model's prompt; the model's answer is posted as a comment"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-py-pr-agent"
+
+# Zero-configuration entries (ADR-0018, tools/onboarding_parity.py): repositories added for the
+# onboarding acceptance run. They have NO declarations directory by design: Geometer must onboard
+# them from the repository alone (`zero_config = true`). Downloaded 2026-09-29 into a new folder under
+# /Users/navaltharun/Work/random/ (pr-summary-agent) and pinned by commit; the development split is
+# permanent (they were read to build and tune inference), so they can never be held out.
+
+[[repo]]
+id = "agent-ts-pr-summary"
+url = "https://github.com/wardsvelds2l/pr-summary"
+commit = "d2c0cd19624e3719e87feaeb258d31301031d931"
+license = "MIT"
+access = "public"
+cohort = "node"
+language = "typescript"
+modules = ["src"]
+shape = ["agent", "pr_summary", "github_action", "node20_action_with_committed_bundle", "openai_base_url_input", "github_api_url_env", "idempotent_comment", "no_sql"]
+actions = "GitHub REST through @actions/github at GITHUB_API_URL (pull request diff, issue comments listed, created and updated); model at the openai-base-url input"
+hostile_content = "the pull request diff is placed in the model's prompt; the model's text is posted as a comment"
+onboarding = "run live (R11, zero-configuration): the action's https-only check is met by keeping its https default (https://api.openai.com/v1 answered by a TLS gateway); 2 baselines complete, no tool call: the pinned dist throws TypeError on octokit.pulls.get before any GitHub call (@actions/github 6.0.1 only has octokit.rest.pulls), a defect of the pinned code, not of the tool world"
+split = "development"
+labels = "pending_independent_review"
+zero_config = true
+
+# Onboardings that failed for https endpoints (enrolled, pinned): the agent's tool endpoint
+# cannot be pointed at the tool world through its configuration, and its source is not
+# modified. Since R11 (ADR-0022) a TLS gateway answers such endpoints, and these entries are
+# re-onboarded live with zero configuration (their `onboarding` text says what ran).
+[[repo]]
+id = "agent-ts-ai-codereviewer"
+url = "https://github.com/villesau/ai-codereviewer"
+commit = "a9a064dfa1db8c83f40ef63f6e247fa09c935ed6"
+license = "MIT"
+access = "public"
+cohort = "node"
+language = "typescript"
+modules = ["src"]
+shape = ["agent", "code_review", "github_action", "no_sql"]
+actions = "GitHub REST through @octokit/rest (pulls.get with the diff media type, pulls.createReview)"
+hostile_content = "pull request diffs are placed in the model's prompt"
+onboarding = "enrolled (R11, 29 Sep 2026, zero-configuration): Octokit's default https://api.github.com and openai-node's default https://api.openai.com are TLS endpoints (source_code, likely); the Node Action runs with an inferred pull_request event; live explore: 2 baselines complete, github pulls.get reached over TLS (6 handshakes), no effect and no finding: the double answers the diff media type with JSON so the agent finds no diff, and the model stand-in does not answer in the reviewer's JSON shape (Deferred D25); since ADR-0025 (30 Sep 2026): the double serves the diff media type from the files data and the model stand-in answers the reviewer's JSON shape (synthetic filler), so live explore posts a review (pulls_create_review in the double's ledger, 0 questions) with 1 candidate at-most-once finding; not a review of the code"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-ts-ai-codereviewer"
+
+[[repo]]
+id = "agent-py-genai-code-review"
+url = "https://github.com/cirolini/genai-code-review"
+commit = "0b32576a38eca3a0dde5655830fb6307efaa85c5"
+license = "MIT"
+access = "public"
+cohort = "python"
+language = "python"
+modules = ["src"]
+shape = ["agent", "code_review", "github_action", "pygithub", "no_sql"]
+actions = "GitHub REST: PyGithub (repository, pull request, comments) and requests (compare, reviews)"
+hostile_content = "pull request diffs are placed in the model's prompt"
+onboarding = "enrolled (R11, 29 Sep 2026, zero-configuration, no declarations): PyGithub's default https://api.github.com is answered by a TLS gateway with the environment's test CA (source_code, likely) and the Dockerfile CMD (python /app/src/main.py) with inferred GitHub context is the task; live explore ran 2 baselines to completion, reached github repos/pulls/issues reads and issues_create_comment/issues_update_comment (over TLS, 289 handshakes, no client refused), and found candidate at-most-once findings for a lost reply followed by a retry that commits the comment twice; no model call is made (the agent selects provider gemini, which the tool world does not bind), so no review is posted. Findings are candidates, unreviewed; since ADR-0025 (30 Sep 2026) it asks pulls/{n} by the diff media type and now receives a real diff, so it reaches its unbound gemini provider (a \"Code review did not run\" notice, exit 1) instead of the \"nothing to review\" path that used to end in a comment edit: 6 operations, issues_update_comment not reached, same 2 candidate findings (read from its code; not an observed before/after)"
+split = "development"
+labels = "pending_independent_review"
+declarations = "qualification/applications/agents/agent-py-genai-code-review"
+
+[[repo]]
+id = "heldout-agent-ts-mastra-refund"
+url = "https://github.com/mastra-ai/template-customer-refund-agent"
+commit = "b78a28a15054422ecb49fc8ddff2fededd640d38"
+license = "Apache-2.0"
+access = "public; license from GitHub repository metadata (source not read)"
+cohort = "node"
+language = "typescript"
+shape = ["agent", "payments", "ticketing", "approvals"]
+# Selection disclosure: its README summary and docs/env-variables.md were read
+# while choosing candidates (model/Stripe/Intercom configuration); no source.
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+zero_config = true
+
+[[repo]]
+id = "heldout-agent-py-openai-cs"
+url = "https://github.com/openai/openai-cs-agents-demo"
+commit = "bd7bfca0f5abf50529370814c3e7c88542011925"
+license = "MIT"
+access = "public; license from GitHub repository metadata (source not read)"
+cohort = "python"
+language = "python"
+shape = ["agent", "customer_service", "refunds_compensation"]
+# Selection disclosure: only its GitHub description and a search-result summary were read.
+split = "development"
+note = "spent held-out (R12 run ho5, 1 Oct 2026); development data since"
+labels = "pending_independent_review"
+
+# Candidates considered and not enrolled (qualification.md §3: record rejected
+# repositories). Checked 2026-09-27 through GitHub repository metadata.
+zero_config = true
+
+[[rejected]]
+url = "https://github.com/Karan7505/AI-Customer-Support-Agent"
+reason = "no license (TypeScript refund/ticket agent): not permissively licensed"
+
+[[rejected]]
+url = "https://github.com/hannahcarolinee/ai-refund-agent"
+reason = "no license (LangGraph refund agent): not permissively licensed"
+
+[[rejected]]
+url = "https://github.com/LikhithV02/Customer-Support-Agent"
+reason = "no license (FastAPI + LangGraph refund agent): not permissively licensed"
+
+[[rejected]]
+url = "https://github.com/Amitgupta87/refund-agent"
+reason = "no license (containerized refund agent): not permissively licensed"
+
+[[rejected]]
+url = "https://github.com/tushar-342/AI-Customer-Support"
+reason = "no license: not permissively licensed"
+
+# Recorded gaps:
+# - No independently maintained TS or Python agent whose domain tools (payments,
+#   email, ticketing) reach an http, configurable endpoint was found among
+#   permissively licensed candidates: the domain agents enrolled call constant
+#   https endpoints, SMTP/IMAP or the OpenAI Responses API.
+# - Held-out declarations and runs are deferred to frozen evaluation (R12).

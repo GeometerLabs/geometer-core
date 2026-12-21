@@ -1,0 +1,19 @@
+[package]
+name = "geo-tls"
+description = "The per-environment test CA and leaf certificates behind TLS tool endpoints (R11, ADR-0022)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Host side only. rcgen uses the ring provider (no aws-lc, no cmake). The gateway
+# never links this crate: it holds a leaf certificate, never the CA key.
+[dependencies]
+anyhow.workspace = true
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+time = "0.3"
+serde_json.workspace = true
+
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tempfile.workspace = true

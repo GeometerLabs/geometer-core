@@ -1,0 +1,73 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R15-approvals",
+    "gate": "R15",
+    "title": "Exact-call human approval (Q58): a hold is a pending approval bound to the call digest, principal, tenant, operation and policy; only an authenticated approver (an admin credential on the separate admin port, or a signed notification) changes it and an agent credential cannot; the approved call dispatches once with a recheck at use; reuse, an expired approval, a revoked or denied one, a changed amount, another order, another agent, a forged approval id, a policy rollout and another tenant's approval never dispatch; a forged, unknown-approver, tampered or stale (replayed) notification changes nothing",
+    "scenarios": [
+      "Q58"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test approvals",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "adapters/boundaries/gateway",
+      "crates/geo-rules",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T000737.988Z",
+  "started_unix_ms": 1796774857988,
+  "duration_ms": 1603,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "8586266b08c925cb85c3707e3fec83e76c87477b1ac4092789ff37835453aa58",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e1acedac9d1fc6dd83718e4b9e868c846731f3bc8f5590b27e807e948d10ddf5",
+      "bytes": 225
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "a3de12dd781489c202d3e224196d9f421db98dfa6eb2819ac641569329315826",
+      "bytes": 869
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 11,
+    "failed": 0,
+    "detail": ""
+  }
+}

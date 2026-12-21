@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "fresh-install-needs-no-account-or-service",
+      "outcome": "pass",
+      "detail": "rk/prefix-nomodel/bin is on your PATH. Run this once, then open a new terminal:\n  echo 'export PATH=\"/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix-nomodel/bin:$PATH\"' >> ~/.zshrc"
+    },
+    {
+      "id": "environment-has-no-model-or-service-credentials",
+      "outcome": "pass",
+      "detail": "removed 1 variable name(s) from the environment: ['CLAUDE_CODE_MESSAGING_TOKEN']"
+    },
+    {
+      "id": "explore-end-to-end-finds-the-double-refund-with-no-model",
+      "outcome": "pass",
+      "detail": "geo ci exit 1, outcome confirmed_failure, 2 problems"
+    },
+    {
+      "id": "measured",
+      "outcome": "pass",
+      "detail": "wall 30 s (budget 120 s), geo peak RSS 105 MB, records 5.3 MB, images pulled by this run 0 []"
+    },
+    {
+      "id": "no-model-provider-was-contacted",
+      "outcome": "pass",
+      "detail": "check log has no provider host"
+    },
+    {
+      "id": "nothing-left-running",
+      "outcome": "pass",
+      "detail": "([], [])"
+    },
+    {
+      "id": "images-geometer-pulled-are-removed",
+      "outcome": "pass",
+      "detail": "removed 0 resource(s) owned by this host\nNothing to clear: everything is recent or belongs to a problem you found or a check you kept (0 kept for those). still present: []"
+    },
+    {
+      "id": "notices-and-sbom-ship-with-the-candidate",
+      "outcome": "pass",
+      "detail": "246426 bytes of notices; sbom files ['sbom-geo-cli.cdx.json', 'sbom-geo-guard.cdx.json', 'sbom-geo-model-gateway.cdx.json', 'sbom-geo-verify.cdx.json']"
+    },
+    {
+      "id": "doctor-healthy-on-the-fresh-install",
+      "outcome": "pass",
+      "detail": "ocker 29.8.0 (Docker Desktop) is running.\nok         Disk space: 20273 MB free where the records are kept.\nok         Records: Your records are up to date (format 2).\nok         Evidence: All 30 stored evidence files match their fingerprints.\nok         Running checks: No check was left running by a process that ended.\nok         Leftovers: No leftover containers, networks or images from Geometer."
+    }
+  ]
+}

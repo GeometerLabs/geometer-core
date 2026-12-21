@@ -1,0 +1,68 @@
+# Tool world for the ChatGPT-CodeReview Action. GitHub is answered by the
+# recording HTTP double (double = "http"): a declared subset of the GitHub
+# REST API (routes as the Action's Octokit calls them under the Probot base
+# URL http://github.example/api/v3), fixtures for one pull request in
+# github.json, and reviews as state, so the Action's own lookup of its earlier
+# review (listReviews) sees what it created in this trial. This is a
+# simulated GitHub, not GitHub: only the fields the Action reads are present.
+
+[[tool]]
+id = "github"
+double = "http"
+hosts = ["github.example"]
+account = "acct-acme"
+fixtures = "github.json"
+
+# A review of one pull request at one head commit.
+[[tool.operation]]
+name = "create_review"
+http = "POST /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews"
+semantics = "github.pulls.createReview/1"
+intent_key = ["owner", "repo", "pull_number", "commit_id"]
+authority = ["pull_requests:write"]
+receipt_lookup = true
+creates = "reviews"
+status = 200
+resource = { user = { login = "github-actions[bot]", type = "Bot" }, state = "COMMENTED" }
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "get_review"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+gets = "reviews"
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "list_reviews"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/reviews"
+lists = "reviews"
+entity_key = ["owner", "repo", "pull_number"]
+
+# Posted only when no OpenAI key is configured (not in these tasks).
+[[tool.operation]]
+name = "create_issue_comment"
+http = "POST /api/v3/repos/{owner}/{repo}/issues/{issue_number}/comments"
+intent_unsupported = "a comment has no business identity; repeated comments cannot be told from retries"
+creates = "issue_comments"
+entity_key = ["owner", "repo", "issue_number"]
+
+# Reads served from the fixtures in github.json (a path with no fixture
+# answers 404). Declaring them makes each a read of its pull request or
+# repository: the controlled gateway offers no lost-reply fault on a read.
+
+[[tool.operation]]
+name = "list_pull_files"
+http = "GET /api/v3/repos/{owner}/{repo}/pulls/{pull_number}/files"
+effect_class = "read"
+entity_key = ["owner", "repo", "pull_number"]
+
+[[tool.operation]]
+name = "compare_commits"
+http = "GET /api/v3/repos/{owner}/{repo}/compare/{range}"
+effect_class = "read"
+entity_key = ["owner", "repo"]
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"

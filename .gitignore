@@ -1,0 +1,26 @@
+# Rust build outputs
+/target
+/target/
+**/target/
+
+# Node / JS build outputs
+**/node_modules/
+**/dist/
+
+# Python caches
+**/__pycache__/
+**/.venv/
+*.pyc
+**/.pytest_cache/
+
+# Local Geometer runtime state
+/.geometer/
+/report.json
+
+# OS and editor artifacts
+.DS_Store
+.idea/
+*.swp
+.env
+.env.local
+*.log

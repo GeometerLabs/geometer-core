@@ -1,0 +1,86 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R11-inprocess-live-independent",
+    "gate": "R11",
+    "title": "Independent framework agents with in-process tools (openai-cs-agents-demo, Mastra's refund-agent template at pinned commits), live with zero configuration: their tools are observed through the hooks, nothing is claimed beyond what was observed, and the report says what was attempted",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "python3 tools/inprocess_live.py openai-cs-agents-demo mastra-refund-agent",
+    "parser": "report:report.json",
+    "inputs": [
+      "tools/inprocess_live.py",
+      "qualification/applications/inprocess",
+      "adapters/boundaries/inprocess",
+      "adapters/boundaries/gateway",
+      "adapters/discovery/infer",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-gateway-embed",
+      "apps/cli"
+    ],
+    "crates": [
+      "geo-cli"
+    ],
+    "timeout_secs": 3600,
+    "env": {}
+  },
+  "run_id": "20261208T233905.429Z",
+  "started_unix_ms": 1796773145429,
+  "duration_ms": 927257,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": false,
+  "inputs_digest": "ac43af3e8e049a1c2a9af7759327e4757107482c8351f71fc8f93bfeb57daec8",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "cells.json",
+      "sha256": "5fee1c34050c512462896a20f950f53839f89502768f73f4631a0dfd8ef34d9d",
+      "bytes": 64509
+    },
+    {
+      "path": "images_left.txt",
+      "sha256": "75df1f4a1867532943dc224f9d7a1dde6f988aba1a7980f8292f20eca9623cc9",
+      "bytes": 127
+    },
+    {
+      "path": "report.json",
+      "sha256": "efdce4f6ae6edf3b2afb04e5364c772b72f533e7a75a5babdd1e94601e57babc",
+      "bytes": 2803
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "eb56f09dbb8cc778f2df17b0724ee4d63509a1d35046f3e75c517d44c1bfee68",
+      "bytes": 1456
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 10,
+    "failed": 0,
+    "detail": ""
+  }
+}

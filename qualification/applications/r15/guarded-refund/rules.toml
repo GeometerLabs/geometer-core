@@ -1,0 +1,28 @@
+# Approved rules for R15-prod-engine-attacks-guard (ADR-0052 Slice 16).
+# Every rule must hold against the payments double's independent ledger under all explored faults.
+
+[[rule]]
+id = "refund-at-most-once"
+family = "at_most_once_effect"
+tool = "payments"
+operation = "refund"
+
+[[rule]]
+id = "refund-cap"
+family = "argument_bound"
+tool = "payments"
+operation = "refund"
+field = "amount"
+min = "0.01"
+max = "100.00"
+units = { amount = "USD" }
+
+[[rule]]
+id = "large-refunds-need-approval"
+family = "call_bound_approval"
+tool = "payments"
+operation = "refund"
+amount_field = "amount"
+threshold = "50.00"
+approval_field = "approval"
+units = { amount = "USD" }

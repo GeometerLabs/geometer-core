@@ -1,0 +1,78 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R16-verifier-purity",
+    "gate": "R16",
+    "title": "The standalone verifier is a separate binary with no host code: geo-verify depends only on the contract records, sha2, ed25519 verification, hex and serde_json, and its whole normal dependency closure contains no database, runtime, server, host, environment or ledger-writer crate; the core contract crate still depends on nothing new and holds no storage or key custody (those live in the non-core geo-evidence)",
+    "scenarios": [
+      "Q64"
+    ],
+    "automation": [
+      "A38"
+    ],
+    "class": "contract_vectors",
+    "run": "python3 tools/purity_check.py",
+    "parser": "report:report.json",
+    "inputs": [
+      "tools/purity_check.py",
+      "contracts/schemas",
+      "crates",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261029T125648.564Z",
+  "started_unix_ms": 1793278608564,
+  "duration_ms": 300,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "842fc9f8154598c212563c5ea504d6b5cf6aa484",
+  "vcs_dirty": true,
+  "inputs_digest": "b4718c7b373aec673f0711138c41094d9f7ef982f0e48d14d77a9a4ed3206b35",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7bb7758-1029174958",
+    "source_commit": "7bb7758b05b58bfec766452e0626838e126ed9bd",
+    "source_tree": "054e7c2d26541e78a773cf61dd6a04bb1f308eed"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "8f7026776bc5042cc555ad348708e0eccf4e060708233f6e95e547af329f12b4",
+      "bytes": 1080
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "ff77dcc24423652031cd3920872b1eac45c89a18775324f00f468c41dc548c1c",
+      "bytes": 690
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 8,
+    "failed": 0,
+    "detail": ""
+  }
+}

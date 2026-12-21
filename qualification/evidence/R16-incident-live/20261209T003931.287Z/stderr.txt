@@ -1,0 +1,3 @@
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
+     Running tests/live_prove.rs (target/debug/deps/live_prove-b3cbf245cf583211)

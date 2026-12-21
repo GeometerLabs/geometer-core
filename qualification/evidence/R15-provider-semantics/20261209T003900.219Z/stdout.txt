@@ -1,0 +1,20 @@
+
+running 8 tests
+test a_lost_request_is_sent_again_with_the_same_derived_key_and_refunds_once ... ok
+test a_duplicate_delivery_is_answered_from_the_record_and_provider_events_are_deduplicated ... ok
+test a_changed_amount_under_the_same_intent_is_refused_before_it_reaches_the_provider ... ok
+test a_lost_acknowledgement_is_reconciled_from_the_providers_record_without_a_retry ... ok
+test an_approval_that_expires_before_the_provider_commits_is_not_used_and_a_late_commit_is_reported ... ok
+test an_expired_key_is_never_reused_the_providers_record_is_asked_instead ... ok
+test concurrent_requests_for_one_intent_dispatch_once_and_a_key_conflict_is_not_read_as_no_effect ... ok
+test a_crash_around_dispatch_is_recovered_from_the_providers_record ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+
+
+running 2 tests
+test a_store_written_by_a_newer_guard_is_refused_not_misread ... ok
+test a_store_from_before_versioning_is_migrated_and_keeps_its_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

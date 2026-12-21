@@ -1,0 +1,9 @@
+
+running 4 tests
+test a_second_location_inside_the_record_or_the_home_is_refused ... ok
+test wrong_revoked_and_expired_credentials_are_refused ... ok
+test the_operator_token_is_kept_in_custody_and_opens_everything ... ok
+test an_export_only_reader_exports_its_tenants_and_nothing_else ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.02s
+

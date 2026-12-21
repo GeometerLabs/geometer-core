@@ -1,0 +1,71 @@
+{
+ "note": "Recorded before the performance work (commit 195047f plus instrumentation only), debug build, one 8-CPU/8 GB Docker Desktop VM on the developer laptop, 30 Sep 2026. Mean per-trial wall time in ms. Bounds in the R13-explore-performance case are relative to these, not absolute.",
+ "fixtures": {
+  "r4-lost-ack": {
+   "trials": 12,
+   "wall_s": 71.2,
+   "phase_mean_ms": {
+    "baseline_state_ms": 0,
+    "evidence_flush_ms": 804,
+    "evidence_ms": 1025,
+    "launch_ms": 1,
+    "map_ms": 34,
+    "permit_ack_ms": 10,
+    "quiescence_ms": 308,
+    "quiescence_waits": 3,
+    "reset.apps_ms": 522,
+    "reset.backing_ms": 0,
+    "reset.fence_ms": 227,
+    "reset.flush_ms": 504,
+    "reset.tools_ms": 232,
+    "reset.verify_ms": 0,
+    "reset_ms": 1486,
+    "trial_ms": 2869
+   }
+  },
+  "r6-contention": {
+   "trials": 12,
+   "wall_s": 73.2,
+   "phase_mean_ms": {
+    "baseline_state_ms": 0,
+    "evidence_flush_ms": 804,
+    "evidence_ms": 1033,
+    "launch_ms": 2,
+    "map_ms": 67,
+    "permit_ack_ms": 22,
+    "quiescence_ms": 421,
+    "quiescence_waits": 5,
+    "reset.apps_ms": 568,
+    "reset.backing_ms": 0,
+    "reset.fence_ms": 244,
+    "reset.flush_ms": 504,
+    "reset.tools_ms": 234,
+    "reset.verify_ms": 0,
+    "reset_ms": 1551,
+    "trial_ms": 3107
+   }
+  },
+  "genai-code-review": {
+   "trials": 40,
+   "wall_s": 655.8,
+   "phase_mean_ms": {
+    "baseline_state_ms": 0,
+    "evidence_flush_ms": 806,
+    "evidence_ms": 1144,
+    "launch_ms": 1,
+    "map_ms": 46,
+    "permit_ack_ms": 138,
+    "quiescence_ms": 4105,
+    "quiescence_waits": 22,
+    "reset.apps_ms": 3405,
+    "reset.backing_ms": 0,
+    "reset.fence_ms": 5166,
+    "reset.flush_ms": 508,
+    "reset.tools_ms": 350,
+    "reset.verify_ms": 0,
+    "reset_ms": 9430,
+    "trial_ms": 14909
+   }
+  }
+ }
+}

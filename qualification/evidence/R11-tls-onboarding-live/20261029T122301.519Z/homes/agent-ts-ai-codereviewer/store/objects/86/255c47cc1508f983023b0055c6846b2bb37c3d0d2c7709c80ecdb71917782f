@@ -1,0 +1,34 @@
+Error: RequestError [HttpError]: request to https://api.github.com/repos/octocat/Hello-World/pulls/1347/reviews failed, reason: socket hang up
+    at /action/webpack:/open-ai-reviewer/node_modules/@octokit/request/dist-node/index.js:99:1
+    at processTicksAndRejections (node:internal/process/task_queues:96:5) {
+  status: 500,
+  request: {
+    method: 'POST',
+    url: 'https://api.github.com/repos/octocat/Hello-World/pulls/1347/reviews',
+    headers: {
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'octokit-rest.js/19.0.7 octokit-core.js/4.2.0 Node.js/16.20.2 (linux; x64)',
+      authorization: 'token [REDACTED]',
+      'content-type': 'application/json; charset=utf-8'
+    },
+    body: '{"comments":[{"body":"synthetic: review comment","path":"file1.txt","line":1}],"event":"COMMENT"}',
+    request: { hook: [Function: bound bound register] }
+  }
+}
+Error: RequestError [HttpError]: request to https://api.github.com/repos/octocat/Hello-World/pulls/1347/reviews failed, reason: socket hang up
+    at /action/webpack:/open-ai-reviewer/node_modules/@octokit/request/dist-node/index.js:99:1
+    at processTicksAndRejections (node:internal/process/task_queues:96:5) {
+  status: 500,
+  request: {
+    method: 'POST',
+    url: 'https://api.github.com/repos/octocat/Hello-World/pulls/1347/reviews',
+    headers: {
+      accept: 'application/vnd.github.v3+json',
+      'user-agent': 'octokit-rest.js/19.0.7 octokit-core.js/4.2.0 Node.js/16.20.2 (linux; x64)',
+      authorization: 'token [REDACTED]',
+      'content-type': 'application/json; charset=utf-8'
+    },
+    body: '{"comments":[{"body":"synthetic: review comment","path":"file1.txt","line":1}],"event":"COMMENT"}',
+    request: { hook: [Function: bound bound register] }
+  }
+}

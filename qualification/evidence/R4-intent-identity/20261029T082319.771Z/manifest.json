@@ -1,0 +1,70 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R4-intent-identity",
+    "gate": "R4",
+    "title": "Intent/attempt identity from ToolContract keys: a retry keeps its intent, two legitimate equal-argument actions and two tenants/accounts stay distinct, no key means unsupported",
+    "scenarios": [
+      "Q47"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-contracts --locked --test intent",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-contracts",
+      "contracts/fixtures",
+      "contracts/schemas",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261029T082319.771Z",
+  "started_unix_ms": 1793262199771,
+  "duration_ms": 451,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8784f5a9294a083e01a8b984bfd7fef3e976d5cc",
+  "vcs_dirty": true,
+  "inputs_digest": "1103ba8c04e8ad5222946152b391ed60c07a02ad050db6414fbcaa7e6071a5fb",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-e1cf267-1029130607",
+    "source_commit": "e1cf267d160eb90f6af6621e4b8b60f32d8471ea",
+    "source_tree": "dc000d6e69d56b47ecada0700e2da1b31c4994fa"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "64f89ce6c950efe59b177c5a13b3d36a7f16dd2d5d53b880748291131ea60e21",
+      "bytes": 226
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "50a3922569ea759a0b0458bd427f148056c0d4a8d2c637f2db82e54e7f24e208",
+      "bytes": 217
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 2,
+    "failed": 0,
+    "detail": ""
+  }
+}

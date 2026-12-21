@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "id": "matrix-has-the-expected-columns",
+      "outcome": "pass",
+      "detail": "['Flow', 'macOS arm64', 'macOS Intel', 'Linux x86_64', 'Linux arm64', 'Windows']"
+    },
+    {
+      "id": "matrix-has-flow-rows",
+      "outcome": "pass",
+      "detail": "5 rows"
+    },
+    {
+      "id": "every-cell-is-labelled-and-links-match-the-label",
+      "outcome": "pass",
+      "detail": "cells: {'Supported': 9, 'Source only': 3, 'Not tested': 13}"
+    },
+    {
+      "id": "every-evidence-link-in-the-file-exists",
+      "outcome": "pass",
+      "detail": "18 case folders linked"
+    }
+  ]
+}

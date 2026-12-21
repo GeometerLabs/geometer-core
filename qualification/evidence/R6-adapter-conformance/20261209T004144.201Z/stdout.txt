@@ -1,0 +1,13 @@
+
+running 8 tests
+test reductions_require_conformance_evidence ... ok
+test a_duplicating_transport_never_double_dispatches_a_conforming_adapter ... ok
+test an_undetectable_footprint_lie_passes_conformance_and_loses_a_violation_class ... ok
+test stale_adapter_messages_are_rejected_without_effect ... ok
+test a_conforming_adapter_earns_evidence ... ok
+test broken_adapters_are_rejected ... ok
+test missing_causality_or_actors_degrade_source_dpor_and_keep_its_violations ... ok
+test the_explorer_permits_each_decision_exactly_once ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+

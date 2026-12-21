@@ -1,0 +1,4 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.04s
+     Running tests/live_state.rs (target/debug/deps/live_state-27864f025bf2e819)

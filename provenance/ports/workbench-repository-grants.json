@@ -1,0 +1,24 @@
+{
+  "id": "workbench-repository-grants",
+  "donor": "workbench",
+  "commit": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+  "license": "Donor is the owner's own code marked UNLICENSED (workbench/Cargo.toml, license = \"UNLICENSED\"); ported by the owner's agent into this Apache-2.0 repository with the owner's direction (R10 stream brief). No third-party code is included in the ported parts.",
+  "ported": "2026-09-28",
+  "gate": "R10",
+  "files": [
+    "crates/workbench-repository/src/lib.rs"
+  ],
+  "targets": [
+    "crates/geo-host/src/app.rs (open_project, live_root, bound_name)"
+  ],
+  "semantics_kept": [
+    "a project is an explicit grant of a canonical folder",
+    "every use re-validates that the folder still canonicalizes to the granted path (removed, moved or replaced by a link to elsewhere fails closed)",
+    "closing a project never touches its files",
+    "display names bounded to 256 bytes on a char boundary"
+  ],
+  "semantics_changed": [
+    "grants are durable host-store records shared by every surface instead of an in-memory map",
+    "no per-file resolve API: the host reads project files through its existing discovery"
+  ]
+}

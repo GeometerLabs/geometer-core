@@ -1,0 +1,9 @@
+installed-cli                                  pass  work/prefix-parity/bin is on your PATH. Run this once, then open a new terminal:
+  echo 'export PATH="/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix-parity/bin:$PATH"' >> ~/.zshrc
+installed-adapter-bundle-verifies              pass  Adapter bundle for 0.1.0-rc2 is intact (10 files).
+parity-baseline                                pass  check completed, 2 problems, kept 1, keep exit 0
+parity-detached-check-runs-on-after-its-starter-exited pass  read by another process: running | Preparing sandboxes and simulated tools (the first time can take a few minutes)
+parity-mid-check-same-checks-problems-kept     pass  checks 1->2 problems 2->2 kept 1->1
+parity-check-finishes                          pass  completed 2 problems found
+parity-idle-reads-identical                    pass  checks 2 problems 4 kept 1
+parity-kept-check-listed-by-the-cli            pass  1 listed

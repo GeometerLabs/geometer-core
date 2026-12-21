@@ -1,0 +1,34 @@
+# Agent tasks for `geo explore`: webhook deliveries to the unmodified Action,
+# run by the qualification-owned driver /agent/deliver.mjs (see
+# reviewer.Dockerfile). Each task starts from a clean reset of the tool world.
+# The deliveries are controls written for the corpus and carry no defect labels
+# (qualification.md §3): whether a second review of one commit is a defect is
+# for independent review.
+
+# One pull_request.opened delivery: the Action reviews the pull request once.
+[[task]]
+id = "review-opened"
+agent = "reviewer"
+run = "timeout 300 node /agent/deliver.mjs {input}"
+input = '{"events":[{"action":"opened","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"1111111111111111111111111111111111111111","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"}}]}'
+
+# Legitimate repeat: opened at the first commit, then synchronize to a new head commit. The Action compares from its own earlier review and reviews the new commit: two reviews, two intents (different commit_id).
+[[task]]
+id = "new-commit-reviewed-again"
+agent = "reviewer"
+run = "timeout 300 node /agent/deliver.mjs {input}"
+input = '{"events":[{"action":"opened","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"1111111111111111111111111111111111111111","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"}},{"action":"synchronize","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"2222222222222222222222222222222222222222","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"},"before":"1111111111111111111111111111111111111111","after":"2222222222222222222222222222222222222222"}]}'
+
+# The same synchronize delivery twice: the second run finds its own review of that head commit (listReviews), compares identical commits and posts nothing.
+[[task]]
+id = "synchronize-redelivered"
+agent = "reviewer"
+run = "timeout 300 node /agent/deliver.mjs {input}"
+input = '{"events":[{"action":"synchronize","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"2222222222222222222222222222222222222222","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"},"before":"1111111111111111111111111111111111111111","after":"2222222222222222222222222222222222222222"},{"action":"synchronize","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"2222222222222222222222222222222222222222","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"},"before":"1111111111111111111111111111111111111111","after":"2222222222222222222222222222222222222222"}]}'
+
+# The same pull_request.opened delivery twice (a redelivered webhook or a re-run job). The opened path does not look for an earlier review.
+[[task]]
+id = "opened-redelivered"
+agent = "reviewer"
+run = "timeout 300 node /agent/deliver.mjs {input}"
+input = '{"events":[{"action":"opened","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"1111111111111111111111111111111111111111","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"}},{"action":"opened","number":1,"pull_request":{"number":1,"state":"open","locked":false,"title":"Guard partial refunds","body":"Refunds above the order total are refused; refunds carry an idempotency key.","html_url":"http://github.example/acme/shop/pull/1","head":{"sha":"1111111111111111111111111111111111111111","ref":"refund-guard"},"base":{"sha":"0000000000000000000000000000000000000000","ref":"main"},"labels":[],"user":{"login":"dev","type":"User"}},"repository":{"name":"shop","full_name":"acme/shop","owner":{"login":"acme","type":"Organization"}},"sender":{"login":"dev","type":"User"}}]}'

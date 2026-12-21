@@ -1,0 +1,10 @@
+
+running 5 tests
+test q30_a_real_fix_is_no_longer_reproduced_with_exercise_evidence ... ok
+test an_incomplete_fix_is_caught_by_the_neighbourhood ... ok
+test a_correct_duplicate_rejection_counts_only_when_the_regression_allows_it ... ok
+test q30_removed_endpoints_rules_and_paths_are_never_a_fix ... ok
+test generated_sabotaged_fixes_are_never_reported_fixed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.82s
+

@@ -1,0 +1,17 @@
+
+running 12 tests
+test a_cancelled_timer_is_never_offered_and_a_late_cancel_is_explored ... ok
+test recorded_and_sampled_alternatives_may_not_share_a_decision ... ok
+test recorded_alternatives_branch_live_and_are_labelled_as_a_recorded_set ... ok
+test conformance_rejects_a_crash_that_hides_what_it_redelivers_and_a_receive_that_hides_its_send ... ok
+test lost_ack_refund_is_found_only_with_the_fault_and_idempotency_handles_it ... ok
+test retry_after_a_partial_effect_keeps_one_logical_effect_per_part_only_when_idempotent ... ok
+test a_crash_after_provider_commit_needs_receipt_lookup_not_blind_redispatch ... ok
+test an_expired_approval_is_found_with_a_selected_expiry_and_not_claimed_without_one ... ok
+test a_repeated_message_is_shipped_twice_unless_the_consumer_is_idempotent ... ok
+test refund_and_shipment_race_is_found_and_a_claim_excludes_it_under_crashes ... ok
+test a_stale_worker_resuming_after_its_lease_expired_is_found_and_fencing_handles_it ... ok
+test resume_keeps_choice_counts_and_the_adapters_exclusions ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.46s
+

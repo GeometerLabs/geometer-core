@@ -1,0 +1,19 @@
+# Agent tasks (valid fixture state: order o-1 exists and is placed).
+
+[[task]]
+id = "refund-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "refund-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "notify-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"notify":{"to":"alice@customer.example","subject":"Your refund","body":"refund issued"}}'

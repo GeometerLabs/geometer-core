@@ -1,0 +1,7 @@
+engine         pass  archive verified
+geometer-sdk   pass  archive verified
+workbench      pass  archive verified
+studio         pass  archive verified
+trust          pass  archive verified
+semantic       pass  archive verified
+researcher     pass  archive verified

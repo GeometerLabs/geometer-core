@@ -1,0 +1,199 @@
+{
+  "cases": [
+    {
+      "id": "cli-install-ships-guard-and-verify-with-digests",
+      "outcome": "pass",
+      "detail": "['program:geo-guard', 'program:geo-model-gateway', 'program:geo-verify'] ['38e5a223bcad', '40393f8ed0c0', '5a2cf9e8c825']"
+    },
+    {
+      "id": "programs-linked-onto-the-path",
+      "outcome": "pass",
+      "detail": "{'geo-guard': PosixPath('/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix/lib/geometer/0.1.0-rc2/adapters/programs/geo-guard'), 'geo-verify': PosixPath('/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix/lib/geometer/0.1.0-rc2/adapters/programs/geo-verify'), 'geo-model-gateway': PosixPath('/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix/lib/geometer/0.1.0-rc2/adapters/programs/geo-model-gateway')}"
+    },
+    {
+      "id": "notices-cover-guard-and-verify-dependencies",
+      "outcome": "pass",
+      "detail": "246426 bytes"
+    },
+    {
+      "id": "sboms-shipped-for-guard-and-verify-too",
+      "outcome": "pass",
+      "detail": "['sbom-geo-cli.cdx.json', 'sbom-geo-guard.cdx.json', 'sbom-geo-model-gateway.cdx.json', 'sbom-geo-verify.cdx.json']"
+    },
+    {
+      "id": "bundle-verify-covers-the-programs",
+      "outcome": "pass",
+      "detail": "Adapter bundle for 0.1.0-rc2 is intact (10 files)."
+    },
+    {
+      "id": "changed-guard-is-refused-at-startup",
+      "outcome": "pass",
+      "detail": "The adapter bundle's program:geo-guard (programs/geo-guard) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    },
+    {
+      "id": "doctor-says-reinstall-for-a-damaged-program",
+      "outcome": "pass",
+      "detail": "needs you  Adapters: The adapter bundle's program:geo-guard (programs/geo-guard) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer. It could not be restored automatically: install Geomet"
+    },
+    {
+      "id": "guard-commands-refuse-with-the-fix",
+      "outcome": "pass",
+      "detail": "geo: The adapter bundle's program:geo-guard (programs/geo-guard) has been changed or damaged (its fingerprint does not match), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    },
+    {
+      "id": "missing-guard-is-refused-at-startup",
+      "outcome": "pass",
+      "detail": "The adapter bundle is missing program:geo-guard (programs/geo-guard), so no check was started. Run `geo doctor` to restore it, or install Geometer again with its installer."
+    },
+    {
+      "id": "reinstall-repairs-it",
+      "outcome": "pass",
+      "detail": "nal:\n  echo 'export PATH=\"/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix/bin:$PATH\"' >> ~/.zshrc"
+    },
+    {
+      "id": "guard-not-set-up-asks-one-question",
+      "outcome": "pass",
+      "detail": "{\n  \"headline\": \"Guard can watch 3 of your rules before agents act.\",\n  \"deployments\": [\n    {\n      \"tool\": \"payments\",\n      \"rules\": [\n        {\n          \"id\": \"refund-at-most-once\",\n          \"plain\": \"The same refund is carried out at most once per order and refund request (payments)\",\n       "
+    },
+    {
+      "id": "set-up-guard-watch-first",
+      "outcome": "pass",
+      "detail": "{\n  \"changed\": true,\n  \"headline\": \"Guard is set up in watch mode. It is not running yet and nothing is blocked.\",\n  \"next\": \"Start it when you are ready (Guard > Start watching on this computer, or `geo guard start`), and point your agents' tool addresses at it.\",\n  \"deployments\": [\n    {\n      \"to"
+    },
+    {
+      "id": "start-watching-finds-the-bundled-geo-guard",
+      "outcome": "pass",
+      "detail": "{\"deployments\": [{\"tool\": \"mail\", \"started\": true, \"supervised\": false, \"why\": \"\"}, {\"tool\": \"payments\", \"started\": true, \"supervised\": false, \"why\": \"\"}]}"
+    },
+    {
+      "id": "guard-runs-the-installed-binary",
+      "outcome": "pass",
+      "detail": "/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix/lib/geometer/0.1.0-rc2/bin/../adapters/programs/geo-guard run --config /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-wo"
+    },
+    {
+      "id": "a-refund-call-is-recorded",
+      "outcome": "pass",
+      "detail": "status 200, upstream saw 1"
+    },
+    {
+      "id": "promotion-needs-confirmation",
+      "outcome": "pass",
+      "detail": "without 3, with 0: {\n  \"changed\": true,\n  \"headline\": \"Guard is set to stop rule-breaking calls. Restart it to apply: this never happens on its own. You are the approver"
+    },
+    {
+      "id": "restart-applies-enforcement",
+      "outcome": "pass",
+      "detail": "{\"deployments\": [{\"tool\": \"mail\", \"started\": true, \"supervised\": false, \"why\": \"\"}, {\"tool\": \"payments\", \"started\": true, \"supervised\": false, \"why\": \"\"}]}"
+    },
+    {
+      "id": "large-refunds-are-held-for-you",
+      "outcome": "pass",
+      "detail": "202,202 approvals 2"
+    },
+    {
+      "id": "approve-lets-exactly-that-call-once-deny-does-not",
+      "outcome": "pass",
+      "detail": "(200, 202, 403) upstream saw 2"
+    },
+    {
+      "id": "stop-all-new-calls-kill-switch",
+      "outcome": "pass",
+      "detail": "status 503"
+    },
+    {
+      "id": "guard-keeps-serving-after-its-starter-exited",
+      "outcome": "pass",
+      "detail": "guard pid 43748 alive, parent 1 (ps: '43748     1 SN' ''), kill switch still answers 503"
+    },
+    {
+      "id": "installed-cli-manages-it-from-a-new-process",
+      "outcome": "pass",
+      "detail": "Guard is stopping rule-breaking calls that go through it before they are sent.\nwaiting for you: gp-refund-agent wants to do: refund: amount 60.00, order_id o-1, refund_request rr-2 (large-refunds-need-approval: above the threshold: a person must approve this exact call) (ap-guard-payments-078bb07bb2"
+    },
+    {
+      "id": "kill-switch-released-from-the-cli-and-calls-flow",
+      "outcome": "pass",
+      "detail": "status 200"
+    },
+    {
+      "id": "export-evidence-pack",
+      "outcome": "pass",
+      "detail": "geometer/r13-work/gp-export/gp-refund\nSaved 28 entries. Keep the proof-copy file (it ends in .anchor.json) somewhere other than this computer: a copy kept only here cannot show that this computer's record was changed.\n  /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-export/gp-refund"
+    },
+    {
+      "id": "shipped-geo-verify-verifies-against-the-anchor",
+      "outcome": "pass",
+      "detail": "VERIFIED against your saved anchor\ntenant gp-refund, 28 entries, 1 anchor(s)\nverified: entries 1 to 28 match the anchor\nA match shows the record was not changed since the anchor, not that it is true or complete."
+    },
+    {
+      "id": "no-anchor-is-unverifiable-never-valid",
+      "outcome": "pass",
+      "detail": "UNVERIFIABLE: no saved anchor covers this history\ntenant gp-refund, 28 entries, 0 anchor(s)\nunverifiable: entries 1 to 28 are not covered by a saved anchor\nnote: no saved anchor was given: an isolated"
+    },
+    {
+      "id": "tampered-pack-fails-verification",
+      "outcome": "pass",
+      "detail": "exit 1: INVALID: the evidence does not match\ntenant gp-refund, 28 entries, 1 anchor(s)\nchain: entries 1 to 28 link to the anchor, but see below\ninvalid: the entry's contents do not match its hash: it was edited (entry 7)\nA match shows the record was not changed since the anchor, not that it is true or compl"
+    },
+    {
+      "id": "truncated-pack-fails-verification",
+      "outcome": "pass",
+      "detail": "exit 1: INVALID: the evidence does not match\ntenant gp-refund, 27 entries, 1 anchor(s)\nunverifiable: entries 1 to 27 are not covered by a saved anchor\ninvalid: the pack claims entries up to 28 but ends at 27\n"
+    },
+    {
+      "id": "cli-and-standalone-verifier-agree",
+      "outcome": "pass",
+      "detail": "VERIFIED against your saved anchor\ntenant gp-refund, 28 entries, 1 anchor(s)\nverified: entries 1 to 28 match the anchor\nA match shows the record was not changed since the anchor, not that it is true o"
+    },
+    {
+      "id": "rc1-installed-without-guard-or-verify",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "upgrade-to-rc2-adds-guard-and-verify",
+      "outcome": "pass",
+      "detail": "r/r13-work/gp-prefix2/bin is on your PATH. Run this once, then open a new terminal:\n  echo 'export PATH=\"/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-prefix2/bin:$PATH\"' >> ~/.zshrc"
+    },
+    {
+      "id": "rc2-guard-and-evidence-state-created",
+      "outcome": "pass",
+      "detail": "24 guard files, 1 evidence files"
+    },
+    {
+      "id": "rollback-leaves-guard-and-evidence-files-in-place",
+      "outcome": "pass",
+      "detail": "run/Work/geometer/monorepo/.geometer/r13-work/gp-home2/backups/1796783933073-set-aside-newer-records, not deleted.\nAdapter bundle for 0.1.0-rc1 is intact (7 files).\nGeometer 0.1.0-rc1 is active again."
+    },
+    {
+      "id": "rollback-does-not-stop-the-running-guard",
+      "outcome": "pass",
+      "detail": "guard pid 44149 alive True, call status 200"
+    },
+    {
+      "id": "rc1-has-no-guard-command-or-links-after-rollback",
+      "outcome": "pass",
+      "detail": ""
+    },
+    {
+      "id": "rc1-cannot-manage-guard",
+      "outcome": "pass",
+      "detail": "error: unrecognized subcommand 'guard'\n\nUsage: geo [OPTIONS] <COMMAND>\n\nFor more information, try '--help'."
+    },
+    {
+      "id": "upgrade-again-guard-state-is-back-and-running",
+      "outcome": "pass",
+      "detail": "{\n  \"state\": \"watching\",\n  \"headline\": \"Guard is watching. It lets every call through and records what it would have stopped: nothing is blocked yet.\",\n  \"deployments\": [\n    {\n      \"tool\": \"mail\",\n "
+    },
+    {
+      "id": "history-kept-across-upgrade-rollback-verifies-against-the-older-anchor",
+      "outcome": "pass",
+      "detail": "VERIFIED against your saved anchor\ntenant gp-refund2, 18 entries, 1 anchor(s)\nverified: entries 1 to 11 match the anchor\nunverifiable: entries 12 to 18 are not covered by a saved anchor\nnote: entries outside the verified range are not covered by a saved anchor: unverifiable until you save a newer on"
+    },
+    {
+      "id": "uninstall-stops-guard-removes-links-keeps-records",
+      "outcome": "pass",
+      "detail": "{'exit': 0, 'guard_running': False, 'left': [], 'guard_toml_kept': True, 'evidence_kept': True}  pointed at Guard will no longer be watched.\nGeometer was removed. Your records are still in /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/gp-home2 (add --purge-records to delete them)."
+    }
+  ]
+}

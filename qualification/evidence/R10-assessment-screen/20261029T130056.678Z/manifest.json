@@ -1,0 +1,82 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R10-assessment-screen",
+    "gate": "R10",
+    "title": "The workspace's Assessment reports screen renders responses written by the real host (a synthetic finished check): each report shows three separate answers in plain words (what the check found; is it unchanged since it was signed; does it still apply to the current code and settings) and never one badge, the rules one by one, what was not reached, what is unknown and what is outside what was observed; Create report sends the finished check that has no report; Export says where it went and that nothing was added to the project; the report page is a download link; Check a report sends the chosen file and the chosen key (a key file is required when that is the choice) and shows the three answers and each check in words, and says it does not rerun the check; no concept vocabulary (manifest, canonical, digest, signature suite) or Geometer jargon outside Details; no axe violations; the whole web suite passes (jsdom only, not a browser)",
+    "scenarios": [
+      "Q31"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cd apps/web && npm ci --no-audit --no-fund && npx tsc -p tsconfig.json --noEmit && npx vitest run --reporter=json --outputFile=$GEO_QUAL_RUN_DIR/vitest.json; node scripts/vitest-report.mjs",
+    "parser": "report:report.json",
+    "inputs": [
+      "apps/web/src",
+      "apps/web/package.json",
+      "apps/web/package-lock.json",
+      "apps/web/scripts",
+      "apps/web/tsconfig.json",
+      "apps/web/vite.config.ts"
+    ],
+    "timeout_secs": 1200,
+    "env": {}
+  },
+  "run_id": "20261029T130056.678Z",
+  "started_unix_ms": 1793278856678,
+  "duration_ms": 24873,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "48daeb0f293061fd9f1186ba5058f9cf42f85b93",
+  "vcs_dirty": true,
+  "inputs_digest": "41828b8f09cd30b71f4a4a16d8683a615a956d4a33584ecb1c4f5c4edec0d034",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7bb7758-1029174958",
+    "source_commit": "7bb7758b05b58bfec766452e0626838e126ed9bd",
+    "source_tree": "054e7c2d26541e78a773cf61dd6a04bb1f308eed"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "4e68b11c3d52e5b887b4dc069e9f1e4bbc83001ea5d30bcbbdc74d0573f0d119",
+      "bytes": 34376
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "c1301d93814ff3a43660d76f5c68abecf15fede471d5942045ec63284acc9621",
+      "bytes": 509
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "971793949a68d3f1fe1d0261a45b0df6ce9588c1b2fcb0ccea3ea98e7f4d03c1",
+      "bytes": 157
+    },
+    {
+      "path": "vitest.json",
+      "sha256": "a3ef3cd1930df43c3b3214a22a41a3d77727d564af4525f43ff991d703f10630",
+      "bytes": 65819
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 184,
+    "failed": 0,
+    "detail": ""
+  }
+}

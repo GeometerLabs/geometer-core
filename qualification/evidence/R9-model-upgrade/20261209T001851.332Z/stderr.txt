@@ -1,0 +1,3 @@
+   Compiling geo-replay v0.1.0 (/work/geometer/crates/geo-replay)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running tests/upgrade.rs (target/debug/deps/upgrade-5e0f51272da951f5)

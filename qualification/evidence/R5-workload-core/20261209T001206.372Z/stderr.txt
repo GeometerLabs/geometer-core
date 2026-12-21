@@ -1,0 +1,5 @@
+   Compiling geo-workloads v0.1.0 (/work/geometer/crates/geo-workloads)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running unittests src/lib.rs (target/debug/deps/geo_workloads-45eeb1a9679fc1e7)
+     Running tests/workloads.rs (target/debug/deps/workloads-57a4661c8803bdb1)
+   Doc-tests geo_workloads

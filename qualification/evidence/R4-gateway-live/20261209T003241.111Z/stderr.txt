@@ -1,0 +1,48 @@
+   Compiling libc v0.2.189
+   Compiling rustls v0.23.45
+   Compiling strsim v0.11.1
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+   Compiling fastrand v2.5.0
+   Compiling darling_core v0.24.1
+   Compiling errno v0.3.14
+   Compiling mio v1.2.3
+   Compiling socket2 v0.6.5
+   Compiling getrandom v0.2.17
+   Compiling getrandom v0.4.3
+   Compiling signal-hook-registry v1.4.8
+   Compiling ring v0.17.14
+   Compiling rand v0.10.3
+   Compiling tempfile v3.27.0
+   Compiling tokio v1.53.1
+   Compiling ferroid v2.0.0
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling serde_with_macros v3.23.0
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling serde_with v3.23.0
+   Compiling geo-discover v0.1.0 (/work/geometer/adapters/discovery/manifests)
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-rules v0.1.0 (/work/geometer/crates/geo-rules)
+   Compiling tokio-util v0.7.19
+   Compiling tokio-stream v0.1.19
+   Compiling tokio-rustls v0.26.5
+   Compiling h2 v0.4.19
+   Compiling tower v0.5.3
+   Compiling astral-tokio-tar v0.6.4
+   Compiling axum v0.8.9
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.21
+   Compiling hyper-timeout v0.5.2
+   Compiling hyper-rustls v0.27.10
+   Compiling hyperlocal v0.9.1
+   Compiling tonic v0.14.6
+   Compiling tonic-prost v0.14.6
+   Compiling bollard-buildkit-proto v0.8.1
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.19s
+     Running tests/live_gateway.rs (target/debug/deps/live_gateway-f1606c23085ffbcc)

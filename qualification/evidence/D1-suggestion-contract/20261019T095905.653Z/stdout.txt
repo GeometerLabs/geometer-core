@@ -1,0 +1,20 @@
+generated bindings match 271 definitions
+
+running 3 tests
+test legacy_migration_vectors ... ok
+test negative_vectors_reject_with_the_declared_class ... ok
+test positive_vectors_roundtrip_to_canonical_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+✔ positive vectors round-trip to canonical bytes (53.951314ms)
+✔ negative vectors reject with the declared class (8.005899ms)
+✔ geo/1 migration vectors (2.674464ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.712865

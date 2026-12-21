@@ -1,0 +1,12 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+   Compiling yasna v0.6.0
+   Compiling serde_yaml_ng v0.10.0
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.58s
+     Running tests/provider.rs (target/debug/deps/provider-dbb4c7c8ab5ee7e9)
+warning: upstream_headers.Authorization is written in plain text in the configuration file. Keep it out of the file: use ${env:NAME} or ${file:/path}.
+warning: upstream_headers.Authorization is written in plain text in the configuration file. Keep it out of the file: use ${env:NAME} or ${file:/path}.
+warning: upstream_headers.Authorization is written in plain text in the configuration file. Keep it out of the file: use ${env:NAME} or ${file:/path}.
+warning: upstream_headers.Authorization is written in plain text in the configuration file. Keep it out of the file: use ${env:NAME} or ${file:/path}.
+     Running tests/store_schema.rs (target/debug/deps/store_schema-5eda0e4af517901c)

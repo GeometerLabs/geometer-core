@@ -1,0 +1,3 @@
+   Compiling geo-evidence v0.1.0 (/work/geometer/crates/geo-evidence)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running tests/prove.rs (target/debug/deps/prove-f5dde7e2f449e347)

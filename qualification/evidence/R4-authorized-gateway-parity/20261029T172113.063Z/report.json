@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "id": "user-ticket-booking-gateway-parity",
+      "outcome": "pass",
+      "detail": "without gateways (160s): exit 0; targets ['generate', 'install', 'launch', 'migrate', 'seed', 'test']; passed per suite [1, 7]; failed 0; containers left 0 || with gateways (173s, 1.08x): exit 0; targets ['generate', 'install', 'launch', 'migrate', 'seed', 'test']; passed per suite [1, 7]; failed 0; containers left 0 || observed: postgres: 327 statements, writes 54 committed / 0 aborted / 0 unknown, 6 commits, 25 rollbacks, dropped 0, complete True"
+    }
+  ]
+}

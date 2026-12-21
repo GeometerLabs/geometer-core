@@ -1,0 +1,86 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R8-model-proposals",
+    "gate": "R8",
+    "title": "Model proposals through the provider boundary with the scripted stand-in: cloud-named models, models Ollama serves from a remote host or not as local weights, TLS and non-loopback endpoints are refused before anything is sent (fail closed); budgets bound estimated prompt tokens (before the call), output tokens, time and cost; a server that is not running is a fallback to deterministic candidates; cited, well-typed proposals become ordinary candidates (basis model_proposal, intent candidate_rule, same validation and bindings), invalid ones are counted rejections (unknown column, type mismatch, unsupported family, uncited or citing unseen lines) and unreadable answers are recorded; every call is persisted with request/response digests, tokens, time, cost and outcome; propose, review and Explore replay the stored answer without a model call, and a changed source makes it stale; review per digest applies to model candidates",
+    "scenarios": [
+      "Q26",
+      "Q67"
+    ],
+    "automation": [
+      "A15"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-models --locked && cargo test -p geo-rules --locked --test model && cargo test -p geo-host --locked --test model_rules && cargo test -p geo-cli --locked --test rules_model_cli",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/models",
+      "crates/geo-rules/src",
+      "crates/geo-rules/tests/model.rs",
+      "crates/geo-host/src",
+      "crates/geo-host/tests/model_rules.rs",
+      "apps/cli/src",
+      "apps/cli/tests/rules_model_cli.rs",
+      "crates/geo-env/src",
+      "crates/geo-workloads/src",
+      "adapters/discovery/manifests/src",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-models",
+      "geo-rules",
+      "geo-host",
+      "geo-cli"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T004053.438Z",
+  "started_unix_ms": 1796776853438,
+  "duration_ms": 6866,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "658c979cc041a52a98129cb28a0088e89d210b2e",
+  "vcs_dirty": true,
+  "inputs_digest": "df58ac8f5281a372ac54451b1badd3379d06815ddf83a2d4f318d0e71f0b76fe",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "0ba1864e982a302d44fd6949976ef9d4d9e33ab7cbe9421989d970945e589974",
+      "bytes": 1273
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "14c9adca3939ccd6683ab90994d8a069e0ba289a5f186bf59258549cbb16c7b2",
+      "bytes": 4344
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 44,
+    "failed": 0,
+    "detail": ""
+  }
+}

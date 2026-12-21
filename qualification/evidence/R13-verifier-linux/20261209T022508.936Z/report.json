@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "id": "release-build-produces-the-linux-verifiers",
+      "outcome": "pass",
+      "detail": "build.sh exit 0; see verifier-build.log"
+    },
+    {
+      "id": "release-record-lists-both-linux-builds",
+      "outcome": "pass",
+      "detail": "[('linux-x86_64', '1727aa2d0e5e', 1959528), ('linux-aarch64', 'eac3e817e826', 1650544)]"
+    },
+    {
+      "id": "digests-match-the-files-the-sums-file-and-shasum",
+      "outcome": "pass",
+      "detail": "linux-x86_64 1727aa2d0e5e 1959528 bytes match; linux-aarch64 eac3e817e826 1650544 bytes match | shasum -c: 'geo-verify-0.1.0-rc2-linux-x86_64: OK\\ngeo-verify-0.1.0-rc2-linux-aarch64: OK'"
+    },
+    {
+      "id": "linux-builds-are-static-executables-of-the-right-architecture",
+      "outcome": "pass",
+      "detail": "linux-x86_64: {'elf': True, 'machine': 62, 'type': 3, 'has_interpreter': False}, build path inside: False; linux-aarch64: {'elf': True, 'machine': 183, 'type': 2, 'has_interpreter': False}, build path inside: False"
+    },
+    {
+      "id": "ledger-seeded-through-the-evidence-library",
+      "outcome": "pass",
+      "detail": "12 entries written to /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/verifier-home/evidence"
+    },
+    {
+      "id": "export-made-by-the-macos-candidate",
+      "outcome": "pass",
+      "detail": "forget: Removed. The record still shows that it existed, and anything that needed it can no longer be replayed or checked. | export: Saved 13 entries. Keep the proof-copy file (it ends in .anchor.json) somewhere other than this computer: a copy kept only here cannot show that this computer's  | 7828 bytes"
+    },
+    {
+      "id": "macos-verifier-reference-verdicts",
+      "outcome": "pass",
+      "detail": "exit codes {'verified': 0, 'no-anchor': 3, 'edited': 1, 'cut': 1, 'not-a-pack': 64}; entries in the pack 13"
+    },
+    {
+      "id": "candidate-cli-agrees-with-the-macos-verifier",
+      "outcome": "pass",
+      "detail": "VERIFIED against your saved anchor\ntenant acme, 13 entries, 1 anchor(s)\nverified: entries 1 to 13 match the anchor\nnote: some payloads were deleted or redacted;"
+    },
+    {
+      "id": "docker-server-recorded",
+      "outcome": "pass",
+      "detail": "29.8.0 linux/arm64"
+    },
+    {
+      "id": "aarch64-alpine-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "alpine:3.22 linux/arm64: uname -m aarch64, kernel Linux 7.0.12-linuxkit; native in the Docker VM; musl libc"
+    },
+    {
+      "id": "aarch64-alpine-verifies-the-macos-export-against-its-anchor",
+      "outcome": "pass",
+      "detail": "alpine:3.22 (native in the Docker VM; musl libc): exit 0"
+    },
+    {
+      "id": "aarch64-alpine-verdict-equals-the-macos-verdict",
+      "outcome": "pass",
+      "detail": "identical JSON reports: {'verified': True, 'no-anchor': True, 'edited': True, 'cut': True}"
+    },
+    {
+      "id": "aarch64-alpine-without-an-anchor-is-unverifiable-never-valid",
+      "outcome": "pass",
+      "detail": "exit 3"
+    },
+    {
+      "id": "aarch64-alpine-edited-entry-and-cut-tail-fail",
+      "outcome": "pass",
+      "detail": "edited exit 1, cut tail exit 1"
+    },
+    {
+      "id": "aarch64-alpine-not-a-pack-is-refused",
+      "outcome": "pass",
+      "detail": "exit 64"
+    },
+    {
+      "id": "aarch64-python-glibc-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "python:3.12-slim-bookworm linux/arm64: uname -m aarch64, kernel Linux 7.0.12-linuxkit; native in the Docker VM; Debian, glibc"
+    },
+    {
+      "id": "aarch64-python-glibc-verifies-the-macos-export-against-its-anchor",
+      "outcome": "pass",
+      "detail": "python:3.12-slim-bookworm (native in the Docker VM; Debian, glibc): exit 0"
+    },
+    {
+      "id": "aarch64-python-glibc-verdict-equals-the-macos-verdict",
+      "outcome": "pass",
+      "detail": "identical JSON reports: {'verified': True, 'no-anchor': True, 'edited': True, 'cut': True}"
+    },
+    {
+      "id": "aarch64-python-glibc-without-an-anchor-is-unverifiable-never-valid",
+      "outcome": "pass",
+      "detail": "exit 3"
+    },
+    {
+      "id": "aarch64-python-glibc-edited-entry-and-cut-tail-fail",
+      "outcome": "pass",
+      "detail": "edited exit 1, cut tail exit 1"
+    },
+    {
+      "id": "aarch64-python-glibc-not-a-pack-is-refused",
+      "outcome": "pass",
+      "detail": "exit 64"
+    },
+    {
+      "id": "x86_64-alpine-container-is-what-it-claims",
+      "outcome": "pass",
+      "detail": "alpine:3.22 linux/amd64: uname -m x86_64, kernel Linux 7.0.12-linuxkit; x86_64 under the Docker VM's emulation (slower); musl libc"
+    },
+    {
+      "id": "x86_64-alpine-verifies-the-macos-export-against-its-anchor",
+      "outcome": "pass",
+      "detail": "alpine:3.22 (x86_64 under the Docker VM's emulation (slower); musl libc): exit 0"
+    },
+    {
+      "id": "x86_64-alpine-verdict-equals-the-macos-verdict",
+      "outcome": "pass",
+      "detail": "identical JSON reports: {'verified': True, 'no-anchor': True, 'edited': True, 'cut': True}"
+    },
+    {
+      "id": "x86_64-alpine-without-an-anchor-is-unverifiable-never-valid",
+      "outcome": "pass",
+      "detail": "exit 3"
+    },
+    {
+      "id": "x86_64-alpine-edited-entry-and-cut-tail-fail",
+      "outcome": "pass",
+      "detail": "edited exit 1, cut tail exit 1"
+    },
+    {
+      "id": "x86_64-alpine-not-a-pack-is-refused",
+      "outcome": "pass",
+      "detail": "exit 64"
+    }
+  ]
+}

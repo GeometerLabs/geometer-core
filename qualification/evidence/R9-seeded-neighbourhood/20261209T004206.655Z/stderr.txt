@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/frontier.rs (target/debug/deps/frontier-a84418b4e6d8fe90)

@@ -1,0 +1,74 @@
+# R5: agent tasks and composed workloads. One typed ActionGraph for tests,
+# schemas, analyzable routes, declared tasks, supplied conversations and
+# promoted terminal sessions; composition of different workflows; outcomes
+# classified from committed effects. Search over schedules is R6.
+
+[[case]]
+id = "R5-workload-core"
+gate = "R5"
+title = "Graphs schedule by outputs and reject cycles/unknown names; generators are deterministic per seed (fresh identities, exact decimal and integer boundaries); a retry repeats its intent; composition links producers to consumers across workflows by entity type (never by name, never collapsing two entities of one kind); Q16 outcomes come from committed effects (read, write, idempotent no-op, async acknowledgment only with a completion, rejection, unknown on lost or unattributed evidence or unobserved stores); Q14 contention needs overlapping committed transactions of different workflows and actors with intersecting footprints; importers: OpenAPI flows, negatives and named auth gaps, routes without a schema (Flask, FastAPI, Express, NestJS, http.server), tasks typed by tool contracts, supplied conversations, existing tests"
+scenarios = ["Q14", "Q15", "Q16"]
+class = "contract_vectors"
+run = "cargo test -p geo-workloads --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-workloads", "crates/geo-contracts/src"]
+crates = ["geo-workloads"]
+
+[[case]]
+id = "R5-gateway-support"
+gate = "R5"
+title = "Gateway support for workloads: BEGIN marks a transaction's start (lock waits do not hide overlap), the driver sends a batch concurrently and reports each result, the model stand-in answers a supplied conversation's turns in order and reset clears them"
+scenarios = ["Q14"]
+class = "contract_vectors"
+run = "cargo test -p geo-gateway --locked --test http --test track"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/gateway", "crates/geo-contracts/src"]
+crates = ["geo-gateway"]
+
+[[case]]
+id = "R5-session-promotion"
+gate = "R5"
+title = "Q41: commands typed in a real terminal session are recorded (not parsed from the transcript) and promoted: the edited workspace is frozen as a new revision, URLs are parameterized, the promoted recipe never contains a credential used in a command; two fresh sandboxes replay every command with its recorded exit status; manual/browser input or a credential refuses the replay claim; the no-test, no-database project runs as plain process nodes"
+scenarios = ["Q41"]
+class = "live_owned"
+run = "cargo test -p geo-cli --locked --test live_r5 -- --ignored q41"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "adapters/discovery", "crates/geo-contracts/src", "qualification/applications/r2/python-no-tests"]
+crates = ["geo-cli"]
+timeout_secs = 1800
+
+[[case]]
+id = "R5-store-live"
+gate = "R5"
+title = "Owned mixed-language store (Python API, Node worker, Postgres, RabbitMQ, TS and Python agents): Q16 classes from committed effects; tool-contract-typed task inputs produce exercised refunds in both agent languages around the approval threshold; a distinct approver approves the exact call; a retried message is an allowed duplicate; a supplied conversation drives real tool calls; a multi-agent handoff passes a refund id; Q14 real contention between different workflows and principals with producer/consumer bindings to the produced order"
+scenarios = ["Q14", "Q15", "Q16"]
+class = "live_owned"
+run = "cargo test -p geo-cli --locked --test live_r5 -- --ignored store"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery", "qualification/applications/r5/store", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 7200
+
+[[case]]
+id = "R5-voting-app"
+gate = "R5"
+title = "Independent mixed-language voting app (Python, .NET, Node, Redis, Postgres), unmodified: the vote route is found in source without a schema; two voters' votes are asynchronous acknowledgments completed by the .NET worker's own inserts; unobserved Redis keeps a no-effect POST from being called a read; without a carrier, contention is not claimed"
+scenarios = ["Q15", "Q16"]
+class = "independent"
+run = "cargo test -p geo-cli --locked --test live_r5 -- --ignored voting"
+parser = "cargo-test"
+inputs = ["apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/discovery", "qualification/applications/r5/voting", "qualification/corpus", "tools/corpus.py", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 3600
+
+[[case]]
+id = "R5-authorized-app-workloads"
+gate = "R5"
+title = "Authorized real NestJS application, in place: routes are imported without a schema (global prefix, DTO and inline bodies), existing test suites are imported, the application is no longer reported as running outside the planned environment (it is started in place, Explanation section 35), and every remaining gap names the fixture value to declare"
+scenarios = ["Q15"]
+class = "independent"
+run = "python3 tools/authorized_run.py --workloads"
+parser = "report:report.json"
+inputs = ["tools/authorized_run.py", "qualification/corpus/authorized.toml", "apps/cli", "crates/geo-host", "crates/geo-env", "crates/geo-workloads", "crates/geo-rules", "adapters/discovery", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+timeout_secs = 1800

@@ -1,0 +1,12 @@
+✔ manifests re-encode to the shared canonical bytes and derive the same ids (50.465738ms)
+✔ codec vectors round-trip or reject with the declared class (20.962692ms)
+✔ unknown schema versions and wrong ids are refused (5.238962ms)
+✔ validation-only vectors decode here once the id is re-derived (Rust refuses them) (137.348242ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.604592

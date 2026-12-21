@@ -1,0 +1,54 @@
+{
+  "name": "stripe",
+  "label": "simulated, modelled on Stripe's public docs",
+  "source": "https://docs.stripe.com/api (public documentation)",
+  "body": {"form": true},
+  "error": {
+    "envelope": {"error": {"type": "${type}", "message": "${message}", "code": "${code}", "param": "${param}"}},
+    "keep_if_present": "error",
+    "types": {"401": "authentication_error", "402": "card_error", "429": "rate_limit_error", "5xx": "api_error", "default": "invalid_request_error"},
+    "not_found": {"status": 404, "message": "No such ${singular}: '${id}'", "code": "resource_missing", "param": "${singular}"}
+  },
+  "idempotency": {
+    "max_key_len": 255,
+    "scope": "account",
+    "replay_header": ["Idempotent-Replayed", "true"],
+    "too_long": {"status": 400, "message": "Idempotency keys cannot be longer than 255 characters."},
+    "mismatch": {"status": 400, "type": "idempotency_error", "message": "Keys for idempotent requests can only be used with the same parameters they were first used with. Try using a key other than '${key}' if you meant to execute a different request."}
+  },
+  "list": {"envelope": {"object": "list", "data": "${items}", "has_more": "${has_more}", "url": "${url}"}, "limit": "limit", "cursor": "starting_after", "default_limit": 10},
+  "ids": {
+    "prefixes": {"refunds": "re_sim", "charges": "ch_sim", "payment_intents": "pi_sim", "customers": "cus_sim", "invoices": "in_sim", "invoiceitems": "ii_sim", "invoice_items": "ii_sim", "products": "prod_sim", "prices": "price_sim", "coupons": "coupon_sim", "subscriptions": "sub_sim", "payment_links": "plink_sim", "disputes": "dp_sim"},
+    "fallback_chars": 4, "fallback_suffix": "_sim"
+  },
+  "money": {"symbols": {"usd": "$"}},
+  "draws": {
+    "refunds": {
+      "parent": {
+        "collection": "charges",
+        "id_args": ["charge"],
+        "via": [{"arg": "payment_intent", "collection": "payment_intents", "field": "latest_charge"}],
+        "none": {"status": 400, "message": "Must provide either a charge or a payment_intent to create a refund."}
+      },
+      "total": "amount", "used": "amount_refunded", "done": "refunded",
+      "amount_arg": "amount", "default_remainder": true, "currency": "currency",
+      "created_base": 1700000000,
+      "errors": {
+        "non_positive": {"status": 400, "message": "Invalid positive integer", "param": "amount"},
+        "not_integer": {"status": 400, "message": "Invalid integer: ${value}", "param": "amount"},
+        "already_done": {"status": 400, "message": "Charge ${parent_id} has already been refunded.", "code": "charge_already_refunded"},
+        "exceeds": {"status": 400, "message": "Refund amount (${amount_money}) is greater than unrefunded amount on charge (${left_money})", "param": "amount"}
+      },
+      "enums": {"reason": {"allowed": ["duplicate", "fraudulent", "requested_by_customer"],
+        "error": {"status": 400, "message": "Invalid reason: must be one of duplicate, fraudulent, or requested_by_customer", "param": "reason"}}},
+      "arg_defaults": {"metadata": {}, "reason": null},
+      "fields": {
+        "object": "refund", "amount": "${amount}", "balance_transaction": null, "charge": "${parent_id}",
+        "created": "${created}", "currency": "${currency}", "metadata": "${args.metadata}",
+        "payment_intent": "${parent.payment_intent}", "reason": "${args.reason}", "receipt_number": null,
+        "source_transfer_reversal": null, "status": "succeeded", "transfer_reversal": null,
+        "simulated": "simulated, modelled on Stripe's public docs"
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+
+running 28 tests
+test contracts::tests::effect_classes_are_conservative ... ok
+test contracts::tests::naming_and_matching ... ok
+test compose::tests::a_dockerfile_that_did_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test compose::tests::an_action_without_inputs_reads_its_settings_from_the_code_it_is_built_from_only ... ok
+test frameworks::tests::strings_and_comments_do_not_unbalance_a_body ... ok
+test inprocess::tests::names_say_read_act_or_unknown ... ok
+test mcp_servers::tests::a_local_stdio_server_may_run_and_a_downloading_one_is_refused ... ok
+test mcp_servers::tests::image_configuration_and_source_dictionaries_are_read ... ok
+test mcp_servers::tests::the_probe_and_the_listing ... ok
+test merge::tests::agreements_conflicts_and_extras ... ok
+test openapi::tests::reads_operations_keys_and_idempotency ... ok
+test endpoints::tests::declared_hosts_are_left_alone ... ok
+test endpoints::tests::tools_and_models_are_told_apart_and_https_settings_become_tls_endpoints ... ok
+test endpoints::tests::library_defaults_and_constants_become_labelled_tls_endpoints ... ok
+test tasks::tests::dockerfile_paths ... ok
+test endpoints::tests::pinning_mutual_tls_http2_and_odd_ports_stay_unresolved_with_the_reason ... ok
+test endpoints::tests::a_library_default_is_its_own_evidence_but_a_constant_yields_to_the_settings ... ok
+test util::tests::names_and_urls ... ok
+test webapp::tests::a_launchable_module_becomes_a_service_with_its_backing_services ... ok
+test webapp::tests::a_runtime_without_a_port_check_is_not_synthesized ... ok
+test tasks::tests::json_argument_agents_and_the_one_question ... ok
+test compose::tests::dockerfile_only_project_gets_a_service_pointed_at_the_tool_world ... ok
+test scan::tests::mcp_annotations_in_manifests_and_source ... ok
+test tasks::tests::readme_usage_becomes_a_task_with_provider_values ... ok
+test webapp::tests::infer_emits_the_model_and_files_unless_the_project_has_a_compose_file_or_dockerfile ... ok
+test providers::tests::github_description_is_recognised_and_rewritten ... ok
+test scan::tests::python_and_node_calls_are_found_with_methods ... ok
+test contracts::tests::refund_agent_contracts_from_source_and_observation ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 10 tests
+test framework_detection_is_gated_and_leaves_other_projects_alone ... ok
+test a_declared_server_run_in_the_sandbox_replaces_the_mcp_question ... ok
+test a_mastra_project_gets_a_node_image_getagent_and_the_readme_question ... ok
+test a_provider_description_fits_the_doubles_spec_budget ... ok
+test an_openai_agents_sdk_project_gets_an_image_a_driver_and_readme_prompts ... ok
+test a_dynaconf_cli_with_settings_files_gets_its_endpoints_credentials_and_a_readme_task ... ok
+test representations_a_description_declares_reach_the_double ... ok
+test a_node_action_without_compose_or_dockerfile_gets_an_environment_and_an_event_driven_task ... ok
+test framework_tools_get_an_in_process_binding_and_the_image_carries_the_hook ... ok
+test host_settings_and_image_configuration_are_endpoints ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 27 tests
+test double::recording::tests::percent_decoding_is_bounded ... ok
+test double::recording::tests::placeholders_fill_whole_values_and_text ... ok
+test double::recording::tests::path_parameters_are_footprint_keys_of_templated_routes_only ... ok
+test double::recording::tests::templates_bind_segments_and_most_specific_wins ... ok
+test model::retry_tests::a_try_again_result_is_retried_once_with_the_same_arguments ... ok
+test model::union_tests::unions_nullable_types_and_refs_give_an_object_not_a_string ... ok
+test model::tour_tests::an_unknown_task_tours_the_offered_tools ... ok
+test model::shaped_tests::a_filled_answer_is_labelled_synthetic_and_others_are_not ... ok
+test model::shaped_tests::a_declared_shape_answers_only_where_the_stand_in_had_nothing_to_say ... ok
+test pgwire::tests::frontend_startup_ssl_then_tagged ... ok
+test pgwire::tests::parse_bind_roundtrip_and_values ... ok
+test pgwire::tests::tags ... ok
+test shape::tests::a_prompt_example_with_placeholders_is_read_as_a_shape ... ok
+test shape::tests::a_task_or_a_prompt_without_a_shape_is_not_answered_in_json ... ok
+test model::retry_tests::a_tour_continues_on_tools_not_used_yet ... ok
+test shape::tests::ai_codereviewer_request_shape ... ok
+test model::responses_tests::a_declared_text_format_is_filled_and_streams_end_with_the_completed_response ... ok
+test shape::tests::chatgpt_codereview_request_shape ... ok
+test sql::tests::carrier_is_extracted_and_removed ... ok
+test model::responses_tests::a_responses_request_gets_the_tour_then_a_final_message ... ok
+test shape::tests::a_schema_in_the_prompt_is_filled_and_alternatives_resolve ... ok
+test sql::tests::assignments_and_insert_values ... ok
+test shape::tests::pr_agent_ask_prompt_is_not_filled ... ok
+test sql::tests::complex_statements_are_never_narrowed ... ok
+test sql::tests::transaction_control_and_savepoints ... ok
+test sql::tests::simple_statements ... ok
+test shape::tests::json_schema_response_format_is_filled_to_validate ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test an_empty_folder_gets_one_grouped_request_and_an_honest_result ... ok
+test an_agent_without_declared_tasks_gets_them_inferred_and_is_not_asked ... ok
+test a_dead_worker_is_recovered_and_stop_ends_a_worker_process ... ok
+test a_second_process_on_the_home_does_not_interrupt_live_work ... ok
+test ci_with_nothing_to_check_exits_2_with_json_and_junit ... ok
+test suggested_rules_are_reviewed_through_the_app_by_exact_meaning ... ok
+test the_refund_agent_plan_explores_its_tasks_and_needs_nothing ... ok
+test verify_and_keep_of_an_unreplayable_problem_say_so_in_words_before_starting ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+
+
+running 7 tests
+test a_dockerfile_that_does_not_build_gives_way_to_the_actions_committed_bundle ... ok
+test an_agent_with_no_way_to_start_it_gets_one_question_and_an_answer_settles_it ... ok
+test a_de_declared_refund_agent_is_onboarded_from_its_code_and_nothing_is_written_to_it ... ok
+test declared_files_win_and_the_merge_report_says_what_agrees_and_conflicts ... ok
+test an_answer_is_kept_across_revisions_until_its_question_changes ... ok
+test save_declarations_exports_for_review_and_never_overwrites ... ok
+test the_readiness_screen_reports_what_was_found_and_the_one_question_in_plain_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+

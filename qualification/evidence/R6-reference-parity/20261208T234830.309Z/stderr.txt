@@ -1,0 +1,4 @@
+   Compiling geo-reference v0.1.0 (/work/geometer/crates/geo-reference)
+   Compiling geo-search v0.1.0 (/work/geometer/crates/geo-search)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running tests/parity.rs (target/debug/deps/parity-b42c4fa1feb94e43)

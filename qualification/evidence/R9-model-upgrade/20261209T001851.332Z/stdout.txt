@@ -1,0 +1,10 @@
+
+running 5 tests
+test r18_two_unversioned_pins_with_one_name_are_not_an_upgrade_and_say_the_version_is_unverifiable ... ok
+test an_unversioned_candidate_is_said_to_be_one ... ok
+test q56_replaying_recorded_outputs_never_evaluates_an_upgrade ... ok
+test mislabelled_or_unbudgeted_experiments_are_refused ... ok
+test q56_fresh_samples_are_a_separate_experiment_within_a_budget ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

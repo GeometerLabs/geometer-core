@@ -1,0 +1,11 @@
+runtime-identified                       pass  Debian GNU/Linux 12 (bookworm) server 29.8.2 kernel 6.1.0-53-cloud-amd64 (x86_64), context default; open-source engine
+pty-inside-sandbox                       pass  docker exec -it from a host PTY allocates a container PTY
+detached-child-owned-by-container        pass  a child detached from an exec session keeps running inside the container: ownership is the container, not the session
+exec-survives-client-disconnect          pass  process started by an exec session SURVIVES the client being killed: the host must track and terminate session processes itself
+attach-disconnect-reattach               pass  shell as main process: attach client killed, session and its child survive, re-attach reaches the same shell
+resource-limits-applied                  pass  memory.max=67108864 pids.max=64
+network-none-blocks-egress               pass  egress with --network none: blocked
+no-daemon-socket-in-sandbox              pass  container daemon socket inside sandbox: absent
+capabilities-dropped                     pass  CapEff:	0000000000000000
+cleanup-by-ownership-label               pass  no container with the probe label remains after rm -f; unrelated containers untouched
+gvisor-availability                      pass  runsc (gVisor) runtime NOT installed: default runc isolation only; containers are not a hostile-code sandbox (architecture §15)

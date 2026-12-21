@@ -1,0 +1,177 @@
+# R9: minimization, portable replay, fix and model-upgrade verification. The
+# first cases cover the pure core (geo-replay) on contract vectors and finite
+# reference models. The live_owned cases at the end run it over the live world
+# through the host runner (crates/geo-host/src/replay.rs, Explanation section
+# 16): live shrinking with a flake policy, portable replay on a clean worker,
+# fix verification with a host-chosen neighbourhood and kept regressions.
+# Q56's live half (Explanation section 29, ADR-0029): R9-live-model-upgrade runs
+# recorded-output replay and budgeted fresh calls to a second scripted model on the
+# refund agent; R9-model-upgrade-boundary keeps hosted/cloud models refused;
+# R9-model-upgrade-qwen3-smoke is one small local-model run (local, not required).
+
+[[case]]
+id = "R9-shrink"
+gate = "R9"
+title = "300 generated seeds (a seed whose search finds no violating schedule is skipped; at least three quarters must yield one) of multi-principal workloads with a racy double refund among noise (setup and undeclared logins, literal and boundary-generated values, parameters) shrink by ddmin over nodes, forced decisions (anchored to nodes), inputs and values: an independent re-run from reset shows the same rule digest violated, no new violation and every kept node unchanged; declared setup and bindings survive; reports are deterministic, every refused candidate has a reason and structural refusals never run; one-minimal claims are checked by independent single-step removals; a shrink into 401 responses is refused as authentication while a violation-only oracle accepts it (Q28); dropped setup, broken binding, different violation, changed outcome, unexercised, not violated, divergence and incomplete evidence each have a negative control; budget exhaustion and inconclusive evidence claim only smallest-known (finite model, not live findings)"
+scenarios = ["Q28"]
+automation = ["A20"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --lib --test shrink"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+env = { GEO_REPLAY_SHRINK_CASES = "300" }
+timeout_secs = 1800
+
+[[case]]
+id = "R9-portable-replay"
+gate = "R9"
+title = "Shrunk generated findings (100 seeds; seeds without a violating schedule skipped) made portable replay from their encoded bytes alone on a fresh reference worker exactly within the envelope; each of 14 pin mutations (revision with the same behaviour, environment changed or unreported, config changed or added, dependency changed, missing or unpinned, rule meaning changed or not evaluated, new model version, other tape, unreported or aliased model) and every combination of the first six is incompatible and never a reproduction even when the rule is violated again; partial control (no schedule control, fresh same-version model, time inside the envelope) is labelled property/workload/diverged, never exact; the first divergence (decision, fault, tape) is explicit; missing credentials block the replay and credential values never enter a recipe (Q63 missing-inputs part); an unverified reset or incomplete evidence claims no reproduction; a revision-only R4 recipe on another revision is incompatible (finite model, not a second machine)"
+scenarios = ["Q29", "Q63"]
+automation = ["A20", "A32"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --lib --test replay"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+env = { GEO_REPLAY_CASES = "100" }
+timeout_secs = 1800
+
+[[case]]
+id = "R9-fix-verification"
+gate = "R9"
+title = "A regression verified on a new revision: a real fix is no_longer_reproduced only with complete, exercising replay and neighbourhood runs; the unfixed revision is reproduced; a deleted endpoint, a 200 no-op, a forbidden endpoint, a removed or changed rule, a workload that no longer binds, a changed dependency, a new model version, incomplete evidence, an unverified reset, a diverged replay without (or with too few) neighbourhood trials are never reported fixed (inconclusive or incompatible, with the unmet requirement); an incomplete check-then-act fix that passes replay is caught by neighbourhood trials; up to 100 generated regressions (seeds without a violating schedule skipped), each checked against the unfixed revision (reproduced) and eight sabotaged variants, are never reported fixed (finite model)"
+scenarios = ["Q30"]
+automation = ["A22"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --test verify"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+env = { GEO_REPLAY_VERIFY_CASES = "100" }
+timeout_secs = 1800
+
+[[case]]
+id = "R9-model-upgrade"
+gate = "R9"
+title = "Recorded-output regression (baseline tape) and fresh samples of a new model version are separate experiments with separate claims: replaying recorded outputs alone leaves the upgrade not_evaluated; violations, none-found-in-samples (stated as sampling, not enumeration) and inconclusive samples are counted within a budget; a fresh run labelled as the recorded experiment, a recorded replay offered as a sample, samples of the baseline version, the baseline as candidate and samples beyond the budget are refused; no claim says an upgrade passed; an unversioned candidate is said to be an alias; no model is called"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --test upgrade"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+
+[[case]]
+id = "R9-shrink-flake-policy"
+gate = "R9"
+title = "Flake policy for live runners: with confirm = n the original and every executed candidate run n times from reset and the verdicts must agree; a candidate accepted in one run and refused in another is refused as unknown with a flaky: detail, never accepted, and no minimality claim rests on it; an original that loses the violation in a confirming run is not shrunk; a deterministic runner with confirm 2 shrinks as before at twice the runs (finite model)"
+scenarios = ["Q28"]
+automation = ["A20"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --test shrink flaky"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+
+[[case]]
+id = "R9-allowed-rejection"
+gate = "R9"
+title = "A fix that refuses a duplicate retry with 409 is inconclusive under the default requirements and no longer reproduced once the regression explicitly allows that node a rejection (a decision stored in, and changing the digest of, the regression); the allowance never turns a deleted endpoint or a no-op into a fix, the unfixed revision is still reproduced, and an unknown outcome or an unknown node cannot be allowed (finite model)"
+scenarios = ["Q30"]
+automation = ["A22"]
+class = "reference_model"
+run = "cargo test -p geo-replay --locked --test verify a_correct_duplicate_rejection"
+parser = "cargo-test"
+inputs = ["crates/geo-replay", "crates/geo-workloads/src", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-replay"]
+
+[[case]]
+id = "R9-seeded-neighbourhood"
+gate = "R9"
+title = "The neighbourhood search fix verification uses: an exhaustive search seeded with one executed path starts at that path's nearest depth-first neighbour, never re-runs the seed, and drained explores every other execution exactly once (seed plus seeded search equals the uninterrupted search as a set); seeded with the first path it continues exactly as the uninterrupted search; a seed without a chosen alternative and a reduction strategy are refused (finite model, geo_search::Explorer::seeded)"
+scenarios = ["Q30"]
+automation = ["A22"]
+class = "reference_model"
+run = "cargo test -p geo-search --locked --test frontier seeded"
+parser = "cargo-test"
+inputs = ["crates/geo-search", "crates/geo-reference", "crates/geo-contracts/src"]
+crates = ["geo-search"]
+
+[[case]]
+id = "R9-host-pins"
+gate = "R9"
+title = "Replay pins from the real plan: a clean copy of the R4 refund-agent project (its snapshot files) and of its external declarations has the pinned revision, the same declarations digest, the same environment-plan projection (no checkout path enters it), identical tool and model bindings; a live scenario is a workload recipe whose nodes start exactly the declared commands with the input bytes verbatim, task inputs are identity slots the shrinker never simplifies, and lost-reply faults are derived from a schedule by one function (static planning, nothing starts)"
+scenarios = ["Q29"]
+automation = ["A20"]
+class = "contract_vectors"
+run = "cargo test -p geo-host --locked --lib replay"
+parser = "cargo-test"
+inputs = ["crates/geo-host/src", "crates/geo-env/src", "crates/geo-replay/src", "adapters/discovery/manifests/src", "qualification/applications/r4/refund-agent", "qualification/applications/r6/refund-contention", "qualification/applications/r9"]
+crates = ["geo-host"]
+
+[[case]]
+id = "R9-live-lost-ack"
+gate = "R9"
+title = "Live, the Python refund agent's lost-ack finding (geo explore, r9/refund-py declarations): shrunk from two forced decisions to the lost reply alone, every candidate run twice from verified resets with agreeing verdicts and the result replayed twice more before acceptance, the ShrinkReport kept with the finding and minimality claimed only as established; its PortableReplay (revision, environment plan, declarations, tool and model bindings, pulled image ids, gateway build, Geometer lockfiles, model pin with tape, decisions, faults) replays exactly within the envelope on a clean worker (fresh home, fresh containers, a copy of the project, rule re-derived by digest, recorded tape, no model upstream, endpoint policy deny by default); a worker whose tool contract changed is incompatible and never a reproduction; kept as an immutable regression (file next to the declarations, outside every pin, idempotent keep); fix verification reports the unchanged checkout reproduced, a checkout whose refund call was deleted inconclusive (unexercised, the forced call never offered), and the idempotency-key fix, through geo regression run, no longer reproduced with the replay and two host-chosen neighbours all exercising the rule"
+scenarios = ["Q28", "Q29", "Q30"]
+automation = ["A20", "A22"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_replay -- --ignored --test-threads=1 a_lost_ack_finding"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r9", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 3600
+
+[[case]]
+id = "R9-live-contention-shrink"
+gate = "R9"
+title = "Live, the R6 contention finding (TypeScript and Python agents on one refund request): shrinking keeps both agents (removing either was run and refused) and fewer forced decisions than the recorded schedule still produce the double refund, confirmed by replays from fresh resets"
+scenarios = ["Q28"]
+automation = ["A20"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_replay -- --ignored --test-threads=1 a_contention_finding"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r6/refund-contention", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 3600
+
+[[case]]
+id = "R9-live-model-upgrade"
+gate = "R9"
+title = "Live model-upgrade check on the R4 refund agent (Python; r9/upgrade-py declarations: three scenarios; the recorded model is the project's scripted stand-in, the candidate a second scripted model with a distinct version): fresh calls to the candidate are budgeted, seeded and every call persisted with provenance; its answers drive the agent's tool calls LIVE in the isolated tool world from verified resets under the same rules. The unchanged scenario is reported same; a changed refund of 80.00 without an approval is found live as a violation of large-refunds-need-approval (a finding, with the changed call and effect shown); a changed branch that adds an email to a customer is reported changed with rules satisfied. Recorded-output replay is reported as a separate experiment (workload repeated against the recorded tape, no model upstream) and its claim says it is about the application, not the new model; no report says an upgrade passed. A 3-call budget leaves the third scenario unknown, keeps the second's executed violation and never reports a cut conversation as same or satisfied. Hosted, cloud and remote-endpoint candidates are refused before anything is provisioned. One fixture, sampled: not an enumeration of a model's outputs"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_upgrade -- --include-ignored --test-threads=1 a_scripted a_small hosted_and_cloud"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-search", "crates/geo-replay", "crates/geo-gateway-embed", "adapters/boundaries/gateway", "adapters/models", "crates/geo-rules/src", "qualification/applications/r4/refund-agent", "qualification/applications/r9", "crates/geo-contracts/src"]
+crates = ["geo-host"]
+timeout_secs = 3600
+
+[[case]]
+id = "R9-model-upgrade-boundary"
+gate = "R9"
+title = "The provider boundary for model upgrades: a tool-calling turn is sent to a local Ollama natively (tools, seed, temperature 0, think off, keep_alive 0, no JSON format beside tools), history is converted to Ollama's shape and the answer parsed strictly; the model's digest is read as its version; the Ollama backend's refusals (cloud names, remote-host and unlisted models, non-local weights, https and non-loopback endpoints) and budgets (prompt tokens before the call, output tokens, time, cost) apply to a tool-calling turn as to any call, with nothing sent; the scripted stand-in answers conversations deterministically; the CLI refuses cloud-named models, remote endpoints and hosted models without the customer's consent (R18) before any container starts, and checks any --from backend spec (no model is called)"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "contract_vectors"
+run = "cargo test -p geo-models -p geo-cli --locked --test models --test upgrade_cli"
+parser = "cargo-test"
+inputs = ["adapters/models", "apps/cli", "crates/geo-tls", "crates/geo-host/src"]
+crates = ["geo-models", "geo-cli"]
+
+[[case]]
+id = "R9-model-upgrade-qwen3-smoke"
+gate = "R9"
+title = "Smoke run with a real local open-weight model (qwen3:8b through Ollama; not required, local): one scenario of one fixture (r9/upgrade-py refund-large-order), a small budget (4 calls, 12000 tokens, 600 s), seed 7; reports the model, its digest, seeds, calls, tokens and time, cost 0, and executes whatever the model answered live under the rules. It shows the flow works with a real model on one fixture; it says nothing about qwen3:8b in general or about any other model"
+scenarios = ["Q56"]
+automation = ["A40"]
+class = "live_owned"
+run = "cargo test -p geo-host --locked --test live_upgrade -- --ignored --test-threads=1 a_local_model_smoke"
+parser = "cargo-test"
+inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-replay", "adapters/boundaries/gateway", "adapters/models", "qualification/applications/r4/refund-agent", "qualification/applications/r9"]
+crates = ["geo-host"]
+env = { GEO_UPGRADE_MODEL = "ollama:qwen3:8b" }
+timeout_secs = 1800

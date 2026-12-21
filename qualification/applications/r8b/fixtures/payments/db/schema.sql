@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS payments (
+    id SERIAL PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    amount INTEGER NOT NULL
+);

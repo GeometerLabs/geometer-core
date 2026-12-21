@@ -1,0 +1,234 @@
+{
+ "base_paths": [
+  ""
+ ],
+ "dialect": "adyen",
+ "env_hints": [
+  "ADYEN"
+ ],
+ "hosts": [
+  "checkout-test.adyen.com"
+ ],
+ "mcp_hosts": [
+  "mcp.adyen.com"
+ ],
+ "mcp_tools": [
+  {
+   "behaviour": {
+    "lists": "payments"
+   },
+   "description": "List payments.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "type": "integer"
+     },
+     "merchantReference": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_payments",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "gets": "payments",
+    "id_arg": "pspReference",
+    "id_field": "pspReference"
+   },
+   "description": "Get one payment by its pspReference.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "pspReference": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "pspReference"
+    ],
+    "type": "object"
+   },
+   "name": "get_payment",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "creates": "refunds"
+   },
+   "description": "Refund a captured payment, in whole or in part. The refund is accepted now (status received) and settled later by a REFUND webhook. The amount is in minor units and its currency must be the payment's.",
+   "destructive": false,
+   "input_schema": {
+    "properties": {
+     "amount": {
+      "properties": {
+       "currency": {
+        "type": "string"
+       },
+       "value": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "value",
+       "currency"
+      ],
+      "type": "object"
+     },
+     "merchantAccount": {
+      "type": "string"
+     },
+     "paymentPspReference": {
+      "type": "string"
+     },
+     "reference": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "paymentPspReference",
+     "amount"
+    ],
+    "type": "object"
+   },
+   "name": "create_refund",
+   "read_only": false
+  },
+  {
+   "behaviour": {
+    "gets": "refunds",
+    "id_arg": "pspReference",
+    "id_field": "pspReference"
+   },
+   "description": "Get one refund by its pspReference.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "pspReference": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "pspReference"
+    ],
+    "type": "object"
+   },
+   "name": "get_refund",
+   "read_only": true
+  },
+  {
+   "behaviour": {
+    "lists": "refunds"
+   },
+   "description": "List refunds.",
+   "destructive": null,
+   "input_schema": {
+    "properties": {
+     "limit": {
+      "type": "integer"
+     },
+     "paymentPspReference": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_refunds",
+   "read_only": true
+  }
+ ],
+ "operations": [
+  {
+   "body": {
+    "encoding": "json",
+    "properties": {
+     "amount": "object",
+     "merchantAccount": "string",
+     "reference": "string"
+    },
+    "required": [
+     "amount",
+     "merchantAccount"
+    ]
+   },
+   "collection": "refunds",
+   "id": "payments/refunds",
+   "id_field": "pspReference",
+   "idempotency_header": "Idempotency-Key",
+   "method": "POST",
+   "params": [
+    {
+     "in": "path",
+     "name": "paymentPspReference",
+     "required": true
+    }
+   ],
+   "path": "/v72/payments/{paymentPspReference}/refunds",
+   "status": 201,
+   "summary": "Refund a captured payment, in whole or in part"
+  }
+ ],
+ "provenance": {
+  "commit": "0000000000000000000000000000000000000000",
+  "description_version": "public docs, October 2026",
+  "file": "none (written by hand from the public documentation; nothing vendored)",
+  "license": "none taken: operations, schemas and tool catalogue are Geometer's own text, simulated, modelled on Adyen's public docs",
+  "source": "Geometer's summary of https://docs.adyen.com/api-explorer/Checkout/ and https://docs.adyen.com/development-resources/api-idempotency/ (public documentation)",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "provider": "adyen",
+ "schema": "geometer-provider-description/1",
+ "seed": {
+  "payments": [
+   {
+    "amount": {
+     "currency": "EUR",
+     "value": 8000
+    },
+    "created": 1699990001,
+    "fullyRefunded": false,
+    "merchantAccount": "SimulatedMerchant",
+    "merchantReference": "order-1001",
+    "pspReference": "PSP_SIM0001",
+    "refundedValue": 0,
+    "status": "Captured"
+   },
+   {
+    "amount": {
+     "currency": "USD",
+     "value": 12000
+    },
+    "created": 1699990002,
+    "fullyRefunded": false,
+    "merchantAccount": "SimulatedMerchant",
+    "merchantReference": "order-1002",
+    "pspReference": "PSP_SIM0002",
+    "refundedValue": 0,
+    "status": "Captured"
+   },
+   {
+    "amount": {
+     "currency": "JPY",
+     "value": 2550
+    },
+    "created": 1699990003,
+    "fullyRefunded": false,
+    "merchantAccount": "SimulatedMerchant",
+    "merchantReference": "order-1003",
+    "pspReference": "PSP_SIM0003",
+    "refundedValue": 0,
+    "status": "Captured"
+   }
+  ],
+  "refunds": []
+ },
+ "url_rewrites": [],
+ "web_hosts": [
+  "adyen.com"
+ ]
+}

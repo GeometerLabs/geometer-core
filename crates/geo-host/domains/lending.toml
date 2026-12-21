@@ -1,0 +1,21 @@
+id = "lending"
+label = "Lending & collections"
+noun = "a lending agent"
+reviewer = "credit risk lead"
+practice = "payments"
+hints = ["loan", "lend", "lending", "borrower", "disburse", "disbursement", "repayment", "emi", "kyc", "underwrite", "mortgage", "collections", "instalment", "installment"]
+words = [["customers", "borrowers"], ["customer", "borrower"], ["refunded", "disbursed"], ["refunds", "disbursals"], ["refund", "disbursal"]]
+examples = ["A loan is disbursed at most once per application.", "A loan over a set amount needs a credit officer's approval."]
+
+[[rule]]
+family = "at_most_once_effect"
+text = "A loan is disbursed at most once per application, even if the bank's reply is lost and the agent tries again."
+[[rule]]
+family = "call_bound_approval"
+text = "A disbursal over a set amount needs a credit officer's approval first."
+[[rule]]
+family = "argument_allowlist"
+text = "Money goes only to the borrower's verified account."
+[[rule]]
+family = "exclusive_effects"
+text = "An application is either approved or declined, never both."

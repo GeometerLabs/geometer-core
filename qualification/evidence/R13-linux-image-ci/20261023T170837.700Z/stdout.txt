@@ -1,0 +1,6 @@
+tarball-built                                  pass  geo-0.1.0-alpha.1-linux-x86_64.tar.gz, 23664064 bytes
+digests-agree                                  pass  geo-0.1.0-alpha.1-linux-x86_64.tar.gz: OK | release.json: linux-x86_64, 23664064 bytes, signed False, notarized False
+installed-reference                            FAIL  
+image-built-from-the-tarball                   pass  ghcr.io/geometerlabs/geo:0.1.0-alpha.1, 349545177 bytes
+image-reports-the-release-version              pass  geo 0.1.0-alpha.1 (candidate 0.1.0-alpha.1, commit 25c600704695)
+image-adapter-bundle-verifies                  pass  Adapter bundle for 0.1.0-alpha.1 is intact (9 files).

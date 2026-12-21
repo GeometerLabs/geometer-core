@@ -1,0 +1,19 @@
+{
+  "author_association": "COLLABORATOR",
+  "body": "Me too",
+  "created_at": "2011-04-14T16:00:49Z",
+  "html_url": "http://github.example/octocat/Hello-World/issues/1347#issuecomment-1",
+  "id": 1,
+  "issue_url": "http://github.example/api/v3/repos/octocat/Hello-World/issues/1347",
+  "minimized": null,
+  "pin": null,
+  "updated_at": "2011-04-14T16:00:49Z",
+  "url": "http://github.example/api/v3/repos/octocat/Hello-World/issues/comments/1",
+  "user": {
+    "html_url": "http://github.example/octocat",
+    "id": 1,
+    "login": "octocat",
+    "type": "User",
+    "url": "http://github.example/api/v3/users/octocat"
+  }
+}

@@ -1,0 +1,10 @@
+   Compiling rcgen v0.14.10
+   Compiling errno v0.3.14
+   Compiling getrandom v0.4.3
+   Compiling rustls v0.23.45
+   Compiling rustix v1.1.5
+   Compiling geo-tls v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/crates/geo-tls)
+   Compiling tempfile v3.27.0
+   Compiling geo-models v0.1.0 (/Users/navaltharun/Work/geometer/monorepo/adapters/models)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.03s
+     Running tests/local_ollama.rs (target/debug/deps/local_ollama-9fc169c4e2355022)

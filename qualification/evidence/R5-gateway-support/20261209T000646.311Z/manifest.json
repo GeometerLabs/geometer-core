@@ -1,0 +1,71 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R5-gateway-support",
+    "gate": "R5",
+    "title": "Gateway support for workloads: BEGIN marks a transaction's start (lock waits do not hide overlap), the driver sends a batch concurrently and reports each result, the model stand-in answers a supplied conversation's turns in order and reset clears them",
+    "scenarios": [
+      "Q14"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cargo test -p geo-gateway --locked --test http --test track",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/gateway",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-gateway"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T000646.311Z",
+  "started_unix_ms": 1796774806311,
+  "duration_ms": 12425,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "02f1b7d4ffa0d295eab123888b555e5bc75da8d61674174593c20d480e844e73",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "4740b0aceebde2e9055a8ac0a20bc0904ee8e258a42d0ec88ff8f64705750614",
+      "bytes": 677
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "40d3da149f73cc4ebb7fcab2a13b3591c5a9acf63fdce7cd065921a427bc4d66",
+      "bytes": 1567
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 20,
+    "failed": 0,
+    "detail": ""
+  }
+}

@@ -1,0 +1,16 @@
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.2.17
+   Compiling deranged v0.5.8
+   Compiling ring v0.17.14
+   Compiling time v0.3.55
+   Compiling rustls-webpki v0.103.15
+   Compiling yasna v0.6.0
+   Compiling rustls v0.23.45
+   Compiling rcgen v0.14.10
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling geo-gateway v0.1.0 (/work/geometer/adapters/boundaries/gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.86s
+     Running tests/http.rs (target/debug/deps/http-17ea87085ed46c39)
+     Running tests/track.rs (target/debug/deps/track-6150b6978455668e)

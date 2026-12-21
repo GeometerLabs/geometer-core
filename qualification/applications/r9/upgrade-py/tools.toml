@@ -1,0 +1,42 @@
+# Tool world for the live lost-ack cases (R7): the R4 payments and email
+# doubles. A refund's entity is its order: that is the footprint key the
+# controlled gateway offers.
+
+[[tool]]
+id = "payments"
+double = "payments"
+hosts = ["payments.example"]
+account = "acct-shop-1"
+orders = { "o-1" = "100.00", "o-2" = "40.00" }
+
+[[tool.operation]]
+name = "refund"
+http = "POST /v1/refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+entity_key = ["order_id"]
+authority = ["refunds:write"]
+units = { amount = "USD" }
+idempotency_key_header = "Idempotency-Key"
+idempotency_lifetime_seconds = 86400
+receipt_lookup = true
+
+[[tool]]
+id = "mail"
+double = "email"
+hosts = ["mail.example"]
+account = "acct-mail-1"
+mcp_path = "/mcp"
+
+[[tool.operation]]
+name = "send"
+http = "POST /v1/messages"
+mcp = "send_email"
+intent_unsupported = "a message has no business identity; repeated sends cannot be told from retries"
+receipt_lookup = true
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+provider = "https://api.openai.com/v1"

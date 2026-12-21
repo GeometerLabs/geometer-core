@@ -1,0 +1,72 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R6-conservative-dependence",
+    "gate": "R6",
+    "title": "Unknown footprint scope conflicts with every access in its namespace (reads included) and an empty footprint list with everything; opaque predicates conflict with writes that may match; ranges are inclusive and unorderable values may overlap; an order-sensitive monitor forces dependence: its violation survives both reductions only when declared (negative control loses it), and unknown/predicate declarations keep a race",
+    "scenarios": [
+      "Q18"
+    ],
+    "automation": [],
+    "class": "reference_model",
+    "run": "cargo test -p geo-search --locked --test dependence",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-search",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-search"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T000745.223Z",
+  "started_unix_ms": 1796774865223,
+  "duration_ms": 851,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "b068558044c2e20032fa6f9495d3d0ab6804e058",
+  "vcs_dirty": true,
+  "inputs_digest": "7de4ca38aeb76af3b3002e8b277bf710c9cc567cdb8f2518856a40a72c7a1425",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "8b6dce09c8e3dac47738608ff56ead44c040370a09de2cdcdbbaaa7426cdf2e6",
+      "bytes": 220
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "4f2c060dda14127cc0e6c4c4853c2a4dbdb24235c113546c29760ec5aa04a65f",
+      "bytes": 586
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 6,
+    "failed": 0,
+    "detail": ""
+  }
+}

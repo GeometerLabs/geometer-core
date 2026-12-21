@@ -1,0 +1,68 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R7-fault-contract-python",
+    "gate": "R7",
+    "title": "Python decodes and re-encodes the R7 alternative-kind and choice-reach vectors exactly as Rust",
+    "scenarios": [
+      "Q01"
+    ],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cd contracts/python && python3 -m unittest -v tests.test_vectors",
+    "parser": "unittest",
+    "inputs": [
+      "contracts/python",
+      "contracts/fixtures"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261029T082047.789Z",
+  "started_unix_ms": 1793262047789,
+  "duration_ms": 200,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "41e6c4263bc4c7100cc0542643702144ae133e7c",
+  "vcs_dirty": true,
+  "inputs_digest": "8bf1c233c7f30523930898e194968d6d58d6bbdfe283d07a215f99da74c72f7a",
+  "toolchains": {
+    "docker": "29.9.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-e1cf267-1029130607",
+    "source_commit": "e1cf267d160eb90f6af6621e4b8b60f32d8471ea",
+    "source_tree": "dc000d6e69d56b47ecada0700e2da1b31c4994fa"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "5124547627edd2f3ed477f90d10a81438dad6f107fb37b5e018751327578cc5e",
+      "bytes": 362
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 3,
+    "failed": 0,
+    "detail": ""
+  }
+}

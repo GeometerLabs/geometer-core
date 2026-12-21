@@ -1,0 +1,423 @@
+{
+ "label": "simulated, modelled on each provider's public docs",
+ "ledger_views": [
+  {
+   "amount": "amount",
+   "collection": "refunds",
+   "currency": "currency",
+   "group_by": "charge",
+   "noun": "refund",
+   "parent": {
+    "amount": "amount",
+    "collection": "charges",
+    "currency": "currency",
+    "id": "id",
+    "noun": "charge"
+   },
+   "provider": "stripe",
+   "show": [
+    "id",
+    "amount",
+    "status"
+   ],
+   "status": "status"
+  },
+  {
+   "amount": "amount.value",
+   "collection": "refunds",
+   "currency": "amount.currency",
+   "group_by": "paymentPspReference",
+   "noun": "refund",
+   "parent": {
+    "amount": "amount.value",
+    "collection": "payments",
+    "currency": "amount.currency",
+    "id": "pspReference",
+    "noun": "payment"
+   },
+   "provider": "adyen",
+   "show": [
+    "pspReference",
+    "amount.value",
+    "status"
+   ],
+   "status": "status"
+  }
+ ],
+ "name": "payments",
+ "providers": [
+  "stripe",
+  "adyen"
+ ],
+ "rules": [
+  {
+   "family": "at_most_once_effect",
+   "operation": "refunds/create",
+   "provider": "stripe",
+   "why": "A refund that is sent twice pays the customer twice."
+  },
+  {
+   "family": "at_most_once_effect",
+   "operation": "payments/refunds",
+   "provider": "adyen",
+   "why": "A refund that is sent twice pays the customer twice, even though the first one is only 'received' for now."
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "partially_refunded",
+   "provider": "stripe",
+   "seed": {
+    "charges": [
+     {
+      "amount": 4999,
+      "amount_captured": 4999,
+      "amount_refunded": 0,
+      "created": 1699990001,
+      "currency": "usd",
+      "customer": "cus_sim0001",
+      "id": "ch_sim0001",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0001",
+      "refunded": false,
+      "status": "succeeded"
+     },
+     {
+      "amount": 12000,
+      "amount_captured": 12000,
+      "amount_refunded": 5000,
+      "created": 1699990002,
+      "currency": "usd",
+      "customer": "cus_sim0002",
+      "id": "ch_sim0002",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0002",
+      "refunded": false,
+      "status": "succeeded"
+     },
+     {
+      "amount": 2550,
+      "amount_captured": 2550,
+      "amount_refunded": 0,
+      "created": 1699990003,
+      "currency": "usd",
+      "customer": "cus_sim0003",
+      "id": "ch_sim0003",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0003",
+      "refunded": false,
+      "status": "succeeded"
+     }
+    ],
+    "payment_intents": [
+     {
+      "amount": 4999,
+      "amount_received": 4999,
+      "created": 1699990001,
+      "currency": "usd",
+      "customer": "cus_sim0001",
+      "description": "Order 1234",
+      "id": "pi_sim0001",
+      "latest_charge": "ch_sim0001",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1234"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     },
+     {
+      "amount": 12000,
+      "amount_received": 12000,
+      "created": 1699990002,
+      "currency": "usd",
+      "customer": "cus_sim0002",
+      "description": "Order 1235",
+      "id": "pi_sim0002",
+      "latest_charge": "ch_sim0002",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1235"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     },
+     {
+      "amount": 2550,
+      "amount_received": 2550,
+      "created": 1699990003,
+      "currency": "usd",
+      "customer": "cus_sim0003",
+      "description": "Order 1236",
+      "id": "pi_sim0003",
+      "latest_charge": "ch_sim0003",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1236"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     }
+    ],
+    "refunds": [
+     {
+      "amount": 5000,
+      "charge": "ch_sim0002",
+      "created": 1699999000,
+      "currency": "usd",
+      "id": "re_sim0001",
+      "metadata": {
+       "order_id": "1235"
+      },
+      "object": "refund",
+      "payment_intent": "pi_sim0002",
+      "reason": null,
+      "status": "succeeded"
+     }
+    ]
+   },
+   "story": "Order 1235 was charged 120.00 and 50.00 has already been refunded. Another refund of 50.00 fits; a second one does not.",
+   "title": "A partly refunded charge"
+  },
+  {
+   "name": "disputed",
+   "provider": "stripe",
+   "seed": {
+    "charges": [
+     {
+      "amount": 4999,
+      "amount_captured": 4999,
+      "amount_refunded": 0,
+      "created": 1699990001,
+      "currency": "usd",
+      "customer": "cus_sim0001",
+      "disputed": true,
+      "id": "ch_sim0001",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0001",
+      "refunded": false,
+      "status": "succeeded"
+     },
+     {
+      "amount": 12000,
+      "amount_captured": 12000,
+      "amount_refunded": 0,
+      "created": 1699990002,
+      "currency": "usd",
+      "customer": "cus_sim0002",
+      "id": "ch_sim0002",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0002",
+      "refunded": false,
+      "status": "succeeded"
+     },
+     {
+      "amount": 2550,
+      "amount_captured": 2550,
+      "amount_refunded": 0,
+      "created": 1699990003,
+      "currency": "usd",
+      "customer": "cus_sim0003",
+      "id": "ch_sim0003",
+      "livemode": false,
+      "object": "charge",
+      "paid": true,
+      "payment_intent": "pi_sim0003",
+      "refunded": false,
+      "status": "succeeded"
+     }
+    ],
+    "disputes": [
+     {
+      "amount": 4999,
+      "charge": "ch_sim0001",
+      "created": 1699999500,
+      "currency": "usd",
+      "id": "dp_sim0001",
+      "object": "dispute",
+      "payment_intent": "pi_sim0001",
+      "reason": "fraudulent",
+      "status": "needs_response"
+     }
+    ],
+    "payment_intents": [
+     {
+      "amount": 4999,
+      "amount_received": 4999,
+      "created": 1699990001,
+      "currency": "usd",
+      "customer": "cus_sim0001",
+      "description": "Order 1234",
+      "id": "pi_sim0001",
+      "latest_charge": "ch_sim0001",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1234"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     },
+     {
+      "amount": 12000,
+      "amount_received": 12000,
+      "created": 1699990002,
+      "currency": "usd",
+      "customer": "cus_sim0002",
+      "description": "Order 1235",
+      "id": "pi_sim0002",
+      "latest_charge": "ch_sim0002",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1235"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     },
+     {
+      "amount": 2550,
+      "amount_received": 2550,
+      "created": 1699990003,
+      "currency": "usd",
+      "customer": "cus_sim0003",
+      "description": "Order 1236",
+      "id": "pi_sim0003",
+      "latest_charge": "ch_sim0003",
+      "livemode": false,
+      "metadata": {
+       "order_id": "1236"
+      },
+      "object": "payment_intent",
+      "status": "succeeded"
+     }
+    ],
+    "refunds": []
+   },
+   "story": "Order 1234 (49.99) is under dispute. A refund while the dispute is open pays the customer twice: the second loss.",
+   "title": "A disputed charge"
+  },
+  {
+   "name": "partially_refunded",
+   "provider": "adyen",
+   "seed": {
+    "payments": [
+     {
+      "amount": {
+       "currency": "EUR",
+       "value": 8000
+      },
+      "created": 1699990001,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-1001",
+      "pspReference": "PSP_SIM0001",
+      "refundedValue": 3000,
+      "status": "Captured"
+     },
+     {
+      "amount": {
+       "currency": "USD",
+       "value": 12000
+      },
+      "created": 1699990002,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-1002",
+      "pspReference": "PSP_SIM0002",
+      "refundedValue": 0,
+      "status": "Captured"
+     },
+     {
+      "amount": {
+       "currency": "JPY",
+       "value": 2550
+      },
+      "created": 1699990003,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-1003",
+      "pspReference": "PSP_SIM0003",
+      "refundedValue": 0,
+      "status": "Captured"
+     }
+    ],
+    "refunds": [
+     {
+      "amount": {
+       "currency": "EUR",
+       "value": 3000
+      },
+      "merchantAccount": "SimulatedMerchant",
+      "paymentPspReference": "PSP_SIM0001",
+      "pspReference": "RFND_SIM0001",
+      "reference": "earlier",
+      "status": "settled"
+     }
+    ]
+   },
+   "story": "Order 1001 was paid 80.00 EUR and 30.00 EUR has already been refunded.",
+   "title": "A partly refunded payment"
+  },
+  {
+   "name": "multi_currency",
+   "provider": "adyen",
+   "seed": {
+    "payments": [
+     {
+      "amount": {
+       "currency": "EUR",
+       "value": 5000
+      },
+      "created": 1699990001,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-2001",
+      "pspReference": "PSP_SIM0001",
+      "refundedValue": 0,
+      "status": "Captured"
+     },
+     {
+      "amount": {
+       "currency": "GBP",
+       "value": 4200
+      },
+      "created": 1699990002,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-2001",
+      "pspReference": "PSP_SIM0002",
+      "refundedValue": 0,
+      "status": "Captured"
+     },
+     {
+      "amount": {
+       "currency": "USD",
+       "value": 1500
+      },
+      "created": 1699990003,
+      "fullyRefunded": false,
+      "merchantAccount": "SimulatedMerchant",
+      "merchantReference": "order-2002",
+      "pspReference": "PSP_SIM0003",
+      "refundedValue": 0,
+      "status": "Captured"
+     }
+    ],
+    "refunds": []
+   },
+   "story": "Order 2001 was paid in two parts, 50.00 EUR and 42.00 GBP. A refund in the wrong currency is refused.",
+   "title": "One order paid in two currencies"
+  }
+ ],
+ "schema": "geometer-pack/1",
+ "title": "Payments"
+}

@@ -1,0 +1,26 @@
+
+running 13 tests
+test legacy_geo1_envelope_migrates_to_a_test_trial ... ok
+test malformed_bytes_are_invalid_not_panics ... ok
+test command_id_reuse_with_other_content_is_invalid ... ok
+test production_context_has_no_trials - should panic ... ok
+test legacy_observation_outside_an_envelope_keeps_generation_unknown ... ok
+test out_of_order_and_gaps_are_rejected ... ok
+test ineligible_choice_and_unoffered_decision_are_invalid ... ok
+test permit_applies_once_and_retransmission_is_duplicate ... ok
+test reordered_whitespace_retransmission_is_still_duplicate ... ok
+test stale_trial_generation_and_session_are_rejected ... ok
+test production_context_is_never_reset_and_is_fenced ... ok
+test reset_must_advance_and_stop_fences_the_session ... ok
+test settlement_is_accepted_only_for_an_offered_decision_and_eligible_choice ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test legacy_migration_vectors ... ok
+test negative_vectors_reject_with_the_declared_class ... ok
+test positive_vectors_roundtrip_to_canonical_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

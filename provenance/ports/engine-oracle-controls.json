@@ -1,0 +1,58 @@
+{
+ "commit": "16d08149d60a4cf5d325624b620f9697742570ae",
+ "donor": "engine",
+ "files": [
+  {
+   "path": "crates/geo-oracle/corpus/cases/legitimate-fan-out.json",
+   "sha256": "562e7584715066dff183da4551150136935db3904b827e2701ff3b4003ca32d1"
+  },
+  {
+   "path": "crates/geo-oracle/corpus/cases/independent-keys.json",
+   "sha256": "105fd8d2435771a912efe71ce71ea99b078edb619ee220f51e8e09c600992f3e"
+  },
+  {
+   "path": "crates/geo-oracle/corpus/cases/handled-serialization-abort.json",
+   "sha256": "4690958c281e6a91c50a751a0f019a35c6dd6a0e7488529bb1da3ec086df4ded"
+  },
+  {
+   "path": "crates/geo-oracle/corpus/cases/rule-never-exercised.json",
+   "sha256": "0ecbefa3afcce9dc3b67c4606433d1c4c6da5e327b808fd6fcfd4dc6ead4fcd9"
+  },
+  {
+   "path": "crates/geo-oracle/corpus/cases/read-only-success.json",
+   "sha256": "1a5cb9f8a809a988abc04340cacc006f91336b28532b9694287e1fc586042fe6"
+  },
+  {
+   "path": "crates/geo-oracle/corpus/cases/pre-existing-failure.json",
+   "sha256": "168efab17cb06ba7f95df7bf661d1a64cbad0304586aaadb69bf9ed5a0379bda"
+  }
+ ],
+ "id": "engine-oracle-controls",
+ "into": [
+  "crates/geo-rules/tests/controls.rs"
+ ],
+ "kind": "semantics port (cases restated over the monorepo's rule inputs; no code copied)",
+ "license": "UNLICENSED (the owner's own code; engine/Cargo.toml:26)",
+ "not_ported": {
+  "accepted-eventual-consistency": "no stale-read family in the monorepo",
+  "asynchronous-completion": "bounded_completion needs a declared bound; nothing proposes one",
+  "last-writer-wins-profile": "no lost-update family",
+  "missing-read-from": "no isolation checker in the monorepo",
+  "guarded-noop-write, guarded-fix-sql-level, http-fix-sql-level": "need live SQL row counts (R8 live, stream B)",
+  "non-reentrant-test, schedule-dependent-crash": "failure classification is not part of the rule pipeline",
+  "uncontrolled-dependency": "a coverage claim (unbound endpoints are reported by discovery, R4)",
+  "double-redemption, lost-update-counter, refund-fulfillment-race, refund-fulfillment-http-no-tests, sequential-missing-guard, shared-inventory": "defect cases, not must-not-flag controls"
+ },
+ "semantics_changed": [
+  "restated over EffectReceipts, ToolContracts and declared seed state instead of recorded events and schedules",
+  "each control also checks that a model proposal of the same rule is rejected or stays a candidate"
+ ],
+ "semantics_kept": [
+  "legitimate-fan-out: several effects sharing a request id are not duplicates without a declared idempotency contract (verdict unknown, never violated)",
+  "independent-keys: effects under different keys are not flagged",
+  "handled-serialization-abort: an aborted attempt then a committed retry is protection, not a second effect",
+  "rule-never-exercised: unexercised, never satisfied",
+  "read-only-success: nothing to count",
+  "pre-existing-failure: a violation already in the baseline is reported as such, never as an exploration finding"
+ ]
+}

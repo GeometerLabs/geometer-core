@@ -1,0 +1,395 @@
+2026-10-23 17:18:51,107 - INFO - Retrieving environment variable: GITHUB_TOKEN
+2026-10-23 17:18:51,107 - INFO - Successfully retrieved environment variable: GITHUB_TOKEN
+2026-10-23 17:18:51,118 - INFO - Initialized GitHub client for repository: octocat/Hello-World
+2026-10-23 17:18:51,118 - INFO - Retrieving environment variable: GITHUB_PR_ID
+2026-10-23 17:18:51,118 - INFO - Successfully retrieved environment variable: GITHUB_PR_ID
+2026-10-23 17:18:51,375 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:51,633 - ERROR - Could not read .genai-review.yml from the base branch; ignoring it
+Traceback (most recent call last):
+  File "/app/src/repo_config.py", line 78, in load_from_base
+    text = github_client.get_base_file(pr_id, path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/clients/github_client.py", line 148, in get_base_file
+    return content.decoded_content.decode("utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/github/ContentFile.py", line 126, in decoded_content
+    return base64.b64decode(bytearray(self.content, "utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/base64.py", line 88, in b64decode
+    return binascii.a2b_base64(s, strict_mode=validate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+binascii.Error: Incorrect padding
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: GITHUB_TOKEN
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: GITHUB_TOKEN
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: GITHUB_PR_ID
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: GITHUB_PR_ID
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: MODE
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: MODE
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: LANGUAGE
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: LANGUAGE
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: CUSTOM_PROMPT
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: CUSTOM_PROMPT
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: PROVIDER
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: PROVIDER
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: OPENAI_API_KEY
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: OPENAI_API_KEY
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: API_KEY
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: API_KEY
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: BASE_URL
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: BASE_URL
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: MIN_SEVERITY
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: MIN_SEVERITY
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: INCREMENTAL
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: INCREMENTAL
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: PANEL
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: PANEL
+2026-10-23 17:18:51,634 - INFO - Retrieving environment variable: MAX_COMMENTS
+2026-10-23 17:18:51,634 - INFO - Successfully retrieved environment variable: MAX_COMMENTS
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: MIN_CONFIDENCE
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: MIN_CONFIDENCE
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: IGNORE_PATHS
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: IGNORE_PATHS
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: MODEL
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: MODEL
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: OPENAI_MODEL
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: OPENAI_MODEL
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: API_KEY
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: API_KEY
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: OPENAI_API_KEY
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: OPENAI_API_KEY
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: TEMPERATURE
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: TEMPERATURE
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: OPENAI_TEMPERATURE
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: OPENAI_TEMPERATURE
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: MAX_TOKENS
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: MAX_TOKENS
+2026-10-23 17:18:51,635 - INFO - Retrieving environment variable: OPENAI_MAX_TOKENS
+2026-10-23 17:18:51,635 - INFO - Successfully retrieved environment variable: OPENAI_MAX_TOKENS
+2026-10-23 17:18:51,635 - INFO - Using provider gemini with model gemini-3.8-flash
+2026-10-23 17:18:51,890 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:51,890 - INFO - Retrieved comments for PR ID: 1347
+2026-10-23 17:18:52,404 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:52,405 - INFO - PR 1347 head is 6dcb09b5b57875f334f61aebed695e2e4193db5e
+2026-10-23 17:18:52,412 - INFO - Retrieved patch for PR ID: 1347
+2026-10-23 17:18:52,867 - INFO - AFC is enabled with max remote calls: 10.
+2026-10-23 17:18:52,867 - WARNING - Direct use of automatic function calling (AFC) in Models.generate_content is not recommended. Instead, we recommend to use AFC in Chat.send_message. Similarly, direct use of AFC in Models.generate_content_stream is not recommended. Instead, we recommend to use AFC in Chat.send_message_stream.
+2026-10-23 17:18:52,893 - INFO - gemini/gemini-3.8-flash: ConnectError is not retryable, giving up
+2026-10-23 17:18:52,902 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:53,159 - WARNING - Retrying (GithubRetry(total=9, connect=None, read=None, redirect=None, status=None)) after connection broken by 'RemoteDisconnected('Remote end closed connection without response')': /repos/octocat/Hello-World/issues/1347/comments
+2026-10-23 17:18:53,208 - INFO - Posted comment to PR ID: 1347
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno -2] Name or service not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/providers/base.py", line 132, in review
+    (text, usage), attempts = with_retries(
+                              ^^^^^^^^^^^^^
+  File "/app/src/providers/retry.py", line 49, in with_retries
+    return call(), attempt
+           ^^^^^^
+  File "/app/src/providers/base.py", line 133, in <lambda>
+    lambda: self._complete(prompt, schema),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/providers/gemini_provider.py", line 79, in _complete
+    response = client.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/models.py", line 6270, in generate_content
+    response = self._generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/models.py", line 4707, in _generate_content
+    response = self._api_client.request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1750, in request
+    response = self._request(http_request, http_options, stream=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1537, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1513, in _request_once
+    response = self._httpx_client.send(httpx_request, stream=stream)  # type: ignore[union-attr, arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno -2] Name or service not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/main.py", line 471, in <module>
+    main()
+  File "/app/src/main.py", line 61, in main
+    process_review(
+  File "/app/src/main.py", line 284, in process_review
+    report = execute(github_client, build_member, pr_id, settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/review_run.py", line 120, in execute
+    outcome = run_review(
+              ^^^^^^^^^^^
+  File "/app/src/reviewer.py", line 58, in run_review
+    result = provider.review(prompt, schema)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/providers/base.py", line 139, in review
+    raise ProviderError(
+providers.base.ProviderError: ConnectError: [Errno -2] Name or service not known
+2026-10-23 17:18:53,576 - INFO - Retrieving environment variable: GITHUB_TOKEN
+2026-10-23 17:18:53,576 - INFO - Successfully retrieved environment variable: GITHUB_TOKEN
+2026-10-23 17:18:53,587 - INFO - Initialized GitHub client for repository: octocat/Hello-World
+2026-10-23 17:18:53,587 - INFO - Retrieving environment variable: GITHUB_PR_ID
+2026-10-23 17:18:53,587 - INFO - Successfully retrieved environment variable: GITHUB_PR_ID
+2026-10-23 17:18:53,844 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:54,101 - ERROR - Could not read .genai-review.yml from the base branch; ignoring it
+Traceback (most recent call last):
+  File "/app/src/repo_config.py", line 78, in load_from_base
+    text = github_client.get_base_file(pr_id, path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/clients/github_client.py", line 148, in get_base_file
+    return content.decoded_content.decode("utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/github/ContentFile.py", line 126, in decoded_content
+    return base64.b64decode(bytearray(self.content, "utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/base64.py", line 88, in b64decode
+    return binascii.a2b_base64(s, strict_mode=validate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+binascii.Error: Incorrect padding
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: GITHUB_TOKEN
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: GITHUB_TOKEN
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: GITHUB_PR_ID
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: GITHUB_PR_ID
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: MODE
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: MODE
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: LANGUAGE
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: LANGUAGE
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: CUSTOM_PROMPT
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: CUSTOM_PROMPT
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: PROVIDER
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: PROVIDER
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: OPENAI_API_KEY
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: OPENAI_API_KEY
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: API_KEY
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: API_KEY
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: BASE_URL
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: BASE_URL
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: MIN_SEVERITY
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: MIN_SEVERITY
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: INCREMENTAL
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: INCREMENTAL
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: PANEL
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: PANEL
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: MAX_COMMENTS
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: MAX_COMMENTS
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: MIN_CONFIDENCE
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: MIN_CONFIDENCE
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: IGNORE_PATHS
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: IGNORE_PATHS
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: MODEL
+2026-10-23 17:18:54,102 - INFO - Successfully retrieved environment variable: MODEL
+2026-10-23 17:18:54,102 - INFO - Retrieving environment variable: OPENAI_MODEL
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: OPENAI_MODEL
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: API_KEY
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: API_KEY
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: OPENAI_API_KEY
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: OPENAI_API_KEY
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: TEMPERATURE
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: TEMPERATURE
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: OPENAI_TEMPERATURE
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: OPENAI_TEMPERATURE
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: MAX_TOKENS
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: MAX_TOKENS
+2026-10-23 17:18:54,103 - INFO - Retrieving environment variable: OPENAI_MAX_TOKENS
+2026-10-23 17:18:54,103 - INFO - Successfully retrieved environment variable: OPENAI_MAX_TOKENS
+2026-10-23 17:18:54,103 - INFO - Using provider gemini with model gemini-3.8-flash
+2026-10-23 17:18:54,358 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:54,358 - INFO - Retrieved comments for PR ID: 1347
+2026-10-23 17:18:54,872 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:54,872 - INFO - PR 1347 head is 6dcb09b5b57875f334f61aebed695e2e4193db5e
+2026-10-23 17:18:54,879 - INFO - Retrieved patch for PR ID: 1347
+2026-10-23 17:18:55,268 - INFO - AFC is enabled with max remote calls: 10.
+2026-10-23 17:18:55,268 - WARNING - Direct use of automatic function calling (AFC) in Models.generate_content is not recommended. Instead, we recommend to use AFC in Chat.send_message. Similarly, direct use of AFC in Models.generate_content_stream is not recommended. Instead, we recommend to use AFC in Chat.send_message_stream.
+2026-10-23 17:18:55,294 - INFO - gemini/gemini-3.8-flash: ConnectError is not retryable, giving up
+2026-10-23 17:18:55,302 - INFO - Retrieved PR ID: 1347
+2026-10-23 17:18:55,559 - WARNING - Retrying (GithubRetry(total=9, connect=None, read=None, redirect=None, status=None)) after connection broken by 'RemoteDisconnected('Remote end closed connection without response')': /repos/octocat/Hello-World/issues/1347/comments
+2026-10-23 17:18:55,567 - WARNING - Retrying (GithubRetry(total=8, connect=None, read=None, redirect=None, status=None)) after connection broken by 'RemoteDisconnected('Remote end closed connection without response')': /repos/octocat/Hello-World/issues/1347/comments
+2026-10-23 17:18:55,616 - INFO - Posted comment to PR ID: 1347
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno -2] Name or service not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/providers/base.py", line 132, in review
+    (text, usage), attempts = with_retries(
+                              ^^^^^^^^^^^^^
+  File "/app/src/providers/retry.py", line 49, in with_retries
+    return call(), attempt
+           ^^^^^^
+  File "/app/src/providers/base.py", line 133, in <lambda>
+    lambda: self._complete(prompt, schema),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/providers/gemini_provider.py", line 79, in _complete
+    response = client.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/models.py", line 6270, in generate_content
+    response = self._generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/models.py", line 4707, in _generate_content
+    response = self._api_client.request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1750, in request
+    response = self._request(http_request, http_options, stream=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1537, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.12/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/google/genai/_api_client.py", line 1513, in _request_once
+    response = self._httpx_client.send(httpx_request, stream=stream)  # type: ignore[union-attr, arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno -2] Name or service not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/main.py", line 471, in <module>
+    main()
+  File "/app/src/main.py", line 61, in main
+    process_review(
+  File "/app/src/main.py", line 284, in process_review
+    report = execute(github_client, build_member, pr_id, settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/review_run.py", line 120, in execute
+    outcome = run_review(
+              ^^^^^^^^^^^
+  File "/app/src/reviewer.py", line 58, in run_review
+    result = provider.review(prompt, schema)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/providers/base.py", line 139, in review
+    raise ProviderError(
+providers.base.ProviderError: ConnectError: [Errno -2] Name or service not known

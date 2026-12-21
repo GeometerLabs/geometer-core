@@ -1,0 +1,14 @@
+# Fixture for the in-place application reset (Explanation 27): `probe` idles
+# under a keepalive and hosts actors through `docker exec`; `looper` runs a
+# shell loop as its own process, so its container is always recreated.
+services:
+  probe:
+    build: .
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  looper:
+    build: .
+    command: ["sh", "-c", "while true; do sleep 1; done"]
+    healthcheck:
+      test: ["CMD", "true"]

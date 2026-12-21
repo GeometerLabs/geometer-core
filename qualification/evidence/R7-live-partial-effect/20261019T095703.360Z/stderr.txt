@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/live_faults.rs (target/debug/deps/live_faults-21277f7d1da42f5d)

@@ -1,0 +1,3 @@
+   Compiling geo-search v0.1.0 (/work/geometer/crates/geo-search)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running tests/dependence.rs (target/debug/deps/dependence-dd9c308bdaef7d0c)

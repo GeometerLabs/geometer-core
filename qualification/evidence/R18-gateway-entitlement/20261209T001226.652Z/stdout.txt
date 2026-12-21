@@ -1,0 +1,12 @@
+
+running 7 tests
+test tool_calling_passes_through ... ok
+test cap_refusal_happens_before_the_call ... ok
+test metering_uses_upstream_usage_and_marks_estimates ... ok
+test auth_ok_refused_revoked_disabled ... ok
+test rate_limit_is_per_account ... ok
+test models_plan_and_request_validation ... ok
+test concurrent_calls_cannot_jointly_pass_the_cap ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.69s
+

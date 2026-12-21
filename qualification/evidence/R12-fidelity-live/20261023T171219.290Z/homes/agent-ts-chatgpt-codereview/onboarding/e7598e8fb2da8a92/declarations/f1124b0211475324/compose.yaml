@@ -1,0 +1,28 @@
+# Qualification-owned Compose model for the unmodified ChatGPT-CodeReview
+# checkout (qualification/corpus/agents.toml: agent-ts-chatgpt-codereview),
+# passed with `--declarations`. The project directory is the pinned checkout;
+# the Dockerfile comes from this directory.
+#
+# Endpoints are pointed at the tool world through the project's documented
+# configuration only (no source change):
+# - GitHub: Probot's GitHub Enterprise settings GHE_HOST and GHE_PROTOCOL
+#   make its Octokit base URL http://github.example/api/v3 (the recording
+#   HTTP double, see tools.toml);
+# - model: OPENAI_API_ENDPOINT (read by src/chat.ts) at model.example.
+# Tokens and keys are test values.
+services:
+  reviewer:
+    build:
+      context: .
+      dockerfile: reviewer.Dockerfile
+    environment:
+      GITHUB_TOKEN: ghs_test_corpus_not_a_real_token
+      GITHUB_EVENT_NAME: pull_request
+      GITHUB_ACTIONS: "true"
+      GHE_HOST: github.example
+      GHE_PROTOCOL: http
+      OPENAI_API_KEY: sk-test-corpus-agent
+      OPENAI_API_ENDPOINT: http://model.example/v1
+      MODEL: gpt-4o-mini
+      LOG_LEVEL: info
+    command: ["sleep", "infinity"]

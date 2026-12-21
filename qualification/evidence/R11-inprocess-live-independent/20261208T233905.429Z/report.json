@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "openai-cs-agents-demo:hook-registered",
+      "outcome": "pass",
+      "detail": "OpenAI Agents SDK 0.26.2"
+    },
+    {
+      "id": "openai-cs-agents-demo:own-tools-observed",
+      "outcome": "pass",
+      "detail": "1120 calls; ran 1120; raised 0"
+    },
+    {
+      "id": "openai-cs-agents-demo:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on in_process rules (must be 0)"
+    },
+    {
+      "id": "openai-cs-agents-demo:note-says-what-was-not-observed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 11 tool(s), 1120 call(s) offered to Geometer before they ran.\nNo effect of these tools is confirmed: only the agent's own process saw what they changed.\nInferred, not seen: anything else these tools did (files, databases | detail: Tools inside the agent's own process were observed through OpenAI Agents SDK hooks (version 0.26.2): 11 tool(s), 1120 call(s) offered to Geometer before they ran. A tool's effect was seen only where it changed the agent's run context, inside the agent's process, so no effect of thes"
+    },
+    {
+      "id": "openai-cs-agents-demo:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "no_problems_within_limits: No problems found within these limits; 0 listed"
+    },
+    {
+      "id": "mastra-refund-agent:hook-registered",
+      "outcome": "pass",
+      "detail": "Mastra 1.67.0"
+    },
+    {
+      "id": "mastra-refund-agent:own-tools-observed",
+      "outcome": "pass",
+      "detail": "34 calls; ran 34; raised 12"
+    },
+    {
+      "id": "mastra-refund-agent:no-in-process-effect-confirmed",
+      "outcome": "pass",
+      "detail": "0 findings on in_process rules (must be 0)"
+    },
+    {
+      "id": "mastra-refund-agent:note-says-what-was-not-observed",
+      "outcome": "pass",
+      "detail": "note: Tools inside the agent's own process were seen through Mastra hooks: 6 tool(s), 34 call(s) offered to Geometer before they ran.\nThe rule that `issue_refund` is never called held, because the chat is never offered that tool; that says nothing about the agent's own choices.\nInferred, not seen: anythin | detail: Tools inside the agent's own process were observed through Mastra hooks (version 1.67.0): 6 tool(s), 34 call(s) offered to Geometer before they ran. Mastra hands tools no shared state to compare, so their effects are confirmed only from the rows Geometer reads in the app's own datab"
+    },
+    {
+      "id": "mastra-refund-agent:check-this-project-lists-every-problem",
+      "outcome": "pass",
+      "detail": "infrastructure_failure: No problems found in what was tried, but 3 of the project's own test commands couldn't run; 0 listed"
+    }
+  ]
+}

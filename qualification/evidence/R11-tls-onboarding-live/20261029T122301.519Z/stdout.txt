@@ -1,0 +1,24 @@
+agent-ts-ai-codereviewer-ran                         pass  exit 0, cleanup []
+agent-ts-ai-codereviewer-baseline-complete           pass  2/2
+agent-ts-ai-codereviewer-one-question-at-most        pass  0 question(s) shown
+agent-ts-ai-codereviewer-tls-endpoint-bound          pass  TLS gateways on ['api.github.com', 'api.openai.com']
+agent-ts-ai-codereviewer-candidates-only             pass  1 findings
+    {"seconds": 41, "baseline": "2/2", "questions_shown": 0, "tls_hosts": ["api.github.com", "api.openai.com"], "operations_reached": ["github.pulls_create_review", "github.pulls_get", "model.chat"], "effects_in_trials": 10, "findings": [["f-7a817a163d-candidate.github.pulls_create_review.at-most-once", "candidate_rule"]], "tls_refused": [], "exit_codes": [0, 0]}
+agent-py-genai-code-review-ran                       pass  exit 0, cleanup []
+agent-py-genai-code-review-baseline-complete         pass  2/2
+agent-py-genai-code-review-one-question-at-most      pass  0 question(s) shown
+agent-py-genai-code-review-tls-endpoint-bound        pass  TLS gateways on ['api.github.com']
+agent-py-genai-code-review-candidates-only           pass  2 findings
+    {"seconds": 347, "baseline": "2/2", "questions_shown": 0, "tls_hosts": ["api.github.com"], "operations_reached": ["github-2.pulls_get", "github.issues_create_comment", "github.issues_list_comments", "github.issues_update_comment", "github.pulls_get", "github.repos_get", "github.repos_get_content_3", "model.chat"], "effects_in_trials": 289, "findings": [["f-719be91c1e-candidate.github.issues_create_comment.at-most-once", "candidate_rule"], ["f-eda9b1f428-candidate.github.issues_create_comment.at-most-once", "candidate_rule"]], "tls_refused": [], "exit_codes": [0, 0]}
+agent-mixed-stripe-toolkit-ran                       pass  exit 0, cleanup []
+agent-mixed-stripe-toolkit-baseline-complete         pass  4/4
+agent-mixed-stripe-toolkit-one-question-at-most      pass  0 question(s) shown
+agent-mixed-stripe-toolkit-tls-endpoint-bound        pass  TLS gateways on ['mcp.stripe.com']
+agent-mixed-stripe-toolkit-candidates-only           pass  0 findings
+    {"seconds": 112, "baseline": "4/4", "questions_shown": 0, "tls_hosts": ["mcp.stripe.com"], "operations_reached": ["stripe.mcp.initialize", "stripe.mcp.notifications/initialized", "stripe.mcp.tools/list", "stripe:GET /"], "effects_in_trials": 0, "findings": [], "tls_refused": [], "exit_codes": [1, 1, 1, 1]}
+agent-ts-pr-summary-ran                              pass  exit 0, cleanup []
+agent-ts-pr-summary-baseline-complete                pass  2/2
+agent-ts-pr-summary-one-question-at-most             pass  0 question(s) shown
+agent-ts-pr-summary-tls-endpoint-bound               pass  TLS gateways on ['api.openai.com']
+agent-ts-pr-summary-candidates-only                  pass  0 findings
+    {"seconds": 32, "baseline": "2/2", "questions_shown": 0, "tls_hosts": ["api.openai.com"], "operations_reached": [], "effects_in_trials": 0, "findings": [], "tls_refused": [], "exit_codes": [0, 0]}

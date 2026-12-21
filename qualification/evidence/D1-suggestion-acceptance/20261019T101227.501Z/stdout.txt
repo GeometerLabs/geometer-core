@@ -1,0 +1,11 @@
+
+running 6 tests
+test suggest::tests::the_guards_admin_listings_are_read_as_the_guard_serializes_them ... ok
+test suggest::tests::an_ignored_suggestion_followed_by_a_valid_action_is_accepted_by_the_normal_check ... ok
+test suggest::tests::an_unknown_refund_outcome_gets_reconcile_first_with_its_alternatives_and_limits ... ok
+test suggest::tests::stale_or_unknown_evidence_grants_nothing_and_an_unavailable_suggestion_stops_nothing ... ok
+test suggest::tests::a_changed_state_amount_approval_or_policy_makes_it_stale ... ok
+test suggest::tests::an_attractive_but_unauthorized_step_is_rejected_whatever_the_advice_or_a_model_says ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s
+

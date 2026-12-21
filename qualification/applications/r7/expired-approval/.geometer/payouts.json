@@ -1,0 +1,5 @@
+{
+  "collections": {
+    "approvals": [{ "id": "ap-1", "status": "valid", "approver": "finance-lead", "for": "payout p-1" }]
+  }
+}

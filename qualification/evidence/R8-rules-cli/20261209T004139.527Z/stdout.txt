@@ -1,0 +1,14 @@
+
+running 3 tests
+test explore_rules_for_the_refund_agents_are_unchanged ... ok
+test store_schema_api_and_tools_are_proposed_with_sources ... ok
+test reviews_are_recorded_per_exact_meaning_and_change_what_explore_gates ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 1 test
+test propose_lists_candidates_and_review_records_the_exact_meaning ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+

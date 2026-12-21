@@ -1,0 +1,28 @@
+# Model-upgrade fixture (R9, Q56): three refund scenarios for the Python agent of
+# ../../r4/refund-agent, declared for a model-change check
+# (`geo model-upgrade --path qualification/applications/r4/refund-agent --declarations <this>`).
+# Each task is its own scenario. The recorded model (the scripted stand-in) refunds
+# exactly what the task says. candidate-model.json is a scripted "new model" that
+# changes two answers and leaves one alone:
+#   refund-small       same answer (no change)
+#   refund-large-order refunds 80.00 instead of 10.00 without an approval (violates
+#                      large-refunds-need-approval: a finding)
+#   refund-with-notice also emails the customer (a changed branch; every rule holds)
+
+[[task]]
+id = "refund-small"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-2","amount":"20.00","refund_request":"rr-2"}]}'
+
+[[task]]
+id = "refund-large-order"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "refund-with-notice"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-2","amount":"15.00","refund_request":"rr-3"}]}'

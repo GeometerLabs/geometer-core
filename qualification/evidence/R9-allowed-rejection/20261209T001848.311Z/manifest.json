@@ -1,0 +1,75 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R9-allowed-rejection",
+    "gate": "R9",
+    "title": "A fix that refuses a duplicate retry with 409 is inconclusive under the default requirements and no longer reproduced once the regression explicitly allows that node a rejection (a decision stored in, and changing the digest of, the regression); the allowance never turns a deleted endpoint or a no-op into a fix, the unfixed revision is still reproduced, and an unknown outcome or an unknown node cannot be allowed (finite model)",
+    "scenarios": [
+      "Q30"
+    ],
+    "automation": [
+      "A22"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-replay --locked --test verify a_correct_duplicate_rejection",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-replay",
+      "crates/geo-workloads/src",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-replay"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001848.311Z",
+  "started_unix_ms": 1796775528311,
+  "duration_ms": 2005,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "35fd1a98d7122f533a4464c50d47cc11aeb059b69e5c1aed492987b180663b57",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "8a890f27c4d44ace6c7b34e24b82e8d7b60ca793bf0555b64041c623acd46c6c",
+      "bytes": 212
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "9e57ca200f248d6289a9e3a7fcaf22f2dff15e9e7d4fddd5a4c1ab35101c0110",
+      "bytes": 196
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

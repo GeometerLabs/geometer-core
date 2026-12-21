@@ -1,0 +1,30 @@
+# Workload inputs for the enrolled dockersamples/example-voting-app (an
+# independent project Geometer does not modify): passed with --config.
+# No schema, no tests: the vote route is found in the Flask source.
+
+[[api]]
+service = "vote"
+port = 80
+source = "vote"
+routes_only = true
+
+# Voters are identified by a cookie the app sets; two test voters.
+[[principal]]
+id = "alice"
+user = "alice"
+header = "Cookie"
+value = "voter_id=alice-voter"
+
+[[principal]]
+id = "bob"
+user = "bob"
+header = "Cookie"
+value = "voter_id=bob-voter"
+
+# A vote is acknowledged by the Flask app after a Redis push; the .NET
+# worker later inserts it into Postgres keyed by the voter id.
+[[completion]]
+operation = "vote:POST /"
+op = "insert:votes"
+match = { param = "cookie.voter_id" }
+within_ms = 20000

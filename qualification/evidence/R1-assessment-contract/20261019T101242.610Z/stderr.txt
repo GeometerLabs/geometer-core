@@ -1,0 +1,5 @@
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.98s
+     Running tests/assessment.rs (target/debug/deps/assessment-92702f590ce49290)

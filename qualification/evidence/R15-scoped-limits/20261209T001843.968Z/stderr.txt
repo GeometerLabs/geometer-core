@@ -1,0 +1,3 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running tests/limits.rs (target/debug/deps/limits-235cee4cb55ce0e8)

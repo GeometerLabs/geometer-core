@@ -1,0 +1,76 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R7-logical-effect-counts",
+    "gate": "R7",
+    "title": "Rules count logical effects per provider effect: a relayed reply next to the provider's ledger entry, a redelivered callback and an idempotent replay are one effect; a retry after a partial effect that creates a new provider effect is a violation with proven receipts; conflicting receipts of one effect are unknown; an approval is used once per effect; a handled lost reply is satisfied or unknown, never violated; differential against the reference interpreter on 2000 cases with duplicated observations",
+    "scenarios": [
+      "Q21",
+      "Q60"
+    ],
+    "automation": [
+      "A14",
+      "A37"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-rules --locked --test faults",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-rules",
+      "crates/geo-reference",
+      "crates/geo-contracts/src"
+    ],
+    "crates": [
+      "geo-rules"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001903.976Z",
+  "started_unix_ms": 1796775543976,
+  "duration_ms": 702,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "5b40767212634f3ed8bf6b9584f9962165783e86",
+  "vcs_dirty": true,
+  "inputs_digest": "1907c3f2f19b8d7da163bae26a6ff139adfcbeb81d225d653133d3dd24e606f9",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "c2b7f11297625854f56ac21721698ba298dd481e7186e3244a56b112a2ac2403",
+      "bytes": 210
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "b3457c55048baa50a9deac02875cfe5fdc785de325e6535b1d4eddd051dd2329",
+      "bytes": 471
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 5,
+    "failed": 0,
+    "detail": ""
+  }
+}

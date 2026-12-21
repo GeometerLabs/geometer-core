@@ -1,0 +1,3 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running tests/mcp.rs (target/debug/deps/mcp-02b6984d3e6fff21)

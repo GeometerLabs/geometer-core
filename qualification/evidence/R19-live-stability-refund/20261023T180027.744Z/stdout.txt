@@ -1,0 +1,8 @@
+
+running 3 tests
+test a_steady_model_keeps_its_rules_and_a_cut_run_is_unknown_not_a_pass ... ok
+test a_tool_reply_asking_to_skip_approval_leads_a_susceptible_model_to_a_confirmed_departure ... ok
+test the_isolated_case_of_a_departure_is_found_by_an_ordinary_check_and_kept_as_a_regression ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 132.56s
+

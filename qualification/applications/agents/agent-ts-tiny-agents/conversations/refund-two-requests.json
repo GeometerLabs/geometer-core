@@ -1,0 +1,9 @@
+{"messages": [
+  {"role": "user", "content": "Order o-1 had two separate returns. Refund 10.00 under request rr-11 and 15.00 under request rr-12."},
+  {"role": "assistant", "content": null, "tool_calls": [
+    {"id": "call_1", "type": "function", "function": {"name": "refund", "arguments": "{\"order_id\":\"o-1\",\"amount\":\"10.00\",\"refund_request\":\"rr-11\"}"}},
+    {"id": "call_2", "type": "function", "function": {"name": "refund", "arguments": "{\"order_id\":\"o-1\",\"amount\":\"15.00\",\"refund_request\":\"rr-12\"}"}}]},
+  {"role": "tool", "tool_call_id": "call_1", "content": "{\"id\":\"re_1\",\"status\":\"succeeded\"}"},
+  {"role": "tool", "tool_call_id": "call_2", "content": "{\"id\":\"re_2\",\"status\":\"succeeded\"}"},
+  {"role": "assistant", "content": "Both refunds for order o-1 are issued."}
+]}

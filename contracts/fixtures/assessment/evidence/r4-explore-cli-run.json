@@ -1,0 +1,78 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R4-explore-cli",
+    "gate": "R4",
+    "title": "geo explore finds the lost-reply double refund in both agents (approved finding fails the command, candidates do not) with its attempt/effect trace and per-agent source/runtime parity; geo replay reproduces it from a clean reset with the recorded tape and no model upstream; geo open serves the same store's campaigns, trial traces, findings and replays",
+    "scenarios": [
+      "Q10",
+      "Q50",
+      "Q67",
+      "Q68"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-cli --locked --test live_r4 -- --ignored",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/cli",
+      "crates/geo-host",
+      "crates/geo-env",
+      "crates/geo-rules",
+      "crates/geo-search",
+      "adapters/boundaries/gateway",
+      "qualification/applications/r4/refund-agent",
+      "crates/geo-contracts/src",
+      "Cargo.lock"
+    ],
+    "timeout_secs": 3600,
+    "env": {}
+  },
+  "run_id": "20261001T170222.326Z",
+  "started_unix_ms": 1790874142326,
+  "duration_ms": 55421,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "67a444be004eecde0188039ecbf0e57ffad3e173",
+  "vcs_dirty": true,
+  "inputs_digest": "2e3b3586137c5441c7df261b75b3d721e47cafb31148e32f21b023570081781c",
+  "toolchains": {
+    "docker": "29.8.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:requal5",
+    "source_commit": "f36f11c662200d96b04a18e0b15cd1c4913864cd",
+    "source_tree": "43d9c61e167480fed7b497f4658d04dec0b5c2c4"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "13ab0e33a05e175e914af22a1e502094f55c991e9ba26fed70c978df7cb49ce6",
+      "bytes": 202
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "abd33b9fffa649521c95da0247488b1e46c652fd40a29228699e5c19baad4670",
+      "bytes": 170
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 1,
+    "failed": 0,
+    "detail": ""
+  }
+}

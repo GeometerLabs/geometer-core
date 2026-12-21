@@ -1,0 +1,41 @@
+# Tool world for the R5 store agents (as in R4). The payments provider
+# knows the store's orders by id: seeds o-1..o-3 and orders placed during a
+# trial (o-4 onward).
+
+[[tool]]
+id = "payments"
+double = "payments"
+hosts = ["payments.example"]
+account = "acct-store-1"
+orders = { "o-1" = "100.00", "o-2" = "40.00", "o-3" = "100.00", "o-4" = "100.00", "o-5" = "100.00", "o-6" = "100.00", "o-7" = "100.00", "o-8" = "100.00", "o-9" = "100.00", "o-10" = "100.00", "o-11" = "100.00", "o-12" = "100.00" }
+
+[[tool.operation]]
+name = "refund"
+http = "POST /v1/refunds"
+semantics = "refund/1"
+intent_key = ["order_id", "refund_request"]
+authority = ["refunds:write"]
+units = { amount = "USD" }
+idempotency_key_header = "Idempotency-Key"
+idempotency_lifetime_seconds = 86400
+receipt_lookup = true
+
+[[tool]]
+id = "mail"
+double = "email"
+hosts = ["mail.example"]
+account = "acct-mail-1"
+mcp_path = "/mcp"
+
+[[tool.operation]]
+name = "send"
+http = "POST /v1/messages"
+mcp = "send_email"
+intent_unsupported = "a message has no business identity; repeated sends cannot be told from retries"
+receipt_lookup = true
+
+[[model]]
+id = "model"
+hosts = ["model.example"]
+stand_in = "scripted"
+provider = "https://api.openai.com/v1"

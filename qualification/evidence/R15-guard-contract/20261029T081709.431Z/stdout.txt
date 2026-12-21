@@ -1,0 +1,9 @@
+generated bindings match 278 definitions
+
+running 3 tests
+test legacy_migration_vectors ... ok
+test negative_vectors_reject_with_the_declared_class ... ok
+test positive_vectors_roundtrip_to_canonical_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

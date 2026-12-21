@@ -1,0 +1,68 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "R18-gateway-privacy",
+    "gate": "R18",
+    "title": "A unique marker placed in system and user messages and in a tool definition, sent through success, upstream-failure, timeout, refused and not-allowed paths, appears in no log line and in no byte of the store files (database, journal, config); log lines carry only account, model, token counts, cost, timing and status fields; the provider's key reaches only the provider (as its Authorization) and is in no client response, log line or store file, the client's token never reaches the provider, and its Debug form is redacted; the configured no-retention request fields are merged into the upstream request only when the flag is on (what a provider does with them is in its terms); an upstream error body that echoes the prompt is dropped, not relayed or logged",
+    "scenarios": [],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-model-gateway --locked --test gateway --test provider_and_admin -- no_prompt_text openai_upstream_uses provider_error_text",
+    "parser": "cargo-test",
+    "inputs": [
+      "apps/model-gateway"
+    ],
+    "crates": [
+      "geo-model-gateway"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261209T001118.081Z",
+  "started_unix_ms": 1796775078081,
+  "duration_ms": 14586,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "8aeb7c2f33cc3e130ee65b052d55ec6b58227878",
+  "vcs_dirty": true,
+  "inputs_digest": "3362754596b39f1e61e05577cec830892218ee33adf12343b6559530e99d5f8e",
+  "toolchains": {
+    "docker": "29.10.1",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-26d521b-1209050445",
+    "source_commit": "26d521ba38695ec6c60fd7a94eddde36371a2bb0",
+    "source_tree": "b215ac71ea583c1ae81746365af3b842ac5f8cbe"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "488fcc8c3e0c949855c5c68c8b4faf05dfb1024a875be738125e8d1805af5a52",
+      "bytes": 1124
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "b5a22a38297a3451e10b1f1914e293d264b6b19e20201e8dd44bb4cb580a340d",
+      "bytes": 397
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 3,
+    "failed": 0,
+    "detail": ""
+  }
+}

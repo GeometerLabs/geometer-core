@@ -1,0 +1,17 @@
+# Inferred by Geometer from this project's code, descriptions and observed traffic.
+# Candidates: nothing here has been reviewed. Delete or edit freely; declared entries win.
+
+# inferred: the Dockerfile starts it with `python /app/src/main.py` (dockerfile, likely; ./Dockerfile: CMD)
+[[task]]
+id = "reviewer-run"
+agent = "reviewer"
+run = "timeout 600 python /app/src/main.py"
+input = '{}'
+
+# inferred: the same request delivered twice (a retry, a redelivered webhook or a re-run job) (default, assumed; ./Dockerfile: CMD)
+[[task]]
+id = "reviewer-run-twice"
+agent = "reviewer"
+run = "timeout 600 python /app/src/main.py; timeout 600 python /app/src/main.py"
+input = '{}'
+

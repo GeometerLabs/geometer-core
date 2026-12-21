@@ -1,0 +1,1 @@
+{"campaign":"explore-cd1e1438ac2b","checks":[{"detail":"1 attempts, 1 intents, each committed at most once","intent":"candidate_rule","rule":"candidate.github.pulls_create_review.at-most-once","verdict":"satisfied_on_observed_execution","witnesses":[]}],"execution":"completed","generation":"3","id":"explore-cd1e1438ac2b-g3","reproduction":"not_attempted"}

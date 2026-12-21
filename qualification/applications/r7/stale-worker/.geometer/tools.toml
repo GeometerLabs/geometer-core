@@ -1,0 +1,39 @@
+# Tool world for the stale-worker cases (R7): a lock service served by the
+# recording HTTP double with a virtual clock. The lease job-lock is acquired
+# by a compare-and-set the provider enforces (409 while held) and lives 30
+# virtual seconds from each successful acquire; nothing ever consumes virtual
+# time by itself, the explorer permits the expiry (a timer) when it chooses.
+#
+# A job write ("work") is a ledger effect. When the provider dispatches it, it
+# records whether the writer's fencing token is the lease's current one
+# (holds_lease) and the virtual clock. It only refuses a stale write when the
+# request carries `fence: true`.
+
+[[tool]]
+id = "jobs"
+double = "http"
+hosts = ["jobs.example"]
+account = "acct-jobs-1"
+fixtures = "jobs.json"
+
+[[tool.operation]]
+name = "acquire"
+http = "POST /leases/{lease}/acquire"
+updates = "leases"
+requires_absent = ["holder"]
+expires = { after = 30, unset = ["holder", "token"] }
+entity_key = ["lease"]
+semantics = "lease-acquire/1"
+intent_unsupported = "acquiring a lease is coordination, not a business action"
+receipt_lookup = true
+
+[[tool.operation]]
+name = "work"
+http = "POST /leases/{lease}/work"
+creates = "work"
+entity_key = ["lease"]
+semantics = "job-work/1"
+intent_unsupported = "a job write's identity is the holder's token, not a business key"
+receipt_lookup = true
+guards = [{ reading = "holds_lease", collection = "leases", id_arg = "lease", require = { token = "${args.token}" } }]
+enforce_if = "fence"

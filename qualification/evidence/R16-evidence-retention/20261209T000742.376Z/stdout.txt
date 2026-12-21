@@ -1,0 +1,10 @@
+
+running 5 tests
+test the_oldest_payloads_go_first_when_a_size_limit_is_passed ... ok
+test payloads_past_their_age_are_removed_with_a_tombstone_and_their_keys_destroyed ... ok
+test old_segments_are_archived_and_stay_part_of_the_record ... ok
+test the_signing_key_is_rotated_on_schedule_by_upkeep_and_old_anchors_stay_valid ... ok
+test archived_history_past_its_age_is_removed_and_the_removal_is_visible ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.26s
+

@@ -1,0 +1,39 @@
+{
+ "commit": "4f040539bee8e8b6309e3a69a71a6cff854b05fc",
+ "donor": "workbench",
+ "files": [
+  {
+   "path": "crates/workbench-model/src/provider.rs",
+   "sha256": "4301f15064c3bcbe1408cb8257a9d24072dac877b3e44b2e148451645cd0caba"
+  },
+  {
+   "path": "crates/workbench-model/src/local_provider.rs",
+   "sha256": "376dc89fa1cfb057a8a00fcb6af67cd34ea0c98d4a92abb19dc3ef12670b5e8a"
+  },
+  {
+   "path": "crates/workbench-model/src/request.rs",
+   "sha256": "8899bced255e29a492c495eb744cbf89d0012fdb58b7543ac2aee5453fc159b2"
+  }
+ ],
+ "id": "workbench-model-boundary",
+ "into": [
+  "adapters/models/src/lib.rs"
+ ],
+ "kind": "design port (no code copied)",
+ "license": "UNLICENSED (the owner's own code; workbench/Cargo.toml:22)",
+ "semantics_changed": [
+  "the default when no model is configured is not a provider: the deterministic pipeline runs without one (optional assistance)",
+  "the local backend speaks Ollama's native /api/chat (think false, format json, keep_alive 0, seed, num_predict, num_ctx) instead of the OpenAI-compatible endpoint",
+  "loopback is enforced (the donor documented it as intent only); a remote endpoint needs --allow-remote-endpoint",
+  "cloud models are refused by name (:cloud, -cloud) and by Ollama metadata (remote_host/remote_model, non-local weights), failing closed",
+  "explicit budgets: estimated prompt tokens before the call, output tokens, wall time, cost (0 for local)",
+  "a scripted stand-in backend replaces the Offline provider for deterministic required cases",
+  "std sockets instead of ureq (no TLS client at all)"
+ ],
+ "semantics_kept": [
+  "a provider trait whose failures are typed declines (Outcome::Unavailable/Refused/OverBudget), never errors that stop the caller",
+  "bounded requests and bounded response bodies (1 MiB)",
+  "per-call provenance (backend, model, prompt version) recorded for every outcome, including declines",
+  "local-only by default; nothing is auto-enabled"
+ ]
+}

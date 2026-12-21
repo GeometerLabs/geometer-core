@@ -1,0 +1,16 @@
+[package]
+name = "geo-gateway-embed"
+description = "The static Linux geo-gateway binary for this host's architecture, embedded at build time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+# What the build script reads and builds, for qualification freshness (geo-qual, ADR-0066): it compiles geo-gateway
+# for the musl target with the zig wrapper, so a case built on this crate goes stale with them.
+[package.metadata.geo-qual]
+builds = ["geo-gateway"]
+inputs = ["tools/zig-cc-musl.sh"]
+
+[dependencies]

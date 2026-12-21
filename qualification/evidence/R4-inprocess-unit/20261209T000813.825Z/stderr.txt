@@ -1,0 +1,67 @@
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling deranged v0.5.8
+   Compiling once_cell v1.21.4
+   Compiling syn v3.0.6
+   Compiling time v0.3.55
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling yasna v0.6.0
+   Compiling serde_json v1.0.151
+   Compiling serde_derive v1.0.229
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling rustls v0.23.45
+   Compiling serde v1.0.229
+   Compiling geo-gateway v0.1.0 (/work/geometer/adapters/boundaries/gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.87s
+     Running unittests src/lib.rs (target/debug/deps/geo_gateway-08ca087248f3c88d)
+     Running unittests src/main.rs (target/debug/deps/geo_gateway-5827afe72cc23811)
+     Running tests/adyen_dialect.rs (target/debug/deps/adyen_dialect-46c81a0d1ee2fe39)
+     Running tests/controlled.rs (target/debug/deps/controlled-b4361859bd4288bc)
+     Running tests/dialect_engine.rs (target/debug/deps/dialect_engine-d66f01ac98b45020)
+     Running tests/emit.rs (target/debug/deps/emit-5758f6ce67f252d5)
+     Running tests/faults.rs (target/debug/deps/faults-484b81c464123966)
+     Running tests/http.rs (target/debug/deps/http-17ea87085ed46c39)
+     Running tests/inprocess.rs (target/debug/deps/inprocess-a45279151635142a)
+     Running tests/r7_double.rs (target/debug/deps/r7_double-e9e5e11ec4b27dc1)
+     Running tests/recording.rs (target/debug/deps/recording-fa12f2555dc46a5c)
+     Running tests/stripe_dialect.rs (target/debug/deps/stripe_dialect-4597b83342e12982)
+     Running tests/tls.rs (target/debug/deps/tls-67d668448103f3cb)
+     Running tests/track.rs (target/debug/deps/track-6150b6978455668e)
+     Running tests/twin_double.rs (target/debug/deps/twin_double-98495fec59b157a5)
+   Doc-tests geo_gateway
+   Compiling aho-corasick v1.1.5
+   Compiling getrandom v0.4.3
+   Compiling serde v1.0.229
+   Compiling geo-discover v0.1.0 (/work/geometer/adapters/discovery/manifests)
+   Compiling tempfile v3.27.0
+   Compiling serde_yaml_ng v0.10.0
+   Compiling regex-automata v0.4.18
+   Compiling regex v1.13.1
+   Compiling geo-infer v0.1.0 (/work/geometer/adapters/discovery/infer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.75s
+     Running unittests src/lib.rs (target/debug/deps/geo_infer-d5dad44948b38d32)
+     Running tests/onboarding.rs (target/debug/deps/onboarding-54a41b0be11c84f4)
+   Doc-tests geo_infer
+   Compiling rustls v0.23.45
+   Compiling rand v0.10.3
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling rcgen v0.14.10
+   Compiling geo-artifacts v0.1.0 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-discover v0.1.0 (/work/geometer/adapters/discovery/manifests)
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling ferroid v2.0.0
+   Compiling tokio-rustls v0.26.5
+   Compiling hyper-rustls v0.27.10
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.07s
+     Running tests/recording_tools.rs (target/debug/deps/recording_tools-709337e8af9a7afa)
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.75s
+     Running unittests src/lib.rs (target/debug/deps/geo_host-46381a9ca13921c8)

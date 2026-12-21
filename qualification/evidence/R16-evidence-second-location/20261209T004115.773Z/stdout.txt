@@ -1,0 +1,14 @@
+
+running 3 tests
+test a_copy_that_cannot_be_written_never_stops_recording_and_is_reported ... ok
+test every_checkpoint_is_copied_to_the_second_location_and_staleness_is_reported ... ok
+test a_cut_record_is_found_against_the_copies_kept_elsewhere ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.19s
+
+
+running 1 test
+test copies_kept_in_a_second_place_are_written_and_compared_with ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.27s
+

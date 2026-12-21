@@ -1,0 +1,32 @@
+   Compiling tokio v1.53.1
+   Compiling serde_json v1.0.151
+   Compiling rustls v0.23.45
+   Compiling rand v0.10.3
+   Compiling rcgen v0.14.10
+   Compiling geo-artifacts v0.1.0-alpha.2 (/work/geometer/crates/geo-artifacts)
+   Compiling geo-rules v0.1.0-alpha.2 (/work/geometer/crates/geo-rules)
+   Compiling ferroid v2.0.0
+   Compiling docker_credential v1.4.0
+   Compiling geo-discover v0.1.0-alpha.2 (/work/geometer/adapters/discovery/manifests)
+   Compiling geo-tls v0.1.0-alpha.2 (/work/geometer/crates/geo-tls)
+   Compiling tokio-util v0.7.19
+   Compiling tokio-stream v0.1.19
+   Compiling tokio-rustls v0.26.5
+   Compiling astral-tokio-tar v0.6.4
+   Compiling h2 v0.4.19
+   Compiling tower v0.5.3
+   Compiling axum v0.8.9
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.21
+   Compiling hyper-timeout v0.5.2
+   Compiling hyperlocal v0.9.1
+   Compiling hyper-rustls v0.27.10
+   Compiling tonic v0.14.6
+   Compiling tonic-prost v0.14.6
+   Compiling bollard-buildkit-proto v0.8.1
+   Compiling bollard-stubs v1.53.1-rc.29.3.1
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.1.0-alpha.2 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.50s
+     Running tests/plan.rs (target/debug/deps/plan-2b3b71de4b6c5b20)

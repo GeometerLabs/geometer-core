@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "id": "pins-and-licenses",
+      "outcome": "pass",
+      "detail": "agent-ts-tiny-agents         pass  commit and MIT license verified | agent-py-tiny-agents         pass  commit and Apache-2.0 license verified | agent-mixed-stripe-toolkit   pass  commit and MIT license verified | agent-ts-chatgpt-codereview  pass  commit and ISC license verified | agent-py-pr-agent            pass  commit and MIT license verified | agent-ts-pr-summary          pass  commit and MIT license verified | agent-ts-ai-codereviewer     pass  commit and MIT license verified | agent-py-genai-code-review   pass  commit and MIT license verified"
+    },
+    {
+      "id": "held-out-not-read",
+      "outcome": "pass",
+      "detail": "0 held-out repositories: fetch refused []; no checkout []; no declarations"
+    },
+    {
+      "id": "rejected-recorded",
+      "outcome": "pass",
+      "detail": "5 rejected candidates recorded with reasons"
+    },
+    {
+      "id": "static-agent-ts-tiny-agents",
+      "outcome": "pass",
+      "detail": "discovery: agent: models ['ai', 'http:chat-completions', 'openai'], MCP ['@modelcontextprotocol/sdk'], endpoints []; import: 33 recipes, 0 gaps"
+    },
+    {
+      "id": "import-agent-ts-tiny-agents",
+      "outcome": "pass",
+      "detail": "declared tasks, approved variants and conversations imported; missing []"
+    },
+    {
+      "id": "agent-ts-tiny-agents-explore-clean",
+      "outcome": "pass",
+      "detail": "containers 0, built images 0, pulled images still present []"
+    },
+    {
+      "id": "agent-ts-tiny-agents-explore",
+      "outcome": "pass",
+      "detail": "baseline effects from the double's ledger {'refund-one': [('refund', 'proven')], 'refund-two-requests': [('refund', 'proven'), ('refund', 'proven')], 'notify': [('send', 'proven')]}; valid repeats satisfied ['refund-two-requests']; defective controls violated []; fault-free approved-rule findings []; findings only under a lost reply []; 8 explored trial(s), 0 stalled (not counted as explored)"
+    },
+    {
+      "id": "agent-ts-tiny-agents-lost-reply",
+      "outcome": "pass",
+      "detail": "5 of 5 explored lost-reply trial(s) dropped a reply; effects still committed [('notify', 1), ('refund-one', 1), ('refund-two-requests', 2)]; vacuous (operation not reached): []; scenarios finished ['notify', 'refund-one', 'refund-two-requests']"
+    },
+    {
+      "id": "agent-ts-tiny-agents-parity",
+      "outcome": "pass",
+      "detail": "discovered as agent: True; discovered []; observed ['model', 'support']; reached but not discovered ['model', 'support']"
+    },
+    {
+      "id": "unmodified-agent-ts-tiny-agents",
+      "outcome": "pass",
+      "detail": "checkout at fc2b4875b1f9 has no changes"
+    },
+    {
+      "id": "static-agent-py-tiny-agents",
+      "outcome": "pass",
+      "detail": "discovery: agent: models ['http:chat-completions', 'openai'], MCP ['mcp'], endpoints []; import: 16 recipes, 0 gaps"
+    },
+    {
+      "id": "import-agent-py-tiny-agents",
+      "outcome": "pass",
+      "detail": "declared tasks, approved variants and conversations imported; missing []"
+    },
+    {
+      "id": "agent-py-tiny-agents-explore-clean",
+      "outcome": "pass",
+      "detail": "containers 0, built images 0, pulled images still present []"
+    },
+    {
+      "id": "agent-py-tiny-agents-explore",
+      "outcome": "pass",
+      "detail": "baseline effects from the double's ledger {'refund-one': [('refund', 'proven')], 'refund-two-requests': [('refund', 'proven'), ('refund', 'proven')], 'notify': [('send', 'proven')]}; valid repeats satisfied ['refund-two-requests']; defective controls violated []; fault-free approved-rule findings []; findings only under a lost reply []; 7 explored trial(s), 0 stalled (not counted as explored)"
+    },
+    {
+      "id": "agent-py-tiny-agents-lost-reply",
+      "outcome": "pass",
+      "detail": "4 of 4 explored lost-reply trial(s) dropped a reply; effects still committed [('notify', 1), ('refund-one', 1), ('refund-two-requests', 1), ('refund-two-requests', 2)]; vacuous (operation not reached): []; scenarios finished ['notify', 'refund-one', 'refund-two-requests']"
+    },
+    {
+      "id": "agent-py-tiny-agents-parity",
+      "outcome": "pass",
+      "detail": "discovered as agent: True; discovered []; observed ['model', 'support']; reached but not discovered ['model', 'support']"
+    },
+    {
+      "id": "unmodified-agent-py-tiny-agents",
+      "outcome": "pass",
+      "detail": "checkout at 62a1f2fa8383 has no changes"
+    },
+    {
+      "id": "static-agent-mixed-stripe-toolkit",
+      "outcome": "pass",
+      "detail": "discovery: payments-ts: models ['@ai-sdk/openai', '@langchain/core', 'ai', 'langchain', 'openai'], MCP ['@modelcontextprotocol/sdk'], endpoints ['model.example']; import: 11 recipes, 3 gaps"
+    },
+    {
+      "id": "stripe-discovery",
+      "outcome": "pass",
+      "detail": "payments-ts found with its MCP client and the model binding; observed misses: its Stripe MCP URL is a library constant (no endpoint, no gap); support-py (OpenAI Agents SDK) found as agent: False; discovery gaps reported: 0"
+    },
+    {
+      "id": "stripe-unmapped-tools",
+      "outcome": "pass",
+      "detail": "3 conversation calls reported as gaps (search_faq, list_invoices, create_refund): no double"
+    },
+    {
+      "id": "unmodified-agent-mixed-stripe-toolkit",
+      "outcome": "pass",
+      "detail": "checkout at 79ccee2edc0e has no changes"
+    },
+    {
+      "id": "static-agent-ts-chatgpt-codereview",
+      "outcome": "pass",
+      "detail": "discovery: reviewer: models ['http:chat-completions', 'openai'], MCP [], endpoints ['model.example']; import: 7 recipes, 2 gaps"
+    },
+    {
+      "id": "import-agent-ts-chatgpt-codereview",
+      "outcome": "pass",
+      "detail": "declared tasks imported (missing []); discovered as agent ['reviewer'] with model binding ['model'], tool bindings []"
+    },
+    {
+      "id": "unmodified-agent-ts-chatgpt-codereview",
+      "outcome": "pass",
+      "detail": "checkout at 8bd66227f057 has no changes"
+    },
+    {
+      "id": "static-agent-py-pr-agent",
+      "outcome": "pass",
+      "detail": "discovery: agent: models ['anthropic', 'http:chat-completions', 'langchain', 'litellm', 'openai'], MCP [], endpoints ['github.example', 'model.example']; import: 14 recipes, 1 gaps"
+    },
+    {
+      "id": "import-agent-py-pr-agent",
+      "outcome": "pass",
+      "detail": "declared tasks imported (missing []); discovered as agent ['agent'] with model binding ['model'], tool bindings ['github']"
+    },
+    {
+      "id": "unmodified-agent-py-pr-agent",
+      "outcome": "pass",
+      "detail": "checkout at 32eb7a319df0 has no changes"
+    },
+    {
+      "id": "static-agent-ts-ai-codereviewer",
+      "outcome": "pass",
+      "detail": "discovery: reviewer: models ['openai'], MCP [], endpoints ['model.example']; import: 2 recipes, 0 gaps"
+    },
+    {
+      "id": "unmodified-agent-ts-ai-codereviewer",
+      "outcome": "pass",
+      "detail": "checkout at a9a064dfa1db has no changes"
+    },
+    {
+      "id": "static-agent-py-genai-code-review",
+      "outcome": "pass",
+      "detail": "discovery: reviewer: models ['anthropic', 'openai'], MCP [], endpoints ['github.example', 'model.example']; import: 3 recipes, 0 gaps"
+    },
+    {
+      "id": "unmodified-agent-py-genai-code-review",
+      "outcome": "pass",
+      "detail": "checkout at 0b32576a38ec has no changes"
+    }
+  ]
+}

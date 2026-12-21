@@ -1,0 +1,30 @@
+ Downloading crates ...
+  Downloaded serde_path_to_error v0.1.20
+   Compiling tokio-macros v2.7.2
+   Compiling serde_json v1.0.151
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-channel v0.3.34
+   Compiling subtle v2.6.1
+   Compiling time v0.3.55
+   Compiling serde v1.0.229
+   Compiling futures-util v0.3.34
+   Compiling rustls v0.23.45
+   Compiling serde_path_to_error v0.1.20
+   Compiling getrandom v0.4.3
+   Compiling geo-contracts v0.1.0 (/work/geometer/crates/geo-contracts)
+   Compiling tokio v1.53.1
+   Compiling tempfile v3.27.0
+   Compiling yasna v0.6.0
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.1.0 (/work/geometer/crates/geo-tls)
+   Compiling hyper v1.11.1
+   Compiling tower v0.5.3
+   Compiling tokio-rustls v0.26.5
+   Compiling geo-models v0.1.0 (/work/geometer/adapters/models)
+   Compiling hyper-util v0.1.21
+   Compiling hyper-rustls v0.27.10
+   Compiling axum v0.8.9
+   Compiling geo-model-gateway v0.1.0 (/work/geometer/apps/model-gateway)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.21s
+     Running tests/client_e2e.rs (target/debug/deps/client_e2e-2a2ba21d736c024e)

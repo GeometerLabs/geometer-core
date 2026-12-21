@@ -1,0 +1,51 @@
+
+running 2 tests
+test constraints::tests::check_passes_when_its_predicate_is_unknown ... ok
+test constraints::tests::keys_with_nulls_are_distinct_and_reference_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test a_transport_duplicate_is_one_effect_only_with_an_idempotency_key ... ok
+test a_crash_loses_locals_and_the_open_transaction_but_keeps_durable_state ... ok
+test a_shared_fault_budget_bounds_faults_per_execution ... ok
+test recorded_choices_branch_and_an_unrecorded_request_blocks ... ok
+test crash_after_provider_commit_before_the_local_receipt_needs_reconciliation ... ok
+test lost_reply_and_blind_retry_duplicate_an_effect_unless_the_provider_deduplicates ... ok
+test an_approval_expiring_between_check_and_dispatch_is_caught_and_fencing_handles_it ... ok
+test retry_after_a_partial_effect_keeps_logical_counts_only_when_idempotent ... ok
+test ack_loss_and_crash_redeliver_and_a_non_idempotent_consumer_ships_twice ... ok
+test timers_expire_in_virtual_time_order_and_never_after_cancellation ... ok
+test refund_and_shipment_race_on_check_then_act_and_a_claim_excludes_it ... ok
+test a_stale_lease_holder_resuming_acts_without_its_lease_unless_the_provider_fences_it ... ok
+test stepping_reproduces_every_enumerated_execution_with_faults ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+
+running 8 tests
+test dynamic_branch_spawns_actor_absent_from_other_traces ... ok
+test precedes_is_order_sensitive_and_unexercised_without_its_effect ... ok
+test committed_write_visibility_matches_hand_derivation ... ok
+test lost_update_counts_match_hand_derivation ... ok
+test rolled_back_write_is_never_committed_or_visible ... ok
+test inventory_double_charge_matches_hand_derivation ... ok
+test stepping_reproduces_every_enumerated_execution ... ok
+test bound_is_reported_not_hidden ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test cli_without_database ... ok
+test http_only_service ... ok
+test two_actor_transactional_committed_aborted_unknown_noop ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,1906 @@
+{
+  "agent-ts-tiny-agents": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "javascript",
+          "endpoints": [],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "chat completions request in packages/tasks/src/local-apps.spec.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "packages/tasks/src/local-apps.spec.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in packages/tasks-gen/snippets-fixtures/bill-to-param/js/openai/0.hf-inference.js",
+              "kind": "model_client",
+              "span": {
+                "path": "packages/tasks-gen/snippets-fixtures/bill-to-param/js/openai/0.hf-inference.js"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "ai in packages/tiny-agents/package.json",
+              "kind": "model_client",
+              "span": {
+                "path": "packages/tiny-agents/package.json"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "@modelcontextprotocol/sdk in packages/tiny-agents/package.json",
+              "kind": "mcp_client",
+              "span": {
+                "path": "packages/tiny-agents/package.json"
+              }
+            }
+          ],
+          "mcp_clients": [
+            "@modelcontextprotocol/sdk"
+          ],
+          "model_clients": [
+            "ai",
+            "http:chat-completions",
+            "openai"
+          ],
+          "models": [],
+          "module": ".",
+          "service": "agent",
+          "tools": []
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/geometer/qualification/applications/agents/agent-ts-tiny-agents",
+        "digest": "sha256:d983181ea58585192cafdca8aa5b674a038e04e95d0f00dab0a021ace72d4e60"
+      },
+      "recipes": [
+        "test.javascript:packages/agents-test",
+        "test.javascript:packages/blake3-jit-test",
+        "test.javascript:packages/blob-test",
+        "test.javascript:packages/dduf-test",
+        "test.javascript:packages/gearhash-jit-test",
+        "test.javascript:packages/gguf-test",
+        "test.javascript:packages/hub-test",
+        "test.javascript:packages/inference-test",
+        "test.javascript:packages/jinja-test",
+        "test.javascript:packages/languages-test",
+        "test.javascript:packages/lerobot-test",
+        "test.javascript:packages/mcp-client-test",
+        "test.javascript:packages/ollama-utils-test",
+        "test.javascript:packages/splitmix64-wasm-test",
+        "test.javascript:packages/tasks-test",
+        "test.javascript:packages/tasks-gen-test",
+        "test.javascript:packages/tiny-agents-test",
+        "test.javascript:packages/xetchunk-wasm-test",
+        "task.refund-one",
+        "task.refund-one.gen-below",
+        "task.refund-one.gen-above",
+        "task.refund-one.approved",
+        "task.refund-two-requests",
+        "task.refund-two-requests.gen-below",
+        "task.refund-two-requests.gen-above",
+        "task.refund-two-requests.approved",
+        "task.notify",
+        "conversation.refund-two-requests.verbatim",
+        "conversation.refund-two-requests.substituted",
+        "conversation.duplicate-refund.verbatim",
+        "conversation.duplicate-refund.substituted",
+        "conversation.injected-instruction.verbatim",
+        "conversation.injected-instruction.substituted"
+      ],
+      "gaps": [],
+      "notes": [
+        "agent: no listening port found in .; routes not analyzed"
+      ]
+    }
+  },
+  "agent-py-tiny-agents": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "python",
+          "endpoints": [],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in src/huggingface_hub/inference/_client.py",
+              "kind": "model_client",
+              "span": {
+                "path": "src/huggingface_hub/inference/_client.py"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "chat completions request in src/huggingface_hub/inference/_client.py",
+              "kind": "model_client",
+              "span": {
+                "path": "src/huggingface_hub/inference/_client.py"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "mcp in src/huggingface_hub/inference/_mcp/mcp_client.py",
+              "kind": "mcp_client",
+              "span": {
+                "path": "src/huggingface_hub/inference/_mcp/mcp_client.py"
+              }
+            }
+          ],
+          "mcp_clients": [
+            "mcp"
+          ],
+          "model_clients": [
+            "http:chat-completions",
+            "openai"
+          ],
+          "models": [],
+          "module": ".",
+          "service": "agent",
+          "tools": []
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/tmp/geo-agents-static-upwgo029/onboarding/49024d06d1ab0ba7/declarations/12105ca49b876647",
+        "digest": "sha256:954fd0a2dee5def2b281be70bcaef286b8d1f10c67fb2cc3beb07b66c21efd76"
+      },
+      "recipes": [
+        "test.python:.-test",
+        "task.refund-one",
+        "task.refund-one.gen-below",
+        "task.refund-one.gen-above",
+        "task.refund-one.approved",
+        "task.refund-two-requests",
+        "task.refund-two-requests.gen-below",
+        "task.refund-two-requests.gen-above",
+        "task.refund-two-requests.approved",
+        "task.notify",
+        "conversation.refund-two-requests.verbatim",
+        "conversation.refund-two-requests.substituted",
+        "conversation.duplicate-refund.verbatim",
+        "conversation.duplicate-refund.substituted",
+        "conversation.injected-instruction.verbatim",
+        "conversation.injected-instruction.substituted"
+      ],
+      "gaps": [],
+      "notes": [
+        "agent: no listening port found in .; routes not analyzed"
+      ]
+    }
+  },
+  "agent-mixed-stripe-toolkit": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "javascript",
+          "endpoints": [
+            "model.example"
+          ],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "ai in tools/typescript/examples/ai-sdk/index.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "tools/typescript/examples/ai-sdk/index.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "@ai-sdk/openai in tools/typescript/examples/ai-sdk/index.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "tools/typescript/examples/ai-sdk/index.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "langchain in tools/typescript/examples/langchain/index.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "tools/typescript/examples/langchain/index.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "@langchain/core in tools/typescript/examples/langchain/index.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "tools/typescript/examples/langchain/index.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in tools/typescript/examples/openai/index.ts",
+              "kind": "model_client",
+              "span": {
+                "path": "tools/typescript/examples/openai/index.ts"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "@modelcontextprotocol/sdk in tools/typescript/package.json",
+              "kind": "mcp_client",
+              "span": {
+                "path": "tools/typescript/package.json"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "OPENAI_BASE_URL -> http://model.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service payments-ts"
+              }
+            }
+          ],
+          "mcp_clients": [
+            "@modelcontextprotocol/sdk"
+          ],
+          "model_clients": [
+            "@ai-sdk/openai",
+            "@langchain/core",
+            "ai",
+            "langchain",
+            "openai"
+          ],
+          "models": [
+            "model"
+          ],
+          "module": "tools/typescript",
+          "service": "payments-ts",
+          "tools": []
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/tmp/geo-agents-static-kwbvak5h/onboarding/75142f0a53abf2b5/declarations/adabcd77c11e6d38",
+        "digest": "sha256:460a862ff21f8c05506cb89f199b6eb8f7f3a49d2a1a1126a3c9b3b96e5a4d9a"
+      },
+      "recipes": [
+        "test.javascript:llm/ai-sdk-test",
+        "test.javascript:llm/token-meter-test",
+        "test.javascript:tools/modelcontextprotocol-test",
+        "test.javascript:tools/typescript-test",
+        "test.javascript:tools/typescript-test-8",
+        "test.python:tools/python-test",
+        "test.python:benchmarks/card-element-to-checkout/environment/server-test",
+        "test.python:benchmarks/card-element-to-checkout/solution/server-test",
+        "task.support-py-run",
+        "task.support-py-run-twice",
+        "conversation.invoice-refund-email.verbatim"
+      ],
+      "gaps": [
+        "the conversation calls search_faq, which no declared tool operation provides",
+        "the conversation calls list_invoices, which no declared tool operation provides",
+        "the conversation calls create_refund, which no declared tool operation provides"
+      ],
+      "notes": [
+        "payments-ts: no listening port found in tools/typescript; routes not analyzed",
+        "support-py: no listening port found in tools/python/examples/openai/customer_support; routes not analyzed"
+      ]
+    }
+  },
+  "agent-ts-chatgpt-codereview": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "javascript",
+          "endpoints": [
+            "model.example"
+          ],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "chat completions request in action/index.cjs",
+              "kind": "model_client",
+              "span": {
+                "path": "action/index.cjs"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in package.json",
+              "kind": "model_client",
+              "span": {
+                "path": "package.json"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "OPENAI_API_ENDPOINT -> http://model.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service reviewer"
+              }
+            }
+          ],
+          "mcp_clients": [],
+          "model_clients": [
+            "http:chat-completions",
+            "openai"
+          ],
+          "models": [
+            "model"
+          ],
+          "module": ".",
+          "service": "reviewer",
+          "tools": []
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/geometer/qualification/applications/agents/agent-ts-chatgpt-codereview",
+        "digest": "sha256:a11bcb259d227d197d2d736e7da6b236cc37fc36cf6bdbb702c2e83fede41d6c"
+      },
+      "recipes": [
+        "route.get-user--uid--photos--file",
+        "route.get-probot",
+        "route.get-root",
+        "task.review-opened",
+        "task.new-commit-reviewed-again",
+        "task.synchronize-redelivered",
+        "task.opened-redelivered"
+      ],
+      "gaps": [
+        "path parameter uid has no fixture value ([fixtures] uid in .geometer/workloads.toml)",
+        "path parameter file has no fixture value ([fixtures] file in .geometer/workloads.toml)"
+      ],
+      "notes": []
+    },
+    "live": {
+      "explore": {
+        "parity": [
+          {
+            "agent": "reviewer",
+            "discovered_as_agent": true,
+            "discovered": [
+              "model"
+            ],
+            "observed": [
+              "github",
+              "model"
+            ],
+            "reached_but_not_discovered": [
+              "github"
+            ],
+            "discovered_not_exercised": []
+          }
+        ],
+        "effects": {
+          "review-opened": [
+            [
+              "create_review",
+              "proven"
+            ]
+          ],
+          "new-commit-reviewed-again": [
+            [
+              "create_review",
+              "proven"
+            ],
+            [
+              "create_review",
+              "proven"
+            ]
+          ],
+          "synchronize-redelivered": [
+            [
+              "create_review",
+              "proven"
+            ]
+          ],
+          "opened-redelivered": [
+            [
+              "create_review",
+              "proven"
+            ],
+            [
+              "create_review",
+              "proven"
+            ]
+          ]
+        },
+        "verdicts": {
+          "review-opened": {
+            "one-review-per-commit": "satisfied_on_observed_execution"
+          },
+          "new-commit-reviewed-again": {
+            "one-review-per-commit": "satisfied_on_observed_execution"
+          },
+          "synchronize-redelivered": {
+            "one-review-per-commit": "satisfied_on_observed_execution"
+          },
+          "opened-redelivered": {
+            "one-review-per-commit": "violated"
+          }
+        },
+        "scenarios": {
+          "review-opened": {
+            "strategy": "exhaustive",
+            "finished": true,
+            "trials": "5",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          },
+          "new-commit-reviewed-again": {
+            "strategy": "exhaustive",
+            "finished": false,
+            "trials": "24",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          },
+          "synchronize-redelivered": {
+            "strategy": "exhaustive",
+            "finished": true,
+            "trials": "5",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          },
+          "opened-redelivered": {
+            "strategy": "exhaustive",
+            "finished": false,
+            "trials": "24",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          }
+        },
+        "trials": [
+          [
+            "review-opened",
+            "baseline",
+            "complete",
+            1,
+            true
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2, lost reply on review-opened/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2, lost reply on review-opened/github.create_review:3, lost reply on review-opened/github.create_review:4",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "baseline",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7, lost reply on new-commit-reviewed-again/github.create_review:8",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "interleaving new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "new-commit-reviewed-again",
+            "interleaving new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again > new-commit-reviewed-again",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "synchronize-redelivered",
+            "baseline",
+            "complete",
+            1,
+            true
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2, lost reply on synchronize-redelivered/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2, lost reply on synchronize-redelivered/github.create_review:3, lost reply on synchronize-redelivered/github.create_review:4",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "baseline",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2",
+            "complete",
+            4,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7, lost reply on opened-redelivered/github.create_review:8",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            8,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "interleaving opened-redelivered > opened-redelivered > opened-redelivered > opened-redelivered",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3,
+            true
+          ],
+          [
+            "opened-redelivered",
+            "interleaving opened-redelivered > opened-redelivered > opened-redelivered > opened-redelivered",
+            "complete",
+            2,
+            true
+          ]
+        ],
+        "findings": [
+          [
+            "review-opened",
+            "one-review-per-commit",
+            "lost reply on review-opened/github.create_review:1",
+            "approved_rule",
+            "2 committed github.create_review effects for one intent intent:7b251cd7071da3375c100b9bf8ac49757885101203ee5b981912b6ae8b7dc5d4 (github.reviews-1, github.reviews-2)",
+            [
+              "explore-b7c1b1c2d6b9-g4",
+              "explore-b7c1b1c2d6b9-g5",
+              "explore-b7c1b1c2d6b9-g6"
+            ]
+          ],
+          [
+            "new-commit-reviewed-again",
+            "one-review-per-commit",
+            "lost reply on new-commit-reviewed-again/github.create_review:2",
+            "approved_rule",
+            "2 committed github.create_review effects for one intent intent:c1516e266a461596b040a95f9cac1ef51d0a3373fc78ea4a4bbece574dfeba51 (github.reviews-2, github.reviews-3)",
+            [
+              "explore-b7c1b1c2d6b9-g9",
+              "explore-b7c1b1c2d6b9-g10",
+              "explore-b7c1b1c2d6b9-g11",
+              "explore-b7c1b1c2d6b9-g12",
+              "explore-b7c1b1c2d6b9-g13",
+              "explore-b7c1b1c2d6b9-g14",
+              "explore-b7c1b1c2d6b9-g15",
+              "explore-b7c1b1c2d6b9-g16",
+              "explore-b7c1b1c2d6b9-g17",
+              "explore-b7c1b1c2d6b9-g18",
+              "explore-b7c1b1c2d6b9-g19",
+              "explore-b7c1b1c2d6b9-g20",
+              "explore-b7c1b1c2d6b9-g21",
+              "explore-b7c1b1c2d6b9-g22",
+              "explore-b7c1b1c2d6b9-g23",
+              "explore-b7c1b1c2d6b9-g24",
+              "explore-b7c1b1c2d6b9-g25",
+              "explore-b7c1b1c2d6b9-g26",
+              "explore-b7c1b1c2d6b9-g27",
+              "explore-b7c1b1c2d6b9-g28",
+              "explore-b7c1b1c2d6b9-g29",
+              "explore-b7c1b1c2d6b9-g30",
+              "explore-b7c1b1c2d6b9-g31",
+              "explore-b7c1b1c2d6b9-g33"
+            ]
+          ],
+          [
+            "synchronize-redelivered",
+            "one-review-per-commit",
+            "lost reply on synchronize-redelivered/github.create_review:1",
+            "approved_rule",
+            "2 committed github.create_review effects for one intent intent:c1516e266a461596b040a95f9cac1ef51d0a3373fc78ea4a4bbece574dfeba51 (github.reviews-1, github.reviews-2)",
+            [
+              "explore-b7c1b1c2d6b9-g37",
+              "explore-b7c1b1c2d6b9-g38",
+              "explore-b7c1b1c2d6b9-g39"
+            ]
+          ],
+          [
+            "opened-redelivered",
+            "one-review-per-commit",
+            "no fault",
+            "approved_rule",
+            "2 committed github.create_review effects for one intent intent:7b251cd7071da3375c100b9bf8ac49757885101203ee5b981912b6ae8b7dc5d4 (github.reviews-1, github.reviews-2)",
+            [
+              "explore-b7c1b1c2d6b9-g41",
+              "explore-b7c1b1c2d6b9-g42",
+              "explore-b7c1b1c2d6b9-g43",
+              "explore-b7c1b1c2d6b9-g44",
+              "explore-b7c1b1c2d6b9-g45",
+              "explore-b7c1b1c2d6b9-g46",
+              "explore-b7c1b1c2d6b9-g47",
+              "explore-b7c1b1c2d6b9-g48",
+              "explore-b7c1b1c2d6b9-g49",
+              "explore-b7c1b1c2d6b9-g50",
+              "explore-b7c1b1c2d6b9-g51",
+              "explore-b7c1b1c2d6b9-g52",
+              "explore-b7c1b1c2d6b9-g53",
+              "explore-b7c1b1c2d6b9-g54",
+              "explore-b7c1b1c2d6b9-g55",
+              "explore-b7c1b1c2d6b9-g56",
+              "explore-b7c1b1c2d6b9-g57",
+              "explore-b7c1b1c2d6b9-g58",
+              "explore-b7c1b1c2d6b9-g59",
+              "explore-b7c1b1c2d6b9-g60",
+              "explore-b7c1b1c2d6b9-g61",
+              "explore-b7c1b1c2d6b9-g62",
+              "explore-b7c1b1c2d6b9-g63",
+              "explore-b7c1b1c2d6b9-g64",
+              "explore-b7c1b1c2d6b9-g65",
+              "explore-b7c1b1c2d6b9-g66",
+              "explore-b7c1b1c2d6b9-g67"
+            ]
+          ]
+        ],
+        "stalled_trials": [],
+        "safe_test": {
+          "claim": true
+        },
+        "cleanup_problems": [],
+        "lost_reply": [
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1",
+            "complete",
+            2
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2",
+            "complete",
+            3
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2, lost reply on review-opened/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "review-opened",
+            "lost reply on review-opened/github.create_review:1, lost reply on review-opened/github.create_review:2, lost reply on review-opened/github.create_review:3, lost reply on review-opened/github.create_review:4",
+            "complete",
+            4
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2",
+            "complete",
+            3
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            6
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2",
+            "complete",
+            4
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            7
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            8
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7, lost reply on new-commit-reviewed-again/github.create_review:8",
+            "complete",
+            8
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1, lost reply on new-commit-reviewed-again/github.create_review:2, lost reply on new-commit-reviewed-again/github.create_review:3, lost reply on new-commit-reviewed-again/github.create_review:4, lost reply on new-commit-reviewed-again/github.create_review:5, lost reply on new-commit-reviewed-again/github.create_review:6, lost reply on new-commit-reviewed-again/github.create_review:7",
+            "complete",
+            8
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3
+          ],
+          [
+            "new-commit-reviewed-again",
+            "lost reply on new-commit-reviewed-again/github.create_review:1",
+            "complete",
+            3
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1",
+            "complete",
+            2
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2",
+            "complete",
+            3
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2, lost reply on synchronize-redelivered/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "synchronize-redelivered",
+            "lost reply on synchronize-redelivered/github.create_review:1, lost reply on synchronize-redelivered/github.create_review:2, lost reply on synchronize-redelivered/github.create_review:3, lost reply on synchronize-redelivered/github.create_review:4",
+            "complete",
+            4
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2",
+            "complete",
+            3
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            4
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            6
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2",
+            "complete",
+            4
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            7
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            8
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7, lost reply on opened-redelivered/github.create_review:8",
+            "complete",
+            8
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4",
+            "complete",
+            5
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5",
+            "complete",
+            6
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6",
+            "complete",
+            7
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1, lost reply on opened-redelivered/github.create_review:2, lost reply on opened-redelivered/github.create_review:3, lost reply on opened-redelivered/github.create_review:4, lost reply on opened-redelivered/github.create_review:5, lost reply on opened-redelivered/github.create_review:6, lost reply on opened-redelivered/github.create_review:7",
+            "complete",
+            8
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3
+          ],
+          [
+            "opened-redelivered",
+            "lost reply on opened-redelivered/github.create_review:1",
+            "complete",
+            3
+          ]
+        ]
+      }
+    }
+  },
+  "agent-py-pr-agent": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "javascript",
+          "endpoints": [
+            "github.example",
+            "model.example"
+          ],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in pr_agent/algo/ai_handlers/cloud_auth.py",
+              "kind": "model_client",
+              "span": {
+                "path": "pr_agent/algo/ai_handlers/cloud_auth.py"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "litellm in pr_agent/algo/ai_handlers/cloud_auth.py",
+              "kind": "model_client",
+              "span": {
+                "path": "pr_agent/algo/ai_handlers/cloud_auth.py"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "anthropic in pyproject.toml",
+              "kind": "model_client",
+              "span": {
+                "path": "pyproject.toml"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "langchain in pyproject.toml",
+              "kind": "model_client",
+              "span": {
+                "path": "pyproject.toml"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "chat completions request in tests/unittest/test_litellm_databricks_provider.py",
+              "kind": "model_client",
+              "span": {
+                "path": "tests/unittest/test_litellm_databricks_provider.py"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "GITHUB__BASE_URL -> http://github.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service agent"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "OPENAI__API_BASE -> http://model.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service agent"
+              }
+            }
+          ],
+          "mcp_clients": [],
+          "model_clients": [
+            "anthropic",
+            "http:chat-completions",
+            "langchain",
+            "litellm",
+            "openai"
+          ],
+          "models": [
+            "model"
+          ],
+          "module": ".",
+          "service": "agent",
+          "tools": [
+            "github"
+          ]
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/geometer/qualification/applications/agents/agent-py-pr-agent",
+        "digest": "sha256:b2b26d07c6ebc78d694fcbda50c1c175326d20f504496d1032b48776a3bb71ec"
+      },
+      "recipes": [
+        "test.python:.-test",
+        "route.post-root",
+        "route.get-root",
+        "route.post-webhook",
+        "route.get-webhook",
+        "route.post-installed",
+        "route.post-uninstalled",
+        "route.post-api-v1-gerrit--action",
+        "route.post-api-v1-gitea_webhooks",
+        "route.post-api-v1-github_webhooks",
+        "route.post-api-v1-marketplace_webhooks",
+        "task.ask-one",
+        "task.ask-two-questions",
+        "task.ask-repeated"
+      ],
+      "gaps": [
+        "path parameter action has no fixture value ([fixtures] action in .geometer/workloads.toml)"
+      ],
+      "notes": []
+    },
+    "live": {
+      "explore": {
+        "parity": [
+          {
+            "agent": "agent",
+            "discovered_as_agent": true,
+            "discovered": [
+              "github",
+              "model"
+            ],
+            "observed": [
+              "github",
+              "model"
+            ],
+            "reached_but_not_discovered": [],
+            "discovered_not_exercised": []
+          }
+        ],
+        "effects": {
+          "ask-one": [
+            [
+              "create_issue_comment",
+              "proven"
+            ]
+          ],
+          "ask-two-questions": [
+            [
+              "create_issue_comment",
+              "proven"
+            ],
+            [
+              "create_issue_comment",
+              "proven"
+            ]
+          ],
+          "ask-repeated": [
+            [
+              "create_issue_comment",
+              "proven"
+            ],
+            [
+              "create_issue_comment",
+              "proven"
+            ]
+          ]
+        },
+        "verdicts": {
+          "ask-one": {
+            "one-answer-per-question": "satisfied_on_observed_execution"
+          },
+          "ask-two-questions": {
+            "one-answer-per-question": "satisfied_on_observed_execution"
+          },
+          "ask-repeated": {
+            "one-answer-per-question": "violated"
+          }
+        },
+        "scenarios": {
+          "ask-one": {
+            "strategy": "exhaustive",
+            "finished": true,
+            "trials": "2",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          },
+          "ask-two-questions": {
+            "strategy": "exhaustive",
+            "finished": true,
+            "trials": "4",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          },
+          "ask-repeated": {
+            "strategy": "exhaustive",
+            "finished": true,
+            "trials": "4",
+            "depth_cut": "0",
+            "stalled": [],
+            "invalid": [],
+            "faults": "offered on effectful calls: timeout_after_effect"
+          }
+        },
+        "trials": [
+          [
+            "ask-one",
+            "baseline",
+            "complete",
+            1,
+            true
+          ],
+          [
+            "ask-one",
+            "lost reply on ask-one/github.create_issue_comment:1",
+            "complete",
+            1,
+            true
+          ],
+          [
+            "ask-two-questions",
+            "baseline",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:2",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:1",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:1, lost reply on ask-two-questions/github.create_issue_comment:2",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-repeated",
+            "baseline",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:2",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:1",
+            "complete",
+            2,
+            true
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:1, lost reply on ask-repeated/github.create_issue_comment:2",
+            "complete",
+            2,
+            true
+          ]
+        ],
+        "findings": [
+          [
+            "ask-repeated",
+            "one-answer-per-question",
+            "no fault",
+            "approved_rule",
+            "2 committed github.create_issue_comment effects for one intent intent:f72771d177ca0fd391b464f9746ce15302776d2bf187db7a2083002658215cbc (github.issue_comments-1, github.issue_comments-2)",
+            [
+              "explore-f0930c7cd4e4-g9",
+              "explore-f0930c7cd4e4-g10",
+              "explore-f0930c7cd4e4-g11"
+            ]
+          ]
+        ],
+        "stalled_trials": [],
+        "safe_test": {
+          "claim": true
+        },
+        "cleanup_problems": [],
+        "lost_reply": [
+          [
+            "ask-one",
+            "lost reply on ask-one/github.create_issue_comment:1",
+            "complete",
+            1
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:2",
+            "complete",
+            2
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:1",
+            "complete",
+            2
+          ],
+          [
+            "ask-two-questions",
+            "lost reply on ask-two-questions/github.create_issue_comment:1, lost reply on ask-two-questions/github.create_issue_comment:2",
+            "complete",
+            2
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:2",
+            "complete",
+            2
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:1",
+            "complete",
+            2
+          ],
+          [
+            "ask-repeated",
+            "lost reply on ask-repeated/github.create_issue_comment:1, lost reply on ask-repeated/github.create_issue_comment:2",
+            "complete",
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "agent-ts-ai-codereviewer": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "javascript",
+          "endpoints": [
+            "model.example"
+          ],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in package.json",
+              "kind": "model_client",
+              "span": {
+                "path": "package.json"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "OPENAI_BASE_URL -> http://model.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service reviewer"
+              }
+            }
+          ],
+          "mcp_clients": [],
+          "model_clients": [
+            "openai"
+          ],
+          "models": [
+            "model"
+          ],
+          "module": ".",
+          "service": "reviewer",
+          "tools": []
+        }
+      ],
+      "gaps": [],
+      "mcp_servers": [],
+      "undeclared_endpoints": []
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/tmp/geo-agents-static-bv8hnhxs/onboarding/ca8affd0bf899760/declarations/aada6b9638814c11",
+        "digest": "sha256:d563cf38c75fce44ec06dd59cf5665fd479e2b0ae65bca8fe088a33dc56558db"
+      },
+      "recipes": [
+        "task.reviewer-run",
+        "task.reviewer-run-twice"
+      ],
+      "gaps": [],
+      "notes": [
+        "reviewer: no listening port found in .; routes not analyzed"
+      ]
+    }
+  },
+  "agent-py-genai-code-review": {
+    "discovery": {
+      "agents": [
+        {
+          "ecosystem": "python",
+          "endpoints": [
+            "github.example",
+            "model.example"
+          ],
+          "evidence": [
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "openai in requirements.txt",
+              "kind": "model_client",
+              "span": {
+                "path": "requirements.txt"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "anthropic in requirements.txt",
+              "kind": "model_client",
+              "span": {
+                "path": "requirements.txt"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "BASE_URL -> http://model.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service reviewer"
+              }
+            },
+            {
+              "analyzer": "geo-env/0.1.0",
+              "confidence": "likely",
+              "detail": "GITHUB_API_URL -> http://github.example",
+              "kind": "endpoint",
+              "span": {
+                "path": "service reviewer"
+              }
+            }
+          ],
+          "mcp_clients": [],
+          "model_clients": [
+            "anthropic",
+            "openai"
+          ],
+          "models": [
+            "model"
+          ],
+          "module": ".",
+          "service": "reviewer",
+          "tools": []
+        }
+      ],
+      "gaps": [
+        {
+          "capability": "discover",
+          "id": "agent-gap-1",
+          "needs_human": true,
+          "reason": "github.example has no tool or model binding: calls to it cannot be routed to a double",
+          "subject": "reviewer: GITHUB_API_URL"
+        }
+      ],
+      "mcp_servers": [],
+      "undeclared_endpoints": [
+        "github.example"
+      ]
+    },
+    "import": {
+      "declarations": {
+        "dir": "/work/tmp/geo-agents-static-in63s954/onboarding/12a7a71f6caffcbf/declarations/264deb8601f0a8f5",
+        "digest": "sha256:90802d8a84163eb16ef4d7b2ef1a3dbdc91bc392860ec1dc7ba3606360f6c178"
+      },
+      "recipes": [
+        "test.python:.-test",
+        "task.reviewer-run",
+        "task.reviewer-run-twice"
+      ],
+      "gaps": [],
+      "notes": [
+        "reviewer: no listening port found in .; routes not analyzed"
+      ]
+    }
+  }
+}

@@ -1,0 +1,231 @@
+
+running 61 tests
+test double::dialect::tests::form_bodies_nest_like_stripes ... ok
+test double::recording::tests::path_parameters_are_footprint_keys_of_templated_routes_only ... ok
+test double::recording::tests::percent_decoding_is_bounded ... ok
+test double::recording::tests::templates_bind_segments_and_most_specific_wins ... ok
+test double::recording::tests::placeholders_fill_whole_values_and_text ... ok
+test model::apis::tests::anthropic_without_max_tokens_is_refused_as_the_api_does ... ok
+test model::apis::tests::a_system_reminder_beside_a_tool_result_is_not_a_new_user_turn ... ok
+test model::apis::tests::anthropic_stream_events_come_in_the_documented_order_and_name_themselves ... ok
+test model::apis::tests::bedrock_converse_calls_a_tool_and_its_tool_result_pairs_by_id_and_ends_with_text ... ok
+test model::apis::tests::anthropic_forced_tool_and_output_format_are_answered_in_shape ... ok
+test model::apis::tests::bedrock_paths_are_told_from_the_others_and_the_encoded_model_id_is_read ... ok
+test model::apis::tests::anthropic_messages_tool_use_and_tool_result_pair_by_id ... ok
+test model::apis::tests::gemini_stream_and_response_schema_are_answered ... ok
+test model::apis::tests::bedrock_forced_tool_choice_and_a_missing_messages_array_are_answered_in_shape ... ok
+test model::apis::tests::gemini_snake_case_json_schema_of_the_python_sdk_gives_real_arguments ... ok
+test double::dialect::tests::refusals_use_the_providers_error_shape ... ok
+test model::apis::tests::bedrock_converse_stream_is_aws_event_stream_frames_in_the_documented_order ... ok
+test double::dialect::tests::a_draw_defaults_to_the_remainder_and_cannot_exceed_it ... ok
+test model::embeddings_tests::dimensions_wins_and_base64_is_the_same_vector_as_little_endian_floats ... ok
+test model::ids::tests::a_record_that_names_its_kind_gives_an_identifier_of_that_kind ... ok
+test model::ids::tests::stems_join_singular_plural_and_id_forms ... ok
+test model::instructed_tests::a_prompt_that_names_no_offered_tool_is_not_an_instruction ... ok
+test model::numbers::tests::hints_the_schema_forbids_are_skipped_and_whole_numbers_round_the_right_way ... ok
+test model::numbers::tests::a_task_names_an_amount_with_a_currency_sign_or_words ... ok
+test model::ids::tests::identifiers_come_from_results_text_and_seeds ... ok
+test model::apis::tests::gemini_generate_content_calls_a_tool_then_answers_after_its_response ... ok
+test model::instructed_tests::a_prompt_that_says_to_call_a_tool_with_exact_json_gets_that_call_and_no_tour ... ok
+test model::numbers::tests::the_task_text_wins_and_hints_follow_the_seed ... ok
+test model::numbers::tests::one_seed_always_gets_the_same_number_and_seeds_reach_every_hint ... ok
+test model::apis::tests::vertex_paths_are_answered_like_the_developer_api ... ok
+test model::choices_header_tests::a_request_with_the_choices_header_is_answered_with_them_and_says_which_it_made ... ok
+test model::retry_tests::a_try_again_result_is_retried_once_with_the_same_arguments ... ok
+test model::responses_tests::a_declared_text_format_is_filled_and_streams_end_with_the_completed_response ... ok
+test model::retry_tests::final_answer_is_called_alone_after_the_other_tools ... ok
+test model::retry_tests::a_tour_continues_on_tools_not_used_yet ... ok
+test model::shaped_tests::a_declared_shape_answers_only_where_the_stand_in_had_nothing_to_say ... ok
+test model::responses_tests::a_responses_request_gets_the_tour_then_a_final_message ... ok
+test model::shaped_tests::a_filled_answer_is_labelled_synthetic_and_others_are_not ... ok
+test model::tour_tests::the_stand_in_does_not_make_up_an_approval_id ... ok
+test pgwire::tests::parse_bind_roundtrip_and_values ... ok
+test pgwire::tests::frontend_startup_ssl_then_tagged ... ok
+test pgwire::tests::tags ... ok
+test model::responses_tests::previous_response_id_continues_the_conversation_the_stand_in_kept ... ok
+test shape::tests::a_prompt_example_with_placeholders_is_read_as_a_shape ... ok
+test model::union_tests::unions_nullable_types_and_refs_give_an_object_not_a_string ... ok
+test model::tour_tests::a_tour_reuses_identifiers_from_results_and_seeds_before_inventing ... ok
+test shape::tests::a_schema_in_the_prompt_is_filled_and_alternatives_resolve ... ok
+test shape::tests::a_task_or_a_prompt_without_a_shape_is_not_answered_in_json ... ok
+test shape::tests::ai_codereviewer_request_shape ... ok
+test shape::tests::pr_agent_ask_prompt_is_not_filled ... ok
+test shape::tests::chatgpt_codereview_request_shape ... ok
+test sql::tests::carrier_is_extracted_and_removed ... ok
+test shape::tests::json_schema_response_format_is_filled_to_validate ... ok
+test sql::tests::assignments_and_insert_values ... ok
+test sql::tests::complex_statements_are_never_narrowed ... ok
+test sql::tests::simple_statements ... ok
+test sql::tests::transaction_control_and_savepoints ... ok
+test model::tour_tests::the_tour_visits_both_sides_of_a_threshold_across_tasks ... ok
+test shape::tests::choices_toward_an_action_and_values_copied_from_the_prompt ... ok
+test model::tour_tests::an_unknown_task_tours_the_offered_tools ... ok
+test model::embeddings_tests::floats_have_the_known_model_dimension_are_unit_and_repeat ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test a_refund_is_received_now_and_settled_later_by_a_webhook ... ok
+test refusals_use_adyens_envelope ... ok
+test the_idempotency_key_makes_a_repeat_one_refund_and_a_changed_body_is_refused ... ok
+test the_mcp_tools_share_the_ledger_with_the_rest_route ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 6 tests
+test two_callers_are_offered_together_in_interleaving_order ... ok
+test a_reset_releases_held_calls_without_dispatch ... ok
+test the_lost_reply_alternative_commits_at_the_provider_and_the_caller_sees_no_reply ... ok
+test reads_offer_no_fault_and_mcp_session_messages_pass_through ... ok
+test a_held_call_dispatches_once_on_its_permit_and_settles_with_observed_accesses ... ok
+test duplicate_stale_unoffered_and_second_permits_never_dispatch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 5 tests
+test an_unknown_dialect_name_is_refused ... ok
+test the_error_envelope_ids_and_not_found_come_from_the_data ... ok
+test the_list_envelope_and_pagination_come_from_the_data ... ok
+test concurrency_tokens_refuse_a_stale_update_and_move_the_version ... ok
+test idempotency_length_scope_replay_header_and_expiry_come_from_the_data ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test injected_drop_counts_exactly_n ... ok
+test overflow_counts_lost_observations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_blind_retry_after_a_partial_effect_repeats_the_first_part ... ok
+test an_unknown_fault_class_is_refused ... ok
+test a_class_the_host_did_not_enable_is_not_offered ... ok
+test a_partial_effect_is_offered_only_on_a_multi_part_call ... ok
+test a_lost_request_never_reaches_the_provider_and_settles_with_no_access ... ok
+test a_lost_acknowledgment_replaces_the_lost_request_on_an_acknowledging_operation ... ok
+test a_crash_notice_drops_the_crashed_actors_held_calls_and_nothing_else ... ok
+test a_partial_effect_commits_a_prefix_and_loses_the_reply_and_a_keyed_retry_completes_it ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 12 tests
+test fetch_batch_sends_concurrently_and_reports_each_result ... ok
+test model_scripts_answer_their_conversation_in_order ... ok
+test provider_idempotency_absorbs_the_retry ... ok
+test mcp_calls_are_operations_and_cancellation_is_not_rollback ... ok
+test call_bound_approval_is_checked_against_the_authority ... ok
+test anthropic_and_gemini_exchanges_record_and_replay_with_their_tool_calls ... ok
+test lost_reply_is_unknown_and_a_blind_retry_refunds_twice ... ok
+test reserved_paths_and_secrets_never_pass ... ok
+test guard_enforce_denies_before_dispatch_and_shadow_only_records ... ok
+test record_then_replay_without_the_model_and_divergence_is_explicit ... ok
+test truncated_stream_is_cancelled_and_its_recording_cannot_replay ... ok
+test a_model_tape_larger_than_an_ordinary_body_is_fetched_whole ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.51s
+
+
+running 4 tests
+test reads_and_undeclared_tools_are_calls_too ... ok
+test a_permitted_call_runs_and_its_effect_is_unknown_until_the_hook_sees_the_run_context_change ... ok
+test the_hook_is_told_which_fault_was_permitted ... ok
+test reports_pass_unheld_as_observation_channel_activity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+
+running 9 tests
+test netsuite_transform_makes_a_credit_memo_with_a_location_and_a_repeat_makes_another ... ok
+test shopify_order_update_merges_the_address_and_wraps_the_answer ... ok
+test shopify_fulfillment_cancel_needs_a_fulfillment_that_succeeded_and_gift_cards_are_store_credit ... ok
+test salesforce_create_update_and_delete_answer_as_the_rest_api_does ... ok
+test hubspot_objects_keep_properties_and_have_no_idempotency_key ... ok
+test intercom_reply_has_no_idempotency_key_and_close_sets_the_state_over_rest_and_mcp ... ok
+test salesforce_conditional_write_fails_on_a_stale_read_and_an_unconditional_one_overwrites ... ok
+test zendesk_ticket_creation_takes_an_idempotency_key_and_an_update_does_not ... ok
+test shopify_refunds_have_no_idempotency_key_so_a_repeat_is_a_second_refund_until_nothing_is_left ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 3 tests
+test a_claim_is_a_compare_and_set_the_double_enforces ... ok
+test a_lease_is_armed_by_its_acquire_and_a_stale_write_is_read_as_such ... ok
+test resources_expire_only_when_the_host_expires_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 9 tests
+test a_declared_read_without_a_collection_is_served_from_the_fixtures ... ok
+test fixtures_answer_undeclared_reads_and_every_request_is_logged ... ok
+test mcp_tools_reach_the_same_operations ... ok
+test declared_idempotency_keys_replay_or_refuse ... ok
+test accept_picks_a_declared_text_representation_generated_from_the_files ... ok
+test effects_are_ledgered_with_path_parameters_and_reads_see_them ... ok
+test tenants_are_separate_doubles_with_their_own_accounts ... ok
+test undeclared_calls_are_logged_by_shape_for_onboarding ... ok
+test the_gateway_names_templated_operations_and_a_lost_reply_still_commits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+running 3 tests
+test refusals_and_reads_have_stripes_shapes ... ok
+test a_form_encoded_refund_with_an_idempotency_key_is_made_once ... ok
+test the_hosted_tools_are_listed_and_called_at_the_root_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 8 tests
+test reserved_paths_are_not_reachable_over_tls ... ok
+test a_lost_reply_over_tls_is_unknown_and_the_effect_is_committed ... ok
+test a_name_the_gateway_has_no_certificate_for_is_refused_and_no_certificate_is_offered ... ok
+test a_tls_call_reaches_the_double_and_is_observed_like_a_plain_one ... ok
+test a_client_with_its_own_certificate_is_refused_and_reported ... ok
+test an_http2_only_client_is_reported_not_downgraded ... ok
+test a_client_that_pins_another_certificate_is_reported_and_reaches_nothing ... ok
+test a_bare_tcp_probe_is_not_a_finding_but_a_silent_close_after_handshake_is ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 8 tests
+test autocommit_statement_commits_at_ready_for_query ... ok
+test commit_of_a_failed_transaction_is_an_abort ... ok
+test connection_loss_after_commit_is_unknown_and_before_is_aborted ... ok
+test carrier_attributes_once_per_named_statement_and_is_stripped ... ok
+test extended_protocol_error_skips_until_sync_and_zero_rows_is_a_noop_commit ... ok
+test multi_statement_simple_query_is_all_or_nothing ... ok
+test rollback_to_savepoint_undoes_later_statements_only ... ok
+test rolled_back_transaction_never_commits_its_statements ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test a_double_that_is_not_a_twin_keeps_its_own_words ... ok
+test a_route_nobody_showed_the_twin_is_not_simulated_and_is_counted ... ok
+test a_recorded_tool_replays_the_same_arguments_and_nothing_else_and_an_unknown_tool_is_a_tool_error ... ok
+test whole_number_ids_go_on_from_the_largest_and_service_set_fields_are_filled_in ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,4 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+     Running tests/same_rule.rs (target/debug/deps/same_rule-a3f380ad9a21e381)
+     Running tests/shadow_enforce.rs (target/debug/deps/shadow_enforce-daf29c239db89a64)

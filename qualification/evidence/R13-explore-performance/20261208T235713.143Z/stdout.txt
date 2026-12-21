@@ -1,0 +1,12 @@
+
+running 1 test
+test actor_only_containers_are_reset_in_place_and_the_rest_is_recreated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.76s
+
+
+running 1 test
+test lost_ack_trials_report_phases_and_beat_the_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.19s
+

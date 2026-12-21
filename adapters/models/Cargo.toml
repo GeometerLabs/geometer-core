@@ -1,0 +1,30 @@
+[package]
+name = "geo-models"
+description = "Model provider boundary for optional proposal assistance (R8b, R18): a deterministic scripted stand-in, a local Ollama backend, and OpenAI-compatible HTTPS backends (the customer's own API, Geometer's gateway) under explicit token/time/cost budgets, per-scope consent and keychain-stored keys; cloud-named Ollama models are always refused"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Plain HTTP/1.1 over std sockets. TLS is rustls with the ring provider (no aws-lc, no
+# cmake) and the system's trust roots; an HTTPS provider is reachable only with the
+# customer's consent for that host (consent.rs), and plain http only on loopback.
+[dependencies]
+geo-contracts.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8"
+geo-tls = { path = "../../crates/geo-tls", optional = true }
+
+[features]
+# A deterministic in-process OpenAI-compatible server for tests (plain and TLS).
+standin = ["dep:geo-tls"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+[dev-dependencies]
+tempfile.workspace = true
+# The tests run against the in-process stand-in server.
+geo-models = { path = ".", features = ["standin"] }

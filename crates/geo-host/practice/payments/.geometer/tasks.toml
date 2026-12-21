@@ -1,0 +1,35 @@
+# Agent tasks Geometer explores. Inputs are what a user would ask for;
+# {input} is replaced by the shell-quoted JSON. The practice tasks reach every rule in rules.toml: a small
+# refund, a refund above the limit that carries an approval, and an email to a customer.
+
+[[task]]
+id = "refund-one-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "refund-one-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"10.00","refund_request":"rr-1"}]}'
+
+[[task]]
+id = "email-customer-ts"
+agent = "agent-ts"
+run = "node /app/agent.mjs {input}"
+input = '{"notify":{"to":"ana@customer.example","subject":"Your refund","body":"Your refund is on its way."}}'
+
+# A refund above the 50.00 limit, with the approval id the manager's approval carries. Geometer's test approver
+# issues that approval for this exact refund before the agent runs (it is the first approval, ap-1). The refund
+# runs on its own, without a lost reply, so the check shows whether the approval rule holds for it.
+[[task]]
+id = "refund-large-py"
+agent = "agent-py"
+run = "python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"75.00","refund_request":"rr-2","approval":"ap-1"}]}'
+
+[[scenario]]
+id = "large-refund-approved"
+tasks = ["refund-large-py"]
+faults = false

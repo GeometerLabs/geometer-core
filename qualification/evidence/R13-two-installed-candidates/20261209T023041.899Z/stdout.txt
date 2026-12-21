@@ -1,0 +1,36 @@
+install-rc1                                    pass  .geometer/r13-work/prefix/bin is on your PATH. Run this once, then open a new terminal:
+  echo 'export PATH="/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix/bin:$PATH"' >> ~/.zshrc | geo 0.1.0 (candidate 0.1.0-rc1, commit 62f73674d9a9)
+rc1-has-no-guard-or-verify                     pass  the pinned previous candidate predates Guard and Prove
+rc1-adapter-bundle-verifies                    pass  Adapter bundle for 0.1.0-rc1 is intact (7 files).
+rc1-store-format-1                             pass  user_version 1
+rc1-real-check-finds-the-double-refund         pass  exit 1 confirmed_failure 1 problem found
+rc1-results-recorded                           pass  {"checks": {"check-9d281bdecf05": ["completed", "confirmed_failure"]}, "problems": {"f-57db2ed838-refund-at-most-once": "refund-at-most-once"}}
+rc1-no-leftover-containers                     pass  ([], [])
+upgrade-to-rc2-is-automatic                    pass  0.1.0-rc1 to 0.1.0-rc2. To go back to 0.1.0-rc1 and your earlier records, run this installer again with --rollback.
+The command 'geo' will not be found until /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix/bin is on your PATH. Run this once, then open a new terminal:
+  echo 'expo
+upgrade-made-a-backup-first                    pass  ['1796783548134-format1-to-2']
+rc2-store-format-2                             pass  user_version 2
+rc2-ships-guard-and-verify-and-the-bundle-verifies pass  Adapter bundle for 0.1.0-rc2 is intact (10 files).
+rc1-still-installed-as-previous                pass  
+upgrade-old-results-still-readable-and-equal   pass  before {"checks": {"check-9d281bdecf05": ["completed", "confirmed_failure"]}, "problems": {"f-57db2ed838-refund-at-most-once": "refund-at-most-once"}} after {"checks": {"check-9d281bdecf05": ["completed", "confirmed_failure"]}, "problems": {"f-57db2ed838-refund-at-most-once": "refund-at-most-once"}}
+rc2-new-check-runs                             pass  exit 1 confirmed_failure 2 problems found
+rc2-both-checks-listed                         pass  ['check-0b3d7ec87783', 'check-9d281bdecf05']
+older-candidate-refuses-newer-store            pass  ok         Adapters: The adapter bundle for 0.1.0-rc1 is intact (7 files).
+needs you  Records: These Geometer records (/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/home) were made by a newer version. Their store format is 2 and this version (0.1.0-rc1) understands up to 1, so nothing
+rollback-restores-rc1-and-its-records          pass  back to what they were before the upgrade (format 1). Anything recorded since is kept in /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/home/backups/1796783578278-set-aside-newer-records, not deleted.
+Adapter bundle for 0.1.0-rc1 is intact (7 files).
+Geometer 0.1.0-rc1 is active again.
+rollback-removes-the-links-rc1-does-not-ship   pass  
+rollback-sets-newer-records-aside-not-deleted  pass  ['1796783578278-set-aside-newer-records']
+rollback-store-not-corrupt                     pass  integrity_check ok, 20 evidence files hashed, 0 bad
+rollback-rc1-results-readable-and-equal        pass  {"checks": {"check-9d281bdecf05": ["completed", "confirmed_failure"]}, "problems": {"f-57db2ed838-refund-at-most-once": "refund-at-most-once"}}
+rollback-doctor-healthy                        pass  ok         Adapters: The adapter bundle for 0.1.0-rc1 is intact (7 files).
+ok         Records: Your records are up to date (format 1).
+second-upgrade-after-rollback                  pass  .geometer/r13-work/prefix/bin is on your PATH. Run this once, then open a new terminal:
+  echo 'export PATH="/Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/prefix/bin:$PATH"' >> ~/.zshrc
+second-upgrade-links-guard-and-verify-again    pass  
+uninstall-removes-the-install-keeps-records    pass  ou found or a check you kept (0 kept for those).
+Geometer was removed. Your records are still in /Users/navaltharun/Work/geometer/monorepo/.geometer/r13-work/home (add --purge-records to delete them). files left []
+uninstall-leaves-no-owned-containers           pass  containers [] volumes []
+installer-refuses-system-prefixes              pass  Refusing to install into /usr: pick a folder of your own (de | Refusing to install into /Applications: pick a folder of you | Refusing to install into /: pick a folder of your own (defau

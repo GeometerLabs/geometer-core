@@ -1,0 +1,17 @@
+✔ manifests re-encode to the shared canonical bytes and derive the same ids (63.686253ms)
+✔ codec vectors round-trip or reject with the declared class (20.562553ms)
+✔ unknown schema versions and wrong ids are refused (5.742246ms)
+✔ validation-only vectors decode here once the id is re-derived (Rust refuses them) (128.9751ms)
+✔ intent vectors derive the same ids (11.478382ms)
+✔ semantic fixtures decode and round-trip (18.227226ms)
+✔ positive vectors round-trip to canonical bytes (55.243957ms)
+✔ negative vectors reject with the declared class (7.44112ms)
+✔ geo/1 migration vectors (3.162027ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.357385

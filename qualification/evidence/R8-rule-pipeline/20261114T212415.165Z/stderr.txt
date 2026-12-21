@@ -1,0 +1,19 @@
+   Compiling geo-rules v0.1.0-alpha.2 (/work/geometer/crates/geo-rules)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.40s
+     Running unittests src/lib.rs (target/debug/deps/geo_rules-0295f6f2c68d1b4d)
+     Running tests/assessment_example.rs (target/debug/deps/assessment_example-9f08a44f42f98dff)
+     Running tests/commitments.rs (target/debug/deps/commitments-1d72f488d3c50df9)
+     Running tests/controls.rs (target/debug/deps/controls-4950c3741e35fdb4)
+     Running tests/faults.rs (target/debug/deps/faults-1d8a67c777e2568e)
+     Running tests/guard.rs (target/debug/deps/guard-d9a7c5e25a773839)
+     Running tests/model.rs (target/debug/deps/model-7f7a5dbe03e24d49)
+     Running tests/propose.rs (target/debug/deps/propose-ad8daa6b0c7408a2)
+     Running tests/rules.rs (target/debug/deps/rules-cf8d84a55ab817e9)
+   Doc-tests geo_rules
+   Compiling geo-reference v0.1.0-alpha.2 (/work/geometer/crates/geo-reference)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (target/debug/deps/geo_reference-c96ecf3793f1758e)
+     Running tests/faults.rs (target/debug/deps/faults-6f779ae843b05d77)
+     Running tests/models.rs (target/debug/deps/models-eda3d37d16300056)
+     Running tests/semantic.rs (target/debug/deps/semantic-5fbf94d05c8bb78f)
+   Doc-tests geo_reference

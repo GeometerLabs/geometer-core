@@ -1,0 +1,3 @@
+   Compiling geo-guard v0.1.0 (/work/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running tests/tool_pins.rs (target/debug/deps/tool_pins-33124ed981c3fbaf)

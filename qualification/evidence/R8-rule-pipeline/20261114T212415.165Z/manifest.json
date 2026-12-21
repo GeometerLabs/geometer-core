@@ -1,0 +1,84 @@
+{
+  "producer": "geo-qual/0.1.0-alpha.2",
+  "case": {
+    "id": "R8-rule-pipeline",
+    "gate": "R8",
+    "title": "SQL DDL/seed, OpenAPI bodies, tool-contract templates and test assertions compile to typed candidates with provenance; equal meanings merge across sources, distinct exemptions stay apart; every rejection class is counted; expected mechanisms violate nothing (Q23); untriggered or unobserved candidates never pass (Q24); a seed violation keeps the candidate and its finding (Q25); stated exemptions prevent unsupported equality claims (Q27, declared half); review is per exact digest (Q67); CHECK/NOT NULL/UNIQUE/FK compilation agrees with SQL three-valued semantics (differential against geo-reference)",
+    "scenarios": [
+      "Q23",
+      "Q24",
+      "Q25",
+      "Q26",
+      "Q27",
+      "Q67"
+    ],
+    "automation": [
+      "A09",
+      "A15",
+      "A19"
+    ],
+    "class": "reference_model",
+    "run": "cargo test -p geo-rules --locked && cargo test -p geo-reference --locked",
+    "parser": "cargo-test",
+    "inputs": [
+      "crates/geo-rules",
+      "crates/geo-reference",
+      "crates/geo-contracts/src",
+      "qualification/applications/r5/store/db",
+      "qualification/applications/r5/store/api/openapi.json"
+    ],
+    "crates": [
+      "geo-rules",
+      "geo-reference"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261114T212415.165Z",
+  "started_unix_ms": 1794691455165,
+  "duration_ms": 5115,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "268c340c34b0bee4568e7ca9dbb9ee00476c702e",
+  "vcs_dirty": true,
+  "inputs_digest": "a94f0a1ed400363983f052790eb79a0d9f7ae6bf608524de5effa9a8443d7ca5",
+  "toolchains": {
+    "docker": "29.9.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.13.0.3\" 2026-10-24",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-7fe423a-1115015005",
+    "source_commit": "7fe423a7355ff5093b5e4f8b94c33333ac9b8809",
+    "source_tree": "d04153a581e031b3f757e2b677e63722443e6d34"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "960fd88412f9a0ae0e72eb6e85fc79d461f26e660b4e310a812e05e84f64c09c",
+      "bytes": 1355
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "cedc71d7051e1db37a7e2b0251dc5804e518f12ccd8b89d2e57fc5e018eb6ff3",
+      "bytes": 8427
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 99,
+    "failed": 0,
+    "detail": ""
+  }
+}

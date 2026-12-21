@@ -1,0 +1,50 @@
+# Execution images selected by discovery (R2). Tags are chosen from declared
+# toolchain versions; the digest actually used is recorded per run in
+# TargetRun.session.image_digest. Licenses are for the image contents'
+# principal components; each image also contains Debian/Ubuntu packages under
+# their own licenses. Official Docker images; no paid registry required.
+
+[[image]]
+pattern = "node:<major>-bookworm-slim"
+component = "Node.js"
+license = "MIT (Node.js) + Debian packages"
+
+[[image]]
+pattern = "python:<x.y>-slim-bookworm"
+component = "CPython"
+license = "PSF-2.0 + Debian packages"
+
+[[image]]
+pattern = "golang:<x.y>-bookworm"
+component = "Go toolchain"
+license = "BSD-3-Clause + Debian packages"
+
+[[image]]
+pattern = "eclipse-temurin:<n>-jdk"
+component = "Eclipse Temurin OpenJDK"
+license = "GPL-2.0-with-classpath-exception + Ubuntu packages"
+
+[[image]]
+pattern = "gradle:8-jdk<n>"
+component = "Gradle"
+license = "Apache-2.0 + Temurin JDK (GPL-2.0 CE)"
+
+[[image]]
+pattern = "maven:3.9-eclipse-temurin-<n>"
+component = "Apache Maven"
+license = "Apache-2.0 + Temurin JDK (GPL-2.0 CE)"
+
+[[image]]
+pattern = "rust:<ver>-slim-bookworm"
+component = "Rust toolchain"
+license = "MIT OR Apache-2.0 + Debian packages"
+
+[[image]]
+pattern = "mcr.microsoft.com/dotnet/sdk:<x.y>"
+component = ".NET SDK"
+license = "MIT + Debian packages"
+
+[[image]]
+pattern = "debian:bookworm-slim"
+component = "Debian base (C/C++ and generic targets; compilers installed from Debian during prepare)"
+license = "Debian packages (DFSG licenses)"

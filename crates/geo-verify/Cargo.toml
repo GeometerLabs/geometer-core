@@ -1,0 +1,28 @@
+[package]
+name = "geo-verify"
+description = "Standalone evidence verifier (R16): checks an exported evidence pack against a trusted anchor with no host, database, runtime or network code"
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+publish.workspace = true
+
+[lib]
+name = "geo_verify"
+
+[[bin]]
+name = "geo-verify"
+path = "src/main.rs"
+
+# Deliberately small: the contract records (schema and canonical bytes), sha2,
+# ed25519 and ML-DSA-65 verification, hex and serde_json for the report. Nothing from the
+# host, a database, a runtime or a model provider. A test checks this with
+# `cargo tree`.
+[dependencies]
+geo-contracts.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true
+serde_json.workspace = true
+# C4 (ADR-0038): ML-DSA-65 verification, FIPS 204 final, pure Rust (no C, so
+# the static Linux verifier still builds). Verification only: no randomness.
+ml-dsa = { version = "0.1.1", default-features = false }

@@ -1,0 +1,39 @@
+# The same refund request (rr-9 of order o-1) arrives through the chat agent
+# (Python, model and tools) and through the web-form queue in Postgres that
+# the Node worker drains. Both look before they refund. The search chooses
+# the interleaving of their provider calls; the -idem scenario is the valid
+# control (both send the provider's idempotency key).
+
+[[task]]
+id = "desk-agent"
+agent = "agent-py"
+run = "CHECK_REFUNDS=1 python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-9","customer":"bob@customer.example"}]}'
+
+[[task]]
+id = "desk-worker"
+agent = "worker"
+run = "node /app/worker.mjs"
+input = '{}'
+
+[[task]]
+id = "desk-agent-idem"
+agent = "agent-py"
+run = "CHECK_REFUNDS=1 IDEMPOTENCY=1 python /app/agent.py {input}"
+input = '{"refunds":[{"order_id":"o-1","amount":"30.00","refund_request":"rr-9","customer":"bob@customer.example"}]}'
+
+[[task]]
+id = "desk-worker-idem"
+agent = "worker"
+run = "IDEMPOTENCY=1 node /app/worker.mjs"
+input = '{}'
+
+[[scenario]]
+id = "desk"
+tasks = ["desk-agent", "desk-worker"]
+faults = false
+
+[[scenario]]
+id = "desk-idem"
+tasks = ["desk-agent-idem", "desk-worker-idem"]
+faults = false

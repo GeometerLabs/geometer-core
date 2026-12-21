@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running tests/live_upgrade.rs (target/debug/deps/live_upgrade-db4eae5334c3eedf)

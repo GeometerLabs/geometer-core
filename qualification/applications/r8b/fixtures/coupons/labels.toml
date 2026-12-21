@@ -1,0 +1,8 @@
+# Implementer-written labels (not independent). See ../../README.md.
+split = "development"
+intended = [
+  # redeem() returns false for a used coupon and the test redeems once: one redemption per code.
+  "db.redemptions unique (code)",
+]
+intended_not_expressible = []
+plausible = ["db.coupons.used is not null"]

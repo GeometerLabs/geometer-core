@@ -1,0 +1,15 @@
+linux-verifiers-built                          pass  build-verifier.sh exit 0; 
+macos-verifier-built                           pass  
+report-exported-by-the-host-on-macos           pass  
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.45s
+
+
+macos-reference-verdicts                       pass  exit codes {'verified': 0, 'no-key': 3, 'wrong-issuer': 3, 'changed-report': 1, 'changed-evidence': 1, 'not-a-report': 64, 'a-month-later': 2}, expected {'verified': 0, 'no-key': 3, 'wrong-issuer': 3, 'changed-report': 1, 'changed-evidence': 1, 'not-a-report': 64, 'a-month-later': 2}
+macos-verified-against-the-chosen-key          pass  assessment:c032c57333a27 verified_against_trusted_inputs violation_found current_for_declared_subject
+old-status-cannot-say-it-still-applies         pass  status_unknown
+second-verifier-written-from-the-docs-agrees   pass  verified: exit 0; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1
+linux-aarch64-alpine-same-verdicts             pass  native in the Docker VM; musl libc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2
+linux-aarch64-python-same-verdicts             pass  native in the Docker VM; Debian, glibc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2
+linux-x86_64-alpine-same-verdicts              pass  x86_64 under the Docker VM's emulation (slower); musl libc; verified: exit 0; no-key: exit 3; wrong-issuer: exit 3; changed-report: exit 1; changed-evidence: exit 1; not-a-report: exit 64; a-month-later: exit 2

@@ -1,0 +1,17 @@
+[package]
+name = "geo-replay"
+description = "Minimization of finding witnesses, portable replay recipes and their verdicts, fix verification and model-upgrade reports. No runtime: execution is behind a Runner the host (or a finite model) implements."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Core crate: no runtime, database client, framework or model dependency
+# (architecture §2.2). Checked by tools/purity_check.py.
+[dependencies]
+geo-contracts.workspace = true
+geo-workloads = { path = "../geo-workloads" }
+
+[dev-dependencies]
+geo-reference = { path = "../geo-reference" }
+serde_json.workspace = true

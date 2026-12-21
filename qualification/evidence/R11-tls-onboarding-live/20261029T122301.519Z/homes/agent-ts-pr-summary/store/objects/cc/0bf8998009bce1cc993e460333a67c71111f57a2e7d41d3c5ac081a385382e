@@ -1,0 +1,6 @@
+::add-mask::ghs_test_not_a_real_token
+::add-mask::test-openai-api-key-not-a-real-secret
+::error::pr-summary failed: Cannot read properties of undefined (reading 'get')%0ATypeError: Cannot read properties of undefined (reading 'get')%0A    at run (/action/src/main.ts:83:1)%0A    at /action/src/index.ts:3:1%0A    at /action/dist/index.js:52178:3%0A    at Object.<anonymous> (/action/dist/index.js:52181:12)%0A    at Module._compile (node:internal/modules/cjs/loader:1521:14)%0A    at Object.Module._extensions..js (node:internal/modules/cjs/loader:1623:10)%0A    at Module.load (node:internal/modules/cjs/loader:1266:32)%0A    at Function.Module._load (node:internal/modules/cjs/loader:1091:12)%0A    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)%0A    at node:internal/main/run_main_module:28:49
+::add-mask::ghs_test_not_a_real_token
+::add-mask::test-openai-api-key-not-a-real-secret
+::warning::pr-summary failed and could not post an error comment: Cannot read properties of undefined (reading 'listComments')

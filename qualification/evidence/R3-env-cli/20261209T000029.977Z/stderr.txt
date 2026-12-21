@@ -1,0 +1,15 @@
+   Compiling cfg_aliases v0.1.1
+   Compiling thiserror v1.0.69
+   Compiling thiserror-impl v1.0.69
+   Compiling geo-models v0.1.0 (/work/geometer/adapters/models)
+   Compiling serial2 v0.2.38
+   Compiling shell-words v1.1.1
+   Compiling downcast-rs v1.2.1
+   Compiling tempfile v3.27.0
+   Compiling nix v0.28.0
+   Compiling filedescriptor v0.8.3
+   Compiling geo-host v0.1.0 (/work/geometer/crates/geo-host)
+   Compiling portable-pty v0.9.0
+   Compiling geo-cli v0.1.0 (/work/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.82s
+     Running tests/live_r3.rs (target/debug/deps/live_r3-d8894853570b2938)

@@ -1,0 +1,25 @@
+sdk-refund-desk:hook-registered                              pass  OpenAI Agents SDK 0.24.0, capture exact, tested True
+sdk-refund-desk:own-tools-observed                           pass  306 calls offered before they ran; observed ['issue_refund', 'issue_store_credit', 'lookup_order'] with sources ['desk/tools.py:49', 'desk/tools.py:40', 'desk/tools.py:33']
+sdk-refund-desk:note-says-hooks-and-what-is-not-confirmed    pass  note: Tools inside the agent's own process were seen through OpenAI Agents SDK hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.
+No effect of these tools is confirmed: only the agent'
+sdk-refund-desk:duplicate-refund-confirmed-by-the-payments-ledger pass  [{'id': 'f-a8609b5386-candidate.payments.create_refund.at-most-once', 'rule': 'candidate.payments.create_refund.at-most-once', 'intent': 'candidate_rule', 'detail': '2 committed payments.create_refund
+sdk-refund-desk:found-through-the-in-process-boundary        pass  trial labels of the refund findings: ['lost reply on agent-run/in_process.issue_refund:1', 'baseline']
+sdk-refund-desk:a-lost-network-reply-alone-does-not-duplicate pass  4 run(s) with only network-level lost replies on the refund: ['satisfied_on_observed_execution']
+sdk-refund-desk:idempotent-credit-is-the-negative-control    pass  credit findings 0; satisfied in 56 run(s) with a repeat; verdicts ['satisfied_on_observed_execution']
+sdk-refund-desk:no-in-process-effect-confirmed               pass  0 findings on the agent's own tools (must be 0)
+sdk-refund-desk:replay-from-a-clean-reset-reproduces         pass  [('f-a8609b5386-candidate.payments.create_r', 'property_reproduced', 'violated'), ('f-19365a32ee-candidate.payments.create_r', 'property_reproduced', 'violated')]
+sdk-refund-desk:confirmed-once-the-rule-is-reviewed          pass  review exit 0; geo ci after review: confirmed_failure (exit 1): 2 problems found; [('candidate.payments.create_refund.at-most-once', 'confirmed', True), ('candidate.payments.create_refund.at-most-once
+sdk-refund-desk:check-this-project-lists-it                  pass  geo ci: candidates_only: 2 possible problems to review; [('candidate.payments.create_refund.at-most-once', 'suggested'), ('candidate.payments.create_refund.at-most-once', 'suggested')]
+sdk-refund-desk:check-this-project-lists-every-problem       pass  candidates_only: 2 possible problems to review; 2 listed
+mastra-refund-desk:hook-registered                           pass  Mastra 1.67.0, capture exact, tested True
+mastra-refund-desk:own-tools-observed                        pass  306 calls offered before they ran; observed ['issue_refund', 'issue_store_credit', 'lookup_order'] with sources ['src/mastra/tools/refund.ts', 'src/mastra/tools/refund.ts', 'src/mastra/tools/refund.ts
+mastra-refund-desk:note-says-hooks-and-what-is-not-confirmed pass  note: Tools inside the agent's own process were seen through Mastra hooks: 3 tool(s), 306 call(s) offered to Geometer before they ran.
+No effect of these tools is confirmed: only the agent's own proce
+mastra-refund-desk:duplicate-refund-confirmed-by-the-payments-ledger pass  [{'id': 'f-747ec78289-candidate.payments.create_refund.at-most-once', 'rule': 'candidate.payments.create_refund.at-most-once', 'intent': 'candidate_rule', 'detail': '2 committed payments.create_refund
+mastra-refund-desk:found-through-the-in-process-boundary     pass  trial labels of the refund findings: ['lost reply on agent-run/in_process.issue_refund:1', 'baseline']
+mastra-refund-desk:a-lost-network-reply-alone-does-not-duplicate pass  4 run(s) with only network-level lost replies on the refund: ['satisfied_on_observed_execution']
+mastra-refund-desk:idempotent-credit-is-the-negative-control pass  credit findings 0; satisfied in 56 run(s) with a repeat; verdicts ['satisfied_on_observed_execution']
+mastra-refund-desk:no-in-process-effect-confirmed            pass  0 findings on the agent's own tools (must be 0)
+mastra-refund-desk:replay-from-a-clean-reset-reproduces      pass  [('f-747ec78289-candidate.payments.create_r', 'property_reproduced', 'violated'), ('f-5315dbcbc8-candidate.payments.create_r', 'property_reproduced', 'violated')]
+mastra-refund-desk:check-this-project-lists-it               pass  geo ci: candidates_only: 2 possible problems to review; [('candidate.payments.create_refund.at-most-once', 'suggested'), ('candidate.payments.create_refund.at-most-once', 'suggested')]
+mastra-refund-desk:check-this-project-lists-every-problem    pass  candidates_only: 2 possible problems to review; 2 listed

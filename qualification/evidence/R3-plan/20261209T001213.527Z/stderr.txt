@@ -1,0 +1,4 @@
+   Compiling geo-env v0.1.0 (/work/geometer/crates/geo-env)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.73s
+     Running unittests src/lib.rs (target/debug/deps/geo_env-c93a53f5e4945620)
+     Running tests/plan.rs (target/debug/deps/plan-3e92b432f4535740)

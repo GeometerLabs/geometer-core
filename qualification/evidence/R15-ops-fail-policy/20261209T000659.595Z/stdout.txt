@@ -1,0 +1,70 @@
+
+running 50 tests
+test authority::tests::coverage_is_exact_and_ceilings_compare_in_the_rules_units ... ok
+test authority::tests::a_request_goes_to_the_lowest_ceiling_and_escalation_adds_the_next_role ... ok
+test compile::tests::a_duplicate_key_is_refused ... ok
+test compile::tests::a_bundle_with_no_rule_is_refused_because_it_could_not_enforce ... ok
+test compile::tests::a_second_approval_or_once_rule_on_one_operation_is_refused ... ok
+test compile::tests::a_bound_needs_a_side_and_min_may_not_pass_max ... ok
+test compile::tests::a_window_may_not_be_zero ... ok
+test compile::tests::a_rule_on_an_operation_with_no_route_is_refused ... ok
+test compile::tests::an_intent_without_a_rule_is_refused ... ok
+test compile::tests::a_razorpay_spec_compiles_to_a_production_bundle ... ok
+test compile::tests::a_receipt_lookup_is_passed_through ... ok
+test compile::tests::at_most_once_without_an_intent_is_refused_not_dropped ... ok
+test compile::tests::an_exact_allowlist_is_a_forbidden_call_that_does_not_apply_to_the_listed_values_only ... ok
+test compile::tests::every_rule_carries_four_accepted_reviews_by_the_named_reviewer ... ok
+test compile::tests::an_allowlist_rule_pins_a_path_parameter ... ok
+test compile::tests::a_changed_number_changes_the_digest ... ok
+test compile::tests::count_caps_are_whole_numbers_above_zero ... ok
+test compile::tests::ids_and_names_are_checked_and_ids_are_not_shared_between_a_rule_and_a_limit ... ok
+test compile::tests::idempotency_settings_need_their_header ... ok
+test compile::tests::compile_file_writes_whole_files_and_nothing_on_failure ... ok
+test compile::tests::fail_open_is_refused_and_the_others_are_kept ... ok
+test compile::tests::the_approval_field_is_fixed_and_never_in_the_spec ... ok
+test compile::tests::the_bundle_survives_encode_decode_verify ... ok
+test compile::tests::the_wrong_schema_is_refused ... ok
+test compile::tests::spend_caps_are_decimals_above_zero_and_need_an_amount_field ... ok
+test compile::tests::routes_are_checked ... ok
+test licence::tests::exact_base64url_only ... ok
+test compile::tests::compiling_twice_gives_the_same_bytes_whatever_the_spacing ... ok
+test licence::tests::no_lease_or_an_unlisted_shop_is_no_licence_only_in_a_build_with_a_key ... ok
+test licence::tests::no_licence_refuses_everything_but_what_is_owed_and_a_send_to_the_owner ... ok
+test licence::tests::the_never_refused_operations_pass_in_the_stop ... ok
+test licence::tests::times_are_whole_numbers_up_to_two_to_the_53 ... ok
+test notify::tests::no_socket_or_a_missing_one_is_not_an_error ... ok
+test selfcheck::tests::a_refused_text_is_one_no_suffix_matches ... ok
+test selfcheck::tests::nested_fields_are_written_as_nested_json ... ok
+test selfcheck::tests::one_unit_past_a_bound_is_exact_in_its_own_scale ... ok
+test store::pg::tests::versions_compare_by_number_and_a_release_beats_its_prerelease ... ok
+test compile::tests::a_bound_declares_how_the_provider_writes_its_number ... ok
+test telemetry::tests::a_source_is_let_through_once_per_window ... ok
+test store::pg_tls::tests::sslmode_is_read_and_given_to_tokio_postgres_in_words_it_knows ... ok
+test telemetry::tests::label_values_are_escaped ... ok
+test telemetry::tests::counters_gauges_and_histograms_render_as_prometheus_text ... ok
+test util::tests::http_dates_round_trip ... ok
+test compile::tests::the_summary_says_what_the_tripwires_covered_and_what_they_cannot ... ok
+test topology::tests::network_filesystems_are_refused_in_words_and_local_ones_pass ... ok
+test compile::tests::unknown_fields_are_refused_at_every_level ... ok
+test compile::tests::amounts_must_be_exact_decimal_strings ... ok
+test compile::tests::two_routes_that_match_a_request_equally_are_refused ... ok
+test compile::tests::the_exact_form_is_strict_about_what_it_is_given ... ok
+test notify::tests::the_heartbeat_is_sent_only_after_a_passing_self_check ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+running 10 tests
+test a_provider_whose_clock_differs_is_reported ... ok
+test an_exhausted_disk_follows_the_ledger_full_policy_before_anything_is_written ... ok
+test a_replica_behind_another_is_not_refused_after_a_restart ... ok
+test a_clock_that_goes_back_is_not_trusted ... ok
+test an_evaluator_that_panics_is_answered_under_the_declared_policy_at_once ... ok
+test configuration_schema_versions_are_migrated_and_newer_ones_refused ... ok
+test admin_and_agent_credentials_rotate_without_downtime ... ok
+test a_damaged_store_is_refused_with_the_fix ... ok
+test an_unreachable_store_follows_the_declared_policy ... ok
+test a_backup_is_restored_and_checked_with_geo_verify ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+

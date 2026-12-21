@@ -1,0 +1,24 @@
+# R7 broker-redelivery fixture (owned): an order consumer drains a queue and
+# ships each message it receives, then acknowledges it. It calls the broker
+# and the shipping provider by hostname (answered by the recording doubles
+# declared in .geometer/tools.toml, the same broker and shipping doubles as the
+# repeated-message fixture). In Python and in Node.
+services:
+  consumer-py:
+    build: ./py
+    environment:
+      BROKER_URL: http://broker.example
+      SHIPPING_URL: http://shipping.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]
+  consumer-ts:
+    build: ./ts
+    environment:
+      BROKER_URL: http://broker.example
+      SHIPPING_URL: http://shipping.example
+      TOOL_TIMEOUT_MS: "30000"
+    command: ["sh", "-c", "trap 'exit 0' TERM; sleep infinity & wait"]
+    healthcheck:
+      test: ["CMD", "true"]

@@ -1,0 +1,80 @@
+{
+  "producer": "geo-qual/0.1.0",
+  "case": {
+    "id": "D1-suggestion-web",
+    "gate": "R15",
+    "title": "The advice on the Guard screen (vitest and axe): a call whose result is not known gets plain advice to look first, the other ways to go on, a caution before retrying, what was not checked, and the statement that it allows nothing and that Guard checks whatever is done next; it offers no button that acts; out-of-date advice says so; when no advice can be made the Guard screen and its approvals work as before; Help explains it; the whole web suite still passes",
+    "scenarios": [],
+    "automation": [],
+    "class": "contract_vectors",
+    "run": "cd apps/web && npm ci --no-audit --no-fund && npx tsc -p tsconfig.json --noEmit && npx vitest run --reporter=json --outputFile=$GEO_QUAL_RUN_DIR/vitest.json; node scripts/vitest-report.mjs",
+    "parser": "report:report.json",
+    "inputs": [
+      "apps/web/src",
+      "apps/web/package.json",
+      "apps/web/package-lock.json",
+      "apps/web/scripts",
+      "apps/web/tsconfig.json",
+      "apps/web/vite.config.ts"
+    ],
+    "timeout_secs": 1200,
+    "env": {}
+  },
+  "run_id": "20261019T095738.925Z",
+  "started_unix_ms": 1792403858925,
+  "duration_ms": 21195,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "0699b3c172c837e0850113afa97d77410d1dfa14",
+  "vcs_dirty": true,
+  "inputs_digest": "b098693262160dbed3e8ffbae5fde8e84d28a2a6c8cb60be026519746aafa4db",
+  "toolchains": {
+    "docker": "29.8.2",
+    "go": "go version go1.27.1 linux/amd64",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "node": "v26.10.0",
+    "python": "Python 3.12.3",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "x86_64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "runner": "gcp-batch:n2-standard-8:q-0da4a93-1019143058",
+    "source_commit": "0da4a93620384e6140664180f4a854c1a8d8ceac",
+    "source_tree": "27dc0ef3d8411a9cc636e82e07c988bc43ca18a9"
+  },
+  "files": [
+    {
+      "path": "images_left.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "report.json",
+      "sha256": "d388c9dc2cd470d4aafb7a4d934e0637ad4aa205726836c8a0476bc36ca0b71e",
+      "bytes": 17028
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "ad9ef12f2f19d2532fbd05b9772e28e31d4b97c1b0de43e902d3b8edc87fcee5",
+      "bytes": 200
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "2737b0288ecedcedf1dfa80b00bc11c85128a418739eba514e7a638b419c2eab",
+      "bytes": 151
+    },
+    {
+      "path": "vitest.json",
+      "sha256": "1433086191ed99f3f69f9afec49127ec2abc3ecb3232dac8d8b7a1037f086b28",
+      "bytes": 32296
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 91,
+    "failed": 0,
+    "detail": ""
+  }
+}
