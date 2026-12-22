@@ -77,6 +77,8 @@ jobs:
         run: |
           cargo build --release --locked \
             --target ${{ matrix.target }} \
+            --config profile.release.strip=true \
+            --config profile.release.debug=false \
             -p geo-cli -p geo-verify
           mkdir -p dist-bin
           cp target/${{ matrix.target }}/release/geo dist-bin/geo
