@@ -1,9 +1,9 @@
 # Builds native Rust `geo` and `geo-verify` binaries across macOS (arm64, x64)
 # and Linux (x64, arm64) and publishes `@geometer/cli` + 4 platform packages to npm
-# with OIDC provenance.
+# via npm Trusted Publishing (OIDC, zero long-lived NPM_TOKEN secrets).
 #
 # Triggered on `v*` release tags or manually via workflow_dispatch (with optional
-# `publish: false` dry-run mode to validate cross-platform builds first).
+# `publish: false` mode to build & upload platform binary artifacts without publishing).
 
 name: Build & Publish @geometer/cli (npm)
 
@@ -19,7 +19,7 @@ on:
         default: "0.2.0"
         type: string
       publish:
-        description: "Publish packages to npm (requires NPM_TOKEN secret)"
+        description: "Publish packages to npm via OIDC Trusted Publishing"
         required: false
         default: false
         type: boolean
@@ -93,12 +93,17 @@ jobs:
     name: Stage & publish @geometer/cli packages
     needs: build-binaries
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+      # Node 24 ships npm >= 11.5.1 with native OIDC Trusted Publishing.
+      # Intentionally omit `registry-url` so setup-node does not write an empty
+      # `_authToken` into `.npmrc` (npm defaults to https://registry.npmjs.org).
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          node-version: "24"
       - name: Download all 4 platform binary artifacts
         uses: actions/download-artifact@v4
         with:
@@ -128,25 +133,21 @@ jobs:
         run: |
           GEO_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo" node bin/geo.js --version
           GEO_VERIFY_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo-verify" node bin/geo-verify.js --help || true
-      - name: Publish 4 platform packages then @geometer/cli wrapper
+      - name: Publish 4 platform packages then @geometer/cli wrapper (OIDC Trusted Publishing)
         if: ${{ github.ref_type == 'tag' || inputs.publish == true }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           RELEASE_VERSION: ${{ steps.ver.outputs.version }}
         working-directory: packages/cli
         run: |
           set -euo pipefail
-          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-            echo "::error::NPM_TOKEN secret is not set in GeometerLabs/geometer-core Actions secrets."
-            exit 1
-          fi
+          npm --version
           publish_if_missing() {
             local dir="$1"
             local name="$2"
             if npm view "${name}@${RELEASE_VERSION}" version >/dev/null 2>&1; then
               echo "Skipping ${name}@${RELEASE_VERSION} (already published on npm)"
             else
-              echo "Publishing ${name}@${RELEASE_VERSION}..."
+              echo "Publishing ${name}@${RELEASE_VERSION} via OIDC Trusted Publishing..."
               (cd "${dir}" && npm publish --access public --provenance)
             fi
           }
