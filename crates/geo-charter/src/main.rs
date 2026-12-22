@@ -1,11 +1,15 @@
 //! `geo-charter` CLI:
 //!
-//! - `geo-charter validate <file.json>`
-//! - `geo-charter check-level <file.json> [--proof <proof.json>] [--json]`
-//! - `geo-charter report <file.json> [--proof <proof.json>] --out <file.html>`
+//! - `geo-charter validate <charter.yaml|charter.json>`
+//! - `geo-charter check-level <charter.yaml|charter.json> [--proof <proof.json>] [--json]`
+//! - `geo-charter report <charter.yaml|charter.json> [--proof <proof.json>] --out <file.html>`
 
-use geo_charter::{Charter, ProofSummary, evaluate_level, render_review_html, validate_charter};
+use geo_charter::{
+    Charter, CharterParseError, ProofSummary, evaluate_level, read_charter_file_unchecked,
+    render_review_html, validate_charter,
+};
 use std::fs;
+use std::path::Path;
 use std::process;
 
 fn usage(msg: &str) -> ! {
@@ -15,27 +19,31 @@ fn usage(msg: &str) -> ! {
     eprintln!(
         "geo-charter {}\n\n\
          USAGE:\n\
-         \x20 geo-charter validate <charter.json>\n\
-         \x20 geo-charter check-level <charter.json> [--proof <proof.json>] [--json]\n\
-         \x20 geo-charter report <charter.json> [--proof <proof.json>] --out <review.html>\n\n\
+         \x20 geo-charter validate <charter.yaml|charter.json>\n\
+         \x20 geo-charter check-level <charter.yaml|charter.json> [--proof <proof.json>] [--json]\n\
+         \x20 geo-charter report <charter.yaml|charter.json> [--proof <proof.json>] --out <review.html>\n\n\
          EXIT CODES:\n\
          \x20 0  Valid charter / evaluation succeeded\n\
-         \x20 1  Charter validation failed\n\
-         \x20 64 Bad CLI usage or unreadable input",
+         \x20 1  Charter schema or validation failed\n\
+         \x20 64 Bad CLI usage or unreadable/malformed input",
         env!("CARGO_PKG_VERSION")
     );
     process::exit(if msg.is_empty() { 0 } else { 64 });
 }
 
 fn read_charter(path: &str) -> Charter {
-    let raw = fs::read_to_string(path).unwrap_or_else(|e| {
-        eprintln!("error: failed to read charter '{path}': {e}");
-        process::exit(64);
-    });
-    serde_json::from_str(&raw).unwrap_or_else(|e| {
-        eprintln!("error: failed to parse charter JSON '{path}': {e}");
-        process::exit(64);
-    })
+    match read_charter_file_unchecked(Path::new(path)) {
+        Ok(charter) => charter,
+        Err(CharterParseError::Schema { format, message }) => {
+            eprintln!("INVALID CHARTER (1 error):");
+            eprintln!("  - charter schema mismatch ({format}): {message}");
+            process::exit(1);
+        }
+        Err(err) => {
+            eprintln!("error: {err}");
+            process::exit(64);
+        }
+    }
 }
 
 fn read_proof(path: &str) -> ProofSummary {
@@ -63,7 +71,7 @@ fn main() {
         }
         "validate" => {
             let Some(file) = args.next() else {
-                usage("validate requires <charter.json>");
+                usage("validate requires <charter.yaml|charter.json>");
             };
             if let Some(extra) = args.next() {
                 usage(&format!("unexpected argument '{extra}'"));
@@ -72,9 +80,10 @@ fn main() {
             match validate_charter(&charter) {
                 Ok(()) => {
                     println!(
-                        "OK: charter '{}' ({}) is valid\ndigest: {}",
+                        "OK: charter '{}' ({}, target {}) is valid\ndigest: {}",
                         charter.id,
-                        charter.schema,
+                        charter.spec,
+                        charter.target_level.code(),
                         charter.digest()
                     );
                 }
@@ -89,7 +98,7 @@ fn main() {
         }
         "check-level" => {
             let Some(file) = args.next() else {
-                usage("check-level requires <charter.json>");
+                usage("check-level requires <charter.yaml|charter.json>");
             };
             let mut proof_path: Option<String> = None;
             let mut json = false;
@@ -112,9 +121,13 @@ fn main() {
                     if json {
                         println!("{}", serde_json::to_string_pretty(&eval).unwrap());
                     } else {
-                        println!("Charter:  {} ({})", charter.name, charter.id);
+                        println!("Charter:  {} ({})", charter.title, charter.id);
                         println!("Digest:   {}", eval.charter_digest);
-                        println!("Achieved: {}", eval.achieved.label());
+                        println!(
+                            "Achieved: {} (target: {})",
+                            eval.achieved.label(),
+                            eval.target_level.code()
+                        );
                         if !eval.honesty_warnings.is_empty() {
                             println!("\nHonesty warnings:");
                             for w in &eval.honesty_warnings {
@@ -146,7 +159,7 @@ fn main() {
         }
         "report" => {
             let Some(file) = args.next() else {
-                usage("report requires <charter.json>");
+                usage("report requires <charter.yaml|charter.json>");
             };
             let mut proof_path: Option<String> = None;
             let mut out_path: Option<String> = None;

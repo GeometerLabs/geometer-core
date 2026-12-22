@@ -21,15 +21,15 @@ export PATH="$PWD/target/debug:$PATH"
 
 ### 2. **Charter** — Declare accountability and bounds (G1)
 
-Create a `charter.json` (`geometer.charter/1`) naming an accountable `owner`, authoritative `system_of_record`, `allowed_actions`, `rules`, and `blast_radius`, then validate and evaluate it directly from the unified `geo` CLI (or the standalone `geo-charter` binary):
+Create a `geometer.yaml` or `geometer.json` (`geometer.charter/1`, matching `geometer-spec/charter/geometer-charter.v1.schema.json`) naming an accountable `owner`, governed `action` and authoritative `system_of_record`, `autonomy` bounds, `modules`, `tests`, and explicit `coverage.exclusions`, then validate and evaluate it directly from the unified `geo` CLI (or the standalone `geo-charter` binary):
 
 ```sh
-geo charter validate charter.json
-geo check-level charter.json
-geo check-level charter.json --proof proof.json --json
+geo charter validate geometer.yaml
+geo check-level geometer.yaml
+geo check-level geometer.yaml --proof proof.json --json
 ```
 
-A valid charter earns **G1 — Declared** and lists every rule as an explicit untested gap until Explore proves it.
+A valid charter earns **G1 — Declared** and lists every required fault class as an explicit untested gap until Explore proves it.
 
 ### 3. **Explore** — Crash-test the agent before release (G2)
 
@@ -81,11 +81,11 @@ See [docs/VERIFY_PROFILES.md](docs/VERIFY_PROFILES.md) for all 6 verification pr
 
 ### 6. **Report** — Generate a 1-page printable executive review
 
-Produce a self-contained HTML review (zero external CSS/JS/fonts) displaying the G1–G4 ladder, honesty warnings, untested gaps, rule verdicts, and blast-radius limits directly via `geo` (or standalone `geo-charter`):
+Produce a self-contained HTML review (zero external CSS/JS/fonts) displaying the G1–G4 ladder, honesty warnings, untested gaps, autonomy partition, required faults, and explicit coverage exclusions directly via `geo` (or standalone `geo-charter`):
 
 ```sh
-geo check-level charter.json --proof proof.json --json
-geo report charter.json --proof proof.json --out executive-review.html
+geo check-level geometer.yaml --proof proof.json --json
+geo report geometer.yaml --proof proof.json --out executive-review.html
 ```
 
 ---

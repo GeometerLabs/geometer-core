@@ -1,0 +1,80 @@
+# Geometer Charter Example: Institutional Markets Pre-Trade Order Guard
+# Target Assurance Level: G4 (Reconciled)
+#
+# High-assurance pre-trade order guard demonstrating strict notional caps,
+# escalate_and_freeze on unknown execution reports, AMD SEV-SNP TEE attestation,
+# post-quantum hybrid signing (ed25519+ml-dsa-65), and exchange drop-copy reconciliation.
+
+spec: geometer.charter/1
+id: markets.order-guard
+version: 1.0.0
+title: Automated Execution Pre-Trade Order Guard
+
+owner:
+  role: Head of Electronic Trading Risk
+  approval_system: Pre-Trade Risk Committee + Signed Policy Registry
+  contact: trading-risk-desk@example.com
+
+action:
+  name: markets.order.submit
+  target: https://oms-gateway.internal/v1/orders
+  system_of_record: exchange_fix_drop_copy_ledger
+  description: Route child limit orders to approved execution venues under strict per-order and cumulative notional limits.
+
+autonomy:
+  allow:
+    - Submit limit orders for approved symbols with single-order notional <= 250000.00 USD and price within 0.50 percent of reference mid.
+    - Cancel open child orders originated by the same session id.
+  require_human:
+    - Resuming automated routing after an escalate_and_freeze halt or drop-copy sequence gap.
+    - Increasing per-symbol gross exposure limits during a live trading session.
+  forbid:
+    - Submitting market orders or crossing self-trade prevention boundaries.
+    - Retrying an order submission whose FIX execution report status is unknown.
+    - Routing orders to any venue not listed in the signed session venue allowlist.
+  on_unknown_outcome: escalate_and_freeze
+
+modules:
+  memory:
+    enabled: false
+    scope: none
+    max_retention_days: 0
+    provenance_required: true
+  privacy:
+    enabled: true
+    redact_fields:
+      - client_account_id
+      - clearing_firm_credentials
+    evidence_visibility: restricted_auditor
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: ed25519+ml-dsa-65
+    profile: markets
+    tee_attestation: amd-sev-snp
+
+tests:
+  required_faults:
+    - timeout_after_effect
+    - timeout_before_effect
+    - partial_effect
+    - duplicate_delivery
+    - ack_loss
+    - crash_restart
+    - concurrent_race
+  runner:
+    kind: geometer-explore
+    command: geometer explore --charter examples/markets-order-guard.geometer.yaml --budget-trials 500
+    doubles_only: true
+    timeout_seconds: 300
+
+coverage:
+  covered_paths:
+    - All OMS order submission and cancel requests routed through pre-trade-guard-enclave
+    - End-of-window reconciliation comparing Guard dispatch logs against FIX drop-copy fills
+  exclusions:
+    - Direct voice-brokered or manual desk orders entered outside oms-gateway.internal
+    - Exchange-side matching engine halts, busted trades, or post-trade clearing breaks
+    - Market data feed latency upstream of the reference price adapter
+
+target_level: G4

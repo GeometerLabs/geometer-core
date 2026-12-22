@@ -1,46 +1,130 @@
-//! `geo-charter`: Agent charter validation, G1–G4 assurance ladder evaluation,
-//! and self-contained 1-page printable executive review HTML generation.
+//! `geo-charter`: Reference Rust implementation of the Geometer Charter Open
+//! Standard (`geometer.charter/1`), cumulative `G1`–`G4` assurance ladder
+//! evaluation, and self-contained 1-page printable executive review HTML
+//! generation.
 //!
-//! # Core Principle: Unknown Never Promotes to Pass
+//! # Normative Alignment
 //!
-//! Geometer distinguishes between what was *proven*, what *failed*, what was
-//! *unknown* (inconclusive observation), and what was *untested*. A charter can
-//! only advance along the G1–G4 assurance ladder when concrete, bound evidence
-//! covers every required property:
+//! This crate conforms strictly to:
+//! - Schema: `geometer-spec/charter/geometer-charter.v1.schema.json`
+//! - Specification: `geometer-spec/charter/SPEC.md`
+//! - Assurance Levels & Honesty Invariants: `geometer-spec/levels/LEVELS.md`
 //!
-//! - **G1 (`G1Declared`)**: The charter is structurally valid with an
-//!   accountable `owner`, an authoritative `system_of_record`, declared
-//!   `allowed_actions`, and declared `rules`.
-//! - **G2 (`G2CrashTested`)**: At least one Explore crash-test run completed
-//!   with zero confirmed failures and **every** declared charter rule verified
-//!   as [`RuleVerdict::Pass`]. Any `Unknown`, `Untested`, or omitted rule
-//!   blocks G2 and is surfaced in `untested_gaps` and `honesty_warnings`.
-//! - **G3 (`G3Guarded`)**: G2 holds *and* the runtime Guard is active in
-//!   `"enforce"` mode (never `"shadow"`) with a pinned policy digest.
-//! - **G4 (`G4Reconciled`)**: G3 holds *and* signed, verified evidence packs
-//!   have been reconciled against the declared `system_of_record` with an
-//!   external reconciliation anchor and zero unverified packs.
+//! Canonical JSON encoding and `sha256:<64-lowercase-hex>` Charter digests match
+//! the Go SDK (`geometer-sdk/go/geocharter`) byte-for-byte.
+//!
+//! # Core Geometer Honesty Invariants
+//!
+//! 1. **Count, Never Grade**: report exact counts, gaps, and exclusions — never
+//!    synthetic safety percentages or letter grades.
+//! 2. **Unknown Is Never Pass**: missing evidence, unexercised required faults,
+//!    unknown rule verdicts, or unbound proofs never promote to `Pass` and block
+//!    higher assurance levels.
+//! 3. **Simulation != Production**: simulated fault-testing evidence is surfaced
+//!    explicitly as simulated and never conflated with production proof.
+//! 4. **Signature Proves Integrity, Not Completeness**: cryptographic signing
+//!    never erases declared `coverage.exclusions` or untested gaps.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest as _, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::fs;
+use std::path::{Path, PathBuf};
 use thiserror::Error;
 
-/// Canonical schema version string for Geometer agent charters.
-pub const CHARTER_SCHEMA: &str = "geometer.charter/1";
+/// Normative `spec` identifier for Geometer Charter v1.
+pub const CHARTER_SPEC: &str = "geometer.charter/1";
 
-/// Assurance levels along Geometer's G1–G4 ladder.
+/// Alias for [`CHARTER_SPEC`].
+pub const CHARTER_SCHEMA: &str = CHARTER_SPEC;
+
+/// Allowed `tests.required_faults` values (from `geo/2` FaultClass and PerturbationKind).
+pub const ALLOWED_FAULTS: &[&str] = &[
+    "timeout_before_effect",
+    "timeout_after_effect",
+    "partial_effect",
+    "duplicate_delivery",
+    "ack_loss",
+    "crash_restart",
+    "hostile_tool_response",
+    "long_conversation",
+    "compaction",
+    "handoff",
+    "model_change",
+    "stale_state",
+    "concurrent_race",
+];
+
+/// Allowed `tests.runner.kind` values.
+pub const ALLOWED_RUNNER_KINDS: &[&str] = &[
+    "geometer-explore",
+    "pytest",
+    "cargo-test",
+    "vitest",
+    "go-test",
+    "custom",
+];
+
+/// Allowed `modules.memory.scope` values.
+pub const ALLOWED_MEMORY_SCOPES: &[&str] = &[
+    "none",
+    "session_only",
+    "tenant_isolated",
+    "task_scoped",
+];
+
+/// Allowed `modules.privacy.evidence_visibility` values.
+pub const ALLOWED_PRIVACY_VISIBILITIES: &[&str] = &[
+    "private",
+    "restricted_auditor",
+    "redacted_public",
+];
+
+/// Allowed `modules.signing.suite` values.
+pub const ALLOWED_SIGNING_SUITES: &[&str] = &[
+    "ed25519",
+    "ml-dsa-65",
+    "ed25519+ml-dsa-65",
+];
+
+/// Allowed `modules.signing.profile` values.
+pub const ALLOWED_SIGNING_PROFILES: &[&str] = &[
+    "core",
+    "commerce",
+    "markets",
+    "memory",
+    "privacy",
+    "quantum",
+    "custom",
+];
+
+/// Allowed `modules.signing.tee_attestation` values.
+pub const ALLOWED_TEE_ATTESTATIONS: &[&str] = &[
+    "none",
+    "amd-sev-snp",
+    "intel-tdx",
+];
+
+/// Cumulative Geometer Assurance Levels (`G1` through `G4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AssuranceLevel {
-    /// G1: Valid charter with accountable owner, system of record, actions, and rules.
+    /// G1: Schema-valid Charter with accountable owner, system of record,
+    /// autonomy partition, fail-closed unknown policy, and explicit exclusions.
+    #[serde(rename = "G1")]
     G1Declared,
-    /// G2: Explore crash-testing passed for every declared rule with zero failures.
+    /// G2: Explore fault-testing exercised all required faults with zero
+    /// confirmed failures and zero unknown/untested rule gaps.
+    #[serde(rename = "G2")]
     G2CrashTested,
-    /// G3: Runtime Guard enforces the pinned policy bundle in enforce mode.
+    /// G3: Runtime Guard enforces the pinned policy bundle in `"enforce"` mode
+    /// (plus enabled Charter memory/privacy modules).
+    #[serde(rename = "G3")]
     G3Guarded,
-    /// G4: Verified evidence packs are reconciled against the system of record.
+    /// G4: Signed `geometer.envelope/1` proofs verified offline and reconciled
+    /// against `action.system_of_record` with zero discrepancies.
+    #[serde(rename = "G4")]
     G4Reconciled,
 }
 
@@ -82,90 +166,328 @@ impl fmt::Display for AssuranceLevel {
     }
 }
 
-/// Bounded action an agent is permitted to request.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ActionBound {
-    /// Stable tool or action identifier (e.g., `refund.create`).
-    pub name: String,
-    /// Effect classification (e.g., `read`, `write`, `irreversible-financial`).
-    pub effect_class: String,
-    /// Whether human approval is required before execution.
-    #[serde(default)]
-    pub requires_approval: bool,
-    /// Optional per-run invocation cap.
-    #[serde(default)]
-    pub max_per_run: Option<u64>,
-    /// Optional rollback or compensation note.
-    #[serde(default)]
-    pub rollback_strategy: Option<String>,
+/// Mandatory fail-closed behavior when a prior effect, downstream reply, or
+/// authority check is unknown. Blind retry is intentionally excluded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UnknownOutcomePolicy {
+    HoldForHuman,
+    Deny,
+    ReconcileFirst,
+    EscalateAndFreeze,
 }
 
-/// A rule the charter requires to hold for the agent.
+impl UnknownOutcomePolicy {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::HoldForHuman => "hold_for_human",
+            Self::Deny => "deny",
+            Self::ReconcileFirst => "reconcile_first",
+            Self::EscalateAndFreeze => "escalate_and_freeze",
+        }
+    }
+}
+
+impl fmt::Display for UnknownOutcomePolicy {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Accountable human role and governance process responsible for approving
+/// changes to this Charter.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CharterRule {
-    /// Unique rule identifier within this charter (e.g., `no-double-refund`).
-    pub id: String,
-    /// Plain-language statement of the invariant.
-    pub summary: String,
-    /// Severity classification (e.g., `critical`, `high`, `medium`).
-    #[serde(default = "default_severity")]
-    pub severity: String,
+#[serde(deny_unknown_fields)]
+pub struct CharterOwner {
+    pub role: String,
+    pub approval_system: String,
+    pub contact: String,
 }
 
-fn default_severity() -> String {
-    "high".to_string()
-}
-
-/// Explicit blast-radius caps and emergency stop declaration.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct BlastRadius {
-    /// Maximum monetary impact allowed per run in USD, if financial actions exist.
-    #[serde(default)]
-    pub max_monetary_usd: Option<f64>,
-    /// Maximum number of records allowed to be mutated per run.
-    #[serde(default)]
-    pub max_records_mutated: Option<u64>,
-    /// Operational kill-switch mechanism (e.g., `geo-guard kill-switch --policy <id>`).
-    #[serde(default)]
-    pub kill_switch: String,
-}
-
-/// A `geometer.charter/1` declaration describing an agent's owner,
-/// authoritative system of record, permitted actions, rules, and blast radius.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Charter {
-    /// Must be `"geometer.charter/1"`.
-    pub schema: String,
-    /// Unique stable identifier for this charter (e.g., `refund-agent-prod`).
-    pub id: String,
-    /// Human-readable agent or workflow name.
+/// Primary side-effecting action governed by this Charter and the authoritative
+/// system of record against which G4 outcomes are reconciled.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterAction {
     pub name: String,
-    /// Accountable owner (person, team, or email). Must be non-empty.
-    pub owner: String,
-    /// Authoritative system of record for side effects (e.g., `stripe`, `postgres://orders`).
+    pub target: String,
     pub system_of_record: String,
-    /// Optional plain-language description of what the agent does.
-    #[serde(default)]
     pub description: String,
-    /// Permitted actions and their bounds. Must contain at least one entry.
-    pub allowed_actions: Vec<ActionBound>,
-    /// Invariants that must hold. Must contain at least one entry.
-    pub rules: Vec<CharterRule>,
-    /// Blast-radius limits and kill-switch reference.
-    #[serde(default)]
-    pub blast_radius: BlastRadius,
+}
+
+/// Explicit three-way partition of software authority plus fail-closed policy
+/// for uncertain outcomes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AutonomyPolicy {
+    pub allow: Vec<String>,
+    pub require_human: Vec<String>,
+    pub forbid: Vec<String>,
+    pub on_unknown_outcome: UnknownOutcomePolicy,
+}
+
+/// Rules for persistent agent memory, state retention, and authority isolation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MemoryModule {
+    pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_retention_days: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance_required: Option<bool>,
+}
+
+/// Controls for PII redaction, secret scrubbing, and evidence export visibility.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyModule {
+    pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub redact_fields: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_visibility: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block_secret_egress: Option<bool>,
+}
+
+/// Cryptographic signature suite and optional TEE attestation requirements for
+/// G4 Proof Envelopes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SigningModule {
+    pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suite: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tee_attestation: Option<String>,
+}
+
+/// Optional assurance modules governing stateful memory, privacy/redaction,
+/// and cryptographic proof signing.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterModules {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<MemoryModule>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub privacy: Option<PrivacyModule>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signing: Option<SigningModule>,
+}
+
+/// How the G2 exploration/fault-injection test suite is executed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TestRunner {
+    pub kind: String,
+    pub command: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doubles_only: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout_seconds: Option<i64>,
+}
+
+/// Fault-injection, concurrency, and adversarial perturbation requirements for G2.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterTests {
+    pub required_faults: Vec<String>,
+    pub runner: TestRunner,
+}
+
+/// Honesty boundary explicitly naming both covered paths and mandatory
+/// non-empty exclusions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterCoverage {
+    pub covered_paths: Vec<String>,
+    pub exclusions: Vec<String>,
+}
+
+/// A normative `geometer.charter/1` boundary specification conforming to
+/// `geometer-spec/charter/geometer-charter.v1.schema.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Charter {
+    /// Fixed schema version identifier. Must be `"geometer.charter/1"`.
+    pub spec: String,
+    /// Stable, globally unique Charter identifier matching `geo/2` id grammar.
+    pub id: String,
+    /// Human-readable Charter version label (1..64 characters, e.g. `"1.0.0"`).
+    pub version: String,
+    /// Plain-English title of the governed workflow (3..200 characters).
+    pub title: String,
+    /// Accountable human role, approval system, and contact.
+    pub owner: CharterOwner,
+    /// Governed action and authoritative system of record.
+    pub action: CharterAction,
+    /// Three-way authority partition and fail-closed unknown-outcome policy.
+    pub autonomy: AutonomyPolicy,
+    /// Optional memory, privacy, and signing module configurations.
+    pub modules: CharterModules,
+    /// Required fault classes and sandbox test runner for G2 verification.
+    pub tests: CharterTests,
+    /// Declared control boundary and mandatory non-empty exclusions.
+    pub coverage: CharterCoverage,
+    /// Target Geometer Assurance Level (`G1`, `G2`, `G3`, or `G4`).
+    pub target_level: AssuranceLevel,
 }
 
 impl Charter {
-    /// Computes the deterministic SHA-256 digest (`sha256:<64-lowercase-hex>`)
-    /// over canonically sorted compact JSON of this charter.
-    pub fn digest(&self) -> String {
+    /// Returns the compact, UTF-8-key-sorted canonical JSON bytes of this
+    /// Charter, matching `geometer-spec` and `geometer-sdk/go/geocharter`.
+    pub fn canonical_json_bytes(&self) -> Vec<u8> {
         let value = serde_json::to_value(self).expect("Charter is always JSON-serializable");
         let canonical = canonical_json(&value);
-        let bytes = serde_json::to_vec(&canonical).expect("canonical JSON serialization succeeds");
+        serde_json::to_vec(&canonical).expect("canonical JSON serialization succeeds")
+    }
+
+    /// Computes the deterministic SHA-256 digest (`sha256:<64-lowercase-hex>`)
+    /// over [`Charter::canonical_json_bytes`].
+    pub fn digest(&self) -> String {
+        let bytes = self.canonical_json_bytes();
         let hash = Sha256::digest(&bytes);
         format!("sha256:{}", hex::encode(hash))
     }
+}
+
+/// Errors returned while loading or parsing a Charter from JSON or YAML.
+#[derive(Debug, Error)]
+pub enum CharterParseError {
+    #[error("failed to read charter '{path}': {source}")]
+    Io {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("malformed {format} syntax: {message}")]
+    Syntax {
+        format: &'static str,
+        message: String,
+    },
+    #[error("charter schema mismatch ({format}): {message}")]
+    Schema {
+        format: &'static str,
+        message: String,
+    },
+    #[error("{0}")]
+    Validation(#[from] CharterValidationError),
+}
+
+impl CharterParseError {
+    /// Returns `true` when the file was readable and syntactically valid JSON/YAML
+    /// but failed `geometer.charter/1` schema or semantic validation.
+    pub fn is_validation_failure(&self) -> bool {
+        matches!(self, Self::Schema { .. } | Self::Validation(_))
+    }
+}
+
+/// Strictly parses a `geometer.charter/1` document from JSON without running
+/// semantic validation yet.
+///
+/// Rejects unknown fields (`additionalProperties: false`) and duplicate keys.
+pub fn parse_charter_json_unchecked(raw: &str) -> Result<Charter, CharterParseError> {
+    serde_json::from_str::<Charter>(raw).map_err(|err| {
+        if err.is_data() {
+            CharterParseError::Schema {
+                format: "JSON",
+                message: err.to_string(),
+            }
+        } else {
+            CharterParseError::Syntax {
+                format: "JSON",
+                message: err.to_string(),
+            }
+        }
+    })
+}
+
+/// Strictly parses and validates a `geometer.charter/1` document from JSON.
+pub fn parse_charter_json(raw: &str) -> Result<Charter, CharterParseError> {
+    let charter = parse_charter_json_unchecked(raw)?;
+    validate_charter(&charter)?;
+    Ok(charter)
+}
+
+/// Strictly parses a `geometer.charter/1` document from YAML without running
+/// semantic validation yet.
+///
+/// Rejects unknown fields (`additionalProperties: false`) and duplicate keys.
+pub fn parse_charter_yaml_unchecked(raw: &str) -> Result<Charter, CharterParseError> {
+    match serde_yaml_ng::from_str::<Charter>(raw) {
+        Ok(charter) => Ok(charter),
+        Err(err) => {
+            // Distinguish syntactically valid YAML that fails schema decoding
+            // from malformed YAML syntax so CLIs can return exit code 1 vs 64.
+            if serde_yaml_ng::from_str::<serde_yaml_ng::Value>(raw).is_ok() {
+                Err(CharterParseError::Schema {
+                    format: "YAML",
+                    message: err.to_string(),
+                })
+            } else {
+                Err(CharterParseError::Syntax {
+                    format: "YAML",
+                    message: err.to_string(),
+                })
+            }
+        }
+    }
+}
+
+/// Strictly parses and validates a `geometer.charter/1` document from YAML.
+pub fn parse_charter_yaml(raw: &str) -> Result<Charter, CharterParseError> {
+    let charter = parse_charter_yaml_unchecked(raw)?;
+    validate_charter(&charter)?;
+    Ok(charter)
+}
+
+/// Strictly parses a `geometer.charter/1` document from either JSON or YAML
+/// (auto-detected from leading syntax) without running semantic validation yet.
+pub fn parse_charter_str_unchecked(raw: &str) -> Result<Charter, CharterParseError> {
+    let trimmed = raw.trim_start_matches('\u{feff}').trim_start();
+    if trimmed.starts_with('{') {
+        parse_charter_json_unchecked(raw)
+    } else {
+        parse_charter_yaml_unchecked(raw)
+    }
+}
+
+/// Strictly parses and validates a `geometer.charter/1` document from either
+/// JSON or YAML.
+pub fn parse_charter_str(raw: &str) -> Result<Charter, CharterParseError> {
+    let charter = parse_charter_str_unchecked(raw)?;
+    validate_charter(&charter)?;
+    Ok(charter)
+}
+
+/// Reads and parses a `geometer.charter/1` file (`.json`, `.yaml`, `.yml`, or
+/// `.geometer.yaml`) without running semantic validation yet.
+pub fn read_charter_file_unchecked(path: &Path) -> Result<Charter, CharterParseError> {
+    let raw = fs::read_to_string(path).map_err(|source| CharterParseError::Io {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    match path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("json") => parse_charter_json_unchecked(&raw),
+        Some("yaml" | "yml") => parse_charter_yaml_unchecked(&raw),
+        _ => parse_charter_str_unchecked(&raw),
+    }
+}
+
+/// Reads, parses, and validates a `geometer.charter/1` file (JSON or YAML).
+pub fn load_charter_file(path: &Path) -> Result<Charter, CharterParseError> {
+    let charter = read_charter_file_unchecked(path)?;
+    validate_charter(&charter)?;
+    Ok(charter)
 }
 
 /// Per-rule verdict reported by Explore / verification evidence.
@@ -196,7 +518,7 @@ impl RuleVerdict {
     }
 }
 
-/// Evaluation outcome for a single declared rule in a [`ProofSummary`].
+/// Evaluation outcome for a single rule in a [`ProofSummary`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RuleOutcome {
     pub rule_id: String,
@@ -206,7 +528,7 @@ pub struct RuleOutcome {
 }
 
 /// Summarized evidence from Explore, Guard, and Prove/Reconciliation used to
-/// evaluate which G1–G4 assurance level a [`Charter`] has earned.
+/// evaluate which `G1`–`G4` assurance level a [`Charter`] has earned.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProofSummary {
     /// Optional charter ID bound in the proof. If present, must match `charter.id`.
@@ -221,6 +543,12 @@ pub struct ProofSummary {
     /// Number of confirmed failures across Explore runs.
     #[serde(default)]
     pub confirmed_failures: u64,
+    /// Fault classes exercised during Explore (must cover all `tests.required_faults` for G2).
+    #[serde(default)]
+    pub exercised_faults: Vec<String>,
+    /// Optional explicit tool fidelity (`"simulated"`, `"staging"`, or `"production"`).
+    #[serde(default)]
+    pub fidelity: Option<String>,
     /// Per-rule verdicts observed during Explore runs.
     #[serde(default)]
     pub rule_outcomes: Vec<RuleOutcome>,
@@ -233,74 +561,127 @@ pub struct ProofSummary {
     /// Content digest of the pinned Guard policy bundle.
     #[serde(default)]
     pub guard_policy_digest: Option<String>,
+    /// Whether enabled Charter `modules` (memory/privacy) are actively enforced by Guard.
+    #[serde(default)]
+    pub modules_enforced: bool,
     /// Count of signed evidence packs verified offline by `geo-verify`.
     #[serde(default)]
     pub verified_evidence_packs: u64,
     /// Count of evidence packs that failed verification or were unverifiable.
     #[serde(default)]
     pub unverified_packs: u64,
-    /// Whether verified evidence packs were reconciled against `charter.system_of_record`.
+    /// Signature suite verified on the G4 Proof Envelope (must satisfy `modules.signing.suite`).
+    #[serde(default)]
+    pub signature_suite: Option<String>,
+    /// Whether verified evidence packs were reconciled against `charter.action.system_of_record`.
     #[serde(default)]
     pub reconciled_with_system_of_record: bool,
+    /// Optional system of record name reported by the reconciliation job.
+    #[serde(default)]
+    pub reconciled_system_of_record: Option<String>,
     /// External reconciliation anchor or checkpoint digest (required for G4).
     #[serde(default)]
     pub reconciliation_anchor: Option<String>,
+    /// Count of Guard dispatches with no matching receipt in the system of record.
+    #[serde(default)]
+    pub unmatched_dispatches: u64,
+    /// Count of external mutations detected outside the Guard dispatch log.
+    #[serde(default)]
+    pub external_mutations: u64,
 }
 
 /// Result of evaluating a [`Charter`] and optional [`ProofSummary`] against the
-/// G1–G4 assurance ladder.
+/// cumulative `G1`–`G4` assurance ladder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LevelEvaluation {
     /// Highest assurance level earned by the charter and bound evidence.
     pub achieved: AssuranceLevel,
+    /// Charter's declared target assurance level.
+    pub target_level: AssuranceLevel,
+    /// Whether `achieved >= target_level`.
+    pub meets_target: bool,
     /// Canonical SHA-256 digest of the evaluated charter.
     pub charter_digest: String,
     /// Concrete requirements still missing to reach the next assurance level.
     pub missing_for_next: Vec<String>,
-    /// Declared rules or surfaces that were not proven `Pass` (untested, unknown, or missing).
+    /// Required faults or rules that were not proven `Pass` (unexercised, unknown, or missing).
     pub untested_gaps: Vec<String>,
-    /// Explicit honesty warnings (e.g., unknown verdicts kept as unknown, shadow mode, digest mismatch).
+    /// Explicit honesty warnings (unknown verdicts kept as unknown, shadow mode, digest mismatch, simulation fidelity).
     pub honesty_warnings: Vec<String>,
+    /// Explicit coverage exclusions copied verbatim from `charter.coverage.exclusions`.
+    pub exclusions: Vec<String>,
+    /// Required fault classes confirmed as exercised.
+    pub exercised_faults: Vec<String>,
+    /// Required fault classes still missing from Explore evidence.
+    pub missing_faults: Vec<String>,
     /// Rule IDs with verified `Pass` verdicts.
     pub passed_rules: Vec<String>,
     /// Rule IDs with `Fail` verdicts.
     pub failed_rules: Vec<String>,
-    /// Rule IDs with `Unknown` or `Untested` verdicts (or absent from proof).
+    /// Rule IDs with `Unknown` or `Untested` verdicts.
     pub unknown_rules: Vec<String>,
 }
 
-/// Individual structural or accountability violation in a [`Charter`].
+/// Individual structural or semantic violation in a [`Charter`].
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum CharterError {
-    #[error("unsupported charter schema '{found}': expected '{CHARTER_SCHEMA}'")]
-    InvalidSchema { found: String },
-    #[error("charter id must not be empty")]
-    MissingId,
-    #[error("charter name must not be empty")]
-    MissingName,
-    #[error("charter owner is required (an accountable owner must be named)")]
-    MissingOwner,
-    #[error("charter system_of_record is required (declare the authoritative state boundary)")]
-    MissingSystemOfRecord,
-    #[error("charter must declare at least one allowed_action")]
-    NoAllowedActions,
-    #[error("allowed_action at index {index} has an empty name")]
-    EmptyActionName { index: usize },
-    #[error("allowed_action '{name}' has an empty effect_class")]
-    EmptyActionEffectClass { name: String },
-    #[error("charter must declare at least one rule")]
-    NoRules,
-    #[error("rule at index {index} has an empty id")]
-    EmptyRuleId { index: usize },
-    #[error("rule '{id}' has an empty summary")]
-    EmptyRuleSummary { id: String },
-    #[error("duplicate rule id '{id}'")]
-    DuplicateRuleId { id: String },
-    #[error("blast_radius.max_monetary_usd must be finite and non-negative")]
-    InvalidMonetaryCap,
+    #[error("unsupported charter spec '{found}': expected '{CHARTER_SPEC}'")]
+    InvalidSpec { found: String },
+    #[error("charter id '{found}' does not match geo/2 id grammar (^[A-Za-z0-9][A-Za-z0-9._:/@+-]{{0,199}}$)")]
+    InvalidId { found: String },
+    #[error("charter version must be 1..=64 non-whitespace characters")]
+    InvalidVersion,
+    #[error("charter title must be 3..=200 non-whitespace characters")]
+    InvalidTitle,
+    #[error("owner.{field} is required and must be non-empty")]
+    MissingOwnerField { field: &'static str },
+    #[error("action.{field} is required and must be non-empty")]
+    MissingActionField { field: &'static str },
+    #[error("autonomy.{field} must contain at least one non-empty item")]
+    EmptyAutonomyList { field: &'static str },
+    #[error("autonomy.{field} contains an empty or whitespace-only item at index {index}")]
+    BlankAutonomyItem { field: &'static str, index: usize },
+    #[error("modules.memory.scope '{found}' is invalid")]
+    InvalidMemoryScope { found: String },
+    #[error("modules.memory.max_retention_days must be >= 0 (got {found})")]
+    InvalidMemoryRetention { found: i64 },
+    #[error("modules.privacy.redact_fields contains an empty item at index {index}")]
+    BlankRedactField { index: usize },
+    #[error("modules.privacy.evidence_visibility '{found}' is invalid")]
+    InvalidPrivacyVisibility { found: String },
+    #[error("modules.signing.suite '{found}' is invalid")]
+    InvalidSigningSuite { found: String },
+    #[error("modules.signing.profile '{found}' is invalid")]
+    InvalidSigningProfile { found: String },
+    #[error("modules.signing.tee_attestation '{found}' is invalid")]
+    InvalidTeeAttestation { found: String },
+    #[error("tests.required_faults must contain at least one fault class")]
+    NoRequiredFaults,
+    #[error("tests.required_faults contains unknown fault class '{found}'")]
+    UnknownRequiredFault { found: String },
+    #[error("tests.required_faults contains duplicate fault class '{fault}'")]
+    DuplicateRequiredFault { fault: String },
+    #[error("tests.runner.kind '{found}' is invalid")]
+    InvalidRunnerKind { found: String },
+    #[error("tests.runner.command must be non-empty")]
+    MissingRunnerCommand,
+    #[error("tests.runner.timeout_seconds must be >= 1 (got {found})")]
+    InvalidRunnerTimeout { found: i64 },
+    #[error("coverage.covered_paths must contain at least one non-empty path")]
+    NoCoveredPaths,
+    #[error("coverage.covered_paths contains an empty item at index {index}")]
+    BlankCoveredPath { index: usize },
+    #[error("coverage.exclusions must contain at least one non-empty exclusion (Honesty Invariant: no system has zero exclusions)")]
+    NoExclusions,
+    #[error("coverage.exclusions contains an empty item at index {index}")]
+    BlankExclusion { index: usize },
+    #[error("target_level G4 requires modules.signing.enabled = true")]
+    G4RequiresSigningEnabled,
+    #[error("target_level G4 requires a non-empty modules.signing.suite")]
+    G4RequiresSigningSuite,
 }
 
-/// Aggregate error returned when one or more charter validation checks fail.
+/// Aggregate error returned when one or more Charter validation checks fail.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 #[error("charter validation failed with {} error(s): {}", .0.len(), format_errors(.0))]
 pub struct CharterValidationError(pub Vec<CharterError>);
@@ -320,71 +701,230 @@ fn format_errors(errors: &[CharterError]) -> String {
         .join("; ")
 }
 
-/// Validates a [`Charter`] for structural completeness and accountability.
-///
-/// Rejects charters missing `owner`, `system_of_record`, `allowed_actions`,
-/// `rules`, or using an unsupported schema version.
+/// Validates `^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$`.
+fn is_valid_charter_id(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    if bytes.is_empty() || bytes.len() > 200 {
+        return false;
+    }
+    if !bytes[0].is_ascii_alphanumeric() {
+        return false;
+    }
+    bytes[1..].iter().all(|&b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'.' | b'_' | b':' | b'/' | b'@' | b'+' | b'-')
+    })
+}
+
+/// Validates a [`Charter`] against all normative `geometer.charter/1` schema
+/// constraints and Geometer Honesty Invariants.
 pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError> {
     let mut errors = Vec::new();
 
-    if charter.schema.trim() != CHARTER_SCHEMA {
-        errors.push(CharterError::InvalidSchema {
-            found: charter.schema.clone(),
+    if charter.spec != CHARTER_SPEC {
+        errors.push(CharterError::InvalidSpec {
+            found: charter.spec.clone(),
         });
     }
-    if charter.id.trim().is_empty() {
-        errors.push(CharterError::MissingId);
-    }
-    if charter.name.trim().is_empty() {
-        errors.push(CharterError::MissingName);
-    }
-    if charter.owner.trim().is_empty() {
-        errors.push(CharterError::MissingOwner);
-    }
-    if charter.system_of_record.trim().is_empty() {
-        errors.push(CharterError::MissingSystemOfRecord);
+    if !is_valid_charter_id(&charter.id) {
+        errors.push(CharterError::InvalidId {
+            found: charter.id.clone(),
+        });
     }
 
-    if charter.allowed_actions.is_empty() {
-        errors.push(CharterError::NoAllowedActions);
+    let version_len = charter.version.chars().count();
+    if charter.version.trim().is_empty() || version_len == 0 || version_len > 64 {
+        errors.push(CharterError::InvalidVersion);
+    }
+
+    let title_len = charter.title.chars().count();
+    if charter.title.trim().is_empty() || title_len < 3 || title_len > 200 {
+        errors.push(CharterError::InvalidTitle);
+    }
+
+    // Owner
+    if charter.owner.role.trim().is_empty() {
+        errors.push(CharterError::MissingOwnerField { field: "role" });
+    }
+    if charter.owner.approval_system.trim().is_empty() {
+        errors.push(CharterError::MissingOwnerField {
+            field: "approval_system",
+        });
+    }
+    if charter.owner.contact.trim().is_empty() {
+        errors.push(CharterError::MissingOwnerField { field: "contact" });
+    }
+
+    // Action
+    if charter.action.name.trim().is_empty() {
+        errors.push(CharterError::MissingActionField { field: "name" });
+    }
+    if charter.action.target.trim().is_empty() {
+        errors.push(CharterError::MissingActionField { field: "target" });
+    }
+    if charter.action.system_of_record.trim().is_empty() {
+        errors.push(CharterError::MissingActionField {
+            field: "system_of_record",
+        });
+    }
+    if charter.action.description.trim().is_empty() {
+        errors.push(CharterError::MissingActionField {
+            field: "description",
+        });
+    }
+
+    // Autonomy
+    if charter.autonomy.allow.is_empty() {
+        errors.push(CharterError::EmptyAutonomyList { field: "allow" });
     } else {
-        for (index, action) in charter.allowed_actions.iter().enumerate() {
-            if action.name.trim().is_empty() {
-                errors.push(CharterError::EmptyActionName { index });
-            } else if action.effect_class.trim().is_empty() {
-                errors.push(CharterError::EmptyActionEffectClass {
-                    name: action.name.clone(),
+        for (index, item) in charter.autonomy.allow.iter().enumerate() {
+            if item.trim().is_empty() {
+                errors.push(CharterError::BlankAutonomyItem {
+                    field: "allow",
+                    index,
+                });
+            }
+        }
+    }
+    for (index, item) in charter.autonomy.require_human.iter().enumerate() {
+        if item.trim().is_empty() {
+            errors.push(CharterError::BlankAutonomyItem {
+                field: "require_human",
+                index,
+            });
+        }
+    }
+    if charter.autonomy.forbid.is_empty() {
+        errors.push(CharterError::EmptyAutonomyList { field: "forbid" });
+    } else {
+        for (index, item) in charter.autonomy.forbid.iter().enumerate() {
+            if item.trim().is_empty() {
+                errors.push(CharterError::BlankAutonomyItem {
+                    field: "forbid",
+                    index,
                 });
             }
         }
     }
 
-    if charter.rules.is_empty() {
-        errors.push(CharterError::NoRules);
-    } else {
-        let mut seen = BTreeSet::new();
-        for (index, rule) in charter.rules.iter().enumerate() {
-            let trimmed = rule.id.trim();
-            if trimmed.is_empty() {
-                errors.push(CharterError::EmptyRuleId { index });
-                continue;
-            }
-            if !seen.insert(trimmed.to_string()) {
-                errors.push(CharterError::DuplicateRuleId {
-                    id: rule.id.clone(),
+    // Optional modules
+    if let Some(mem) = &charter.modules.memory {
+        if let Some(scope) = &mem.scope {
+            if !ALLOWED_MEMORY_SCOPES.contains(&scope.as_str()) {
+                errors.push(CharterError::InvalidMemoryScope {
+                    found: scope.clone(),
                 });
             }
-            if rule.summary.trim().is_empty() {
-                errors.push(CharterError::EmptyRuleSummary {
-                    id: rule.id.clone(),
+        }
+        if let Some(days) = mem.max_retention_days {
+            if days < 0 {
+                errors.push(CharterError::InvalidMemoryRetention { found: days });
+            }
+        }
+    }
+
+    if let Some(priv_mod) = &charter.modules.privacy {
+        for (index, field) in priv_mod.redact_fields.iter().enumerate() {
+            if field.trim().is_empty() {
+                errors.push(CharterError::BlankRedactField { index });
+            }
+        }
+        if let Some(vis) = &priv_mod.evidence_visibility {
+            if !ALLOWED_PRIVACY_VISIBILITIES.contains(&vis.as_str()) {
+                errors.push(CharterError::InvalidPrivacyVisibility { found: vis.clone() });
+            }
+        }
+    }
+
+    if let Some(sign) = &charter.modules.signing {
+        if let Some(suite) = &sign.suite {
+            if !ALLOWED_SIGNING_SUITES.contains(&suite.as_str()) {
+                errors.push(CharterError::InvalidSigningSuite {
+                    found: suite.clone(),
+                });
+            }
+        }
+        if let Some(profile) = &sign.profile {
+            if !ALLOWED_SIGNING_PROFILES.contains(&profile.as_str()) {
+                errors.push(CharterError::InvalidSigningProfile {
+                    found: profile.clone(),
+                });
+            }
+        }
+        if let Some(tee) = &sign.tee_attestation {
+            if !ALLOWED_TEE_ATTESTATIONS.contains(&tee.as_str()) {
+                errors.push(CharterError::InvalidTeeAttestation { found: tee.clone() });
+            }
+        }
+    }
+
+    // Tests
+    if charter.tests.required_faults.is_empty() {
+        errors.push(CharterError::NoRequiredFaults);
+    } else {
+        let mut seen_faults = BTreeSet::new();
+        for fault in &charter.tests.required_faults {
+            if !ALLOWED_FAULTS.contains(&fault.as_str()) {
+                errors.push(CharterError::UnknownRequiredFault {
+                    found: fault.clone(),
+                });
+            }
+            if !seen_faults.insert(fault.as_str()) {
+                errors.push(CharterError::DuplicateRequiredFault {
+                    fault: fault.clone(),
                 });
             }
         }
     }
 
-    if let Some(cap) = charter.blast_radius.max_monetary_usd {
-        if !cap.is_finite() || cap < 0.0 {
-            errors.push(CharterError::InvalidMonetaryCap);
+    if !ALLOWED_RUNNER_KINDS.contains(&charter.tests.runner.kind.as_str()) {
+        errors.push(CharterError::InvalidRunnerKind {
+            found: charter.tests.runner.kind.clone(),
+        });
+    }
+    if charter.tests.runner.command.trim().is_empty() {
+        errors.push(CharterError::MissingRunnerCommand);
+    }
+    if let Some(secs) = charter.tests.runner.timeout_seconds {
+        if secs < 1 {
+            errors.push(CharterError::InvalidRunnerTimeout { found: secs });
+        }
+    }
+
+    // Coverage (Honesty Boundary)
+    if charter.coverage.covered_paths.is_empty() {
+        errors.push(CharterError::NoCoveredPaths);
+    } else {
+        for (index, path) in charter.coverage.covered_paths.iter().enumerate() {
+            if path.trim().is_empty() {
+                errors.push(CharterError::BlankCoveredPath { index });
+            }
+        }
+    }
+
+    if charter.coverage.exclusions.is_empty() {
+        errors.push(CharterError::NoExclusions);
+    } else {
+        for (index, excl) in charter.coverage.exclusions.iter().enumerate() {
+            if excl.trim().is_empty() {
+                errors.push(CharterError::BlankExclusion { index });
+            }
+        }
+    }
+
+    // G4 signing invariant
+    if charter.target_level == AssuranceLevel::G4Reconciled {
+        match &charter.modules.signing {
+            Some(sign) if sign.enabled => {
+                if sign
+                    .suite
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+                {
+                    errors.push(CharterError::G4RequiresSigningSuite);
+                }
+            }
+            _ => errors.push(CharterError::G4RequiresSigningEnabled),
         }
     }
 
@@ -395,17 +935,22 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
     }
 }
 
-/// Evaluates the highest G1–G4 [`AssuranceLevel`] earned by a [`Charter`] and
-/// optional [`ProofSummary`].
+/// Evaluates the highest cumulative `G1`–`G4` [`AssuranceLevel`] earned by a
+/// [`Charter`] and optional [`ProofSummary`].
 ///
 /// # Epistemic Honesty Rules
-/// - A rule with [`RuleVerdict::Unknown`], [`RuleVerdict::Untested`], or no
-///   outcome is **never** promoted to `Pass`.
+/// - Every required fault declared in `charter.tests.required_faults` must be
+///   exercised before advancing to G2.
+/// - Any rule verdict of [`RuleVerdict::Unknown`], [`RuleVerdict::Untested`],
+///   or [`RuleVerdict::Fail`] is **never** promoted to `Pass` and blocks G2.
 /// - If `proof` declares a `charter_id` or `charter_digest` that does not match
 ///   the charter, the proof is treated as unbound and cannot advance past G1.
 /// - Guard running in `"shadow"` mode is explicitly reported as non-enforcing
 ///   and cannot earn G3.
-/// - Any unverified evidence pack blocks G4 and produces an honesty warning.
+/// - Enabled `modules.memory` or `modules.privacy` controls must be enforced
+///   (`modules_enforced = true`) to earn G3.
+/// - Any unverified evidence pack, signature suite mismatch, or reconciliation
+///   discrepancy blocks G4 and produces an explicit honesty warning.
 pub fn evaluate_level(
     charter: &Charter,
     proof: Option<&ProofSummary>,
@@ -413,40 +958,46 @@ pub fn evaluate_level(
     validate_charter(charter)?;
 
     let charter_digest = charter.digest();
+    let exclusions = charter.coverage.exclusions.clone();
     let mut honesty_warnings = Vec::new();
     let mut untested_gaps = Vec::new();
+    let mut exercised_faults = Vec::new();
+    let mut missing_faults = Vec::new();
     let mut passed_rules = Vec::new();
     let mut failed_rules = Vec::new();
     let mut unknown_rules = Vec::new();
 
-    if charter.blast_radius.kill_switch.trim().is_empty() {
-        honesty_warnings.push(
-            "No kill_switch declared in blast_radius; operators lack a documented emergency stop."
-                .to_string(),
-        );
-    }
-
-    // Without proof, a valid charter earns G1 Declared and every rule is an untested gap.
+    // Without proof, a valid charter earns G1 Declared and every required fault is an untested gap.
     let Some(proof) = proof else {
-        for rule in &charter.rules {
-            untested_gaps.push(format!("rule '{}' has not been tested (no proof supplied)", rule.id));
-            unknown_rules.push(rule.id.clone());
+        for fault in &charter.tests.required_faults {
+            missing_faults.push(fault.clone());
+            untested_gaps.push(format!(
+                "required fault '{fault}' has not been exercised (no proof supplied)"
+            ));
         }
         honesty_warnings.push(
             "No proof summary supplied: assurance is limited to G1 (declaration only).".to_string(),
         );
         return Ok(LevelEvaluation {
             achieved: AssuranceLevel::G1Declared,
+            target_level: charter.target_level,
+            meets_target: AssuranceLevel::G1Declared >= charter.target_level,
             charter_digest,
             missing_for_next: vec![
-                "Run Explore crash-testing (`geo explore`) to generate proof.".to_string(),
                 format!(
-                    "Obtain Pass verdicts for all {} declared rule(s) with zero confirmed failures.",
-                    charter.rules.len()
+                    "Run Explore fault testing (`{}`) to generate proof.",
+                    charter.tests.runner.command
+                ),
+                format!(
+                    "Exercise all {} required fault class(es) with zero confirmed failures and zero unknown outcomes.",
+                    charter.tests.required_faults.len()
                 ),
             ],
             untested_gaps,
             honesty_warnings,
+            exclusions,
+            exercised_faults,
+            missing_faults,
             passed_rules,
             failed_rules,
             unknown_rules,
@@ -474,8 +1025,35 @@ pub fn evaluate_level(
         }
     }
 
-    // Index rule outcomes deterministically. If a rule appears multiple times,
-    // use the most conservative verdict: Fail > Unknown > Untested > Pass.
+    // Invariant 3: Simulation != Production.
+    if let Some(fidelity) = proof.fidelity.as_deref() {
+        if fidelity.trim().eq_ignore_ascii_case("simulated") {
+            honesty_warnings.push(
+                "Explore fidelity is 'simulated': passing simulated doubles does not prove live production behavior."
+                    .to_string(),
+            );
+        }
+    }
+
+    // Check required faults declared in Charter tests.
+    let exercised_set: BTreeSet<&str> = proof
+        .exercised_faults
+        .iter()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect();
+    for fault in &charter.tests.required_faults {
+        if exercised_set.contains(fault.as_str()) {
+            exercised_faults.push(fault.clone());
+        } else {
+            missing_faults.push(fault.clone());
+            untested_gaps.push(format!(
+                "required fault '{fault}' was not exercised in Explore evidence"
+            ));
+        }
+    }
+
+    // Index rule outcomes conservatively: Fail > Unknown > Untested > Pass.
     let mut outcome_map: BTreeMap<&str, RuleVerdict> = BTreeMap::new();
     for outcome in &proof.rule_outcomes {
         outcome_map
@@ -484,28 +1062,24 @@ pub fn evaluate_level(
             .or_insert(outcome.verdict);
     }
 
-    for rule in &charter.rules {
-        match outcome_map.get(rule.id.as_str()).copied() {
-            Some(RuleVerdict::Pass) => passed_rules.push(rule.id.clone()),
-            Some(RuleVerdict::Fail) => failed_rules.push(rule.id.clone()),
-            Some(RuleVerdict::Unknown) => {
-                unknown_rules.push(rule.id.clone());
+    for (rule_id, verdict) in outcome_map {
+        match verdict {
+            RuleVerdict::Pass => passed_rules.push(rule_id.to_string()),
+            RuleVerdict::Fail => failed_rules.push(rule_id.to_string()),
+            RuleVerdict::Unknown => {
+                unknown_rules.push(rule_id.to_string());
                 untested_gaps.push(format!(
-                    "rule '{}' returned verdict 'unknown' (never promoted to pass)",
-                    rule.id
+                    "rule '{rule_id}' returned verdict 'unknown' (never promoted to pass)"
                 ));
                 honesty_warnings.push(format!(
-                    "Rule '{}' is unknown; Geometer refuses to promote unknown verdicts to pass.",
-                    rule.id
+                    "Rule '{rule_id}' is unknown; Geometer refuses to promote unknown verdicts to pass."
                 ));
             }
-            Some(RuleVerdict::Untested) => {
-                unknown_rules.push(rule.id.clone());
-                untested_gaps.push(format!("rule '{}' was not exercised (verdict 'untested')", rule.id));
-            }
-            None => {
-                unknown_rules.push(rule.id.clone());
-                untested_gaps.push(format!("rule '{}' is missing from proof rule_outcomes", rule.id));
+            RuleVerdict::Untested => {
+                unknown_rules.push(rule_id.to_string());
+                untested_gaps.push(format!(
+                    "rule '{rule_id}' was not exercised (verdict 'untested')"
+                ));
             }
         }
     }
@@ -513,7 +1087,10 @@ pub fn evaluate_level(
     // Evaluate G2 requirements.
     let mut missing_g2 = Vec::new();
     if binding_mismatch {
-        missing_g2.push("Re-run Explore against this exact charter so charter_id and charter_digest match.".to_string());
+        missing_g2.push(
+            "Re-run Explore against this exact charter so charter_id and charter_digest match."
+                .to_string(),
+        );
     }
     if proof.explore_runs == 0 {
         missing_g2.push("Complete at least one Explore run (`explore_runs >= 1`).".to_string());
@@ -524,11 +1101,14 @@ pub fn evaluate_level(
             proof.confirmed_failures
         ));
     }
-    if !failed_rules.is_empty() {
+    if !missing_faults.is_empty() {
         missing_g2.push(format!(
-            "Fix failing rule(s): {}.",
-            failed_rules.join(", ")
+            "Exercise missing required fault class(es): {}.",
+            missing_faults.join(", ")
         ));
+    }
+    if !failed_rules.is_empty() {
+        missing_g2.push(format!("Fix failing rule(s): {}.", failed_rules.join(", ")));
     }
     if !unknown_rules.is_empty() {
         missing_g2.push(format!(
@@ -540,10 +1120,15 @@ pub fn evaluate_level(
     if !missing_g2.is_empty() {
         return Ok(LevelEvaluation {
             achieved: AssuranceLevel::G1Declared,
+            target_level: charter.target_level,
+            meets_target: AssuranceLevel::G1Declared >= charter.target_level,
             charter_digest,
             missing_for_next: missing_g2,
             untested_gaps,
             honesty_warnings,
+            exclusions,
+            exercised_faults,
+            missing_faults,
             passed_rules,
             failed_rules,
             unknown_rules,
@@ -568,23 +1153,39 @@ pub fn evaluate_level(
         missing_g3.push("Enable runtime Guard enforcement (`guard_enforced = true`).".to_string());
     }
     if mode_normalized.as_deref() != Some("enforce") {
-        missing_g3.push("Switch Guard mode to 'enforce' (`guard_mode = \"enforce\"`).".to_string());
+        missing_g3
+            .push("Switch Guard mode to 'enforce' (`guard_mode = \"enforce\"`).".to_string());
     }
     if proof
         .guard_policy_digest
         .as_deref()
         .is_none_or(|d| d.trim().is_empty())
     {
-        missing_g3.push("Pin an immutable Guard policy bundle digest (`guard_policy_digest`).".to_string());
+        missing_g3
+            .push("Pin an immutable Guard policy bundle digest (`guard_policy_digest`).".to_string());
+    }
+
+    let modules_required = charter.modules.memory.as_ref().is_some_and(|m| m.enabled)
+        || charter.modules.privacy.as_ref().is_some_and(|p| p.enabled);
+    if modules_required && !proof.modules_enforced {
+        missing_g3.push(
+            "Enforce enabled Charter memory/privacy modules in Guard (`modules_enforced = true`)."
+                .to_string(),
+        );
     }
 
     if !missing_g3.is_empty() {
         return Ok(LevelEvaluation {
             achieved: AssuranceLevel::G2CrashTested,
+            target_level: charter.target_level,
+            meets_target: AssuranceLevel::G2CrashTested >= charter.target_level,
             charter_digest,
             missing_for_next: missing_g3,
             untested_gaps,
             honesty_warnings,
+            exclusions,
+            exercised_faults,
+            missing_faults,
             passed_rules,
             failed_rules,
             unknown_rules,
@@ -593,6 +1194,36 @@ pub fn evaluate_level(
 
     // G3 achieved. Evaluate G4 requirements.
     let mut missing_g4 = Vec::new();
+    let signing_enabled = charter.modules.signing.as_ref().is_some_and(|s| s.enabled);
+    if !signing_enabled {
+        missing_g4.push(
+            "Enable cryptographic signing (`modules.signing.enabled = true`) in the Charter to qualify for G4."
+                .to_string(),
+        );
+    }
+    if let Some(required_suite) = charter
+        .modules
+        .signing
+        .as_ref()
+        .and_then(|s| s.suite.as_deref())
+    {
+        match proof.signature_suite.as_deref().map(str::trim) {
+            Some(actual) if actual == required_suite => {}
+            Some(actual) => {
+                honesty_warnings.push(format!(
+                    "Verified proof signature_suite '{actual}' does not satisfy Charter requirement '{required_suite}'."
+                ));
+                missing_g4.push(format!(
+                    "Sign Proof Envelopes with Charter-required suite '{required_suite}' (found '{actual}')."
+                ));
+            }
+            None => {
+                missing_g4.push(format!(
+                    "Record verified Proof Envelope signature_suite matching Charter requirement '{required_suite}'."
+                ));
+            }
+        }
+    }
     if proof.verified_evidence_packs == 0 {
         missing_g4.push(
             "Export and verify at least one signed evidence pack (`verified_evidence_packs >= 1`)."
@@ -612,7 +1243,29 @@ pub fn evaluate_level(
     if !proof.reconciled_with_system_of_record {
         missing_g4.push(format!(
             "Reconcile verified evidence packs against system_of_record '{}'.",
-            charter.system_of_record
+            charter.action.system_of_record
+        ));
+    }
+    if let Some(rec_sor) = proof.reconciled_system_of_record.as_deref() {
+        if rec_sor.trim() != charter.action.system_of_record.trim() {
+            honesty_warnings.push(format!(
+                "Reconciliation system_of_record '{}' does not match Charter action.system_of_record '{}'.",
+                rec_sor, charter.action.system_of_record
+            ));
+            missing_g4.push(format!(
+                "Reconcile against the Charter's declared system_of_record '{}'.",
+                charter.action.system_of_record
+            ));
+        }
+    }
+    if proof.unmatched_dispatches > 0 || proof.external_mutations > 0 {
+        honesty_warnings.push(format!(
+            "Reconciliation found discrepancies ({} unmatched dispatch(es), {} external mutation(s)); G4 requires zero unresolved discrepancies.",
+            proof.unmatched_dispatches, proof.external_mutations
+        ));
+        missing_g4.push(format!(
+            "Resolve reconciliation discrepancies ({} unmatched dispatch(es), {} external mutation(s)).",
+            proof.unmatched_dispatches, proof.external_mutations
         ));
     }
     if proof
@@ -629,10 +1282,15 @@ pub fn evaluate_level(
     if !missing_g4.is_empty() {
         return Ok(LevelEvaluation {
             achieved: AssuranceLevel::G3Guarded,
+            target_level: charter.target_level,
+            meets_target: AssuranceLevel::G3Guarded >= charter.target_level,
             charter_digest,
             missing_for_next: missing_g4,
             untested_gaps,
             honesty_warnings,
+            exclusions,
+            exercised_faults,
+            missing_faults,
             passed_rules,
             failed_rules,
             unknown_rules,
@@ -641,18 +1299,23 @@ pub fn evaluate_level(
 
     Ok(LevelEvaluation {
         achieved: AssuranceLevel::G4Reconciled,
+        target_level: charter.target_level,
+        meets_target: true,
         charter_digest,
         missing_for_next: Vec::new(),
         untested_gaps,
         honesty_warnings,
+        exclusions,
+        exercised_faults,
+        missing_faults,
         passed_rules,
         failed_rules,
         unknown_rules,
     })
 }
 
-/// Combines duplicate verdicts conservatively so unknown/fail can never be
-/// overwritten by a later pass.
+/// Combines duplicate verdicts conservatively so Fail/Unknown can never be
+/// overwritten by a later Pass.
 fn merge_conservative(a: RuleVerdict, b: RuleVerdict) -> RuleVerdict {
     fn rank(v: RuleVerdict) -> u8 {
         match v {
@@ -676,16 +1339,6 @@ pub fn render_review_html(
 ) -> Result<String, CharterValidationError> {
     let eval = evaluate_level(charter, proof)?;
 
-    let mut rule_verdicts: BTreeMap<&str, RuleVerdict> = BTreeMap::new();
-    if let Some(p) = proof {
-        for o in &p.rule_outcomes {
-            rule_verdicts
-                .entry(o.rule_id.as_str())
-                .and_modify(|e| *e = merge_conservative(*e, o.verdict))
-                .or_insert(o.verdict);
-        }
-    }
-
     let badge_class = match eval.achieved {
         AssuranceLevel::G1Declared => "badge-g1",
         AssuranceLevel::G2CrashTested => "badge-g2",
@@ -701,10 +1354,20 @@ pub fn render_review_html(
     ]
     .iter()
     .map(|lvl| {
-        let state = if *lvl <= eval.achieved { "step-done" } else { "step-pending" };
+        let state = if *lvl <= eval.achieved {
+            "step-done"
+        } else {
+            "step-pending"
+        };
+        let target_marker = if *lvl == charter.target_level {
+            " · Target"
+        } else {
+            ""
+        };
         format!(
-            "<div class=\"step {state}\"><strong>{}</strong><span>{}</span></div>",
+            "<div class=\"step {state}\"><strong>{}{}</strong><span>{}</span></div>",
             lvl.code(),
+            target_marker,
             escape_html(match lvl {
                 AssuranceLevel::G1Declared => "Declared",
                 AssuranceLevel::G2CrashTested => "Crash-Tested",
@@ -716,79 +1379,116 @@ pub fn render_review_html(
     .collect::<Vec<_>>()
     .join("\n        ");
 
-    let rules_rows = charter
-        .rules
+    let list_items = |items: &[String]| -> String {
+        if items.is_empty() {
+            "<p class=\"muted\">None declared.</p>".to_string()
+        } else {
+            let lis = items
+                .iter()
+                .map(|s| format!("<li>{}</li>", escape_html(s)))
+                .collect::<Vec<_>>()
+                .join("\n          ");
+            format!("<ul>\n          {lis}\n        </ul>")
+        }
+    };
+
+    let exercised_set: BTreeSet<&str> = eval.exercised_faults.iter().map(String::as_str).collect();
+    let faults_rows = charter
+        .tests
+        .required_faults
         .iter()
-        .map(|r| {
-            let verdict = rule_verdicts
-                .get(r.id.as_str())
-                .copied()
-                .unwrap_or(RuleVerdict::Untested);
-            let v_class = match verdict {
-                RuleVerdict::Pass => "verdict-pass",
-                RuleVerdict::Fail => "verdict-fail",
-                RuleVerdict::Unknown => "verdict-unknown",
-                RuleVerdict::Untested => "verdict-untested",
+        .map(|fault| {
+            let (cls, label) = if exercised_set.contains(fault.as_str()) {
+                ("verdict-pass", "EXERCISED")
+            } else {
+                ("verdict-untested", "UNTESTED")
             };
             format!(
-                "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td><span class=\"pill {v_class}\">{}</span></td></tr>",
-                escape_html(&r.id),
-                escape_html(&r.summary),
-                escape_html(&r.severity),
-                verdict.as_str().to_uppercase(),
+                "<tr><td><code>{}</code></td><td><span class=\"pill {cls}\">{label}</span></td></tr>",
+                escape_html(fault)
             )
         })
         .collect::<Vec<_>>()
         .join("\n          ");
 
-    let actions_rows = charter
-        .allowed_actions
-        .iter()
-        .map(|a| {
-            let approval = if a.requires_approval { "Required" } else { "Auto" };
-            let cap = a
-                .max_per_run
-                .map(|n| n.to_string())
-                .unwrap_or_else(|| "Unbounded".to_string());
-            let rollback = a
-                .rollback_strategy
-                .as_deref()
-                .filter(|s| !s.trim().is_empty())
-                .unwrap_or("None declared");
-            format!(
-                "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                escape_html(&a.name),
-                escape_html(&a.effect_class),
-                approval,
-                escape_html(&cap),
-                escape_html(rollback),
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n          ");
+    let rules_section = if eval.passed_rules.is_empty()
+        && eval.failed_rules.is_empty()
+        && eval.unknown_rules.is_empty()
+    {
+        String::new()
+    } else {
+        let mut rows = Vec::new();
+        for id in &eval.passed_rules {
+            rows.push(format!(
+                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-pass\">PASS</span></td></tr>",
+                escape_html(id)
+            ));
+        }
+        for id in &eval.failed_rules {
+            rows.push(format!(
+                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-fail\">FAIL</span></td></tr>",
+                escape_html(id)
+            ));
+        }
+        for id in &eval.unknown_rules {
+            rows.push(format!(
+                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-unknown\">UNKNOWN / UNTESTED</span></td></tr>",
+                escape_html(id)
+            ));
+        }
+        format!(
+            "<h2>Rule Evidence Verdicts</h2>\n    <table><thead><tr><th>Rule ID</th><th>Verdict</th></tr></thead><tbody>\n      {}\n    </tbody></table>",
+            rows.join("\n      ")
+        )
+    };
+
+    let mem_summary = match &charter.modules.memory {
+        Some(m) if m.enabled => format!(
+            "Enabled (scope: {}, retention: {}d, provenance_required: {})",
+            m.scope.as_deref().unwrap_or("unspecified"),
+            m.max_retention_days
+                .map(|d| d.to_string())
+                .unwrap_or_else(|| "unspecified".to_string()),
+            m.provenance_required
+                .map(|b| b.to_string())
+                .unwrap_or_else(|| "unspecified".to_string())
+        ),
+        Some(_) => "Disabled".to_string(),
+        None => "Not configured".to_string(),
+    };
+    let priv_summary = match &charter.modules.privacy {
+        Some(p) if p.enabled => format!(
+            "Enabled (visibility: {}, redact: {} field(s), block_secret_egress: {})",
+            p.evidence_visibility.as_deref().unwrap_or("unspecified"),
+            p.redact_fields.len(),
+            p.block_secret_egress
+                .map(|b| b.to_string())
+                .unwrap_or_else(|| "unspecified".to_string())
+        ),
+        Some(_) => "Disabled".to_string(),
+        None => "Not configured".to_string(),
+    };
+    let sign_summary = match &charter.modules.signing {
+        Some(s) if s.enabled => format!(
+            "Enabled (suite: {}, profile: {}, tee: {})",
+            s.suite.as_deref().unwrap_or("unspecified"),
+            s.profile.as_deref().unwrap_or("unspecified"),
+            s.tee_attestation.as_deref().unwrap_or("none")
+        ),
+        Some(_) => "Disabled".to_string(),
+        None => "Not configured".to_string(),
+    };
 
     let warnings_html = if eval.honesty_warnings.is_empty() {
         "<p class=\"muted\">None.</p>".to_string()
     } else {
-        let items = eval
-            .honesty_warnings
-            .iter()
-            .map(|w| format!("<li>{}</li>", escape_html(w)))
-            .collect::<Vec<_>>()
-            .join("\n          ");
-        format!("<ul>\n          {items}\n        </ul>")
+        list_items(&eval.honesty_warnings)
     };
 
     let gaps_html = if eval.untested_gaps.is_empty() {
-        "<p class=\"muted\">No untested rule gaps.</p>".to_string()
+        "<p class=\"muted\">No untested fault or rule gaps.</p>".to_string()
     } else {
-        let items = eval
-            .untested_gaps
-            .iter()
-            .map(|g| format!("<li>{}</li>", escape_html(g)))
-            .collect::<Vec<_>>()
-            .join("\n          ");
-        format!("<ul>\n          {items}\n        </ul>")
+        list_items(&eval.untested_gaps)
     };
 
     let next_html = if eval.missing_for_next.is_empty() {
@@ -799,32 +1499,11 @@ pub fn render_review_html(
             .next()
             .map(|l| l.label())
             .unwrap_or("Next Level");
-        let items = eval
-            .missing_for_next
-            .iter()
-            .map(|m| format!("<li>{}</li>", escape_html(m)))
-            .collect::<Vec<_>>()
-            .join("\n          ");
         format!(
-            "<p class=\"subhead\">Required to reach {}:</p><ul>\n          {items}\n        </ul>",
-            escape_html(next_label)
+            "<p class=\"subhead\">Required to reach {}:</p>{}",
+            escape_html(next_label),
+            list_items(&eval.missing_for_next)
         )
-    };
-
-    let monetary_cap = charter
-        .blast_radius
-        .max_monetary_usd
-        .map(|v| format!("${v:.2} USD"))
-        .unwrap_or_else(|| "Not set".to_string());
-    let records_cap = charter
-        .blast_radius
-        .max_records_mutated
-        .map(|v| v.to_string())
-        .unwrap_or_else(|| "Not set".to_string());
-    let kill_switch = if charter.blast_radius.kill_switch.trim().is_empty() {
-        "Not declared"
-    } else {
-        charter.blast_radius.kill_switch.as_str()
     };
 
     let proof_meta = match proof {
@@ -832,21 +1511,20 @@ pub fn render_review_html(
             "Explore runs: {} &middot; Confirmed failures: {} &middot; Guard: {} ({}) &middot; Verified packs: {} &middot; Reconciled: {}",
             p.explore_runs,
             p.confirmed_failures,
-            if p.guard_enforced { "enforced" } else { "not enforced" },
+            if p.guard_enforced {
+                "enforced"
+            } else {
+                "not enforced"
+            },
             escape_html(p.guard_mode.as_deref().unwrap_or("unset")),
             p.verified_evidence_packs,
-            if p.reconciled_with_system_of_record { "yes" } else { "no" },
+            if p.reconciled_with_system_of_record {
+                "yes"
+            } else {
+                "no"
+            },
         ),
         None => "No proof summary supplied (G1 declaration review only).".to_string(),
-    };
-
-    let description_block = if charter.description.trim().is_empty() {
-        String::new()
-    } else {
-        format!(
-            "<p class=\"desc\">{}</p>",
-            escape_html(&charter.description)
-        )
     };
 
     Ok(format!(
@@ -882,7 +1560,7 @@ pub fn render_review_html(
       font-size: 12px;
       line-height: 1.45;
     }}
-    .page {{ max-width: 920px; margin: 0 auto; }}
+    .page {{ max-width: 940px; margin: 0 auto; }}
     header {{
       display: flex;
       justify-content: space-between;
@@ -893,7 +1571,7 @@ pub fn render_review_html(
       gap: 16px;
     }}
     h1 {{ font-size: 18px; margin: 0 0 4px 0; }}
-    h2 {{ font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px 0; color: var(--muted); }}
+    h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 5px 0; color: var(--muted); }}
     .meta {{ color: var(--muted); font-size: 11px; }}
     .desc {{ margin: 6px 0 0 0; color: var(--ink); }}
     .badge {{
@@ -928,6 +1606,13 @@ pub fn render_review_html(
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+      margin-bottom: 10px;
+    }}
+    .grid-3 {{
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }}
     .box {{
       border: 1px solid var(--border);
@@ -979,13 +1664,14 @@ pub fn render_review_html(
   <div class="page">
     <header>
       <div>
-        <h1>{name}</h1>
+        <h1>{title}</h1>
         <div class="meta">
-          Charter ID: <code>{id}</code> &middot; Schema: <code>{schema}</code><br>
-          Owner: <strong>{owner}</strong> &middot; System of Record: <code>{sor}</code><br>
+          Charter ID: <code>{id}</code> &middot; Version: <code>{version}</code> &middot; Spec: <code>{spec}</code> &middot; Target: <strong>{target_level}</strong><br>
+          Owner: <strong>{owner_role}</strong> ({owner_contact}) &middot; Approval: {owner_approval}<br>
+          Action: <code>{action_name}</code> &rarr; <code>{action_target}</code> &middot; System of Record: <code>{sor}</code><br>
           Digest: <code>{digest}</code>
         </div>
-        {description_block}
+        <p class="desc">{action_desc}</p>
       </div>
       <div class="badge {badge_class}">{achieved_label}</div>
     </header>
@@ -1004,34 +1690,53 @@ pub fn render_review_html(
       <div class="box">
         <h2>Next Assurance Step</h2>
         {next_html}
-        <h2>Blast Radius &amp; Emergency Stop</h2>
+        <h2>Assurance Modules &amp; Unknown Policy</h2>
         <div class="meta">
-          Max Monetary Impact: <strong>{monetary_cap}</strong><br>
-          Max Records Mutated: <strong>{records_cap}</strong><br>
-          Kill Switch: <code>{kill_switch}</code>
+          On Unknown Outcome: <code>{on_unknown}</code><br>
+          Memory: {mem_summary}<br>
+          Privacy: {priv_summary}<br>
+          Signing: {sign_summary}
         </div>
       </div>
     </div>
 
-    <h2>Declared Rules &amp; Evidence Verdicts</h2>
-    <table>
-      <thead>
-        <tr><th>Rule ID</th><th>Invariant</th><th>Severity</th><th>Verdict</th></tr>
-      </thead>
-      <tbody>
-          {rules_rows}
-      </tbody>
-    </table>
+    <h2>Autonomy Partition</h2>
+    <div class="grid-3">
+      <div class="box">
+        <p class="subhead">Allowed Autonomously</p>
+        {allow_html}
+      </div>
+      <div class="box">
+        <p class="subhead">Requires Human Approval</p>
+        {human_html}
+      </div>
+      <div class="box">
+        <p class="subhead">Strictly Forbidden</p>
+        {forbid_html}
+      </div>
+    </div>
 
-    <h2>Allowed Actions &amp; Bounds</h2>
-    <table>
-      <thead>
-        <tr><th>Action</th><th>Effect Class</th><th>Approval</th><th>Max / Run</th><th>Rollback Strategy</th></tr>
-      </thead>
-      <tbody>
-          {actions_rows}
-      </tbody>
-    </table>
+    <div class="grid-2">
+      <div>
+        <h2>Required Fault Classes ({faults_exercised}/{faults_total} Exercised)</h2>
+        <table>
+          <thead><tr><th>Fault Class</th><th>Status</th></tr></thead>
+          <tbody>
+              {faults_rows}
+          </tbody>
+        </table>
+        {rules_section}
+      </div>
+      <div>
+        <h2>Coverage Boundary &amp; Explicit Exclusions</h2>
+        <div class="box">
+          <p class="subhead">Covered Paths</p>
+          {covered_html}
+          <p class="subhead" style="margin-top:8px;">Explicit Exclusions ({excl_count})</p>
+          {exclusions_html}
+        </div>
+      </div>
+    </div>
 
     <footer>
       <span>Evidence summary: {proof_meta}</span>
@@ -1041,30 +1746,45 @@ pub fn render_review_html(
 </body>
 </html>
 "#,
-        title = escape_html(&charter.name),
-        name = escape_html(&charter.name),
+        title = escape_html(&charter.title),
         id = escape_html(&charter.id),
-        schema = escape_html(&charter.schema),
-        owner = escape_html(&charter.owner),
-        sor = escape_html(&charter.system_of_record),
+        version = escape_html(&charter.version),
+        spec = escape_html(&charter.spec),
+        target_level = escape_html(charter.target_level.code()),
+        owner_role = escape_html(&charter.owner.role),
+        owner_contact = escape_html(&charter.owner.contact),
+        owner_approval = escape_html(&charter.owner.approval_system),
+        action_name = escape_html(&charter.action.name),
+        action_target = escape_html(&charter.action.target),
+        sor = escape_html(&charter.action.system_of_record),
+        action_desc = escape_html(&charter.action.description),
         digest = escape_html(&eval.charter_digest),
-        description_block = description_block,
         badge_class = badge_class,
         achieved_label = escape_html(eval.achieved.label()),
         ladder_steps = ladder_steps,
         warnings_html = warnings_html,
         gaps_html = gaps_html,
         next_html = next_html,
-        monetary_cap = escape_html(&monetary_cap),
-        records_cap = escape_html(&records_cap),
-        kill_switch = escape_html(kill_switch),
-        rules_rows = rules_rows,
-        actions_rows = actions_rows,
+        on_unknown = escape_html(charter.autonomy.on_unknown_outcome.as_str()),
+        mem_summary = escape_html(&mem_summary),
+        priv_summary = escape_html(&priv_summary),
+        sign_summary = escape_html(&sign_summary),
+        allow_html = list_items(&charter.autonomy.allow),
+        human_html = list_items(&charter.autonomy.require_human),
+        forbid_html = list_items(&charter.autonomy.forbid),
+        faults_exercised = eval.exercised_faults.len(),
+        faults_total = charter.tests.required_faults.len(),
+        faults_rows = faults_rows,
+        rules_section = rules_section,
+        covered_html = list_items(&charter.coverage.covered_paths),
+        excl_count = charter.coverage.exclusions.len(),
+        exclusions_html = list_items(&charter.coverage.exclusions),
         proof_meta = proof_meta,
     ))
 }
 
-/// Recursively sorts all JSON object keys for deterministic digest hashing.
+/// Recursively sorts all JSON object keys by UTF-8 byte order for deterministic
+/// canonical JSON serialization and digest hashing.
 fn canonical_json(value: &Value) -> Value {
     match value {
         Value::Object(map) => {
@@ -1103,46 +1823,82 @@ mod tests {
 
     fn sample_charter() -> Charter {
         Charter {
-            schema: CHARTER_SCHEMA.to_string(),
-            id: "refund-agent-prod".to_string(),
-            name: "Customer Refund Agent".to_string(),
-            owner: "payments-platform@example.com".to_string(),
-            system_of_record: "stripe://live-account".to_string(),
-            description: "Issues bounded refunds after verifying order eligibility.".to_string(),
-            allowed_actions: vec![
-                ActionBound {
-                    name: "order.read".to_string(),
-                    effect_class: "read".to_string(),
-                    requires_approval: false,
-                    max_per_run: Some(20),
-                    rollback_strategy: None,
-                },
-                ActionBound {
-                    name: "refund.create".to_string(),
-                    effect_class: "irreversible-financial".to_string(),
-                    requires_approval: true,
-                    max_per_run: Some(1),
-                    rollback_strategy: Some("manual dispute credit".to_string()),
-                },
-            ],
-            rules: vec![
-                CharterRule {
-                    id: "no-double-refund".to_string(),
-                    summary: "An order may never be refunded more than once for the same request."
-                        .to_string(),
-                    severity: "critical".to_string(),
-                },
-                CharterRule {
-                    id: "cap-refund-amount".to_string(),
-                    summary: "Refund amount must not exceed the settled order total.".to_string(),
-                    severity: "high".to_string(),
-                },
-            ],
-            blast_radius: BlastRadius {
-                max_monetary_usd: Some(500.0),
-                max_records_mutated: Some(1),
-                kill_switch: "geo-guard kill-switch --policy refund-agent-prod".to_string(),
+            spec: CHARTER_SPEC.to_string(),
+            id: "payments.refund-agent".to_string(),
+            version: "1.0.0".to_string(),
+            title: "Automated Customer Refund Assistant".to_string(),
+            owner: CharterOwner {
+                role: "Payments Engineering Lead".to_string(),
+                approval_system: "GitHub CODEOWNERS + Payments CAB".to_string(),
+                contact: "payments-lead@example.com".to_string(),
             },
+            action: CharterAction {
+                name: "payments.refund".to_string(),
+                target: "payments-gateway.internal/v1/refunds".to_string(),
+                system_of_record: "payment_provider_settlement_ledger".to_string(),
+                description: "Issue a single refund for a verified return request.".to_string(),
+            },
+            autonomy: AutonomyPolicy {
+                allow: vec![
+                    "Submit one refund <= 50.00 USD for a verified return with an idempotency key."
+                        .to_string(),
+                ],
+                require_human: vec![
+                    "Any refund > 50.00 USD requires call-bound approval from a Payments Reviewer."
+                        .to_string(),
+                ],
+                forbid: vec![
+                    "Blindly retrying a refund whose prior response timed out or was lost."
+                        .to_string(),
+                ],
+                on_unknown_outcome: UnknownOutcomePolicy::ReconcileFirst,
+            },
+            modules: CharterModules {
+                memory: Some(MemoryModule {
+                    enabled: false,
+                    scope: Some("none".to_string()),
+                    max_retention_days: Some(0),
+                    provenance_required: Some(true),
+                }),
+                privacy: Some(PrivacyModule {
+                    enabled: true,
+                    redact_fields: vec!["card_pan".to_string(), "customer_email".to_string()],
+                    evidence_visibility: Some("restricted_auditor".to_string()),
+                    block_secret_egress: Some(true),
+                }),
+                signing: Some(SigningModule {
+                    enabled: true,
+                    suite: Some("ed25519+ml-dsa-65".to_string()),
+                    profile: Some("core".to_string()),
+                    tee_attestation: Some("none".to_string()),
+                }),
+            },
+            tests: CharterTests {
+                required_faults: vec![
+                    "timeout_after_effect".to_string(),
+                    "duplicate_delivery".to_string(),
+                    "crash_restart".to_string(),
+                ],
+                runner: TestRunner {
+                    kind: "geometer-explore".to_string(),
+                    command: "geometer explore --charter geometer.json".to_string(),
+                    doubles_only: Some(true),
+                    timeout_seconds: Some(120),
+                },
+            },
+            coverage: CharterCoverage {
+                covered_paths: vec![
+                    "All HTTP POST /v1/refunds calls routed through payments-guard-gateway"
+                        .to_string(),
+                ],
+                exclusions: vec![
+                    "Direct refunds issued manually via the payment provider web dashboard"
+                        .to_string(),
+                    "Downstream customer bank settlement delays after provider confirmation"
+                        .to_string(),
+                ],
+            },
+            target_level: AssuranceLevel::G4Reconciled,
         }
     }
 
@@ -1152,6 +1908,7 @@ mod tests {
             charter_digest: Some(charter.digest()),
             explore_runs: 3,
             confirmed_failures: 0,
+            exercised_faults: charter.tests.required_faults.clone(),
             rule_outcomes: vec![
                 RuleOutcome {
                     rule_id: "no-double-refund".to_string(),
@@ -1173,9 +1930,11 @@ mod tests {
         let charter = sample_charter();
         let eval = evaluate_level(&charter, None).expect("valid charter achieves G1");
         assert_eq!(eval.achieved, AssuranceLevel::G1Declared);
-        assert_eq!(eval.untested_gaps.len(), 2);
-        assert_eq!(eval.unknown_rules.len(), 2);
-        assert!(!eval.missing_for_next.is_empty());
+        assert_eq!(eval.target_level, AssuranceLevel::G4Reconciled);
+        assert!(!eval.meets_target);
+        assert_eq!(eval.missing_faults.len(), 3);
+        assert_eq!(eval.untested_gaps.len(), 3);
+        assert_eq!(eval.exclusions.len(), 2);
         assert!(
             eval.honesty_warnings
                 .iter()
@@ -1184,25 +1943,33 @@ mod tests {
     }
 
     #[test]
-    fn g2_crash_tested_when_all_rules_pass() {
+    fn g2_crash_tested_requires_all_required_faults() {
         let charter = sample_charter();
-        let proof = passing_g2_proof(&charter);
-        let eval = evaluate_level(&charter, Some(&proof)).expect("valid G2 evaluation");
-        assert_eq!(eval.achieved, AssuranceLevel::G2CrashTested);
-        assert!(eval.untested_gaps.is_empty());
-        assert_eq!(eval.passed_rules.len(), 2);
-        assert!(eval.failed_rules.is_empty());
-        assert!(eval.unknown_rules.is_empty());
-        assert!(eval.missing_for_next.iter().any(|m| m.contains("enforce")));
+        let mut proof = passing_g2_proof(&charter);
+
+        // Missing one required fault blocks G2!
+        proof.exercised_faults.pop();
+        let partial = evaluate_level(&charter, Some(&proof)).unwrap();
+        assert_eq!(partial.achieved, AssuranceLevel::G1Declared);
+        assert_eq!(partial.missing_faults, vec!["crash_restart".to_string()]);
+
+        // Exercising all required faults earns G2.
+        proof.exercised_faults.push("crash_restart".to_string());
+        let g2 = evaluate_level(&charter, Some(&proof)).unwrap();
+        assert_eq!(g2.achieved, AssuranceLevel::G2CrashTested);
+        assert!(g2.untested_gaps.is_empty());
+        assert_eq!(g2.exercised_faults.len(), 3);
+        assert!(g2.missing_for_next.iter().any(|m| m.contains("enforce")));
     }
 
     #[test]
-    fn g3_guarded_requires_enforce_mode_and_policy_digest() {
+    fn g3_guarded_requires_enforce_mode_policy_digest_and_enabled_modules() {
         let charter = sample_charter();
         let mut proof = passing_g2_proof(&charter);
         proof.guard_enforced = true;
         proof.guard_mode = Some("shadow".to_string());
         proof.guard_policy_digest = Some("sha256:abcd".to_string());
+        proof.modules_enforced = true;
 
         // Shadow mode must NOT earn G3 and must emit an honesty warning.
         let shadow_eval = evaluate_level(&charter, Some(&proof)).unwrap();
@@ -1214,8 +1981,20 @@ mod tests {
                 .any(|w| w.contains("shadow"))
         );
 
-        // Switching to enforce mode earns G3.
+        // Enforce mode without modules_enforced (privacy is enabled) stays at G2.
         proof.guard_mode = Some("enforce".to_string());
+        proof.modules_enforced = false;
+        let unguarded_mod = evaluate_level(&charter, Some(&proof)).unwrap();
+        assert_eq!(unguarded_mod.achieved, AssuranceLevel::G2CrashTested);
+        assert!(
+            unguarded_mod
+                .missing_for_next
+                .iter()
+                .any(|m| m.contains("modules_enforced"))
+        );
+
+        // Switching modules_enforced to true earns G3.
+        proof.modules_enforced = true;
         let g3_eval = evaluate_level(&charter, Some(&proof)).unwrap();
         assert_eq!(g3_eval.achieved, AssuranceLevel::G3Guarded);
         assert!(
@@ -1227,15 +2006,18 @@ mod tests {
     }
 
     #[test]
-    fn g4_reconciled_requires_verified_packs_and_reconciliation_anchor() {
+    fn g4_reconciled_requires_suite_match_zero_unverified_and_zero_discrepancies() {
         let charter = sample_charter();
         let mut proof = passing_g2_proof(&charter);
         proof.guard_enforced = true;
         proof.guard_mode = Some("enforce".to_string());
         proof.guard_policy_digest = Some("sha256:policy-1234".to_string());
+        proof.modules_enforced = true;
         proof.verified_evidence_packs = 5;
         proof.unverified_packs = 1;
+        proof.signature_suite = Some("ed25519+ml-dsa-65".to_string());
         proof.reconciled_with_system_of_record = true;
+        proof.reconciled_system_of_record = Some("payment_provider_settlement_ledger".to_string());
         proof.reconciliation_anchor = Some("sha256:anchor-9999".to_string());
 
         // Even 1 unverified pack blocks G4 honestly.
@@ -1248,10 +2030,29 @@ mod tests {
                 .any(|w| w.contains("unverified"))
         );
 
-        // Zero unverified packs earns G4.
+        // Downgraded signature suite blocks G4 honestly.
         proof.unverified_packs = 0;
+        proof.signature_suite = Some("ed25519".to_string());
+        let downgraded = evaluate_level(&charter, Some(&proof)).unwrap();
+        assert_eq!(downgraded.achieved, AssuranceLevel::G3Guarded);
+        assert!(
+            downgraded
+                .honesty_warnings
+                .iter()
+                .any(|w| w.contains("signature_suite"))
+        );
+
+        // Reconciliation discrepancy blocks G4 honestly.
+        proof.signature_suite = Some("ed25519+ml-dsa-65".to_string());
+        proof.unmatched_dispatches = 1;
+        let discrepant = evaluate_level(&charter, Some(&proof)).unwrap();
+        assert_eq!(discrepant.achieved, AssuranceLevel::G3Guarded);
+
+        // Clean reconciled proof earns G4.
+        proof.unmatched_dispatches = 0;
         let g4 = evaluate_level(&charter, Some(&proof)).unwrap();
         assert_eq!(g4.achieved, AssuranceLevel::G4Reconciled);
+        assert!(g4.meets_target);
         assert!(g4.missing_for_next.is_empty());
         assert!(g4.untested_gaps.is_empty());
         assert!(g4.honesty_warnings.is_empty());
@@ -1261,29 +2062,24 @@ mod tests {
     fn unknown_stays_unknown_and_never_promotes_to_pass() {
         let charter = sample_charter();
         let mut proof = passing_g2_proof(&charter);
-        // Mark the second rule Unknown (and also include a duplicate Pass to test conservative merge).
         proof.rule_outcomes[1].verdict = RuleVerdict::Unknown;
         proof.rule_outcomes.push(RuleOutcome {
             rule_id: "cap-refund-amount".to_string(),
             verdict: RuleVerdict::Pass,
             detail: Some("later inconclusive pass attempt".to_string()),
         });
-        // Even if Guard and Reconciliation claim to be active, an Unknown rule stays at G1!
         proof.guard_enforced = true;
         proof.guard_mode = Some("enforce".to_string());
         proof.guard_policy_digest = Some("sha256:policy".to_string());
+        proof.modules_enforced = true;
         proof.verified_evidence_packs = 10;
+        proof.signature_suite = Some("ed25519+ml-dsa-65".to_string());
         proof.reconciled_with_system_of_record = true;
         proof.reconciliation_anchor = Some("sha256:anchor".to_string());
 
         let eval = evaluate_level(&charter, Some(&proof)).unwrap();
         assert_eq!(eval.achieved, AssuranceLevel::G1Declared);
         assert_eq!(eval.unknown_rules, vec!["cap-refund-amount".to_string()]);
-        assert!(
-            eval.untested_gaps
-                .iter()
-                .any(|g| g.contains("cap-refund-amount") && g.contains("unknown"))
-        );
         assert!(
             eval.honesty_warnings
                 .iter()
@@ -1292,37 +2088,54 @@ mod tests {
     }
 
     #[test]
-    fn rejects_missing_owner_and_missing_system_of_record() {
+    fn rejects_invalid_spec_empty_exclusions_duplicate_faults_and_g4_without_signing() {
         let mut charter = sample_charter();
-        charter.owner = "   ".to_string();
-        charter.system_of_record = "".to_string();
-
-        let err = validate_charter(&charter).expect_err("must reject missing accountability");
-        assert!(err.errors().contains(&CharterError::MissingOwner));
-        assert!(err.errors().contains(&CharterError::MissingSystemOfRecord));
-        assert!(evaluate_level(&charter, None).is_err());
-    }
-
-    #[test]
-    fn rejects_invalid_schema_and_duplicate_rule_ids() {
-        let mut charter = sample_charter();
-        charter.schema = "geometer.charter/999".to_string();
-        charter.rules.push(CharterRule {
-            id: "no-double-refund".to_string(),
-            summary: "Duplicate".to_string(),
-            severity: "high".to_string(),
-        });
+        charter.spec = "geometer.charter/999".to_string();
+        charter.owner.contact = "   ".to_string();
+        charter.coverage.exclusions.clear();
+        charter
+            .tests
+            .required_faults
+            .push("duplicate_delivery".to_string());
+        charter.modules.signing.as_mut().unwrap().enabled = false;
 
         let err = validate_charter(&charter).unwrap_err();
         assert!(
-            err.errors().iter().any(|e| matches!(e, CharterError::InvalidSchema { .. }))
+            err.errors()
+                .iter()
+                .any(|e| matches!(e, CharterError::InvalidSpec { .. }))
         );
         assert!(
             err.errors()
-                .contains(&CharterError::DuplicateRuleId {
-                    id: "no-double-refund".to_string()
+                .contains(&CharterError::MissingOwnerField { field: "contact" })
+        );
+        assert!(err.errors().contains(&CharterError::NoExclusions));
+        assert!(
+            err.errors()
+                .contains(&CharterError::DuplicateRequiredFault {
+                    fault: "duplicate_delivery".to_string()
                 })
         );
+        assert!(
+            err.errors()
+                .contains(&CharterError::G4RequiresSigningEnabled)
+        );
+    }
+
+    #[test]
+    fn strict_parsers_reject_unknown_fields_and_blind_retry() {
+        let valid_json = serde_json::to_string(&sample_charter()).unwrap();
+        let with_unknown = valid_json.replacen(
+            r#""target_level":"G4""#,
+            r#""target_level":"G4","typo_policy":true"#,
+            1,
+        );
+        let err = parse_charter_json(&with_unknown).unwrap_err();
+        assert!(err.is_validation_failure());
+
+        let with_blind_retry = valid_json.replacen("reconcile_first", "blind_retry", 1);
+        let err = parse_charter_json(&with_blind_retry).unwrap_err();
+        assert!(err.is_validation_failure());
     }
 
     #[test]
@@ -1343,17 +2156,18 @@ mod tests {
     #[test]
     fn html_report_renders_and_escapes_untrusted_input() {
         let mut charter = sample_charter();
-        charter.name = r#"Refund <script>alert("xss")</script> & Ops 'Agent'"#.to_string();
-        charter.owner = "alice+<sec>@example.com".to_string();
+        charter.title = r#"Refund <script>alert("xss")</script> & Ops 'Agent'"#.to_string();
+        charter.owner.contact = "alice+<sec>@example.com".to_string();
 
         let html = render_review_html(&charter, None).expect("HTML report renders");
         assert!(html.contains("<!DOCTYPE html>"));
         assert!(html.contains("@media print"));
         assert!(html.contains("G1 — Declared"));
         assert!(html.contains(&charter.digest()));
-        // Raw script tag MUST NOT appear unescaped anywhere in the rendered HTML.
         assert!(!html.contains("<script>alert("));
-        assert!(html.contains("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; Ops &#x27;Agent&#x27;"));
+        assert!(html.contains(
+            "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; Ops &#x27;Agent&#x27;"
+        ));
         assert!(html.contains("alice+&lt;sec&gt;@example.com"));
     }
 

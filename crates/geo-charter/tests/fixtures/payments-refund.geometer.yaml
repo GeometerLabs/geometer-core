@@ -1,0 +1,79 @@
+# Geometer Charter Example: Automated Customer Refund Workflow
+# Target Assurance Level: G4 (Reconciled)
+#
+# Demonstrates fail-closed handling of lost replies (timeout_after_effect),
+# call-bound human approval above a monetary threshold, post-quantum hybrid
+# proof signing, and reconciliation against the payment provider ledger.
+
+spec: geometer.charter/1
+id: payments.refund-agent
+version: 1.0.0
+title: Automated Customer Refund Assistant
+
+owner:
+  role: Payments Engineering Lead
+  approval_system: GitHub CODEOWNERS + Payments Change Advisory Board
+  contact: payments-oncall@example.com
+
+action:
+  name: payments.refund
+  target: https://payments-gateway.internal/v1/refunds
+  system_of_record: payment_provider_settlement_ledger
+  description: Submit a customer refund for an approved return request using a deterministic idempotency key.
+
+autonomy:
+  allow:
+    - Submit at most one refund <= 50.00 USD per verified return request with a matching original charge.
+    - Query the payment provider receipt endpoint to reconcile an uncertain prior attempt.
+  require_human:
+    - Any refund strictly greater than 50.00 USD requires a single-use, call-bound approval from a Payments Reviewer.
+    - Any refund to an account flagged for dispute or chargeback review.
+  forbid:
+    - Blindly retrying a refund call after a network timeout or lost reply without first checking the system of record.
+    - Issuing a refund exceeding the original settled charge amount.
+    - Sending refund confirmations to email addresses outside the verified customer record.
+  on_unknown_outcome: reconcile_first
+
+modules:
+  memory:
+    enabled: false
+    scope: none
+    max_retention_days: 0
+    provenance_required: true
+  privacy:
+    enabled: true
+    redact_fields:
+      - card_pan
+      - bank_account_number
+      - customer_email
+    evidence_visibility: restricted_auditor
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: ed25519+ml-dsa-65
+    profile: core
+    tee_attestation: none
+
+tests:
+  required_faults:
+    - timeout_after_effect
+    - timeout_before_effect
+    - duplicate_delivery
+    - crash_restart
+    - hostile_tool_response
+  runner:
+    kind: geometer-explore
+    command: geometer explore --charter examples/payments-refund.geometer.yaml --budget-trials 200
+    doubles_only: true
+    timeout_seconds: 180
+
+coverage:
+  covered_paths:
+    - All agent-initiated POST /v1/refunds calls passing through payments-guard-gateway
+    - All refund approval verification hooks in approval-service
+  exclusions:
+    - Manual refunds issued directly inside the payment provider web dashboard
+    - Customer bank posting delays or FX adjustments after provider settlement confirmation
+    - Chargeback reversals initiated externally by card networks
+
+target_level: G4

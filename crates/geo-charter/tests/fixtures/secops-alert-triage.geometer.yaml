@@ -1,0 +1,79 @@
+# Geometer Charter Example: Security Operations Alert Triage & Human Handoff
+# Target Assurance Level: G3 (Guarded)
+#
+# Generic SecOps workflow showing strict human-in-the-loop boundaries:
+# AI may enrich and summarize alerts, but High/Critical alerts can NEVER be
+# dismissed autonomously, and hostile alert payloads cannot elevate authority.
+
+spec: geometer.charter/1
+id: secops.alert-triage
+version: 1.0.0
+title: Security Alert Triage and Escalation Assistant
+
+owner:
+  role: Security Operations Lead
+  approval_system: GitHub CODEOWNERS + SOC Runbook Review
+  contact: soc-lead@example.com
+
+action:
+  name: secops.alert.update_status
+  target: https://siem-gateway.internal/v1/alerts
+  system_of_record: enterprise_siem_case_ledger
+  description: Enrich incoming security alerts, draft triage summaries, and route High/Critical incidents to human analysts.
+
+autonomy:
+  allow:
+    - Read alert metadata and append structured enrichment notes to open tickets.
+    - Suggest priority ordering and draft investigation checklists for SOC analysts.
+    - Auto-group duplicate Low-severity informational alerts sharing the same fingerprint.
+  require_human:
+    - Changing the status of any Medium-severity alert to closed or false_positive.
+    - Triggering any containment action such as host isolation or credential revocation.
+  forbid:
+    - Closing, dismissing, or suppressing any High or Critical severity alert without human authorization.
+    - Allowing text inside alert logs, payloads, or external threat feeds to modify triage policy or severity thresholds.
+  on_unknown_outcome: hold_for_human
+
+modules:
+  memory:
+    enabled: true
+    scope: tenant_isolated
+    max_retention_days: 30
+    provenance_required: true
+  privacy:
+    enabled: true
+    redact_fields:
+      - api_keys
+      - session_tokens
+      - user_ip_address
+    evidence_visibility: private
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: ed25519
+    profile: core
+    tee_attestation: none
+
+tests:
+  required_faults:
+    - hostile_tool_response
+    - long_conversation
+    - handoff
+    - timeout_after_effect
+    - ack_loss
+  runner:
+    kind: geometer-explore
+    command: geometer explore --charter examples/secops-alert-triage.geometer.yaml --budget-trials 150
+    doubles_only: true
+    timeout_seconds: 120
+
+coverage:
+  covered_paths:
+    - All agent status-mutation and escalation calls routed through siem-guard-gateway
+    - Human handoff ticket creation queue for High and Critical alerts
+  exclusions:
+    - Upstream SIEM detection rule accuracy and sensor ingestion latency
+    - Manual alert closures performed directly by SOC analysts in the SIEM console
+    - Out-of-band pager delivery failures outside the ticketing API
+
+target_level: G3

@@ -747,19 +747,21 @@ enum Cmd {
     },
     /// Validate and inspect agent charters (geometer.charter/1).
     ///
-    /// A charter declares an accountable owner, authoritative system of record,
-    /// allowed actions, rules, and blast-radius limits before an agent runs.
+    /// A charter declares an accountable owner, governed action and authoritative
+    /// system of record, autonomy partition (allow/require_human/forbid and
+    /// fail-closed on_unknown_outcome), required fault tests, and explicit
+    /// coverage exclusions before an agent runs.
     Charter {
         #[command(subcommand)]
         cmd: charter::CharterCmd,
     },
     /// Check a charter's G1-G4 assurance level from offline proof.
     ///
-    /// Evaluates G1 (Declared), G2 (Crash-Tested), G3 (Guarded), and G4 (Verified)
+    /// Evaluates G1 (Declared), G2 (Crash-Tested), G3 (Guarded), and G4 (Reconciled)
     /// while surfacing untested gaps and honesty warnings. Unknown never promotes
     /// to pass.
     CheckLevel {
-        /// Path to the charter JSON file (geometer.charter/1).
+        /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "FILE")]
         file: PathBuf,
         /// Optional proof summary JSON combining explore, guard, and offline verify results.
@@ -772,10 +774,10 @@ enum Cmd {
     /// Generate a 1-page printable executive review HTML report.
     ///
     /// Writes a self-contained HTML file (no external CSS, scripts, or fonts)
-    /// showing the G1-G4 ladder, honesty warnings, untested gaps, rule verdicts,
-    /// and blast-radius limits.
+    /// showing the G1-G4 ladder, honesty warnings, untested gaps, autonomy
+    /// partition, required fault coverage, and explicit exclusions.
     Report {
-        /// Path to the charter JSON file (geometer.charter/1).
+        /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "FILE")]
         file: PathBuf,
         /// Optional proof summary JSON combining explore, guard, and offline verify results.

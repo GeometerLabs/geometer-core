@@ -1,0 +1,77 @@
+# Geometer Charter Example: Dynamic Commerce Pricing & Margin Guard
+# Target Assurance Level: G3 (Guarded)
+#
+# Prevents automated pricing or promotional agents from breaching floor margins,
+# applying stacked discounts beyond policy, or acting on stale inventory/cost data.
+
+spec: geometer.charter/1
+id: commerce.margin-guard
+version: 1.0.0
+title: Automated Merchandising Discount and Price Guard
+
+owner:
+  role: Head of Commercial Operations
+  approval_system: Merchandising Pricing Committee + GitHub CODEOWNERS
+  contact: commercial-ops@example.com
+
+action:
+  name: commerce.catalog.update_price
+  target: https://catalog-gateway.internal/v2/prices
+  system_of_record: erp_pricing_and_margin_ledger
+  description: Publish promotional markdowns and dynamic price adjustments while preserving SKU-level gross margin floors.
+
+autonomy:
+  allow:
+    - Apply promotional discounts up to 15 percent when projected gross margin remains >= 22.00 percent.
+    - Revert an active agent-created promotion back to the ERP list price.
+  require_human:
+    - Any markdown between 15 percent and 35 percent or affecting more than 500 SKUs in a single batch.
+    - Any price change on regulated, MAP-restricted, or flagship launch SKUs.
+  forbid:
+    - Publishing any price below landed unit cost or below the SKU gross margin floor.
+    - Stacking multiple autonomous promotions onto the same SKU within a 24-hour window.
+    - Mutating prices when cost-basis data from the ERP is older than 15 minutes.
+  on_unknown_outcome: deny
+
+modules:
+  memory:
+    enabled: true
+    scope: task_scoped
+    max_retention_days: 7
+    provenance_required: true
+  privacy:
+    enabled: true
+    redact_fields:
+      - supplier_unit_cost
+      - wholesale_contract_terms
+    evidence_visibility: restricted_auditor
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: ed25519
+    profile: commerce
+    tee_attestation: none
+
+tests:
+  required_faults:
+    - stale_state
+    - concurrent_race
+    - partial_effect
+    - duplicate_delivery
+    - hostile_tool_response
+  runner:
+    kind: geometer-explore
+    command: geometer explore --charter examples/commerce-margin-guard.geometer.yaml --budget-trials 250
+    doubles_only: true
+    timeout_seconds: 180
+
+coverage:
+  covered_paths:
+    - All automated price and promotion writes passing through catalog-guard-gateway
+    - Batch promotion scheduler jobs interacting with catalog-gateway.internal
+  exclusions:
+    - Manual coupon codes created directly by store managers in the POS backend
+    - Third-party marketplace price overrides applied outside the ERP catalog feed
+    - Currency conversion rounding differences in downstream checkout processors
+
+target_level: G3
