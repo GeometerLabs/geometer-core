@@ -1,0 +1,31 @@
+{
+  "name": "@geometer/cli-linux-x64",
+  "version": "0.2.0",
+  "description": "Linux x64 prebuilt binaries (geo, geo-verify) for @geometer/cli.",
+  "author": "Geometer Labs",
+  "license": "Apache-2.0",
+  "homepage": "https://agents.geometer.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GeometerLabs/geometer-core.git",
+    "directory": "packages/cli/platforms/linux-x64"
+  },
+  "bugs": {
+    "url": "https://github.com/GeometerLabs/geometer-core/issues"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin/geo",
+    "bin/geo-verify",
+    "LICENSE"
+  ],
+  "preferUnplugged": true,
+  "publishConfig": {
+    "access": "public"
+  }
+}

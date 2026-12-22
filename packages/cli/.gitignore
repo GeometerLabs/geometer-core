@@ -1,0 +1,5 @@
+# Compiled platform binaries are staged by CI or `npm run stage-binary` before publish
+# and never committed to git.
+platforms/*/bin/
+platforms/*/LICENSE
+LICENSE

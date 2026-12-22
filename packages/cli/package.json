@@ -1,0 +1,55 @@
+{
+  "name": "@geometer/cli",
+  "version": "0.2.0",
+  "description": "Zero-setup npm distribution for the Geometer CLI (geo) and offline receipt verifier (geo-verify): local Charter MCP wizard, pre-launch fault testing, benchmarking, and offline verification.",
+  "author": "Geometer Labs",
+  "license": "Apache-2.0",
+  "homepage": "https://agents.geometer.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GeometerLabs/geometer-core.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/GeometerLabs/geometer-core/issues"
+  },
+  "keywords": [
+    "geometer",
+    "ai-agents",
+    "mcp",
+    "charter",
+    "guardrails",
+    "fault-testing",
+    "ai-assurance",
+    "verification",
+    "cli"
+  ],
+  "bin": {
+    "geo": "bin/geo.js",
+    "geo-verify": "bin/geo-verify.js"
+  },
+  "files": [
+    "bin/geo.js",
+    "bin/geo-verify.js",
+    "lib/resolve-binary.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/cli-wrapper.test.mjs",
+    "sync-versions": "node scripts/sync-versions.mjs",
+    "stage-binary": "node scripts/stage-binary.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "optionalDependencies": {
+    "@geometer/cli-darwin-arm64": "0.2.0",
+    "@geometer/cli-darwin-x64": "0.2.0",
+    "@geometer/cli-linux-x64": "0.2.0",
+    "@geometer/cli-linux-arm64": "0.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

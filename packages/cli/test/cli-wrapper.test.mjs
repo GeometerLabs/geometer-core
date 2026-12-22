@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const { PLATFORM_PACKAGES, resolveBinary } = require(resolve(pkgRoot, "lib/resolve-binary.js"));
+
+test("root package.json and all 4 platform packages stay version-aligned and Apache-2.0", () => {
+  const rootPkg = JSON.parse(readFileSync(resolve(pkgRoot, "package.json"), "utf8"));
+  assert.equal(rootPkg.name, "@geometer/cli");
+  assert.equal(rootPkg.license, "Apache-2.0");
+  assert.deepEqual(rootPkg.bin, {
+    geo: "bin/geo.js",
+    "geo-verify": "bin/geo-verify.js",
+  });
+
+  for (const [key, pkgName] of Object.entries(PLATFORM_PACKAGES)) {
+    const [os, cpu] = key.split("-");
+    assert.equal(rootPkg.optionalDependencies[pkgName], rootPkg.version, pkgName);
+    const platPkg = JSON.parse(
+      readFileSync(resolve(pkgRoot, "platforms", key, "package.json"), "utf8"),
+    );
+    assert.equal(platPkg.name, pkgName);
+    assert.equal(platPkg.version, rootPkg.version);
+    assert.equal(platPkg.license, "Apache-2.0");
+    assert.deepEqual(platPkg.os, [os]);
+    assert.deepEqual(platPkg.cpu, [cpu]);
+    assert.ok(platPkg.files.includes("bin/geo"));
+    assert.ok(platPkg.files.includes("bin/geo-verify"));
+  }
+});
+
+test("resolveBinary honors explicit env override and fails closed when override path is missing", () => {
+  const ok = resolveBinary({
+    binaryName: "geo",
+    envVar: "GEO_BINARY_PATH",
+    env: { GEO_BINARY_PATH: "/opt/custom/geo" },
+    existsFn: (p) => p === "/opt/custom/geo",
+  });
+  assert.deepEqual(ok, { ok: true, path: "/opt/custom/geo" });
+
+  const missing = resolveBinary({
+    binaryName: "geo",
+    envVar: "GEO_BINARY_PATH",
+    env: { GEO_BINARY_PATH: "/nope/geo" },
+    existsFn: () => false,
+  });
+  assert.equal(missing.ok, false);
+  assert.match(missing.message, /GEO_BINARY_PATH does not exist/);
+});
+
+test("resolveBinary maps supported platforms to the exact optional platform package", () => {
+  for (const [key, pkgName] of Object.entries(PLATFORM_PACKAGES)) {
+    const [platform, arch] = key.split("-");
+    const res = resolveBinary({
+      binaryName: "geo",
+      envVar: "GEO_BINARY_PATH",
+      env: {},
+      platform,
+      arch,
+      resolveFn: (spec) => `/mock/node_modules/${spec}`,
+      existsFn: () => true,
+    });
+    assert.deepEqual(res, {
+      ok: true,
+      path: `/mock/node_modules/${pkgName}/bin/geo`,
+    });
+  }
+});
+
+test("resolveBinary gives Windows users a WSL2 + Hosted MCP hint and never throws", () => {
+  const win = resolveBinary({
+    binaryName: "geo",
+    envVar: "GEO_BINARY_PATH",
+    env: {},
+    platform: "win32",
+    arch: "x64",
+  });
+  assert.equal(win.ok, false);
+  assert.match(win.message, /WSL2/);
+  assert.match(win.message, /https:\/\/mcp\.geometer\.dev\/mcp/);
+});
+
+test("resolveBinary returns clear remediation when optionalDependencies were skipped", () => {
+  const skipped = resolveBinary({
+    binaryName: "geo-verify",
+    envVar: "GEO_VERIFY_BINARY_PATH",
+    env: {},
+    platform: "linux",
+    arch: "x64",
+    resolveFn: () => {
+      throw new Error("MODULE_NOT_FOUND");
+    },
+  });
+  assert.equal(skipped.ok, false);
+  assert.match(skipped.message, /@geometer\/cli-linux-x64/);
+  assert.match(skipped.message, /--no-optional/);
+});
+
+test("bin/geo.js never writes diagnostic errors to stdout (keeps MCP JSON-RPC stdout clean)", () => {
+  const res = spawnSync(process.execPath, [resolve(pkgRoot, "bin/geo.js"), "--version"], {
+    env: { ...process.env, GEO_BINARY_PATH: "/nonexistent/geo-binary" },
+    encoding: "utf8",
+  });
+  assert.equal(res.status, 2);
+  assert.equal(res.stdout, "", "stdout must remain completely empty on launcher errors");
+  assert.match(res.stderr, /GEO_BINARY_PATH does not exist/);
+});

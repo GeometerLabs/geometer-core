@@ -1,0 +1,133 @@
+# Builds native Rust `geo` and `geo-verify` binaries across macOS (arm64, x64)
+# and Linux (x64, arm64) and publishes `@geometer/cli` + 4 platform packages to npm
+# with OIDC provenance.
+#
+# Triggered on `v*` release tags or manually via workflow_dispatch (with optional
+# `publish: false` dry-run mode to validate cross-platform builds first).
+
+name: Build & Publish @geometer/cli (npm)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semver version to stamp on @geometer/cli packages (e.g. 0.2.0)"
+        required: true
+        default: "0.2.0"
+        type: string
+      publish:
+        description: "Publish packages to npm (requires NPM_TOKEN secret)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-wrapper:
+    name: Verify @geometer/cli wrapper & version parity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run wrapper unit tests & version check
+        working-directory: packages/cli
+        run: |
+          npm test
+          node scripts/sync-versions.mjs --check
+
+  build-binaries:
+    name: Build geo + geo-verify (${{ matrix.platform }})
+    needs: verify-wrapper
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            os: macos-14
+            target: aarch64-apple-darwin
+          - platform: darwin-x64
+            os: macos-14
+            target: x86_64-apple-darwin
+          - platform: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - platform: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust target (${{ matrix.target }})
+        run: rustup target add ${{ matrix.target }}
+      - name: Build release binaries (geo-cli + geo-verify)
+        run: |
+          cargo build --release --locked \
+            --target ${{ matrix.target }} \
+            -p geo-cli -p geo-verify
+          mkdir -p dist-bin
+          cp target/${{ matrix.target }}/release/geo dist-bin/geo
+          cp target/${{ matrix.target }}/release/geo-verify dist-bin/geo-verify
+          chmod +x dist-bin/geo dist-bin/geo-verify
+      - name: Upload platform binaries artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-bin-${{ matrix.platform }}
+          path: dist-bin/
+          retention-days: 7
+
+  publish-npm:
+    name: Stage & publish @geometer/cli packages
+    needs: build-binaries
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Download all 4 platform binary artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cli-bin-*
+          path: downloaded-bins
+      - name: Determine release version & stage all 4 platform packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="${{ inputs.version }}"
+          fi
+          cd packages/cli
+          node scripts/sync-versions.mjs "${VER}"
+          for plat in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
+            node scripts/stage-binary.mjs \
+              --platform "${plat}" \
+              --bin-dir "../../downloaded-bins/cli-bin-${plat}"
+          done
+          npm test
+      - name: Smoke-test linux-x64 staged wrapper locally
+        working-directory: packages/cli
+        run: |
+          GEO_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo" node bin/geo.js --version
+          GEO_VERIFY_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo-verify" node bin/geo-verify.js --help || true
+      - name: Publish 4 platform packages then @geometer/cli wrapper
+        if: ${{ (github.ref_type == 'tag' || inputs.publish == true) && env.NODE_AUTH_TOKEN != '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        working-directory: packages/cli
+        run: |
+          set -euo pipefail
+          for plat in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
+            (cd "platforms/${plat}" && npm publish --access public --provenance)
+          done
+          npm publish --access public --provenance
