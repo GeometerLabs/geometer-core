@@ -65,8 +65,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install Zig (for static musl geo-gateway cross-compilation)
+        uses: mlugg/setup-zig@v2
+        with:
+          version: "0.14.1"
       - name: Install Rust target (${{ matrix.target }})
         run: rustup target add ${{ matrix.target }}
+      - name: Fetch Cargo dependencies (for offline embedded gateway build)
+        run: cargo fetch --locked
       - name: Build release binaries (geo-cli + geo-verify)
         run: |
           cargo build --release --locked \
@@ -99,6 +105,7 @@ jobs:
           pattern: cli-bin-*
           path: downloaded-bins
       - name: Determine release version & stage all 4 platform packages
+        id: ver
         shell: bash
         run: |
           set -euo pipefail
@@ -107,6 +114,7 @@ jobs:
           else
             VER="${{ inputs.version }}"
           fi
+          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
           cd packages/cli
           node scripts/sync-versions.mjs "${VER}"
           for plat in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
@@ -121,13 +129,28 @@ jobs:
           GEO_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo" node bin/geo.js --version
           GEO_VERIFY_BINARY_PATH="$PWD/platforms/linux-x64/bin/geo-verify" node bin/geo-verify.js --help || true
       - name: Publish 4 platform packages then @geometer/cli wrapper
-        if: ${{ (github.ref_type == 'tag' || inputs.publish == true) && env.NODE_AUTH_TOKEN != '' }}
+        if: ${{ github.ref_type == 'tag' || inputs.publish == true }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ steps.ver.outputs.version }}
         working-directory: packages/cli
         run: |
           set -euo pipefail
+          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+            echo "::error::NPM_TOKEN secret is not set in GeometerLabs/geometer-core Actions secrets."
+            exit 1
+          fi
+          publish_if_missing() {
+            local dir="$1"
+            local name="$2"
+            if npm view "${name}@${RELEASE_VERSION}" version >/dev/null 2>&1; then
+              echo "Skipping ${name}@${RELEASE_VERSION} (already published on npm)"
+            else
+              echo "Publishing ${name}@${RELEASE_VERSION}..."
+              (cd "${dir}" && npm publish --access public --provenance)
+            fi
+          }
           for plat in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
-            (cd "platforms/${plat}" && npm publish --access public --provenance)
+            publish_if_missing "platforms/${plat}" "@geometer/cli-${plat}"
           done
-          npm publish --access public --provenance
+          publish_if_missing "." "@geometer/cli"
