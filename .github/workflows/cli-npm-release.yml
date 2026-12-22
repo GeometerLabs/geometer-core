@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Semver version to stamp on @geometer/cli packages (e.g. 0.2.0)"
+        description: "Semver version to stamp on @geometer/cli packages (e.g. 0.2.2)"
         required: true
-        default: "0.2.0"
+        default: "0.2.2"
         type: string
       publish:
         description: "Publish packages to npm via OIDC Trusted Publishing"
@@ -75,6 +75,13 @@ jobs:
         run: cargo fetch --locked
       - name: Build release binaries (geo-cli + geo-verify)
         run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            GEO_CANDIDATE="${GITHUB_REF_NAME#v}"
+          else
+            GEO_CANDIDATE="${{ inputs.version }}"
+          fi
+          GEO_COMMIT="$(git rev-parse --short HEAD)"
+          export GEO_CANDIDATE GEO_COMMIT
           cargo build --release --locked \
             --target ${{ matrix.target }} \
             --config profile.release.strip=true \

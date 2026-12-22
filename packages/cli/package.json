@@ -1,6 +1,6 @@
 {
   "name": "@geometer/cli",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Zero-setup npm distribution for the Geometer CLI (geo) and offline receipt verifier (geo-verify): local Charter MCP wizard, pre-launch fault testing, benchmarking, and offline verification.",
   "author": "Geometer Labs",
   "license": "Apache-2.0",
@@ -43,10 +43,10 @@
     "node": ">=18.0.0"
   },
   "optionalDependencies": {
-    "@geometer/cli-darwin-arm64": "0.2.0",
-    "@geometer/cli-darwin-x64": "0.2.0",
-    "@geometer/cli-linux-x64": "0.2.0",
-    "@geometer/cli-linux-arm64": "0.2.0"
+    "@geometer/cli-darwin-arm64": "0.2.2",
+    "@geometer/cli-darwin-x64": "0.2.2",
+    "@geometer/cli-linux-x64": "0.2.2",
+    "@geometer/cli-linux-arm64": "0.2.2"
   },
   "publishConfig": {
     "access": "public"

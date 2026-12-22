@@ -547,7 +547,7 @@ checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
 
 [[package]]
 name = "contractgen"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "toml",
@@ -1061,7 +1061,7 @@ dependencies = [
 
 [[package]]
 name = "geo-artifacts"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "rusqlite",
@@ -1071,7 +1071,7 @@ dependencies = [
 
 [[package]]
 name = "geo-charter"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "hex",
  "serde",
@@ -1083,7 +1083,7 @@ dependencies = [
 
 [[package]]
 name = "geo-cli"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1111,7 +1111,7 @@ dependencies = [
 
 [[package]]
 name = "geo-contracts"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -1121,7 +1121,7 @@ dependencies = [
 
 [[package]]
 name = "geo-discover"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "geo-contracts",
@@ -1134,7 +1134,7 @@ dependencies = [
 
 [[package]]
 name = "geo-env"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "geo-artifacts",
@@ -1155,7 +1155,7 @@ dependencies = [
 
 [[package]]
 name = "geo-evidence"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "chacha20poly1305",
  "ed25519-dalek",
@@ -1174,7 +1174,7 @@ dependencies = [
 
 [[package]]
 name = "geo-gateway"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "geo-rules",
@@ -1188,11 +1188,11 @@ dependencies = [
 
 [[package]]
 name = "geo-gateway-embed"
-version = "0.1.0"
+version = "0.2.2"
 
 [[package]]
 name = "geo-guard"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1228,7 +1228,7 @@ dependencies = [
 
 [[package]]
 name = "geo-host"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1263,7 +1263,7 @@ dependencies = [
 
 [[package]]
 name = "geo-infer"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "geo-discover",
@@ -1279,7 +1279,7 @@ dependencies = [
 
 [[package]]
 name = "geo-mcp-relay"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -1287,7 +1287,7 @@ dependencies = [
 
 [[package]]
 name = "geo-models"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "geo-models",
@@ -1302,7 +1302,7 @@ dependencies = [
 
 [[package]]
 name = "geo-qual"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1316,7 +1316,7 @@ dependencies = [
 
 [[package]]
 name = "geo-reference"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "serde_json",
@@ -1324,7 +1324,7 @@ dependencies = [
 
 [[package]]
 name = "geo-replay"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "geo-reference",
@@ -1334,7 +1334,7 @@ dependencies = [
 
 [[package]]
 name = "geo-rules"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "geo-reference",
@@ -1342,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "geo-search"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "geo-contracts",
  "geo-reference",
@@ -1351,7 +1351,7 @@ dependencies = [
 
 [[package]]
 name = "geo-tls"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "rcgen",
@@ -1363,7 +1363,7 @@ dependencies = [
 
 [[package]]
 name = "geo-verify"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "ed25519-dalek",
  "geo-contracts",
@@ -1375,7 +1375,7 @@ dependencies = [
 
 [[package]]
 name = "geo-workloads"
-version = "0.1.0"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "geo-contracts",

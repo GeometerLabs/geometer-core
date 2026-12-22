@@ -2843,12 +2843,13 @@ fn run_ci(
 fn real_main() -> Result<i32> {
     use clap::{CommandFactory, FromArgMatches};
     let version: &'static str = Box::leak(
-        format!(
-            "{} (candidate {}, commit {})",
-            env!("CARGO_PKG_VERSION"),
-            geo_host::bundle::CANDIDATE,
-            geo_host::bundle::COMMIT
-        )
+        match geo_host::bundle::COMMIT {
+            "unknown" | "" => env!("CARGO_PKG_VERSION").to_string(),
+            commit => {
+                let short = &commit[..commit.len().min(7)];
+                format!("{} ({short})", env!("CARGO_PKG_VERSION"))
+            }
+        }
         .into_boxed_str(),
     );
     let mut command = Cli::command().version(version);

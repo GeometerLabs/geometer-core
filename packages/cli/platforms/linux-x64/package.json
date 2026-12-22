@@ -1,6 +1,6 @@
 {
   "name": "@geometer/cli-linux-x64",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Linux x64 prebuilt binaries (geo, geo-verify) for @geometer/cli.",
   "author": "Geometer Labs",
   "license": "Apache-2.0",
