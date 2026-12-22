@@ -34,6 +34,32 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 
+pub mod bench;
+pub mod improve;
+pub mod review;
+
+pub use bench::{
+    ALLOWED_FIDELITIES, BENCH_REPORT_SCHEMA, BENCH_SPEC_SCHEMA, BenchError, BenchReport, BenchSpec,
+    CandidateEvaluation, CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials,
+    evaluate_bench, format_bench_text, format_cost_per_confirmed, format_usd,
+    load_bench_spec_file, load_or_evaluate_bench, parse_bench_spec_json, parse_bench_spec_str,
+    parse_bench_spec_yaml, render_bench_html,
+};
+pub use improve::{
+    CUSTODY_ENTRY_SCHEMA, CustodyEntry, IMPORT_RECEIPT_SCHEMA, INCIDENT_SCHEMA, ImportReceipt,
+    ImproveError, IncidentRecord, PERMISSION_SCHEMA, PermissionGrants, PermissionManifest,
+    PurgedFileRecord, REGRESSION_FIXTURE_SCHEMA, RegressionFixture, WITHDRAWAL_RECEIPT_SCHEMA,
+    WithdrawalReceipt, current_utc_iso8601, format_import_receipt_text,
+    format_withdrawal_receipt_text, import_incident_to_regression, load_incident_file,
+    load_permission_file, parse_incident_json, parse_incident_str, parse_incident_yaml,
+    parse_permission_json, parse_permission_str, parse_permission_yaml, verify_custody_chain,
+    withdraw_and_purge,
+};
+pub use review::{
+    BundleFileEntry, REVIEW_BUNDLE_SCHEMA, ReviewBundleError, ReviewBundleManifest,
+    ReviewBundleVerifyError, export_review_bundle, verify_review_bundle,
+};
+
 /// Normative `spec` identifier for Geometer Charter v1.
 pub const CHARTER_SPEC: &str = "geometer.charter/1";
 
@@ -338,6 +364,17 @@ pub struct Charter {
 }
 
 impl Charter {
+    /// Strictly parses and validates a `geometer.charter/1` document from
+    /// either JSON or YAML (auto-detected from leading syntax).
+    pub fn parse_str(raw: &str) -> Result<Self, CharterParseError> {
+        parse_charter_str(raw)
+    }
+
+    /// Serializes this Charter to deterministic YAML text.
+    pub fn to_yaml(&self) -> Result<String, serde_yaml_ng::Error> {
+        serde_yaml_ng::to_string(self)
+    }
+
     /// Returns the compact, UTF-8-key-sorted canonical JSON bytes of this
     /// Charter, matching `geometer-spec` and `geometer-sdk/go/geocharter`.
     pub fn canonical_json_bytes(&self) -> Vec<u8> {
@@ -738,7 +775,7 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
     }
 
     let title_len = charter.title.chars().count();
-    if charter.title.trim().is_empty() || title_len < 3 || title_len > 200 {
+    if charter.title.trim().is_empty() || !(3..=200).contains(&title_len) {
         errors.push(CharterError::InvalidTitle);
     }
 
@@ -809,17 +846,17 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
 
     // Optional modules
     if let Some(mem) = &charter.modules.memory {
-        if let Some(scope) = &mem.scope {
-            if !ALLOWED_MEMORY_SCOPES.contains(&scope.as_str()) {
-                errors.push(CharterError::InvalidMemoryScope {
-                    found: scope.clone(),
-                });
-            }
+        if let Some(scope) = &mem.scope
+            && !ALLOWED_MEMORY_SCOPES.contains(&scope.as_str())
+        {
+            errors.push(CharterError::InvalidMemoryScope {
+                found: scope.clone(),
+            });
         }
-        if let Some(days) = mem.max_retention_days {
-            if days < 0 {
-                errors.push(CharterError::InvalidMemoryRetention { found: days });
-            }
+        if let Some(days) = mem.max_retention_days
+            && days < 0
+        {
+            errors.push(CharterError::InvalidMemoryRetention { found: days });
         }
     }
 
@@ -829,32 +866,32 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
                 errors.push(CharterError::BlankRedactField { index });
             }
         }
-        if let Some(vis) = &priv_mod.evidence_visibility {
-            if !ALLOWED_PRIVACY_VISIBILITIES.contains(&vis.as_str()) {
-                errors.push(CharterError::InvalidPrivacyVisibility { found: vis.clone() });
-            }
+        if let Some(vis) = &priv_mod.evidence_visibility
+            && !ALLOWED_PRIVACY_VISIBILITIES.contains(&vis.as_str())
+        {
+            errors.push(CharterError::InvalidPrivacyVisibility { found: vis.clone() });
         }
     }
 
     if let Some(sign) = &charter.modules.signing {
-        if let Some(suite) = &sign.suite {
-            if !ALLOWED_SIGNING_SUITES.contains(&suite.as_str()) {
-                errors.push(CharterError::InvalidSigningSuite {
-                    found: suite.clone(),
-                });
-            }
+        if let Some(suite) = &sign.suite
+            && !ALLOWED_SIGNING_SUITES.contains(&suite.as_str())
+        {
+            errors.push(CharterError::InvalidSigningSuite {
+                found: suite.clone(),
+            });
         }
-        if let Some(profile) = &sign.profile {
-            if !ALLOWED_SIGNING_PROFILES.contains(&profile.as_str()) {
-                errors.push(CharterError::InvalidSigningProfile {
-                    found: profile.clone(),
-                });
-            }
+        if let Some(profile) = &sign.profile
+            && !ALLOWED_SIGNING_PROFILES.contains(&profile.as_str())
+        {
+            errors.push(CharterError::InvalidSigningProfile {
+                found: profile.clone(),
+            });
         }
-        if let Some(tee) = &sign.tee_attestation {
-            if !ALLOWED_TEE_ATTESTATIONS.contains(&tee.as_str()) {
-                errors.push(CharterError::InvalidTeeAttestation { found: tee.clone() });
-            }
+        if let Some(tee) = &sign.tee_attestation
+            && !ALLOWED_TEE_ATTESTATIONS.contains(&tee.as_str())
+        {
+            errors.push(CharterError::InvalidTeeAttestation { found: tee.clone() });
         }
     }
 
@@ -885,10 +922,10 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
     if charter.tests.runner.command.trim().is_empty() {
         errors.push(CharterError::MissingRunnerCommand);
     }
-    if let Some(secs) = charter.tests.runner.timeout_seconds {
-        if secs < 1 {
-            errors.push(CharterError::InvalidRunnerTimeout { found: secs });
-        }
+    if let Some(secs) = charter.tests.runner.timeout_seconds
+        && secs < 1
+    {
+        errors.push(CharterError::InvalidRunnerTimeout { found: secs });
     }
 
     // Coverage (Honesty Boundary)
@@ -1006,33 +1043,33 @@ pub fn evaluate_level(
 
     // Check charter binding before trusting any proof claims.
     let mut binding_mismatch = false;
-    if let Some(pid) = proof.charter_id.as_deref() {
-        if pid.trim() != charter.id.trim() {
-            binding_mismatch = true;
-            honesty_warnings.push(format!(
-                "Proof charter_id '{}' does not match charter id '{}'; proof cannot advance assurance past G1.",
-                pid, charter.id
-            ));
-        }
+    if let Some(pid) = proof.charter_id.as_deref()
+        && pid.trim() != charter.id.trim()
+    {
+        binding_mismatch = true;
+        honesty_warnings.push(format!(
+            "Proof charter_id '{}' does not match charter id '{}'; proof cannot advance assurance past G1.",
+            pid, charter.id
+        ));
     }
-    if let Some(pdigest) = proof.charter_digest.as_deref() {
-        if pdigest.trim() != charter_digest {
-            binding_mismatch = true;
-            honesty_warnings.push(format!(
-                "Proof charter_digest '{}' does not match current charter digest '{}'; charter changed since proof was generated.",
-                pdigest, charter_digest
-            ));
-        }
+    if let Some(pdigest) = proof.charter_digest.as_deref()
+        && pdigest.trim() != charter_digest
+    {
+        binding_mismatch = true;
+        honesty_warnings.push(format!(
+            "Proof charter_digest '{}' does not match current charter digest '{}'; charter changed since proof was generated.",
+            pdigest, charter_digest
+        ));
     }
 
     // Invariant 3: Simulation != Production.
-    if let Some(fidelity) = proof.fidelity.as_deref() {
-        if fidelity.trim().eq_ignore_ascii_case("simulated") {
-            honesty_warnings.push(
-                "Explore fidelity is 'simulated': passing simulated doubles does not prove live production behavior."
-                    .to_string(),
-            );
-        }
+    if let Some(fidelity) = proof.fidelity.as_deref()
+        && fidelity.trim().eq_ignore_ascii_case("simulated")
+    {
+        honesty_warnings.push(
+            "Explore fidelity is 'simulated': passing simulated doubles does not prove live production behavior."
+                .to_string(),
+        );
     }
 
     // Check required faults declared in Charter tests.
@@ -1246,17 +1283,17 @@ pub fn evaluate_level(
             charter.action.system_of_record
         ));
     }
-    if let Some(rec_sor) = proof.reconciled_system_of_record.as_deref() {
-        if rec_sor.trim() != charter.action.system_of_record.trim() {
-            honesty_warnings.push(format!(
-                "Reconciliation system_of_record '{}' does not match Charter action.system_of_record '{}'.",
-                rec_sor, charter.action.system_of_record
-            ));
-            missing_g4.push(format!(
-                "Reconcile against the Charter's declared system_of_record '{}'.",
-                charter.action.system_of_record
-            ));
-        }
+    if let Some(rec_sor) = proof.reconciled_system_of_record.as_deref()
+        && rec_sor.trim() != charter.action.system_of_record.trim()
+    {
+        honesty_warnings.push(format!(
+            "Reconciliation system_of_record '{}' does not match Charter action.system_of_record '{}'.",
+            rec_sor, charter.action.system_of_record
+        ));
+        missing_g4.push(format!(
+            "Reconcile against the Charter's declared system_of_record '{}'.",
+            charter.action.system_of_record
+        ));
     }
     if proof.unmatched_dispatches > 0 || proof.external_mutations > 0 {
         honesty_warnings.push(format!(
@@ -1785,7 +1822,7 @@ pub fn render_review_html(
 
 /// Recursively sorts all JSON object keys by UTF-8 byte order for deterministic
 /// canonical JSON serialization and digest hashing.
-fn canonical_json(value: &Value) -> Value {
+pub(crate) fn canonical_json(value: &Value) -> Value {
     match value {
         Value::Object(map) => {
             let mut sorted_keys: Vec<&String> = map.keys().collect();
@@ -1802,7 +1839,7 @@ fn canonical_json(value: &Value) -> Value {
 }
 
 /// Strict HTML entity escaping for text nodes and attribute values.
-fn escape_html(input: &str) -> String {
+pub(crate) fn escape_html(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for ch in input.chars() {
         match ch {

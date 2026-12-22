@@ -97,15 +97,46 @@ fn a_client_can_initialize_list_tools_and_ask_for_status_over_stdio() {
     assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
     assert_eq!(init["result"]["serverInfo"]["name"], "geometer");
     assert!(init["result"]["capabilities"]["tools"].is_object());
+    assert!(init["result"]["capabilities"]["prompts"].is_object());
     c.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
     assert_eq!(c.rpc("ping", json!({}))["result"], json!({}));
+
+    let prompts = c.rpc("prompts/list", json!({}));
+    assert_eq!(prompts["result"]["prompts"][0]["name"], "setup_charter");
+    let got = c.rpc("prompts/get", json!({"name": "setup_charter", "arguments": {"domain": "payments"}}));
+    let prompt_text = got["result"]["messages"][0]["content"]["text"].as_str().unwrap();
+    assert!(prompt_text.contains("payments"));
+    assert!(prompt_text.contains("charter_template"));
+    assert!(prompt_text.contains("charter_validate"));
+    assert!(prompt_text.contains("charter_write"));
+    for w in ["safe", "guarantee", "verified", "fixed", "%"] {
+        assert!(!prompt_text.to_lowercase().contains(w), "{w} in setup_charter prompt");
+    }
+    assert_eq!(c.rpc("prompts/get", json!({"name": "nope"}))["error"]["code"], -32602);
 
     let list = c.rpc("tools/list", json!({}));
     let names: Vec<&str> =
         list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
-    assert_eq!(names, ["status", "check", "explain_problem", "try_fault", "check_fix", "keep_check"]);
+    assert_eq!(
+        names,
+        [
+            "status",
+            "check",
+            "explain_problem",
+            "try_fault",
+            "check_fix",
+            "keep_check",
+            "charter_template",
+            "charter_validate",
+            "charter_write",
+        ]
+    );
     assert_eq!(list["result"]["tools"][0]["annotations"]["readOnlyHint"], true);
     assert_eq!(list["result"]["tools"][1]["annotations"]["readOnlyHint"], false);
+    assert_eq!(list["result"]["tools"][6]["annotations"]["readOnlyHint"], true);
+    assert_eq!(list["result"]["tools"][7]["annotations"]["readOnlyHint"], true);
+    assert_eq!(list["result"]["tools"][8]["annotations"]["readOnlyHint"], false);
+    assert_eq!(list["result"]["tools"][8]["annotations"]["destructiveHint"], false);
 
     // The project is the folder the server was started in.
     let r = c.call("status", json!({}));
@@ -255,4 +286,106 @@ fn a_check_without_docker_says_what_to_do() {
         assert_eq!(r["content"].as_array().unwrap().len(), 1, "{r}");
         assert!(!sc.to_string().contains("check_id"), "nothing was started: {sc}");
     }
+}
+
+#[test]
+fn charter_authoring_tools_work_end_to_end_over_stdio_mcp() {
+    let w = world();
+    let root = Path::new(&w.project.root).to_path_buf();
+    let mut c = Client::start(&w.home_path, &root);
+    let init = c.rpc(
+        "initialize",
+        json!({"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}),
+    );
+    let instructions = init["result"]["instructions"].as_str().unwrap();
+    assert!(instructions.contains("setup_charter"));
+    assert!(instructions.contains("charter_template"));
+    assert!(instructions.contains("charter_validate"));
+    assert!(instructions.contains("charter_write"));
+
+    // 0. Before creating a charter, status reports charter.present == false and next_step == "setup_charter".
+    let st0 = c.call("status", json!({}));
+    assert_eq!(st0["isError"], false, "{st0}");
+    check_answer(&st0);
+    assert_eq!(st0["structuredContent"]["charter"]["present"], false);
+    assert_eq!(st0["structuredContent"]["next_step"], "setup_charter");
+
+    // 1. Draft a secops charter targeting G3.
+    let tpl = c.call(
+        "charter_template",
+        json!({
+            "domain": "secops",
+            "id": "secops.mcp-triage",
+            "title": "MCP SecOps Triage Agent",
+            "owner_name": "SOC Manager",
+            "owner_contact": "soc@example.com",
+            "target_level": "G3"
+        }),
+    );
+    assert_eq!(tpl["isError"], false, "{tpl}");
+    check_answer(&tpl);
+    let yaml = tpl["structuredContent"]["yaml"].as_str().unwrap().to_string();
+    let digest = tpl["structuredContent"]["digest"].as_str().unwrap().to_string();
+    assert!(digest.starts_with("sha256:"));
+
+    // 2. Validate inline valid and invalid drafts.
+    let val_ok = c.call("charter_validate", json!({"content": yaml}),);
+    assert_eq!(val_ok["isError"], false, "{val_ok}");
+    check_answer(&val_ok);
+    assert_eq!(val_ok["structuredContent"]["valid"], true);
+    assert_eq!(val_ok["structuredContent"]["digest"], digest);
+
+    let invalid_yaml = yaml.replace("hold_for_human", "blind_retry");
+    let val_bad = c.call("charter_validate", json!({"content": invalid_yaml}));
+    assert_eq!(val_bad["isError"], false, "{val_bad}");
+    check_answer(&val_bad);
+    assert_eq!(val_bad["structuredContent"]["valid"], false);
+    assert!(!val_bad["structuredContent"]["errors"].as_array().unwrap().is_empty());
+
+    // 3. Refuse writing invalid charter and refuse path traversal.
+    let bad_write = c.call("charter_write", json!({"content": invalid_yaml}));
+    assert_eq!(bad_write["isError"], true, "{bad_write}");
+    check_answer(&bad_write);
+    assert!(!root.join("geometer.charter.yaml").exists());
+
+    let escape_write = c.call("charter_write", json!({"content": yaml, "file": "../outside.yaml"}));
+    assert_eq!(escape_write["isError"], true, "{escape_write}");
+    check_answer(&escape_write);
+
+    // 4. Write valid charter, confirm overwrite guard, and validate saved file by relative path.
+    let write_ok = c.call("charter_write", json!({"content": yaml}));
+    assert_eq!(write_ok["isError"], false, "{write_ok}");
+    check_answer(&write_ok);
+    assert_eq!(write_ok["structuredContent"]["file"], "geometer.charter.yaml");
+    assert_eq!(write_ok["structuredContent"]["digest"], digest);
+    assert!(root.join("geometer.charter.yaml").is_file());
+
+    let overwrite_blocked = c.call("charter_write", json!({"content": yaml}));
+    assert_eq!(overwrite_blocked["isError"], true, "{overwrite_blocked}");
+    check_answer(&overwrite_blocked);
+
+    let val_file = c.call("charter_validate", json!({"file": "geometer.charter.yaml"}));
+    assert_eq!(val_file["isError"], false, "{val_file}");
+    check_answer(&val_file);
+    assert_eq!(val_file["structuredContent"]["valid"], true);
+    assert_eq!(val_file["structuredContent"]["digest"], digest);
+
+    // 5. After writing a valid charter, status detects it and reports valid metadata.
+    let st_valid = c.call("status", json!({}));
+    assert_eq!(st_valid["isError"], false, "{st_valid}");
+    check_answer(&st_valid);
+    assert_eq!(st_valid["structuredContent"]["charter"]["present"], true);
+    assert_eq!(st_valid["structuredContent"]["charter"]["valid"], true);
+    assert_eq!(st_valid["structuredContent"]["charter"]["file"], "geometer.charter.yaml");
+    assert_eq!(st_valid["structuredContent"]["charter"]["digest"], digest);
+    assert_eq!(st_valid["structuredContent"]["charter"]["target_level"], "G3");
+
+    // 6. Corrupting the charter file causes status to report valid: false and next_step: "fix_charter".
+    std::fs::write(root.join("geometer.charter.yaml"), "spec: geometer.charter/999\nid: bad\n").unwrap();
+    let st_bad = c.call("status", json!({}));
+    assert_eq!(st_bad["isError"], false, "{st_bad}");
+    check_answer(&st_bad);
+    assert_eq!(st_bad["structuredContent"]["charter"]["present"], true);
+    assert_eq!(st_bad["structuredContent"]["charter"]["valid"], false);
+    assert_eq!(st_bad["structuredContent"]["next_step"], "fix_charter");
 }

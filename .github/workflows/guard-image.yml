@@ -1,0 +1,202 @@
+# Multi-architecture `geo-guard` container build, GHCR publishing, Sigstore
+# keyless OIDC signing, and SLSA/SBOM provenance workflow.
+#
+# Publishes `ghcr.io/geometerlabs/geo-guard` for `linux/amd64` and `linux/arm64`,
+# signs the exact multi-arch OCI manifest digest with Sigstore `cosign` (keyless
+# OIDC — zero long-lived signing keys stored in secrets), attaches SBOM + SLSA
+# provenance attestations, and prints pinned `@sha256:...` digests ready for:
+#   - `geometer-packs/bundle/release.json`
+#   - `geometer-enterprise/deploy/enterprise-box/docker-compose.yml`
+
+name: Build & Sign geo-guard Image (GHCR)
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - "docker/geo-guard.Dockerfile"
+      - "adapters/boundaries/guard/**"
+      - "adapters/boundaries/gateway/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/guard-image.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional image tag to publish (e.g. 0.1.0 or rc1; defaults to branch/sha)"
+        required: false
+        default: ""
+        type: string
+      push:
+        description: "Push image to GHCR, sign with cosign, and attest provenance"
+        required: false
+        default: true
+        type: boolean
+
+# Cancel superseded PR runs while never cancelling release tag publishes.
+concurrency:
+  group: guard-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/geometerlabs/geo-guard
+
+jobs:
+  build-and-sign:
+    name: Build multi-arch geo-guard (amd64 + arm64)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Decide push mode
+        id: mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            echo "push=false" >> "${GITHUB_OUTPUT}"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${{ inputs.push }}" != "true" ]]; then
+            echo "push=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "push=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Checkout geometer-core
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU for cross-architecture builds
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: steps.mode.outputs.push == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute OCI tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
+            type=raw,value=${{ inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' }}
+          labels: |
+            org.opencontainers.image.title=geo-guard
+            org.opencontainers.image.description=Geometer Guard runtime enforcing pinned policy bundles
+            org.opencontainers.image.licenses=Apache-2.0
+            org.opencontainers.image.vendor=Geometer Labs
+
+      - name: Build and push multi-arch geo-guard image (SBOM + provenance enabled)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/geo-guard.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ steps.mode.outputs.push == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=geo-guard
+          cache-to: type=gha,mode=max,scope=geo-guard
+          # Embed SPDX SBOM and SLSA BuildKit provenance attestations directly in the OCI index.
+          sbom: true
+          provenance: mode=max
+
+      - name: Install Sigstore cosign
+        if: steps.mode.outputs.push == 'true'
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign multi-arch OCI manifest digest with Sigstore cosign (keyless OIDC)
+        if: steps.mode.outputs.push == 'true'
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          PINNED_REF="${IMAGE_NAME}@${IMAGE_DIGEST}"
+          echo "Signing multi-arch manifest: ${PINNED_REF}"
+          cosign sign --yes \
+            --annotations "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --annotations "org.opencontainers.image.ref.name=${GITHUB_REF_NAME}" \
+            "${PINNED_REF}"
+
+          # Immediately verify the keyless OIDC signature against GitHub Actions issuer.
+          cosign verify "${PINNED_REF}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            --certificate-identity-regexp "^https://github\\.com/${GITHUB_REPOSITORY}/\\.github/workflows/guard-image\\.yml@"
+
+      - name: Generate GitHub SLSA build provenance attestation
+        if: steps.mode.outputs.push == 'true'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Print pinned multi-arch and per-platform digests for release consumers
+        if: steps.mode.outputs.push == 'true'
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          PINNED_REF="${IMAGE_NAME}@${IMAGE_DIGEST}"
+
+          # Extract per-architecture image manifest digests from the OCI index for
+          # `geometer-packs/bundle/release.json`.
+          MANIFEST_JSON="$(docker buildx imagetools inspect --raw "${PINNED_REF}")"
+          AMD64_DIGEST="$(python3 -c 'import json,sys; m=json.load(sys.stdin); print(next((x["digest"] for x in m.get("manifests",[]) if x.get("platform",{}).get("os")=="linux" and x.get("platform",{}).get("architecture")=="amd64"), ""))' <<< "${MANIFEST_JSON}")"
+          ARM64_DIGEST="$(python3 -c 'import json,sys; m=json.load(sys.stdin); print(next((x["digest"] for x in m.get("manifests",[]) if x.get("platform",{}).get("os")=="linux" and x.get("platform",{}).get("architecture")=="arm64"), ""))' <<< "${MANIFEST_JSON}")"
+
+          echo "=================================================================="
+          echo "Pinned multi-arch geo-guard image reference:"
+          echo "  ${PINNED_REF}"
+          echo ""
+          echo "For geometer-packs/bundle/release.json:"
+          echo "  \"guard_registry_repository\": \"${IMAGE_NAME}\","
+          echo "  \"guard_digest_amd64\": \"${AMD64_DIGEST}\","
+          echo "  \"guard_digest_arm64\": \"${ARM64_DIGEST}\","
+          echo ""
+          echo "For geometer-enterprise/deploy/enterprise-box/docker-compose.yml:"
+          echo "  image: ${PINNED_REF}"
+          echo "=================================================================="
+
+          {
+            echo "## Published \`geo-guard\` Multi-Arch Container Image"
+            echo ""
+            echo "- **Pinned multi-arch reference:** \`${PINNED_REF}\`"
+            echo "- **\`linux/amd64\` digest:** \`${AMD64_DIGEST}\`"
+            echo "- **\`linux/arm64\` digest:** \`${ARM64_DIGEST}\`"
+            echo "- **Signed:** Sigstore \`cosign\` keyless OIDC + GitHub SLSA Build Provenance + SPDX SBOM"
+            echo ""
+            echo "### Update \`geometer-packs/bundle/release.json\`"
+            echo '```json'
+            echo "\"guard_registry_repository\": \"${IMAGE_NAME}\","
+            echo "\"guard_digest_amd64\": \"${AMD64_DIGEST}\","
+            echo "\"guard_digest_arm64\": \"${ARM64_DIGEST}\""
+            echo '```'
+            echo ""
+            echo "### Update \`geometer-enterprise/deploy/enterprise-box/docker-compose.yml\`"
+            echo '```yaml'
+            echo "image: ${PINNED_REF}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"

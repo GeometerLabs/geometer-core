@@ -787,6 +787,44 @@ enum Cmd {
         #[arg(long, value_name = "HTML")]
         out: PathBuf,
     },
+    /// Compare candidate agents, models, and baselines against a charter.
+    ///
+    /// Evaluates two or more candidates against the charter's required fault
+    /// classes and computes all-in cost per confirmed completion (model, tool,
+    /// and staff review). Counts exact outcomes without synthetic grades, refuses
+    /// to recommend candidates with rule violations, unknown outcomes, or
+    /// missing required faults, and surfaces simulation fidelity and exclusions.
+    Bench {
+        /// Path to the charter YAML or JSON file (geometer.charter/1).
+        #[arg(value_name = "CHARTER")]
+        charter: PathBuf,
+        /// Path to the candidate comparison spec JSON or YAML file.
+        #[arg(long, value_name = "SPEC")]
+        candidates: PathBuf,
+        /// Optional output path for a 1-page printable HTML comparative decision sheet.
+        #[arg(long, value_name = "HTML")]
+        out: Option<PathBuf>,
+        /// Print the structured benchmark report as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Export a self-contained workflow review and handoff bundle for a charter.
+    ///
+    /// Packages the canonical charter JSON, digest, required faults, exclusions,
+    /// executive review HTML, optional comparative decision sheet, and a SHA-256
+    /// integrity manifest for downstream setup.
+    Review {
+        #[command(subcommand)]
+        cmd: charter::ReviewCmd,
+    },
+    /// Import authorized incidents into isolated regression fixtures or withdraw and purge them.
+    ///
+    /// Enforces single-tenant isolation, explicit replay grants (private by default),
+    /// expiry checks, append-only SHA-256 custody logs, and verifiable withdrawal receipts.
+    Improve {
+        #[command(subcommand)]
+        cmd: charter::ImproveCmd,
+    },
 }
 
 fn parse_program(s: &str) -> Result<(String, PathBuf), String> {
@@ -1301,8 +1339,9 @@ enum AppCmd {
 enum McpCmd {
     /// Run the Geometer server for coding assistants (talks over stdin and stdout; your assistant starts it).
     ///
-    /// Tools: status, check, explain_problem, try_fault, check_fix and keep_check. It sends
-    /// nothing anywhere. Keeping a check always needs you to run `geo regression keep` yourself.
+    /// Tools: status, check, explain_problem, try_fault, check_fix, keep_check, charter_template,
+    /// charter_validate and charter_write. It sends nothing anywhere. Keeping a check always needs you to run
+    /// `geo regression keep` yourself.
     Serve {
         /// Explicitly allow an external geo/2 stdio adapter executable to be run by MCP
         /// `try_fault` / `check_fix` calls (repeatable; also read from GEO_MCP_ALLOW_ADAPTERS).
@@ -2437,12 +2476,12 @@ const EVERYDAY: [&str; 7] = ["check", "status", "practice", "replay", "verify", 
 const GROUPS: [(&str, &[&str]); 5] = [
     (
         "Explore (find problems in your agent)",
-        &["check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade"],
+        &["check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade", "bench"],
     ),
     ("Guard (watch what agents do right now)", &["guard"]),
     (
         "Prove (say what was checked, and keep the record)",
-        &["charter", "check-level", "report", "assessment", "certificate", "prove", "decisions"],
+        &["charter", "check-level", "report", "review", "improve", "assessment", "certificate", "prove", "decisions"],
     ),
     ("This computer", &["status", "practice", "mcp", "model", "doctor", "gc"]),
     ("Advanced", &["inspect", "onboard", "run", "rules", "workload", "decide", "env", "shell", "bundle", "rollback"]),
@@ -2839,6 +2878,9 @@ fn real_main() -> Result<i32> {
             | Cmd::Charter { .. }
             | Cmd::CheckLevel { .. }
             | Cmd::Report { .. }
+            | Cmd::Bench { .. }
+            | Cmd::Review { .. }
+            | Cmd::Improve { .. }
     ) && let Some(msg) = geo_host::bundle::verify().message()
     {
         eprintln!("geo: {msg}");
@@ -3274,6 +3316,11 @@ fn real_main() -> Result<i32> {
         Cmd::Charter { cmd } => charter::run_charter(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
+        Cmd::Bench { charter, candidates, out, json } => {
+            charter::run_bench(&charter, &candidates, out.as_deref(), json)
+        }
+        Cmd::Review { cmd } => charter::run_review(cmd),
+        Cmd::Improve { cmd } => charter::run_improve(cmd),
         Cmd::Replay { adapter: Some(cmd), adapter_args, bundle, json, .. } => {
             let bundle = bundle.context("`geo replay --adapter` requires `--bundle <path>`")?;
             let opts = geo_host::adapter_run::AdapterReplayOptions {
@@ -5324,6 +5371,9 @@ mod help_tests {
             "charter",
             "check-level",
             "report",
+            "bench",
+            "review",
+            "improve",
         ] {
             assert!(Cli::command().get_subcommands().any(|c| c.get_name() == name), "{name}");
         }
@@ -5339,5 +5389,69 @@ mod help_tests {
             .try_get_matches_from(["geo", "report", "c.json", "--proof", "p.json", "--out", "r.html"])
             .unwrap();
         assert!(m.subcommand_matches("report").is_some());
+        let m = Cli::command()
+            .try_get_matches_from([
+                "geo",
+                "bench",
+                "c.yaml",
+                "--candidates",
+                "spec.yaml",
+                "--out",
+                "sheet.html",
+                "--json",
+            ])
+            .unwrap();
+        assert!(m.subcommand_matches("bench").is_some());
+        let m = Cli::command()
+            .try_get_matches_from([
+                "geo",
+                "review",
+                "export",
+                "c.yaml",
+                "--proof",
+                "p.json",
+                "--bench",
+                "spec.yaml",
+                "--out",
+                "bundle_dir",
+            ])
+            .unwrap();
+        assert!(m.subcommand_matches("review").and_then(|s| s.subcommand_matches("export")).is_some());
+        let m = Cli::command()
+            .try_get_matches_from([
+                "geo",
+                "improve",
+                "import",
+                "--charter",
+                "c.yaml",
+                "--permission",
+                "perm.yaml",
+                "--incident",
+                "inc.yaml",
+                "--out",
+                "regressions",
+                "--now",
+                "2026-12-22T09:00:00Z",
+                "--json",
+            ])
+            .unwrap();
+        assert!(m.subcommand_matches("improve").and_then(|s| s.subcommand_matches("import")).is_some());
+        let m = Cli::command()
+            .try_get_matches_from([
+                "geo",
+                "improve",
+                "withdraw",
+                "--permission",
+                "perm.yaml",
+                "--regressions",
+                "regressions",
+                "--reason",
+                "revoked",
+                "--out",
+                "receipt.json",
+                "--json",
+            ])
+            .unwrap();
+        assert!(m.subcommand_matches("improve").and_then(|s| s.subcommand_matches("withdraw")).is_some());
     }
 }

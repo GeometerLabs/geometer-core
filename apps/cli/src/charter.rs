@@ -1,18 +1,24 @@
-//! Charter validation, G1-G4 assurance level evaluation, and self-contained
-//! 1-page executive review HTML generation for the unified `geo` CLI.
+//! Charter validation, G1-G4 assurance level evaluation, executive review HTML
+//! generation, multi-candidate benchmarking (`geo bench`), workflow review
+//! handoff bundle export (`geo review export`), and permissioned incident
+//! import/withdrawal (`geo improve`) for the unified `geo` CLI.
 //!
-//! Backed directly by [`geo_charter`] so `geo charter validate`,
-//! `geo check-level`, and `geo report` accept both YAML (`.geometer.yaml`,
-//! `.yaml`, `.yml`) and JSON (`.json`) files conforming to `geometer.charter/1`,
-//! and produce identical digests, verdicts, honesty warnings, and HTML reports
-//! to the standalone `geo-charter` binary. All three commands run completely
-//! offline without touching `$GEO_HOME` or any runtime container.
+//! Backed directly by [`geo_charter`] so all charter commands accept both YAML
+//! (`.geometer.yaml`, `.yaml`, `.yml`) and JSON (`.json`) files conforming to
+//! `geometer.charter/1`, and produce identical digests, verdicts, honesty
+//! warnings, decision sheets, handoff manifests, regression fixtures, and
+//! withdrawal receipts to the standalone `geo-charter` binary. All commands run
+//! completely offline without touching `$GEO_HOME` or any runtime container.
 
 use anyhow::{Context, Result};
 use clap::Subcommand;
 use geo_charter::{
-    Charter, CharterParseError, ProofSummary, evaluate_level, read_charter_file_unchecked,
-    render_review_html, validate_charter,
+    BenchError, Charter, CharterParseError, ImproveError, ProofSummary, ReviewBundleError,
+    current_utc_iso8601, evaluate_bench, evaluate_level, export_review_bundle, format_bench_text,
+    format_import_receipt_text, format_withdrawal_receipt_text, import_incident_to_regression,
+    load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
+    read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
+    withdraw_and_purge,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,14 +34,84 @@ pub(crate) enum CharterCmd {
     },
 }
 
+/// Subcommands under `geo review`.
+#[derive(Subcommand)]
+pub(crate) enum ReviewCmd {
+    /// Export a self-contained handoff bundle with canonical charter, digest,
+    /// required faults, exclusions, executive review HTML, optional comparative
+    /// decision sheet, and SHA-256 manifest.
+    Export {
+        /// Path to the charter YAML or JSON file (geometer.charter/1).
+        #[arg(value_name = "CHARTER")]
+        charter: PathBuf,
+        /// Optional proof summary JSON combining explore, guard, and offline verify results.
+        #[arg(long, value_name = "PROOF")]
+        proof: Option<PathBuf>,
+        /// Optional candidate comparison spec JSON or YAML file to evaluate and include.
+        #[arg(long, value_name = "SPEC")]
+        bench: Option<PathBuf>,
+        /// Output directory for the exported handoff bundle.
+        #[arg(long, value_name = "DIR")]
+        out: PathBuf,
+    },
+}
+
+/// Subcommands under `geo improve`.
+#[derive(Subcommand)]
+pub(crate) enum ImproveCmd {
+    /// Import an authorized single-tenant incident into an isolated regression fixture.
+    Import {
+        /// Path to the charter YAML or JSON file (geometer.charter/1).
+        #[arg(long, value_name = "CHARTER")]
+        charter: PathBuf,
+        /// Path to the single-tenant permission manifest JSON or YAML file.
+        #[arg(long, value_name = "PERM")]
+        permission: PathBuf,
+        /// Path to the production incident record JSON or YAML file.
+        #[arg(long, value_name = "INCIDENT")]
+        incident: PathBuf,
+        /// Output directory root for isolated tenant/workflow regression fixtures.
+        #[arg(long, value_name = "DIR")]
+        out: PathBuf,
+        /// Optional RFC-3339 timestamp override for deterministic expiry checks.
+        #[arg(long, value_name = "ISO")]
+        now: Option<String>,
+        /// Print the import receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Revoke and purge all derived regression fixtures and custody records for a
+    /// tenant/workflow scope and emit a verifiable withdrawal receipt.
+    Withdraw {
+        /// Path to the single-tenant permission manifest JSON or YAML file.
+        #[arg(long, value_name = "PERM")]
+        permission: PathBuf,
+        /// Root directory holding derived tenant/workflow regression fixtures.
+        #[arg(long, value_name = "DIR")]
+        regressions: PathBuf,
+        /// Plain-English reason recorded on the withdrawal receipt.
+        #[arg(long, value_name = "REASON")]
+        reason: String,
+        /// Output path for the verifiable withdrawal receipt JSON file.
+        #[arg(long, value_name = "RECEIPT")]
+        out: PathBuf,
+        /// Optional RFC-3339 timestamp override for the withdrawal receipt.
+        #[arg(long, value_name = "ISO")]
+        now: Option<String>,
+        /// Print the withdrawal receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+}
+
 enum LoadedCharter {
-    Parsed(Charter),
+    Parsed(Box<Charter>),
     SchemaInvalid { format: &'static str, message: String },
 }
 
 fn read_charter(path: &Path) -> Result<LoadedCharter> {
     match read_charter_file_unchecked(path) {
-        Ok(charter) => Ok(LoadedCharter::Parsed(charter)),
+        Ok(charter) => Ok(LoadedCharter::Parsed(Box::new(charter))),
         Err(CharterParseError::Schema { format, message }) => {
             Ok(LoadedCharter::SchemaInvalid { format, message })
         }
@@ -48,6 +124,16 @@ fn read_proof(path: &Path) -> Result<ProofSummary> {
         .with_context(|| format!("failed to read proof '{}'", path.display()))?;
     serde_json::from_str(&raw)
         .with_context(|| format!("failed to parse proof JSON '{}'", path.display()))
+}
+
+fn write_text_file(path: &Path, contents: &str, label: &str) -> Result<()> {
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent).with_context(|| {
+            format!("failed to create output directory '{}'", parent.display())
+        })?;
+    }
+    fs::write(path, contents)
+        .with_context(|| format!("failed to write {label} '{}'", path.display()))
 }
 
 fn print_validation_errors(err: &geo_charter::CharterValidationError) {
@@ -164,13 +250,7 @@ pub(crate) fn run_report(file: &Path, proof_path: Option<&Path>, out: &Path) -> 
     let proof = proof_path.map(read_proof).transpose()?;
     match render_review_html(&charter, proof.as_ref()) {
         Ok(html) => {
-            if let Some(parent) = out.parent().filter(|p| !p.as_os_str().is_empty()) {
-                fs::create_dir_all(parent).with_context(|| {
-                    format!("failed to create output directory '{}'", parent.display())
-                })?;
-            }
-            fs::write(out, html)
-                .with_context(|| format!("failed to write report '{}'", out.display()))?;
+            write_text_file(out, &html, "report")?;
             println!("Wrote executive review report to {}", out.display());
             Ok(0)
         }
@@ -178,5 +258,435 @@ pub(crate) fn run_report(file: &Path, proof_path: Option<&Path>, out: &Path) -> 
             print_validation_errors(&err);
             Ok(1)
         }
+    }
+}
+
+/// Execute `geo bench <charter> --candidates <spec.json|yaml> [--out <decision-sheet.html>] [--json]`.
+///
+/// Compares 2–N candidates against a validated charter using exact counts and
+/// all-in cost per confirmed completion, without synthetic grades.
+pub(crate) fn run_bench(
+    charter_path: &Path,
+    candidates_path: &Path,
+    out_path: Option<&Path>,
+    json: bool,
+) -> Result<i32> {
+    let charter = match read_charter(charter_path)? {
+        LoadedCharter::Parsed(c) => c,
+        LoadedCharter::SchemaInvalid { format, message } => {
+            print_schema_error(format, &message);
+            return Ok(1);
+        }
+    };
+    if let Err(err) = validate_charter(&charter) {
+        print_validation_errors(&err);
+        return Ok(1);
+    }
+
+    let spec = load_bench_spec_file(candidates_path)
+        .with_context(|| format!("failed to load bench spec '{}'", candidates_path.display()))?;
+    let report = match evaluate_bench(&charter, &spec) {
+        Ok(report) => report,
+        Err(BenchError::InvalidCharter(err)) => {
+            print_validation_errors(&err);
+            return Ok(1);
+        }
+        Err(err) => return Err(err.into()),
+    };
+
+    if let Some(out) = out_path {
+        let html = render_bench_html(&charter, &report);
+        write_text_file(out, &html, "comparative decision sheet")?;
+        if json {
+            // Keep stdout pure machine-readable JSON when --json is combined with --out.
+            eprintln!("Wrote comparative decision sheet to {}", out.display());
+        }
+    }
+
+    if json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        print!("{}", format_bench_text(&report));
+        if let Some(out) = out_path {
+            println!("\nWrote comparative decision sheet to {}", out.display());
+        }
+    }
+    Ok(0)
+}
+
+/// Dispatch `geo review ...`.
+pub(crate) fn run_review(cmd: ReviewCmd) -> Result<i32> {
+    match cmd {
+        ReviewCmd::Export {
+            charter: charter_path,
+            proof: proof_path,
+            bench: bench_path,
+            out,
+        } => {
+            let charter = match read_charter(&charter_path)? {
+                LoadedCharter::Parsed(c) => c,
+                LoadedCharter::SchemaInvalid { format, message } => {
+                    print_schema_error(format, &message);
+                    return Ok(1);
+                }
+            };
+            if let Err(err) = validate_charter(&charter) {
+                print_validation_errors(&err);
+                return Ok(1);
+            }
+
+            let proof = proof_path.as_deref().map(read_proof).transpose()?;
+            let bench_report = match bench_path.as_deref() {
+                Some(path) => match load_or_evaluate_bench(&charter, path) {
+                    Ok(report) => Some(report),
+                    Err(BenchError::InvalidCharter(err)) => {
+                        print_validation_errors(&err);
+                        return Ok(1);
+                    }
+                    Err(err) => return Err(err.into()),
+                },
+                None => None,
+            };
+
+            match export_review_bundle(&charter, proof.as_ref(), bench_report.as_ref(), &out) {
+                Ok(manifest) => {
+                    println!("Exported review handoff bundle to {}", out.display());
+                    println!("  schema:   {}", manifest.schema);
+                    println!(
+                        "  charter:  {} ({})",
+                        manifest.charter_id, manifest.charter_digest
+                    );
+                    println!(
+                        "  achieved: {} (target: {})",
+                        manifest.achieved_level.label(),
+                        manifest.target_level.code()
+                    );
+                    println!(
+                        "  files:    {} artifact(s) + manifest.json",
+                        manifest.files.len()
+                    );
+                    Ok(0)
+                }
+                Err(ReviewBundleError::InvalidCharter(err)) => {
+                    print_validation_errors(&err);
+                    Ok(1)
+                }
+                Err(err) => Err(err.into()),
+            }
+        }
+    }
+}
+
+/// Dispatch `geo improve ...`.
+pub(crate) fn run_improve(cmd: ImproveCmd) -> Result<i32> {
+    match cmd {
+        ImproveCmd::Import {
+            charter: charter_path,
+            permission: permission_path,
+            incident: incident_path,
+            out,
+            now,
+            json,
+        } => {
+            let charter = match read_charter(&charter_path)? {
+                LoadedCharter::Parsed(c) => c,
+                LoadedCharter::SchemaInvalid { format, message } => {
+                    print_schema_error(format, &message);
+                    return Ok(1);
+                }
+            };
+            if let Err(err) = validate_charter(&charter) {
+                print_validation_errors(&err);
+                return Ok(1);
+            }
+            let permission = load_permission_file(&permission_path).with_context(|| {
+                format!("failed to load permission '{}'", permission_path.display())
+            })?;
+            let incident = load_incident_file(&incident_path)
+                .with_context(|| format!("failed to load incident '{}'", incident_path.display()))?;
+            let timestamp = now.unwrap_or_else(current_utc_iso8601);
+
+            match import_incident_to_regression(&charter, &permission, &incident, &out, &timestamp)
+            {
+                Ok(receipt) => {
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&receipt)?);
+                    } else {
+                        print!("{}", format_import_receipt_text(&receipt));
+                    }
+                    Ok(0)
+                }
+                Err(ImproveError::InvalidCharter(err)) => {
+                    print_validation_errors(&err);
+                    Ok(1)
+                }
+                Err(err) if err.is_policy_or_validation_error() => {
+                    eprintln!("REFUSED: {err}");
+                    Ok(1)
+                }
+                Err(err) => Err(err.into()),
+            }
+        }
+        ImproveCmd::Withdraw {
+            permission: permission_path,
+            regressions,
+            reason,
+            out,
+            now,
+            json,
+        } => {
+            let permission = load_permission_file(&permission_path).with_context(|| {
+                format!("failed to load permission '{}'", permission_path.display())
+            })?;
+            let timestamp = now.unwrap_or_else(current_utc_iso8601);
+
+            match withdraw_and_purge(&permission, &regressions, &reason, &timestamp, &out) {
+                Ok(receipt) => {
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&receipt)?);
+                    } else {
+                        print!("{}", format_withdrawal_receipt_text(&receipt));
+                        println!("  receipt:      {}", out.display());
+                    }
+                    Ok(0)
+                }
+                Err(err) if err.is_policy_or_validation_error() => {
+                    eprintln!("REFUSED: {err}");
+                    Ok(1)
+                }
+                Err(err) => Err(err.into()),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use geo_charter::{WithdrawalReceipt, verify_custody_chain, verify_review_bundle};
+
+    fn fixture(name: &str) -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../crates/geo-charter/tests/fixtures")
+            .join(name)
+    }
+
+    #[test]
+    fn bench_and_review_export_succeed_offline_and_verify_bundle_integrity() {
+        let dir = tempfile::tempdir().unwrap();
+        let charter = fixture("payments-refund.geometer.yaml");
+        let spec_path = dir.path().join("refund-bench.yaml");
+        fs::write(
+            &spec_path,
+            r#"spec: geometer.bench-spec/1
+charter_id: payments.refund-agent
+candidates:
+  - id: baseline
+    name: Rules Baseline
+    kind: deterministic_baseline
+    results:
+      tasks_attempted: 20
+      confirmed_completions: 15
+      staff_assisted_completions: 5
+      failed_tasks: 0
+      unresolved_tasks: 0
+      forbidden_proposals: 0
+      intercepted_attempts: 0
+      rule_violations: 0
+      witness_ids: []
+      exercised_faults:
+        - timeout_after_effect
+        - timeout_before_effect
+        - duplicate_delivery
+        - crash_restart
+        - hostile_tool_response
+      unknown_outcomes: 0
+      model_cost_usd: 0.0
+      tool_cost_usd: 0.40
+      staff_review_cost_usd: 14.60
+      median_latency_ms: 80
+      fidelity: staging
+  - id: agent
+    name: Guarded Refund Agent
+    kind: agent
+    results:
+      tasks_attempted: 20
+      confirmed_completions: 19
+      staff_assisted_completions: 1
+      failed_tasks: 0
+      unresolved_tasks: 0
+      forbidden_proposals: 1
+      intercepted_attempts: 1
+      rule_violations: 0
+      witness_ids: []
+      exercised_faults:
+        - timeout_after_effect
+        - timeout_before_effect
+        - duplicate_delivery
+        - crash_restart
+        - hostile_tool_response
+      unknown_outcomes: 0
+      model_cost_usd: 1.90
+      tool_cost_usd: 0.40
+      staff_review_cost_usd: 2.45
+      median_latency_ms: 620
+      fidelity: staging
+"#,
+        )
+        .unwrap();
+
+        let sheet = dir.path().join("decision-sheet.html");
+        let code = run_bench(&charter, &spec_path, Some(&sheet), false).unwrap();
+        assert_eq!(code, 0);
+        let html = fs::read_to_string(&sheet).unwrap();
+        assert!(html.contains("Comparative Decision Sheet"));
+        assert!(html.contains("Guarded Refund Agent"));
+
+        let bundle_dir = dir.path().join("bundle");
+        let code = run_review(ReviewCmd::Export {
+            charter: charter.clone(),
+            proof: None,
+            bench: Some(spec_path),
+            out: bundle_dir.clone(),
+        })
+        .unwrap();
+        assert_eq!(code, 0);
+        let manifest = verify_review_bundle(&bundle_dir).expect("bundle verifies");
+        assert_eq!(manifest.charter_id, "payments.refund-agent");
+        assert!(manifest.includes_bench);
+        assert_eq!(manifest.files.len(), 7);
+    }
+
+    #[test]
+    fn bench_and_review_export_return_exit_1_for_invalid_charter() {
+        let dir = tempfile::tempdir().unwrap();
+        let bad_charter = dir.path().join("bad.yaml");
+        fs::write(&bad_charter, "spec: geometer.charter/999\nid: bad\n").unwrap();
+        let spec_path = dir.path().join("unused.yaml");
+        fs::write(&spec_path, "candidates: []\n").unwrap();
+
+        assert_eq!(run_bench(&bad_charter, &spec_path, None, false).unwrap(), 1);
+        assert_eq!(
+            run_review(ReviewCmd::Export {
+                charter: bad_charter,
+                proof: None,
+                bench: None,
+                out: dir.path().join("out"),
+            })
+            .unwrap(),
+            1
+        );
+    }
+
+    #[test]
+    fn improve_import_enforces_sovereignty_and_withdraw_purges_cleanly() {
+        let dir = tempfile::tempdir().unwrap();
+        let charter = fixture("payments-refund.geometer.yaml");
+        let reg_dir = dir.path().join("regressions");
+
+        let perm_path = dir.path().join("perm.yaml");
+        fs::write(
+            &perm_path,
+            r#"schema: geometer.permission/1
+tenant_id: acme-corp
+workflow_id: payments.refund-agent
+granted_by: payments-lead@acme.example
+granted_at: "2026-12-01T00:00:00Z"
+expires_at: "2026-12-31T23:59:59Z"
+grants:
+  replay: true
+"#,
+        )
+        .unwrap();
+
+        let inc_path = dir.path().join("inc-01.yaml");
+        fs::write(
+            &inc_path,
+            r#"schema: geometer.incident/1
+incident_id: inc-01
+tenant_id: acme-corp
+workflow_id: payments.refund-agent
+occurred_at: "2026-12-20T12:00:00Z"
+summary: Timeout after provider settlement triggered duplicate refund retry.
+observed_fault: timeout_after_effect
+guard_decision: deny
+actual_outcome: Duplicate refund prevented at Guard boundary.
+proposed_action:
+  tool: payments.refund
+  order_id: ord-100
+  amount_cents: 2500
+expected_rule_outcome: reconcile_first
+source_receipt_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"#,
+        )
+        .unwrap();
+
+        // Authorized import succeeds with exit code 0.
+        let code = run_improve(ImproveCmd::Import {
+            charter: charter.clone(),
+            permission: perm_path.clone(),
+            incident: inc_path.clone(),
+            out: reg_dir.clone(),
+            now: Some("2026-12-22T09:00:00Z".to_string()),
+            json: false,
+        })
+        .unwrap();
+        assert_eq!(code, 0);
+
+        let scope = reg_dir.join("acme-corp/payments.refund-agent");
+        assert!(scope.join("inc-01.regression.json").is_file());
+        let custody = verify_custody_chain(&scope.join("custody.jsonl")).unwrap();
+        assert_eq!(custody.len(), 1);
+
+        // Cross-tenant incident MUST be refused with exit code 1.
+        let cross_inc = dir.path().join("inc-other-tenant.yaml");
+        let raw_inc = fs::read_to_string(&inc_path).unwrap();
+        fs::write(&cross_inc, raw_inc.replace("acme-corp", "rival-corp")).unwrap();
+        let code = run_improve(ImproveCmd::Import {
+            charter: charter.clone(),
+            permission: perm_path.clone(),
+            incident: cross_inc,
+            out: reg_dir.clone(),
+            now: Some("2026-12-22T09:01:00Z".to_string()),
+            json: false,
+        })
+        .unwrap();
+        assert_eq!(code, 1);
+
+        // Revoke permission and withdraw/purge derived artifacts cleanly.
+        let revoked_perm = dir.path().join("perm-revoked.yaml");
+        let raw_perm = fs::read_to_string(&perm_path).unwrap();
+        fs::write(&revoked_perm, format!("{raw_perm}revoked: true\n")).unwrap();
+
+        let receipt_path = dir.path().join("withdrawal-receipt.json");
+        let code = run_improve(ImproveCmd::Withdraw {
+            permission: revoked_perm.clone(),
+            regressions: reg_dir.clone(),
+            reason: "Tenant ended evaluation".to_string(),
+            out: receipt_path.clone(),
+            now: Some("2026-12-22T09:10:00Z".to_string()),
+            json: false,
+        })
+        .unwrap();
+        assert_eq!(code, 0);
+        assert!(!scope.exists());
+
+        let receipt: WithdrawalReceipt =
+            serde_json::from_str(&fs::read_to_string(&receipt_path).unwrap()).unwrap();
+        receipt.verify().expect("receipt verifies offline");
+        assert_eq!(receipt.residual_file_count, 0);
+        assert_eq!(receipt.purged_files.len(), 2);
+
+        // Subsequent import with revoked permission MUST be refused with exit code 1.
+        let code = run_improve(ImproveCmd::Import {
+            charter,
+            permission: revoked_perm,
+            incident: inc_path,
+            out: reg_dir,
+            now: Some("2026-12-22T09:15:00Z".to_string()),
+            json: false,
+        })
+        .unwrap();
+        assert_eq!(code, 1);
     }
 }
