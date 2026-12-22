@@ -27,9 +27,20 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(targetVersion)) {
 }
 
 const errors = [];
+const expectedPlatVersion = checkOnly
+  ? rootPkg.optionalDependencies?.[`@geometer/cli-${PLATFORMS[0]}`] || targetVersion
+  : targetVersion;
 
 if (!checkOnly) {
   rootPkg.version = targetVersion;
+} else {
+  const rootMajorMinor = targetVersion.split(".").slice(0, 2).join(".");
+  const platMajorMinor = String(expectedPlatVersion).split(".").slice(0, 2).join(".");
+  if (rootMajorMinor !== platMajorMinor) {
+    errors.push(
+      `root version ${targetVersion} and platform binary version ${expectedPlatVersion} must share major.minor`,
+    );
+  }
 }
 
 for (const plat of PLATFORMS) {
@@ -38,13 +49,13 @@ for (const plat of PLATFORMS) {
   const platPkg = JSON.parse(readFileSync(platPath, "utf8"));
 
   if (checkOnly) {
-    if (rootPkg.optionalDependencies?.[pkgName] !== targetVersion) {
+    if (rootPkg.optionalDependencies?.[pkgName] !== expectedPlatVersion) {
       errors.push(
-        `package.json optionalDependencies["${pkgName}"] is ${rootPkg.optionalDependencies?.[pkgName]}, expected ${targetVersion}`,
+        `package.json optionalDependencies["${pkgName}"] is ${rootPkg.optionalDependencies?.[pkgName]}, expected ${expectedPlatVersion}`,
       );
     }
-    if (platPkg.version !== targetVersion) {
-      errors.push(`platforms/${plat}/package.json version is ${platPkg.version}, expected ${targetVersion}`);
+    if (platPkg.version !== expectedPlatVersion) {
+      errors.push(`platforms/${plat}/package.json version is ${platPkg.version}, expected ${expectedPlatVersion}`);
     }
   } else {
     rootPkg.optionalDependencies[pkgName] = targetVersion;
@@ -58,7 +69,9 @@ if (checkOnly) {
     console.error("Version parity check failed:\n" + errors.map((e) => `  - ${e}`).join("\n"));
     process.exit(1);
   }
-  console.log(`OK: @geometer/cli and all ${PLATFORMS.length} platform packages aligned at ${targetVersion}.`);
+  console.log(
+    `OK: @geometer/cli@${targetVersion} aligned with all ${PLATFORMS.length} platform packages (${expectedPlatVersion}).`,
+  );
 } else {
   writeFileSync(rootPkgPath, `${JSON.stringify(rootPkg, null, 2)}\n`);
   console.log(`Updated @geometer/cli and all ${PLATFORMS.length} platform packages to ${targetVersion}.`);

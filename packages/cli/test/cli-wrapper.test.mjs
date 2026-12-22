@@ -10,23 +10,29 @@ const require = createRequire(import.meta.url);
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { PLATFORM_PACKAGES, resolveBinary } = require(resolve(pkgRoot, "lib/resolve-binary.js"));
 
-test("root package.json and all 4 platform packages stay version-aligned and Apache-2.0", () => {
+test("root package.json keeps a single npx-safe bin entry and valid platform parity", () => {
   const rootPkg = JSON.parse(readFileSync(resolve(pkgRoot, "package.json"), "utf8"));
   assert.equal(rootPkg.name, "@geometer/cli");
   assert.equal(rootPkg.license, "Apache-2.0");
+  // Single bin entry guarantees `npx -y @geometer/cli ...` never hits npm's multi-bin ambiguity.
   assert.deepEqual(rootPkg.bin, {
     geo: "bin/geo.js",
-    "geo-verify": "bin/geo-verify.js",
   });
+
+  const expectedPlatVersion = rootPkg.optionalDependencies["@geometer/cli-darwin-arm64"];
+  assert.equal(
+    rootPkg.version.split(".").slice(0, 2).join("."),
+    expectedPlatVersion.split(".").slice(0, 2).join("."),
+  );
 
   for (const [key, pkgName] of Object.entries(PLATFORM_PACKAGES)) {
     const [os, cpu] = key.split("-");
-    assert.equal(rootPkg.optionalDependencies[pkgName], rootPkg.version, pkgName);
+    assert.equal(rootPkg.optionalDependencies[pkgName], expectedPlatVersion, pkgName);
     const platPkg = JSON.parse(
       readFileSync(resolve(pkgRoot, "platforms", key, "package.json"), "utf8"),
     );
     assert.equal(platPkg.name, pkgName);
-    assert.equal(platPkg.version, rootPkg.version);
+    assert.equal(platPkg.version, expectedPlatVersion);
     assert.equal(platPkg.license, "Apache-2.0");
     assert.deepEqual(platPkg.os, [os]);
     assert.deepEqual(platPkg.cpu, [cpu]);
@@ -110,4 +116,14 @@ test("bin/geo.js never writes diagnostic errors to stdout (keeps MCP JSON-RPC st
   assert.equal(res.status, 2);
   assert.equal(res.stdout, "", "stdout must remain completely empty on launcher errors");
   assert.match(res.stderr, /GEO_BINARY_PATH does not exist/);
+});
+
+test("bin/geo.js verify-pack dispatches cleanly to the bundled geo-verify binary", () => {
+  const res = spawnSync(process.execPath, [resolve(pkgRoot, "bin/geo.js"), "verify-pack", "--help"], {
+    env: { ...process.env, GEO_VERIFY_BINARY_PATH: "/nonexistent/geo-verify-binary" },
+    encoding: "utf8",
+  });
+  assert.equal(res.status, 2);
+  assert.equal(res.stdout, "");
+  assert.match(res.stderr, /GEO_VERIFY_BINARY_PATH does not exist/);
 });

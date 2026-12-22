@@ -1,6 +1,6 @@
 {
   "name": "@geometer/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-setup npm distribution for the Geometer CLI (geo) and offline receipt verifier (geo-verify): local Charter MCP wizard, pre-launch fault testing, benchmarking, and offline verification.",
   "author": "Geometer Labs",
   "license": "Apache-2.0",
@@ -25,8 +25,7 @@
     "cli"
   ],
   "bin": {
-    "geo": "bin/geo.js",
-    "geo-verify": "bin/geo-verify.js"
+    "geo": "bin/geo.js"
   },
   "files": [
     "bin/geo.js",

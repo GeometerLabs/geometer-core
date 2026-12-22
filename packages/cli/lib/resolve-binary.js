@@ -127,7 +127,8 @@ function runBinary(options) {
     process.exit(2);
   }
 
-  const child = spawn(result.path, process.argv.slice(2), {
+  const args = Array.isArray(options.args) ? options.args : process.argv.slice(2);
+  const child = spawn(result.path, args, {
     stdio: "inherit",
     windowsHide: true,
   });
