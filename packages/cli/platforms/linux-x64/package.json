@@ -7,7 +7,7 @@
   "homepage": "https://agents.geometer.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/GeometerLabs/geometer-core.git",
+    "url": "git+https://github.com/GeometerLabs/geometer-core.git",
     "directory": "packages/cli/platforms/linux-x64"
   },
   "bugs": {
