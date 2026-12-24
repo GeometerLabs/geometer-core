@@ -145,7 +145,20 @@ pub fn load_stored(store: Store, home: Option<&Path>, host: &str) -> Option<(Sec
 /// The key for a provider host: the environment variable `env_var` (from
 /// `--model-api-key-env`), else `GEO_MODEL_API_KEY`, else the stored key.
 pub fn load(home: Option<&Path>, host: &str, env_var: Option<&str>) -> Option<(Secret, KeySource)> {
-    for v in env_var.into_iter().chain([ENV_KEY]) {
+    load_with_env_candidates(home, host, env_var, &[])
+}
+
+/// The key for a provider host, checking an explicit override env var first, then
+/// provider-native environment variables (e.g. `OPENROUTER_API_KEY`, `DEEPINFRA_API_KEY`,
+/// `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), then `GEO_MODEL_API_KEY`, and finally the
+/// stored Keychain / 0600 file entry for `host`.
+pub fn load_with_env_candidates(
+    home: Option<&Path>,
+    host: &str,
+    env_var: Option<&str>,
+    provider_envs: &[&str],
+) -> Option<(Secret, KeySource)> {
+    for v in env_var.into_iter().chain(provider_envs.iter().copied()).chain([ENV_KEY]) {
         if let Ok(k) = std::env::var(v)
             && !k.trim().is_empty()
         {
@@ -158,6 +171,17 @@ pub fn load(home: Option<&Path>, host: &str, env_var: Option<&str>) -> Option<(S
 /// Where the key for `host` would come from, without returning it.
 pub fn source(home: Option<&Path>, host: &str, env_var: Option<&str>) -> KeySource {
     load(home, host, env_var).map_or(KeySource::Missing, |(_, s)| s)
+}
+
+/// Where the key for `host` would come from considering provider-specific env vars.
+pub fn source_with_env_candidates(
+    home: Option<&Path>,
+    host: &str,
+    env_var: Option<&str>,
+    provider_envs: &[&str],
+) -> KeySource {
+    load_with_env_candidates(home, host, env_var, provider_envs)
+        .map_or(KeySource::Missing, |(_, s)| s)
 }
 
 /// Forget the stored key for a provider host; whether there was one. (An environment

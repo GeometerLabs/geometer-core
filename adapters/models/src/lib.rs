@@ -58,15 +58,19 @@
 
 pub mod consent;
 pub mod keys;
+pub mod ledger;
 mod openai;
 pub mod pricing;
+pub mod providers;
 pub mod schema;
 #[cfg(feature = "standin")]
 pub mod standin;
 
 pub use consent::Scope;
+pub use ledger::{BenchmarkEntry, ModelPerformanceSummary, TrackedProvider};
 pub use openai::OpenAi;
 pub use pricing::{Price, Pricing};
+pub use providers::{Anthropic, Bedrock, ProviderCatalogEntry, ProviderProbe};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as J, json};
@@ -859,7 +863,7 @@ fn refused_cloud(model: &str) -> BackendError {
     ))
 }
 
-/// A backend from its specification (see the crate documentation).
+/// A backend from its specification (see the crate documentation and [`providers`]).
 pub fn build(spec: &str, cfg: &ProviderConfig) -> Result<Box<dyn Provider>, BackendError> {
     use BackendError::{Refused, Unavailable};
     if spec == "scripted" {
@@ -873,13 +877,68 @@ pub fn build(spec: &str, cfg: &ProviderConfig) -> Result<Box<dyn Provider>, Back
         let e = cfg.endpoint.as_deref().unwrap_or(OLLAMA_DEFAULT);
         return Ok(Box::new(Ollama::new(e, model, cfg.allow_remote_endpoint).map_err(Refused)?));
     }
-    let (kind, model, base_url) = if let Some(rest) = spec.strip_prefix("openai:") {
+    if let Some(rest) = spec.strip_prefix("anthropic:").or_else(|| spec.strip_prefix("claude:")) {
+        return providers::build_anthropic(rest, cfg);
+    }
+    if let Some(rest) = spec.strip_prefix("bedrock:") {
+        return providers::build_bedrock(rest, cfg);
+    }
+
+    let (kind, model, base_url, provider_envs, extra_headers): (
+        openai::Kind,
+        String,
+        String,
+        &[&str],
+        Vec<(String, String)>,
+    ) = if let Some(rest) = spec.strip_prefix("openai:") {
         let at = rest.find("@https://").or_else(|| rest.find("@http://")).ok_or_else(|| {
             Refused(format!(
-                "{spec}: expected openai:<model>@<base_url>, for example openai:gpt-x@https://api.example.com/v1"
+                "{spec}: expected openai:<model>@<base_url>, for example openai:gpt-x@https://api.example.com/v1 (or use gpt:<model> for api.openai.com)"
             ))
         })?;
-        (openai::Kind::OpenAi, &rest[..at], rest[at + 1..].to_string())
+        (openai::Kind::OpenAi, rest[..at].to_string(), rest[at + 1..].to_string(), &["OPENAI_API_KEY"], vec![])
+    } else if let Some(rest) = spec.strip_prefix("gpt:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_OPENAI_URL).to_string();
+        (openai::Kind::OpenAi, m.to_string(), url, &["OPENAI_API_KEY"], vec![])
+    } else if let Some(rest) = spec.strip_prefix("openrouter:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_OPENROUTER_URL).to_string();
+        (
+            openai::Kind::OpenRouter,
+            m.to_string(),
+            url,
+            &["OPENROUTER_API_KEY"],
+            vec![
+                ("HTTP-Referer".into(), "https://geometer.dev".into()),
+                ("X-Title".into(), "Geometer".into()),
+            ],
+        )
+    } else if let Some(rest) = spec.strip_prefix("deepinfra:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_DEEPINFRA_URL).to_string();
+        (openai::Kind::DeepInfra, m.to_string(), url, &["DEEPINFRA_API_KEY"], vec![])
+    } else if let Some(rest) = spec.strip_prefix("gemini:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_GEMINI_URL).to_string();
+        (openai::Kind::Gemini, m.to_string(), url, &["GEMINI_API_KEY", "GOOGLE_API_KEY"], vec![])
+    } else if let Some(rest) = spec.strip_prefix("vertex:") {
+        let (m, url) = providers::resolve_vertex_spec(rest)?;
+        (
+            openai::Kind::Vertex,
+            m,
+            url,
+            &["GOOGLE_VERTEX_ACCESS_TOKEN", "VERTEX_ACCESS_TOKEN"],
+            vec![],
+        )
+    } else if let Some(rest) = spec.strip_prefix("vllm:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_VLLM_URL).to_string();
+        (openai::Kind::Vllm, m.to_string(), url, &["VLLM_API_KEY"], vec![])
+    } else if let Some(rest) = spec.strip_prefix("lmstudio:") {
+        let (m, explicit_url) = providers::split_model_and_url(rest);
+        let url = explicit_url.unwrap_or(providers::DEFAULT_LMSTUDIO_URL).to_string();
+        (openai::Kind::LmStudio, m.to_string(), url, &["LMSTUDIO_API_KEY"], vec![])
     } else if let Some(model) = spec.strip_prefix("geometer:") {
         let url = cfg
             .hosted
@@ -888,17 +947,17 @@ pub fn build(spec: &str, cfg: &ProviderConfig) -> Result<Box<dyn Provider>, Back
             .or_else(|| std::env::var("GEO_MODEL_GATEWAY_URL").ok())
             .filter(|u| !u.trim().is_empty())
             .ok_or_else(|| Unavailable("Geometer models are not available yet".into()))?;
-        (openai::Kind::Geometer, model, url)
+        (openai::Kind::Geometer, model.to_string(), url, &[], vec![])
     } else {
         return Err(Refused(format!(
-            "unknown model backend {spec} (scripted, ollama:<model>, openai:<model>@<base_url>, geometer:<model>)"
+            "unknown model backend {spec} (scripted, ollama:<model>, openrouter:<model>, deepinfra:<model>, anthropic:<model>, gemini:<model>, openai:<model>, bedrock:<model>, vertex:<model>, vllm:<model>, lmstudio:<model>, geometer:<model>)"
         )));
     };
     if model.trim().is_empty() {
         return Err(Refused(format!("{spec}: no model name")));
     }
-    if cloud_name(model) {
-        return Err(refused_cloud(model));
+    if cloud_name(&model) {
+        return Err(refused_cloud(&model));
     }
     if let Some(c) = &cfg.hosted.connect_to {
         // A testing override must not turn a consented-looking URL into a remote connection.
@@ -917,30 +976,39 @@ pub fn build(spec: &str, cfg: &ProviderConfig) -> Result<Box<dyn Provider>, Back
         )));
     }
     if !local && consent::check(cfg.home.as_deref(), cfg.scope, &base.label, cfg.hosted.allow).is_none() {
-        return Err(Refused(consent::refusal(cfg.scope, &base.label, model)));
+        return Err(Refused(consent::refusal(cfg.scope, &base.label, &model)));
     }
     let home = cfg.home.as_deref();
-    let (key, key_source) = match (&cfg.hosted.api_key, keys::load(home, &base.label, cfg.hosted.key_env.as_deref())) {
+    let (key, key_source) = match (
+        &cfg.hosted.api_key,
+        keys::load_with_env_candidates(home, &base.label, cfg.hosted.key_env.as_deref(), provider_envs),
+    ) {
         (Some(k), _) => (Some(k.clone()), keys::KeySource::Env("(given by the caller)".into())),
         (None, Some((k, s))) => (Some(k), s),
         (None, None) => (None, keys::KeySource::Missing),
     };
     if key.is_none() && !local {
+        let hint_env = cfg
+            .hosted
+            .key_env
+            .as_deref()
+            .or_else(|| provider_envs.first().copied())
+            .unwrap_or(keys::ENV_KEY);
         return Err(Unavailable(format!(
-            "there is no API key for {}: add it in the Geometer app (Model settings), or set {} for this run",
-            base.label,
-            cfg.hosted.key_env.as_deref().unwrap_or(keys::ENV_KEY)
+            "there is no API key for {}: add it in Geometer Studio (Model settings), or set {hint_env} for this run",
+            base.label
         )));
     }
     let scheme = if base.tls { "https" } else { "http" };
     Ok(Box::new(OpenAi {
         kind,
-        model: model.to_string(),
+        configured: cfg.hosted.pricing.or_else(|| pricing::configured(home, &base.label, &model)),
+        model,
         url: format!("{scheme}://{}{}", base.label, base.prefix),
-        configured: cfg.hosted.pricing.or_else(|| pricing::configured(home, &base.label, model)),
         base,
         key,
         key_source,
+        extra_headers,
         ca_file: cfg.hosted.ca_file.clone(),
         connect_to: cfg.hosted.connect_to.clone(),
         listed: Default::default(),

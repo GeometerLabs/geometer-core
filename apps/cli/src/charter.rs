@@ -264,12 +264,14 @@ pub(crate) fn run_report(file: &Path, proof_path: Option<&Path>, out: &Path) -> 
 /// Execute `geo bench <charter> --candidates <spec.json|yaml> [--out <decision-sheet.html>] [--json]`.
 ///
 /// Compares 2–N candidates against a validated charter using exact counts and
-/// all-in cost per confirmed completion, without synthetic grades.
+/// all-in cost per confirmed completion, without synthetic grades, and records
+/// each evaluated candidate into the Automatic Model Performance Ledger.
 pub(crate) fn run_bench(
     charter_path: &Path,
     candidates_path: &Path,
     out_path: Option<&Path>,
     json: bool,
+    ledger_home: Option<&Path>,
 ) -> Result<i32> {
     let charter = match read_charter(charter_path)? {
         LoadedCharter::Parsed(c) => c,
@@ -293,6 +295,41 @@ pub(crate) fn run_bench(
         }
         Err(err) => return Err(err.into()),
     };
+
+    if let Some(home) = ledger_home {
+        let lpath = geo_models::ledger::ledger_path(home);
+        for c in &report.candidates {
+            let (provider, model) = c
+                .name
+                .split_once(':')
+                .map(|(p, m)| (p.to_string(), m.to_string()))
+                .unwrap_or_else(|| (c.kind.as_str().to_string(), c.name.clone()));
+            let entry = geo_models::ledger::BenchmarkEntry {
+                id: geo_models::ledger::new_entry_id("spec"),
+                recorded_at: geo_models::ledger::now_utc_rfc3339(),
+                provider,
+                model,
+                identity: c.id.clone(),
+                charter_id: charter.id.clone(),
+                run_kind: "bench_spec".into(),
+                fidelity: c.fidelity.clone(),
+                tasks_attempted: c.tasks_attempted,
+                confirmed_completions: c.confirmed_completions,
+                staff_assisted: c.staff_assisted_completions,
+                guard_blocked: c.intercepted_attempts,
+                rule_violations: c.rule_violations,
+                unknown_outcomes: c.unknown_outcomes,
+                witness_ids: c.witness_ids.clone(),
+                prompt_tokens: 0,
+                output_tokens: 0,
+                wall_ms: c.median_latency_ms.unwrap_or(0),
+                cost_usd_micros: (c.all_in_cost_usd * 1_000_000.0).round() as u64,
+                cost_unknown: false,
+                outcome_kind: "completed".into(),
+            };
+            let _ = geo_models::ledger::append_entry(&lpath, &entry);
+        }
+    }
 
     if let Some(out) = out_path {
         let html = render_bench_html(&charter, &report);
@@ -536,11 +573,14 @@ candidates:
         .unwrap();
 
         let sheet = dir.path().join("decision-sheet.html");
-        let code = run_bench(&charter, &spec_path, Some(&sheet), false).unwrap();
+        let code = run_bench(&charter, &spec_path, Some(&sheet), false, Some(dir.path())).unwrap();
         assert_eq!(code, 0);
         let html = fs::read_to_string(&sheet).unwrap();
         assert!(html.contains("Comparative Decision Sheet"));
         assert!(html.contains("Guarded Refund Agent"));
+        // Verify automatic recording to Model Performance Ledger.
+        let recorded = geo_models::ledger::load_entries(&geo_models::ledger::ledger_path(dir.path()));
+        assert_eq!(recorded.len(), 2);
 
         let bundle_dir = dir.path().join("bundle");
         let code = run_review(ReviewCmd::Export {
@@ -565,7 +605,7 @@ candidates:
         let spec_path = dir.path().join("unused.yaml");
         fs::write(&spec_path, "candidates: []\n").unwrap();
 
-        assert_eq!(run_bench(&bad_charter, &spec_path, None, false).unwrap(), 1);
+        assert_eq!(run_bench(&bad_charter, &spec_path, None, false, None).unwrap(), 1);
         assert_eq!(
             run_review(ReviewCmd::Export {
                 charter: bad_charter,

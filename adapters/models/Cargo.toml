@@ -13,6 +13,8 @@ publish.workspace = true
 geo-contracts.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8"
 geo-tls = { path = "../../crates/geo-tls", optional = true }

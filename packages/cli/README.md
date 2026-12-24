@@ -37,17 +37,24 @@ geo --help
 ## Common Builder Commands
 
 ```sh
-# 1. Start the local Charter-first MCP server (draft, validate, write geometer.charter.yaml)
+# 1. Run the zero-key 20-second local demo (Software Factory, SecOps, or Refunds)
+npx -y @geometer/cli demo --pack devfactory
+
+# 2. Launch visual Geometer Studio (Charter Blueprint, Play Mode chaos lab, Multi-Model Bench)
+npx -y @geometer/cli studio
+
+# 3. Start the local Charter-first MCP server (draft, validate, write geometer.charter.yaml)
 npx -y @geometer/cli mcp serve
 
-# 2. Run pre-launch fault checks (Explore) against your Charter
-npx -y @geometer/cli check .
+# 4. Benchmark open & proprietary models against your Charter (auto-recorded to Studio)
+npx -y @geometer/cli bench geometer.yaml --model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model
 
-# 3. Benchmark candidate AI agents / models against your Charter
-npx -y @geometer/cli bench
+# 5. Inspect plugged-in model providers & recorded performance stats
+npx -y @geometer/cli model providers
+npx -y @geometer/cli model stats
 
-# 4. Verify a signed Guard receipt pack offline (zero network calls)
-npx -y --package @geometer/cli geo-verify --help
+# 6. Verify a signed Guard receipt pack offline (zero network calls)
+npx -y @geometer/cli verify-pack --help
 ```
 
 ## Supported Platforms

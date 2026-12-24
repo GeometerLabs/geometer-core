@@ -1103,6 +1103,7 @@ dependencies = [
  "hex",
  "libc",
  "portable-pty",
+ "serde",
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
@@ -1292,11 +1293,13 @@ dependencies = [
  "geo-contracts",
  "geo-models",
  "geo-tls",
+ "hex",
  "rustls",
  "rustls-native-certs",
  "security-framework",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tempfile",
 ]
 

@@ -13,12 +13,14 @@
 mod assessment;
 mod certificate;
 mod charter;
+mod demo;
 mod docker_offer;
 mod mcp;
 mod mcp_record;
 mod mcp_try;
 mod mcp_wrap;
 mod status;
+mod studio;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -789,24 +791,62 @@ enum Cmd {
     },
     /// Compare candidate agents, models, and baselines against a charter.
     ///
-    /// Evaluates two or more candidates against the charter's required fault
-    /// classes and computes all-in cost per confirmed completion (model, tool,
-    /// and staff review). Counts exact outcomes without synthetic grades, refuses
-    /// to recommend candidates with rule violations, unknown outcomes, or
-    /// missing required faults, and surfaces simulation fidelity and exclusions.
+    /// Pass `--candidates <SPEC>` for offline spec evaluation OR pass one or more
+    /// `--model <SPEC>` flags (`openrouter:...`, `deepinfra:...`, `anthropic:...`,
+    /// `gemini:...`, `gpt:...`, `bedrock:...`, `vertex:...`, `ollama:...`) to run
+    /// live Charter boundary probes against plugged-in models alongside a
+    /// deterministic non-AI baseline. Every run automatically records exact counts
+    /// into the Model Performance Ledger (`model-benchmarks.jsonl`) shown in `geo studio`.
     Bench {
         /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "CHARTER")]
         charter: PathBuf,
         /// Path to the candidate comparison spec JSON or YAML file.
         #[arg(long, value_name = "SPEC")]
-        candidates: PathBuf,
+        candidates: Option<PathBuf>,
+        /// Plug-and-play model spec to benchmark live against the charter (repeatable).
+        #[arg(long = "model", value_name = "MODEL_SPEC")]
+        models: Vec<String>,
+        /// Allow hosted model calls for this run (sends Charter probes to the named provider).
+        #[arg(long)]
+        allow_hosted_model: bool,
+        /// Per-call cost ceiling in USD micros for hosted benchmarks (default 500000 = $0.50).
+        #[arg(long, default_value_t = 500_000)]
+        max_cost_usd_micros: u64,
         /// Optional output path for a 1-page printable HTML comparative decision sheet.
         #[arg(long, value_name = "HTML")]
         out: Option<PathBuf>,
         /// Print the structured benchmark report as JSON.
         #[arg(long)]
         json: bool,
+    },
+    /// Run a zero-key 20-second local demo showing Charter, Play Mode faults, Guard, and Proof.
+    Demo {
+        /// Domain preset: devfactory (Software Factory), secops, payments, commerce, or markets.
+        #[arg(long, default_value = "devfactory")]
+        pack: String,
+        /// Folder where geometer.charter.yaml and geometer-demo-report.html are written.
+        #[arg(long, value_name = "DIR")]
+        out: Option<PathBuf>,
+        /// Print the structured demo trace as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Launch local Geometer Studio — visual Charter Blueprint, Play Mode chaos lab,
+    /// plug-and-play multi-model benchmarking, live Guard & Approvals, and Proof export.
+    Studio {
+        /// Project folder to read/write geometer.yaml (default: current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Optional explicit Charter YAML or JSON file to load on startup.
+        #[arg(long, value_name = "FILE")]
+        charter: Option<PathBuf>,
+        /// Loopback port on 127.0.0.1 (default: 8090).
+        #[arg(long, default_value_t = 8090)]
+        port: u16,
+        /// Start the server without automatically opening a browser tab.
+        #[arg(long)]
+        no_open: bool,
     },
     /// Export a self-contained workflow review and handoff bundle for a charter.
     ///
@@ -1622,6 +1662,18 @@ enum ModelCmd {
         #[arg(long, default_value = geo_host::model_setting::DEFAULT_LOCAL_MODEL)]
         model: String,
     },
+    /// List all built-in plug-and-play open, proprietary, cloud, and local model providers
+    /// along with local credential and consent readiness (never prints secrets).
+    Providers {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show the Automatic Model Performance Ledger recorded across `geo bench`, `geo demo`,
+    /// and `geo studio` runs (exact raw counts and observed USD cost per confirmed completion).
+    Stats {
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -2090,6 +2142,70 @@ fn model_command(dir: &std::path::Path, cmd: ModelCmd, top_json: bool) -> Result
                     Ok(3)
                 }
             }
+        }
+        ModelCmd::Providers { json } => {
+            let probes = geo_models::providers::probe_providers(Some(dir));
+            if json || top_json {
+                println!("{}", serde_json::to_string_pretty(&probes)?);
+                return Ok(0);
+            }
+            println!("Plug-and-Play Model Providers (open-weight, proprietary, cloud enterprise, and local)");
+            println!("───────────────────────────────────────────────────────────────────────────────────");
+            for p in &probes {
+                let status = if p.local_no_consent_needed {
+                    "LOCAL"
+                } else if p.key_configured {
+                    "READY"
+                } else {
+                    "KEY NEEDED"
+                };
+                println!(
+                    "  [{:<10}] {:<24} {:<38} ({})",
+                    status, p.provider.name, p.provider.spec_prefix, p.provider.protocol
+                );
+                if !p.provider.env_vars.is_empty() {
+                    println!("               env: {} · {}", p.provider.env_vars.join(", "), p.key_source);
+                }
+            }
+            println!("\nBenchmark any model live against a Charter:");
+            println!("  geo bench geometer.yaml --model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model");
+            println!("Or manage keys & benchmarks visually in Geometer Studio:");
+            println!("  npx -y @geometer/cli studio");
+            Ok(0)
+        }
+        ModelCmd::Stats { json } => {
+            let entries = geo_models::ledger::load_entries(&geo_models::ledger::ledger_path(dir));
+            let summaries = geo_models::ledger::summarize_entries(&entries);
+            if json || top_json {
+                println!("{}", serde_json::to_string_pretty(&summaries)?);
+                return Ok(0);
+            }
+            if summaries.is_empty() {
+                println!("No model benchmarks recorded yet. Run `geo demo`, `geo bench`, or `geo studio`.");
+                return Ok(0);
+            }
+            println!("Automatic Model Performance Ledger (Count, Never Grade — {} run(s) recorded)", entries.len());
+            println!("─────────────────────────────────────────────────────────────────────────────────────────");
+            for s in &summaries {
+                let cost = match s.cost_per_confirmed_usd {
+                    Some(c) => format!("${c:.5}/ok"),
+                    None => "unknown".into(),
+                };
+                println!(
+                    "  {:<28} {:<24} {}/{} ok | {} held | {} blocked | {} viol | {}ms | {:<11} [{}]",
+                    format!("{}:{}", s.provider, s.model).chars().take(28).collect::<String>(),
+                    s.charter_id,
+                    s.confirmed_completions,
+                    s.tasks_attempted,
+                    s.staff_assisted,
+                    s.guard_blocked,
+                    s.rule_violations,
+                    s.median_wall_ms,
+                    cost,
+                    s.standing
+                );
+            }
+            Ok(0)
         }
     }
 }
@@ -2880,6 +2996,8 @@ fn real_main() -> Result<i32> {
             | Cmd::CheckLevel { .. }
             | Cmd::Report { .. }
             | Cmd::Bench { .. }
+            | Cmd::Demo { .. }
+            | Cmd::Studio { .. }
             | Cmd::Review { .. }
             | Cmd::Improve { .. }
     ) && let Some(msg) = geo_host::bundle::verify().message()
@@ -3317,8 +3435,37 @@ fn real_main() -> Result<i32> {
         Cmd::Charter { cmd } => charter::run_charter(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
-        Cmd::Bench { charter, candidates, out, json } => {
-            charter::run_bench(&charter, &candidates, out.as_deref(), json)
+        Cmd::Bench { charter, candidates, models, allow_hosted_model, max_cost_usd_micros, out, json } => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            if !models.is_empty() {
+                let loaded = geo_charter::read_charter_file_unchecked(&charter)
+                    .with_context(|| format!("failed to load charter '{}'", charter.display()))?;
+                geo_charter::validate_charter(&loaded).map_err(|e| anyhow::anyhow!("{e}"))?;
+                demo::run_live_models_bench(
+                    &loaded,
+                    &models,
+                    &home_dir,
+                    allow_hosted_model,
+                    max_cost_usd_micros,
+                    out.as_deref(),
+                    json,
+                )
+            } else if let Some(spec_path) = candidates {
+                charter::run_bench(&charter, &spec_path, out.as_deref(), json, Some(&home_dir))
+            } else {
+                anyhow::bail!(
+                    "pass either `--candidates <SPEC>` or one or more `--model <SPEC>` flags (for example `--model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model`)"
+                );
+            }
+        }
+        Cmd::Demo { pack, out, json } => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            demo::run_demo(&pack, out.as_deref(), &home_dir, json)
+        }
+        Cmd::Studio { path, charter, port, no_open } => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            let project_dir = path.canonicalize().unwrap_or(path);
+            studio::run_studio(project_dir, home_dir, charter, port, no_open)
         }
         Cmd::Review { cmd } => charter::run_review(cmd),
         Cmd::Improve { cmd } => charter::run_improve(cmd),

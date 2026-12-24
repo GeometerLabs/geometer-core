@@ -112,14 +112,37 @@ pub(crate) fn tls_config(ca_file: Option<&Path>) -> Result<Arc<rustls::ClientCon
     Ok(Arc::new(cfg))
 }
 
-/// Which face of the backend this is.
+/// Which face of the OpenAI-compatible backend this is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind {
     OpenAi,
     Geometer,
+    OpenRouter,
+    DeepInfra,
+    Gemini,
+    Vertex,
+    Vllm,
+    LmStudio,
 }
 
-/// An OpenAI-compatible chat-completions server.
+impl Kind {
+    pub(crate) fn backend_name(self) -> &'static str {
+        match self {
+            Kind::OpenAi => "openai",
+            Kind::Geometer => "geometer",
+            Kind::OpenRouter => "openrouter",
+            Kind::DeepInfra => "deepinfra",
+            Kind::Gemini => "gemini",
+            Kind::Vertex => "vertex",
+            Kind::Vllm => "vllm",
+            Kind::LmStudio => "lmstudio",
+        }
+    }
+}
+
+/// An OpenAI-compatible chat-completions server (OpenAI, OpenRouter, DeepInfra,
+/// Gemini OpenAI-compat, GCP Vertex OpenAI-compat, vLLM, LM Studio, Ollama `/v1`,
+/// or Geometer's gateway).
 pub struct OpenAi {
     pub(crate) kind: Kind,
     pub(crate) model: String,
@@ -127,6 +150,7 @@ pub struct OpenAi {
     pub(crate) url: String,
     pub(crate) key: Option<Secret>,
     pub(crate) key_source: KeySource,
+    pub(crate) extra_headers: Vec<(String, String)>,
     pub(crate) ca_file: Option<PathBuf>,
     pub(crate) connect_to: Option<String>,
     pub(crate) configured: Option<Pricing>,
@@ -160,71 +184,23 @@ impl OpenAi {
 
     /// One HTTP exchange: status and body.
     fn exchange_http(&self, method: &str, path: &str, body: Option<&J>, deadline: Instant) -> Result<Resp, String> {
-        if deadline <= Instant::now() {
-            return Err("time budget exhausted".into());
-        }
-        let target = self
-            .connect_to
-            .clone()
-            .unwrap_or_else(|| format!("{}:{}", self.base.host.trim_matches(['[', ']']), self.base.port));
-        let addrs: Vec<SocketAddr> =
-            target.to_socket_addrs().map_err(|e| format!("{} unreachable: {e}", self.base.label))?.collect();
-        // `localhost` may resolve to ::1 first while the server listens on 127.0.0.1: try each.
-        let mut last = format!("{}: no address", self.base.label);
-        let mut tcp = None;
-        for addr in addrs {
-            let left = deadline.saturating_duration_since(Instant::now());
-            match TcpStream::connect_timeout(&addr, left.min(Duration::from_secs(10))) {
-                Ok(t) => {
-                    tcp = Some(t);
-                    break;
-                }
-                Err(e) => last = format!("{} unreachable: {e}", self.base.label),
-            }
-        }
-        let tcp = tcp.ok_or(last)?;
-        let io = Limited { s: tcp, deadline };
         let payload = body.map(|b| b.to_string());
-        let mut head = format!(
-            "{method} {path} HTTP/1.1\r\nHost: {}\r\nUser-Agent: geometer\r\nAccept: application/json\r\nConnection: close\r\n",
-            self.base.label
-        );
+        let mut headers = self.extra_headers.clone();
         if let Some(k) = &self.key {
-            head.push_str(&format!("Authorization: Bearer {}\r\n", k.expose()));
+            headers.push(("Authorization".into(), format!("Bearer {}", k.expose())));
         }
-        if let Some(p) = &payload {
-            head.push_str(&format!("Content-Type: application/json\r\nContent-Length: {}\r\n", p.len()));
-        }
-        head.push_str("\r\n");
-        let send = |w: &mut dyn Write| -> std::io::Result<()> {
-            w.write_all(head.as_bytes())?;
-            if let Some(p) = &payload {
-                w.write_all(p.as_bytes())?;
-            }
-            w.flush()
-        };
-        if self.base.tls {
-            let cfg = self.tls.get_or_init(|| tls_config(self.ca_file.as_deref())).clone()?;
-            let name = ServerName::try_from(self.base.host.trim_matches(['[', ']']).to_string())
-                .map_err(|_| format!("{}: not a valid host name", self.base.label))?;
-            let conn = rustls::ClientConnection::new(cfg, name).map_err(|e| e.to_string())?;
-            let mut s = rustls::StreamOwned::new(conn, io);
-            send(&mut s).map_err(|e| self.io_error(e, deadline))?;
-            read_http(&mut s).map_err(|e| self.scrub(&e))
-        } else {
-            let mut io = io;
-            send(&mut io).map_err(|e| self.io_error(e, deadline))?;
-            read_http(&mut io).map_err(|e| self.scrub(&e))
-        }
-    }
-
-    fn io_error(&self, e: std::io::Error, deadline: Instant) -> String {
-        if Instant::now() >= deadline {
-            return "time budget exhausted".into();
-        }
-        // A TLS failure is wrapped in an io error; say what it was, plainly.
-        let inner = e.get_ref().map(|i| i.to_string()).unwrap_or_else(|| e.to_string());
-        self.scrub(&format!("connection to {} failed: {inner}", self.base.label))
+        let res = http_exchange_raw(
+            &self.base,
+            self.connect_to.as_deref(),
+            self.ca_file.as_deref(),
+            &self.tls,
+            method,
+            path,
+            &headers,
+            payload.as_deref(),
+            deadline,
+        );
+        res.map_err(|e| self.scrub(&e))
     }
 
     /// The gateway's `GET /models` entry for this model, fetched once.
@@ -502,10 +478,7 @@ fn wire_messages(messages: &[J]) -> Vec<J> {
 
 impl Provider for OpenAi {
     fn backend(&self) -> &str {
-        match self.kind {
-            Kind::OpenAi => "openai",
-            Kind::Geometer => "geometer",
-        }
+        self.kind.backend_name()
     }
     fn model(&self) -> &str {
         &self.model
@@ -515,8 +488,8 @@ impl Provider for OpenAi {
     }
     fn identity(&self) -> String {
         match self.kind {
-            Kind::OpenAi => format!("openai:{}/{}", self.base.label, self.model),
             Kind::Geometer => format!("geometer:{}", self.model),
+            other => format!("{}:{}/{}", other.backend_name(), self.base.label, self.model),
         }
     }
     fn price(&self) -> Price {
@@ -611,6 +584,90 @@ impl Provider for OpenAi {
             }
             Err(o) => o,
         }
+    }
+}
+
+/// Shared HTTP/1.1 + rustls transport used across all hosted & local model adapters.
+/// Enforces strict wall-time deadlines, bounded response sizes (`MAX_RESPONSE_BYTES`),
+/// `Connection: close`, and no redirect following.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn http_exchange_raw(
+    base: &Base,
+    connect_to: Option<&str>,
+    ca_file: Option<&Path>,
+    tls_cell: &OnceLock<Result<Arc<rustls::ClientConfig>, String>>,
+    method: &str,
+    path: &str,
+    headers: &[(String, String)],
+    payload: Option<&str>,
+    deadline: Instant,
+) -> Result<Resp, String> {
+    if deadline <= Instant::now() {
+        return Err("time budget exhausted".into());
+    }
+    let target = connect_to
+        .map(str::to_string)
+        .unwrap_or_else(|| format!("{}:{}", base.host.trim_matches(['[', ']']), base.port));
+    let addrs: Vec<SocketAddr> =
+        target.to_socket_addrs().map_err(|e| format!("{} unreachable: {e}", base.label))?.collect();
+    let mut last = format!("{}: no address", base.label);
+    let mut tcp = None;
+    for addr in addrs {
+        let left = deadline.saturating_duration_since(Instant::now());
+        match TcpStream::connect_timeout(&addr, left.min(Duration::from_secs(10))) {
+            Ok(t) => {
+                tcp = Some(t);
+                break;
+            }
+            Err(e) => last = format!("{} unreachable: {e}", base.label),
+        }
+    }
+    let tcp = tcp.ok_or(last)?;
+    let io = Limited { s: tcp, deadline };
+    let mut head = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {}\r\nUser-Agent: geometer\r\nAccept: application/json\r\nConnection: close\r\n",
+        base.label
+    );
+    let mut has_content_type = false;
+    for (k, v) in headers {
+        if k.eq_ignore_ascii_case("content-type") {
+            has_content_type = true;
+        }
+        head.push_str(&format!("{k}: {v}\r\n"));
+    }
+    if let Some(p) = payload {
+        if !has_content_type {
+            head.push_str("Content-Type: application/json\r\n");
+        }
+        head.push_str(&format!("Content-Length: {}\r\n", p.len()));
+    }
+    head.push_str("\r\n");
+    let send = |w: &mut dyn Write| -> std::io::Result<()> {
+        w.write_all(head.as_bytes())?;
+        if let Some(p) = payload {
+            w.write_all(p.as_bytes())?;
+        }
+        w.flush()
+    };
+    let map_io = |e: std::io::Error| {
+        if Instant::now() >= deadline {
+            return "time budget exhausted".into();
+        }
+        let inner = e.get_ref().map(|i| i.to_string()).unwrap_or_else(|| e.to_string());
+        format!("connection to {} failed: {inner}", base.label)
+    };
+    if base.tls {
+        let cfg = tls_cell.get_or_init(|| tls_config(ca_file)).clone()?;
+        let name = ServerName::try_from(base.host.trim_matches(['[', ']']).to_string())
+            .map_err(|_| format!("{}: not a valid host name", base.label))?;
+        let conn = rustls::ClientConnection::new(cfg, name).map_err(|e| e.to_string())?;
+        let mut s = rustls::StreamOwned::new(conn, io);
+        send(&mut s).map_err(map_io)?;
+        read_http(&mut s)
+    } else {
+        let mut io = io;
+        send(&mut io).map_err(map_io)?;
+        read_http(&mut io)
     }
 }
 

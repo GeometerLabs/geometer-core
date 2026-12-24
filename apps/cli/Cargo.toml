@@ -18,10 +18,14 @@ geo-discover = { path = "../../adapters/discovery/manifests" }
 geo-env = { path = "../../crates/geo-env" }
 geo-infer = { path = "../../adapters/discovery/infer" }
 geo-mcp-relay = { path = "../../crates/geo-mcp-relay" }
+geo-models = { path = "../../adapters/models" }
 anyhow.workspace = true
 toml.workspace = true
 clap.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
 ctrlc = { version = "3", features = ["termination"] }
 # `geo mcp serve` keeps stdout for the protocol alone (dup/dup2); already in the lockfile through geo-host.
 libc = "0.2"

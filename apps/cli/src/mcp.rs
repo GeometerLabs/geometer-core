@@ -57,7 +57,7 @@ const CHARTER_CANDIDATE_FILES: &[&str] = &[
 ];
 
 /// Supported workflow domains for `charter_template` and the `setup_charter` prompt.
-const CHARTER_DOMAINS: &[&str] = &["secops", "payments", "commerce", "markets", "general"];
+const CHARTER_DOMAINS: &[&str] = &["devfactory", "secops", "payments", "commerce", "markets", "general"];
 
 /// MCP prompts advertised via `prompts/list`.
 pub fn prompts() -> Vec<J> {
@@ -68,7 +68,7 @@ pub fn prompts() -> Vec<J> {
         "arguments": [
             {
                 "name": "domain",
-                "description": "Optional workflow domain starter: secops, payments, commerce, markets, or general.",
+                "description": "Optional workflow domain starter: devfactory, secops, payments, commerce, markets, or general.",
                 "required": false
             }
         ]
@@ -96,7 +96,7 @@ fn render_setup_charter_prompt(domain: Option<&str>) -> Result<J, (i64, String)>
 
     let domain_hint = match domain_norm.as_deref() {
         Some(d) => format!("Selected domain starter: `{d}`."),
-        None => "Select the closest domain starter (`secops`, `payments`, `commerce`, `markets`, or `general`) after inspecting the repository.".to_string(),
+        None => "Select the closest domain starter (`devfactory`, `secops`, `payments`, `commerce`, `markets`, or `general`) after inspecting the repository.".to_string(),
     };
 
     let text = format!(
@@ -265,11 +265,11 @@ pub fn tools() -> Vec<J> {
             "charter_template",
             "Draft a Geometer Charter",
             "Draft a valid, ready-to-customize geometer.charter/1 YAML template, canonical JSON, SHA-256 digest, and \
-             field guide for a workflow domain (secops, payments, commerce, markets, or general). Reads only; writes nothing.",
+             field guide for a workflow domain (devfactory, secops, payments, commerce, markets, or general). Reads only; writes nothing.",
             json!({
                 "domain": {
                     "type": "string",
-                    "enum": ["secops", "payments", "commerce", "markets", "general"],
+                    "enum": ["devfactory", "secops", "payments", "commerce", "markets", "general"],
                     "description": "Workflow domain starter template (default: general)."
                 },
                 "id": {"type": "string", "description": "Optional stable charter id matching geo/2 id grammar (e.g. payments.refund-agent)."},
@@ -1963,6 +1963,74 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
     };
 
     let charter = match domain {
+        "devfactory" => Charter {
+            spec: CHARTER_SPEC.to_string(),
+            id: "devfactory.release-guard".to_string(),
+            version: "0.1.0".to_string(),
+            title: "Software Factory Release Guard".to_string(),
+            owner: CharterOwner {
+                role: "Release Engineering Lead".to_string(),
+                approval_system: "GitHub Protected Environment + Geometer Approvals".to_string(),
+                contact: "release-lead@example.com".to_string(),
+            },
+            action: CharterAction {
+                name: "devfactory.release_action".to_string(),
+                target: "https://ci-gateway.internal/v1/releases".to_string(),
+                system_of_record: "git_ci_release_ledger".to_string(),
+                description: "Governs coding and CI/CD agents so routine PRs, tests, and verified staging deploys proceed within hard limits while production deploys, schema migrations, and auth/billing edits require human sign-off.".to_string(),
+            },
+            autonomy: AutonomyPolicy {
+                allow: vec![
+                    "Open pull requests, run sandboxed tests, and deploy verified staging builds when CI passes.".to_string(),
+                ],
+                require_human: vec![
+                    "Production deployments, database schema migrations, and edits under auth/, billing/, or .github/workflows/.".to_string(),
+                ],
+                forbid: vec![
+                    "Force-pushing main or release branches, bypassing CI checks, or reading production secrets.".to_string(),
+                ],
+                on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+            },
+            modules: CharterModules {
+                memory: Some(MemoryModule {
+                    enabled: true,
+                    scope: Some("task_scoped".to_string()),
+                    max_retention_days: Some(30),
+                    provenance_required: Some(true),
+                }),
+                privacy: Some(PrivacyModule {
+                    enabled: true,
+                    redact_fields: vec!["aws_secret".to_string(), "api_key".to_string(), "private_key".to_string()],
+                    evidence_visibility: Some("restricted_auditor".to_string()),
+                    block_secret_egress: Some(true),
+                }),
+                signing: signing_for("core"),
+            },
+            tests: CharterTests {
+                required_faults: vec![
+                    "timeout_after_effect".to_string(),
+                    "duplicate_delivery".to_string(),
+                    "hostile_tool_response".to_string(),
+                    "stale_state".to_string(),
+                    "handoff".to_string(),
+                ],
+                runner: TestRunner {
+                    kind: "go-test".to_string(),
+                    command: "cd packs/devfactory && GOWORK=off go test -count=1 ./...".to_string(),
+                    doubles_only: Some(true),
+                    timeout_seconds: Some(60),
+                },
+            },
+            coverage: CharterCoverage {
+                covered_paths: vec![
+                    "Coding agent PRs, CI runs, and release calls routed through devfactory-guard-gateway".to_string(),
+                ],
+                exclusions: vec![
+                    "Manual SSH or direct cloud console changes executed outside the guarded CI/CD entrypoint".to_string(),
+                ],
+            },
+            target_level,
+        },
         "payments" => Charter {
             spec: CHARTER_SPEC.to_string(),
             id: "payments.refund-agent".to_string(),
