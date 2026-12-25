@@ -45,8 +45,9 @@ check_source() {
 
 published() { [ "$(npm view "$1@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; }
 
-# Tries the two programs of one platform: both start and name this version, and geo has Studio. The Mac runs its own; Docker runs the Linux
-# ones, with no network. A program that does not start leaves no "ok", and the last line of this function stops the release with a reason.
+# Tries the two programs of one platform: both start and name this version, and geo has Studio. The Mac runs its own. Docker runs the Linux
+# ones in an empty image without a network: a static program needs no file of a Linux distribution, and nothing has to be downloaded.
+# A program that does not start leaves no "ok", and the last line of this function stops the release with a reason.
 try_platform() {
   local dir="$CLI/platforms/$1/bin" out=""
   case "$1" in
@@ -57,7 +58,10 @@ try_platform() {
     linux-*)
       docker info >/dev/null 2>&1 || { echo "not tried (Docker is not running)"; return; }
       local plat=linux/amd64; [ "$1" = linux-x64 ] || plat=linux/arm64
-      out="$(docker run --rm --platform "$plat" --network none -v "$dir:/p:ro" alpine:3.22 sh -c '/p/geo --version && /p/geo studio --help >/dev/null && /p/geo-verify --version && echo ok')" || true ;;
+      tar cf - -T /dev/null | docker import --platform "$plat" - geo-release-try >/dev/null
+      in_empty() { docker run --rm --platform "$plat" --network none -v "$dir:/p:ro" geo-release-try "$@" 2>&1; }
+      out="$(in_empty /p/geo --version && in_empty /p/geo studio --help >/dev/null && in_empty /p/geo-verify --version && echo ok)" || true
+      docker image rm geo-release-try >/dev/null 2>&1 || true ;;
   esac
   case "$out" in "geo $VERSION"*"geo-verify $VERSION"*ok) echo "${out%%$'\n'*}" ;; *) stop "the $1 program did not start, or it names another version: $out" ;; esac
 }
