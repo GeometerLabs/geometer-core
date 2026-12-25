@@ -1,14 +1,21 @@
 # Geometer
 
-**The Apache-2.0 open-core assurance engine and CLI for AI agents that take real-world actions.**
+Set limits for AI that acts in your business. You write down what the AI may do on its own, what needs a person's approval, and what is blocked. Geometer tests an agent against these rules before the release, checks each action while it runs, and keeps a record that others can check offline.
 
-Geometer connects the **charter** you declare before deployment, the **crash tests** you run before release, the **Guard** that enforces rules at runtime, and the **offline cryptographic proofs** any auditor can verify without trusting the runtime.
+This repository holds the open source engine and the `geo` command (Apache-2.0).
 
-> **Core epistemic rule:** *Unknown never promotes to Pass.* Untested rules, inconclusive observations, shadow-only guards, and unverified evidence packs are always surfaced explicitly — never silently upgraded to green.
+```sh
+npx -y @geometer/cli demo     # five situations on a simulated system, without a key
+npx -y @geometer/cli studio   # draw your own system and its rules in the browser
+```
+
+> **An unknown result never counts as a pass.** Geometer always names what was not tested, what has no clear result, and what could not be verified.
+
+The guide for users is at [docs.geometer.dev](https://docs.geometer.dev). The rest of this page is for people who build Geometer from source.
 
 ---
 
-## 60-Second Quickstart: Charter → Explore → Guard → Verify → Report
+## From a charter to a report
 
 ### 1. Build the core binaries
 
@@ -71,7 +78,7 @@ geo-verify ./pack.json --anchor ./anchor.json --require-profile hybrid
 geo-verify assessment ./assessment-bundle --trust-key ./issuer-key.json
 ```
 
-Every `verify-envelope` run reports an explicit **verification depth** so honesty invariants are always upheld:
+Each `verify-envelope` run says how deep the check went:
 - `cryptographic_verified` — outer envelope digest and inner cryptographic signatures / hash chains verified offline.
 - `structural_envelope_verified` — outer envelope digest and profile-specific schema, digest formats, and invariants verified (full key/hardware collateral checked by the standalone product verifier).
 - `invalid` (exit `1`) — tampered digest, broken chain, bad signature, dual-signature downgrade, or violated profile invariant.
@@ -79,13 +86,13 @@ Every `verify-envelope` run reports an explicit **verification depth** so honest
 
 See [docs/VERIFY_PROFILES.md](docs/VERIFY_PROFILES.md) for all 6 verification profiles and the post-quantum dual-signing specification.
 
-### 6. **Report** — Generate a 1-page printable executive review
+### 6. **Report**: the rules on one page
 
-Produce a self-contained HTML review (zero external CSS/JS/fonts) displaying the G1–G4 ladder, honesty warnings, untested gaps, autonomy partition, required faults, and explicit coverage exclusions directly via `geo` (or standalone `geo-charter`):
+Write one HTML file for the person who approves the rules. It shows what goes ahead, what needs approval, what is blocked, what was tested, and what the rules do not cover. It has no script and loads nothing from elsewhere:
 
 ```sh
 geo check-level geometer.yaml --proof proof.json --json
-geo report geometer.yaml --proof proof.json --out executive-review.html
+geo report geometer.yaml --proof proof.json --out rules.html
 ```
 
 ---

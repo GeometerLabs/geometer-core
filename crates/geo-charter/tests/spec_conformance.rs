@@ -184,7 +184,7 @@ fn minimal_valid_g1_charter_passes_yaml_json_and_meets_target() {
     assert_eq!(eval.missing_faults, vec!["timeout_after_effect".to_string()]);
 
     let html = render_review_html(&charter, None).unwrap();
-    assert!(html.contains("None declared."));
+    assert!(html.contains("No action waits for a person."));
     assert!(html.contains("Not configured"));
     assert!(html.contains(&charter.digest()));
 }
@@ -567,7 +567,7 @@ candidates:
     assert_eq!(bench_json["recommended_candidate_id"], "triage-agent-v2");
     assert_eq!(bench_json["includes_deterministic_baseline"], true);
     let html_content = fs::read_to_string(&sheet_html).unwrap();
-    assert!(html_content.contains("Comparative Decision Sheet"));
+    assert!(html_content.contains("options side by side"));
     assert!(html_content.contains("triage-agent-v2"));
 
     let bundle_dir = temp.join("secops-bundle");

@@ -1,7 +1,7 @@
 {
   "name": "@geometer/cli",
   "version": "0.2.2",
-  "description": "Zero-setup npm distribution for the Geometer CLI (geo) and offline receipt verifier (geo-verify): local Charter MCP wizard, pre-launch fault testing, benchmarking, and offline verification.",
+  "description": "Set and test limits for AI that acts in your business: a demo, a visual builder (Geometer Studio), an MCP server for coding assistants, model comparison and offline checks of signed records.",
   "author": "Geometer Labs",
   "license": "Apache-2.0",
   "homepage": "https://agents.geometer.dev",

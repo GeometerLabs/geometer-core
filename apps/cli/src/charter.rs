@@ -1,13 +1,11 @@
-//! Charter validation, G1-G4 assurance level evaluation, executive review HTML
-//! generation, multi-candidate benchmarking (`geo bench`), workflow review
-//! handoff bundle export (`geo review export`), and permissioned incident
-//! import/withdrawal (`geo improve`) for the unified `geo` CLI.
+//! The commands for a charter: check it, show how far it is checked (G1 to G4), put it on one
+//! page (`geo report`), compare options on its rules (`geo bench`), hand a review over
+//! (`geo review export`), and import or withdraw incidents with permission (`geo improve`).
 //!
 //! Backed directly by [`geo_charter`] so all charter commands accept both YAML
 //! (`.geometer.yaml`, `.yaml`, `.yml`) and JSON (`.json`) files conforming to
-//! `geometer.charter/1`, and produce identical digests, verdicts, honesty
-//! warnings, decision sheets, handoff manifests, regression fixtures, and
-//! withdrawal receipts to the standalone `geo-charter` binary. All commands run
+//! `geometer.charter/1`, and give the same digests, results, pages, manifests, regression
+//! fixtures and withdrawal receipts as the standalone `geo-charter` binary. All commands run
 //! completely offline without touching `$GEO_HOME` or any runtime container.
 
 use anyhow::{Context, Result};
@@ -15,7 +13,8 @@ use clap::Subcommand;
 use geo_charter::{
     BenchError, Charter, CharterParseError, ImproveError, ProofSummary, ReviewBundleError,
     current_utc_iso8601, evaluate_bench, evaluate_level, export_review_bundle, format_bench_text,
-    format_import_receipt_text, format_withdrawal_receipt_text, import_incident_to_regression,
+    format_import_receipt_text, format_level_text, format_withdrawal_receipt_text,
+    import_incident_to_regression,
     load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
     read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
     withdraw_and_purge,
@@ -198,31 +197,7 @@ pub(crate) fn run_check_level(file: &Path, proof_path: Option<&Path>, json: bool
             if json {
                 println!("{}", serde_json::to_string_pretty(&eval)?);
             } else {
-                println!("Charter:  {} ({})", charter.title, charter.id);
-                println!("Digest:   {}", eval.charter_digest);
-                println!(
-                    "Achieved: {} (target: {})",
-                    eval.achieved.label(),
-                    eval.target_level.code()
-                );
-                if !eval.honesty_warnings.is_empty() {
-                    println!("\nHonesty warnings:");
-                    for w in &eval.honesty_warnings {
-                        println!("  ! {w}");
-                    }
-                }
-                if !eval.untested_gaps.is_empty() {
-                    println!("\nUntested gaps:");
-                    for g in &eval.untested_gaps {
-                        println!("  - {g}");
-                    }
-                }
-                if !eval.missing_for_next.is_empty() {
-                    println!("\nMissing for next level:");
-                    for m in &eval.missing_for_next {
-                        println!("  * {m}");
-                    }
-                }
+                print!("{}", format_level_text(&charter, &eval));
             }
             Ok(0)
         }
@@ -251,7 +226,7 @@ pub(crate) fn run_report(file: &Path, proof_path: Option<&Path>, out: &Path) -> 
     match render_review_html(&charter, proof.as_ref()) {
         Ok(html) => {
             write_text_file(out, &html, "report")?;
-            println!("Wrote executive review report to {}", out.display());
+            println!("Saved the rules on one page to {}. Open it in a browser, or print it.", out.display());
             Ok(0)
         }
         Err(err) => {
@@ -333,10 +308,10 @@ pub(crate) fn run_bench(
 
     if let Some(out) = out_path {
         let html = render_bench_html(&charter, &report);
-        write_text_file(out, &html, "comparative decision sheet")?;
+        write_text_file(out, &html, "comparison")?;
         if json {
             // Keep stdout pure machine-readable JSON when --json is combined with --out.
-            eprintln!("Wrote comparative decision sheet to {}", out.display());
+            eprintln!("Saved the comparison to {}", out.display());
         }
     }
 
@@ -345,7 +320,7 @@ pub(crate) fn run_bench(
     } else {
         print!("{}", format_bench_text(&report));
         if let Some(out) = out_path {
-            println!("\nWrote comparative decision sheet to {}", out.display());
+            println!("\nSaved the comparison to {}. Open it in a browser, or print it.", out.display());
         }
     }
     Ok(0)
@@ -576,7 +551,7 @@ candidates:
         let code = run_bench(&charter, &spec_path, Some(&sheet), false, Some(dir.path())).unwrap();
         assert_eq!(code, 0);
         let html = fs::read_to_string(&sheet).unwrap();
-        assert!(html.contains("Comparative Decision Sheet"));
+        assert!(html.contains("options side by side"));
         assert!(html.contains("Guarded Refund Agent"));
         // Verify automatic recording to Model Performance Ledger.
         let recorded = geo_models::ledger::load_entries(&geo_models::ledger::ledger_path(dir.path()));

@@ -17,8 +17,8 @@ mod review;
 use crate::demo::{Probe, SimulationEvent, model_prompt, model_system_prompt, run_live_model_benchmark};
 use anyhow::{Context, Result};
 use geo_charter::{
-    BenchSpec, CandidateKind, CandidateSpec, CandidateTrials, evaluate_bench, evaluate_level, parse_charter_str,
-    render_bench_html, render_review_html, validate_charter,
+    BenchSpec, CandidateKind, CandidateSpec, CandidateTrials, evaluate_bench, evaluate_level, message_page,
+    parse_charter_str, render_bench_html, render_review_html, validate_charter,
 };
 use geo_models::ledger::{ledger_path, load_entries, new_entry_id, now_utc_rfc3339, summarize_entries};
 use geo_models::{Pricing, Scope, consent, keys, pricing, providers};
@@ -856,21 +856,20 @@ fn bench_report(state: &Mutex<StudioState>) -> Answer {
                 median_latency_ms: Some(s.median_wall_ms),
                 fidelity: "simulated".into(),
             }),
-            notes: Some(format!("From {} recorded test run(s).", s.runs)),
+            notes: Some(if s.runs == 1 { "From 1 test".into() } else { format!("From {} tests", s.runs) }),
         })
         .collect();
     if candidates.len() < 2 {
-        return Ok(Reply::report(
-            "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Model comparison</title>\
-             <h1>Nothing to compare yet</h1><p>Test two models on this project's practice cases, then open this page again.</p></html>"
-                .into(),
-        ));
+        return Ok(Reply::report(message_page(
+            "Nothing to compare yet",
+            "Test two models on the practice cases of this project. Then open this page again.",
+        )));
     }
     let spec = BenchSpec {
         spec: Some(geo_charter::BENCH_SPEC_SCHEMA.into()),
-        title: Some(format!("Geometer Studio Model Comparison · {}", charter.title)),
+        title: Some(format!("{}: models compared", charter.title)),
         charter_id: Some(charter.id.clone()),
-        notes: Some("From the model tests recorded on this computer.".into()),
+        notes: Some("The numbers come from the model tests on this computer.".into()),
         candidates,
     };
     let report = evaluate_bench(&charter, &spec).map_err(|e| Reply::error(400, e.to_string()))?;

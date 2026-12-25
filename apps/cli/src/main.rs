@@ -757,11 +757,11 @@ enum Cmd {
         #[command(subcommand)]
         cmd: charter::CharterCmd,
     },
-    /// Check a charter's G1-G4 assurance level from offline proof.
+    /// Show how far the rules of a charter are checked, from level G1 to G4.
     ///
-    /// Evaluates G1 (Declared), G2 (Crash-Tested), G3 (Guarded), and G4 (Reconciled)
-    /// while surfacing untested gaps and honesty warnings. Unknown never promotes
-    /// to pass.
+    /// G1 is written down, G2 is tested, G3 is checked before each action, and G4 is compared
+    /// with your own records. It also names what is not tested yet. An unknown result never
+    /// counts as a pass.
     CheckLevel {
         /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "FILE")]
@@ -773,11 +773,11 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Generate a 1-page printable executive review HTML report.
+    /// Put the rules on one page, for the person who approves them.
     ///
-    /// Writes a self-contained HTML file (no external CSS, scripts, or fonts)
-    /// showing the G1-G4 ladder, honesty warnings, untested gaps, autonomy
-    /// partition, required fault coverage, and explicit exclusions.
+    /// Writes one HTML file without scripts, to open in a browser or to print. It shows what
+    /// goes ahead, what needs approval, what is blocked, what was tested, and what the rules
+    /// do not cover.
     Report {
         /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "FILE")]
@@ -785,50 +785,50 @@ enum Cmd {
         /// Optional proof summary JSON combining explore, guard, and offline verify results.
         #[arg(long, value_name = "PROOF")]
         proof: Option<PathBuf>,
-        /// Output path for the generated executive review HTML file.
+        /// Where to save the page.
         #[arg(long, value_name = "HTML")]
         out: PathBuf,
     },
-    /// Compare candidate agents, models, and baselines against a charter.
+    /// Compare AI agents, models and ordinary programs on the rules of a charter.
     ///
-    /// Pass `--candidates <SPEC>` for offline spec evaluation OR pass one or more
+    /// Pass `--candidates <SPEC>` for results that you have already, OR pass one or more
     /// `--model <SPEC>` flags (`openrouter:...`, `deepinfra:...`, `anthropic:...`,
     /// `gemini:...`, `gpt:...`, `bedrock:...`, `vertex:...`, `ollama:...`) to run
-    /// live Charter boundary probes against plugged-in models alongside a
-    /// deterministic non-AI baseline. Every run automatically records exact counts
-    /// into the Model Performance Ledger (`model-benchmarks.jsonl`) shown in `geo studio`.
+    /// a live test of the models, beside the rules alone without AI. Each run also keeps its
+    /// counts on this computer (`model-benchmarks.jsonl`), and `geo studio` shows them.
     Bench {
         /// Path to the charter YAML or JSON file (geometer.charter/1).
         #[arg(value_name = "CHARTER")]
         charter: PathBuf,
-        /// Path to the candidate comparison spec JSON or YAML file.
+        /// The file with the results of the options (JSON or YAML).
         #[arg(long, value_name = "SPEC")]
         candidates: Option<PathBuf>,
-        /// Plug-and-play model spec to benchmark live against the charter (repeatable).
+        /// A model to test, for example ollama:llama3.2. You can repeat this option.
         #[arg(long = "model", value_name = "MODEL_SPEC")]
         models: Vec<String>,
-        /// Allow hosted model calls for this run (sends Charter probes to the named provider).
+        /// Allow the models of a provider for this run. The test questions go to that provider.
         #[arg(long)]
         allow_hosted_model: bool,
-        /// Per-call cost ceiling in USD micros for hosted benchmarks (default 500000 = $0.50).
+        /// The most that one call may cost, in millionths of a US dollar (500000 = $0.50).
         #[arg(long, default_value_t = 500_000)]
         max_cost_usd_micros: u64,
-        /// Optional output path for a 1-page printable HTML comparative decision sheet.
+        /// Also save the comparison as one HTML page, to open in a browser or to print.
         #[arg(long, value_name = "HTML")]
         out: Option<PathBuf>,
-        /// Print the structured benchmark report as JSON.
+        /// Print the comparison as JSON.
         #[arg(long)]
         json: bool,
     },
-    /// Run a zero-key 20-second local demo showing Charter, Play Mode faults, Guard, and Proof.
+    /// See how rules for AI work, on a simulated system. It needs no key and no AI model.
     Demo {
-        /// Domain preset: devfactory (Software Factory), secops, payments, commerce, or markets.
+        /// What the AI works on: devfactory (software), secops (security alerts), payments
+        /// (refunds), commerce (shop prices) or markets (trading orders).
         #[arg(long, default_value = "devfactory")]
         pack: String,
         /// Folder where geometer.charter.yaml and geometer-demo-report.html are written.
         #[arg(long, value_name = "DIR")]
         out: Option<PathBuf>,
-        /// Print the structured demo trace as JSON.
+        /// Print all details as JSON.
         #[arg(long)]
         json: bool,
     },
@@ -852,8 +852,8 @@ enum Cmd {
     /// Export a self-contained workflow review and handoff bundle for a charter.
     ///
     /// Packages the canonical charter JSON, digest, required faults, exclusions,
-    /// executive review HTML, optional comparative decision sheet, and a SHA-256
-    /// integrity manifest for downstream setup.
+    /// the rules on one page, the comparison of the options if there is one, and a SHA-256
+    /// manifest that shows a later change.
     Review {
         #[command(subcommand)]
         cmd: charter::ReviewCmd,

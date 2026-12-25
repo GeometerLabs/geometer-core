@@ -5,10 +5,10 @@
 //! downstream tooling (such as `geo guard init --from <bundle>`) can verify
 //! every artifact's SHA-256 digest before importing.
 
-use crate::bench::{BenchReport, render_bench_html};
+use crate::bench::BenchReport;
 use crate::{
     AssuranceLevel, Charter, CharterValidationError, ProofSummary, evaluate_level,
-    render_review_html, validate_charter,
+    render_bench_html, render_review_html, validate_charter,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};

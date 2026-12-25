@@ -36,6 +36,7 @@ use thiserror::Error;
 
 pub mod bench;
 pub mod improve;
+pub mod page;
 pub mod review;
 
 pub use bench::{
@@ -43,7 +44,7 @@ pub use bench::{
     CandidateEvaluation, CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials,
     evaluate_bench, format_bench_text, format_cost_per_confirmed, format_usd,
     load_bench_spec_file, load_or_evaluate_bench, parse_bench_spec_json, parse_bench_spec_str,
-    parse_bench_spec_yaml, render_bench_html,
+    parse_bench_spec_yaml,
 };
 pub use improve::{
     CUSTODY_ENTRY_SCHEMA, CustodyEntry, IMPORT_RECEIPT_SCHEMA, INCIDENT_SCHEMA, ImportReceipt,
@@ -55,6 +56,7 @@ pub use improve::{
     parse_permission_json, parse_permission_str, parse_permission_yaml, verify_custody_chain,
     withdraw_and_purge,
 };
+pub use page::{message_page, render_bench_html, render_review_html};
 pub use review::{
     BundleFileEntry, REVIEW_BUNDLE_SCHEMA, ReviewBundleError, ReviewBundleManifest,
     ReviewBundleVerifyError, export_review_bundle, verify_review_bundle,
@@ -1008,12 +1010,10 @@ pub fn evaluate_level(
     let Some(proof) = proof else {
         for fault in &charter.tests.required_faults {
             missing_faults.push(fault.clone());
-            untested_gaps.push(format!(
-                "required fault '{fault}' has not been exercised (no proof supplied)"
-            ));
+            untested_gaps.push(format!("{} ({fault})", page::fault_name(fault)));
         }
         honesty_warnings.push(
-            "No proof summary supplied: assurance is limited to G1 (declaration only).".to_string(),
+            "No test results are attached. So this shows only what is written down (level G1).".to_string(),
         );
         return Ok(LevelEvaluation {
             achieved: AssuranceLevel::G1Declared,
@@ -1021,13 +1021,14 @@ pub fn evaluate_level(
             meets_target: AssuranceLevel::G1Declared >= charter.target_level,
             charter_digest,
             missing_for_next: vec![
+                format!("Run the tests: {}", charter.tests.runner.command),
                 format!(
-                    "Run Explore fault testing (`{}`) to generate proof.",
-                    charter.tests.runner.command
-                ),
-                format!(
-                    "Exercise all {} required fault class(es) with zero confirmed failures and zero unknown outcomes.",
-                    charter.tests.required_faults.len()
+                    "Test {}, with no failure and no unknown result.",
+                    match charter.tests.required_faults.len() {
+                        1 => "the situation that the rules name".to_string(),
+                        2 => "both situations that the rules name".to_string(),
+                        n => format!("all {n} situations that the rules name"),
+                    }
                 ),
             ],
             untested_gaps,
@@ -1048,7 +1049,7 @@ pub fn evaluate_level(
     {
         binding_mismatch = true;
         honesty_warnings.push(format!(
-            "Proof charter_id '{}' does not match charter id '{}'; proof cannot advance assurance past G1.",
+            "The test results are for the charter '{}', and these rules are '{}'. So the results do not count here.",
             pid, charter.id
         ));
     }
@@ -1057,7 +1058,7 @@ pub fn evaluate_level(
     {
         binding_mismatch = true;
         honesty_warnings.push(format!(
-            "Proof charter_digest '{}' does not match current charter digest '{}'; charter changed since proof was generated.",
+            "The rules changed after these tests. The results are for the digest {}, and the digest is now {}.",
             pdigest, charter_digest
         ));
     }
@@ -1067,7 +1068,7 @@ pub fn evaluate_level(
         && fidelity.trim().eq_ignore_ascii_case("simulated")
     {
         honesty_warnings.push(
-            "Explore fidelity is 'simulated': passing simulated doubles does not prove live production behavior."
+            "The tests ran on simulated systems. They do not show how the live system behaves."
                 .to_string(),
         );
     }
@@ -1084,9 +1085,7 @@ pub fn evaluate_level(
             exercised_faults.push(fault.clone());
         } else {
             missing_faults.push(fault.clone());
-            untested_gaps.push(format!(
-                "required fault '{fault}' was not exercised in Explore evidence"
-            ));
+            untested_gaps.push(format!("{} ({fault})", page::fault_name(fault)));
         }
     }
 
@@ -1105,18 +1104,14 @@ pub fn evaluate_level(
             RuleVerdict::Fail => failed_rules.push(rule_id.to_string()),
             RuleVerdict::Unknown => {
                 unknown_rules.push(rule_id.to_string());
-                untested_gaps.push(format!(
-                    "rule '{rule_id}' returned verdict 'unknown' (never promoted to pass)"
-                ));
+                untested_gaps.push(format!("The rule '{rule_id}' has no clear result."));
                 honesty_warnings.push(format!(
-                    "Rule '{rule_id}' is unknown; Geometer refuses to promote unknown verdicts to pass."
+                    "The result for the rule '{rule_id}' is unknown. An unknown result never counts as a pass."
                 ));
             }
             RuleVerdict::Untested => {
                 unknown_rules.push(rule_id.to_string());
-                untested_gaps.push(format!(
-                    "rule '{rule_id}' was not exercised (verdict 'untested')"
-                ));
+                untested_gaps.push(format!("The rule '{rule_id}' was not tested."));
             }
         }
     }
@@ -1125,31 +1120,31 @@ pub fn evaluate_level(
     let mut missing_g2 = Vec::new();
     if binding_mismatch {
         missing_g2.push(
-            "Re-run Explore against this exact charter so charter_id and charter_digest match."
+            "Run the tests again with exactly these rules (charter_id and charter_digest)."
                 .to_string(),
         );
     }
     if proof.explore_runs == 0 {
-        missing_g2.push("Complete at least one Explore run (`explore_runs >= 1`).".to_string());
+        missing_g2.push("Run the tests at least one time (explore_runs).".to_string());
     }
     if proof.confirmed_failures > 0 {
         missing_g2.push(format!(
-            "Resolve {} confirmed failure(s) reported by Explore.",
-            proof.confirmed_failures
+            "Fix {} that the tests found.",
+            page::count(proof.confirmed_failures as usize, "failure")
         ));
     }
     if !missing_faults.is_empty() {
         missing_g2.push(format!(
-            "Exercise missing required fault class(es): {}.",
-            missing_faults.join(", ")
+            "Test what is still open: {}.",
+            page::fault_names(&missing_faults)
         ));
     }
     if !failed_rules.is_empty() {
-        missing_g2.push(format!("Fix failing rule(s): {}.", failed_rules.join(", ")));
+        missing_g2.push(format!("Fix each rule that broke: {}.", failed_rules.join(", ")));
     }
     if !unknown_rules.is_empty() {
         missing_g2.push(format!(
-            "Close unknown/untested rule gap(s): {}.",
+            "Get a clear result for each of these rules: {}.",
             unknown_rules.join(", ")
         ));
     }
@@ -1181,17 +1176,17 @@ pub fn evaluate_level(
 
     if matches!(mode_normalized.as_deref(), Some("shadow")) {
         honesty_warnings.push(
-            "Guard is running in 'shadow' mode (observe-only); shadow mode cannot earn G3."
+            "Guard only watches at this moment (mode 'shadow'). It does not stop an action, so level G3 is not reached."
                 .to_string(),
         );
     }
 
     if !proof.guard_enforced {
-        missing_g3.push("Enable runtime Guard enforcement (`guard_enforced = true`).".to_string());
+        missing_g3.push("Turn on Geometer Guard, so that it checks each action before it happens (guard_enforced).".to_string());
     }
     if mode_normalized.as_deref() != Some("enforce") {
         missing_g3
-            .push("Switch Guard mode to 'enforce' (`guard_mode = \"enforce\"`).".to_string());
+            .push("Set Guard to the mode 'enforce' (guard_mode).".to_string());
     }
     if proof
         .guard_policy_digest
@@ -1199,14 +1194,14 @@ pub fn evaluate_level(
         .is_none_or(|d| d.trim().is_empty())
     {
         missing_g3
-            .push("Pin an immutable Guard policy bundle digest (`guard_policy_digest`).".to_string());
+            .push("Record the digest of the rules that Guard uses (guard_policy_digest).".to_string());
     }
 
     let modules_required = charter.modules.memory.as_ref().is_some_and(|m| m.enabled)
         || charter.modules.privacy.as_ref().is_some_and(|p| p.enabled);
     if modules_required && !proof.modules_enforced {
         missing_g3.push(
-            "Enforce enabled Charter memory/privacy modules in Guard (`modules_enforced = true`)."
+            "Let Guard check the rules for memory and privacy too (modules_enforced)."
                 .to_string(),
         );
     }
@@ -1234,7 +1229,7 @@ pub fn evaluate_level(
     let signing_enabled = charter.modules.signing.as_ref().is_some_and(|s| s.enabled);
     if !signing_enabled {
         missing_g4.push(
-            "Enable cryptographic signing (`modules.signing.enabled = true`) in the Charter to qualify for G4."
+            "Turn on signed results in the rules (modules.signing.enabled)."
                 .to_string(),
         );
     }
@@ -1248,38 +1243,38 @@ pub fn evaluate_level(
             Some(actual) if actual == required_suite => {}
             Some(actual) => {
                 honesty_warnings.push(format!(
-                    "Verified proof signature_suite '{actual}' does not satisfy Charter requirement '{required_suite}'."
+                    "The results are signed with '{actual}', and the rules ask for '{required_suite}' (signature_suite)."
                 ));
                 missing_g4.push(format!(
-                    "Sign Proof Envelopes with Charter-required suite '{required_suite}' (found '{actual}')."
+                    "Sign the results with '{required_suite}'. They are signed with '{actual}' now."
                 ));
             }
             None => {
                 missing_g4.push(format!(
-                    "Record verified Proof Envelope signature_suite matching Charter requirement '{required_suite}'."
+                    "Record how the results are signed (signature_suite). The rules ask for '{required_suite}'."
                 ));
             }
         }
     }
     if proof.verified_evidence_packs == 0 {
         missing_g4.push(
-            "Export and verify at least one signed evidence pack (`verified_evidence_packs >= 1`)."
+            "Export at least one signed evidence pack, and check it (verified_evidence_packs)."
                 .to_string(),
         );
     }
     if proof.unverified_packs > 0 {
         honesty_warnings.push(format!(
-            "{} evidence pack(s) were unverified or failed verification; G4 requires zero unverified packs.",
-            proof.unverified_packs
+            "{} unverified. Level G4 needs a good check of each one.",
+            page::count(proof.unverified_packs as usize, "evidence pack")
         ));
         missing_g4.push(format!(
-            "Investigate and eliminate {} unverified evidence pack(s).",
-            proof.unverified_packs
+            "Find out why {} could not be checked.",
+            page::count(proof.unverified_packs as usize, "evidence pack")
         ));
     }
     if !proof.reconciled_with_system_of_record {
         missing_g4.push(format!(
-            "Reconcile verified evidence packs against system_of_record '{}'.",
+            "Compare the results with your own record '{}'.",
             charter.action.system_of_record
         ));
     }
@@ -1287,23 +1282,21 @@ pub fn evaluate_level(
         && rec_sor.trim() != charter.action.system_of_record.trim()
     {
         honesty_warnings.push(format!(
-            "Reconciliation system_of_record '{}' does not match Charter action.system_of_record '{}'.",
+            "The results were compared with '{}', and the rules name '{}' as your own record.",
             rec_sor, charter.action.system_of_record
         ));
         missing_g4.push(format!(
-            "Reconcile against the Charter's declared system_of_record '{}'.",
+            "Compare the results with the record that the rules name, '{}'.",
             charter.action.system_of_record
         ));
     }
     if proof.unmatched_dispatches > 0 || proof.external_mutations > 0 {
         honesty_warnings.push(format!(
-            "Reconciliation found discrepancies ({} unmatched dispatch(es), {} external mutation(s)); G4 requires zero unresolved discrepancies.",
-            proof.unmatched_dispatches, proof.external_mutations
+            "Your own record differs: {} without an entry in it, and {} that no action explains.",
+            page::count(proof.unmatched_dispatches as usize, "action"),
+            page::count(proof.external_mutations as usize, "change")
         ));
-        missing_g4.push(format!(
-            "Resolve reconciliation discrepancies ({} unmatched dispatch(es), {} external mutation(s)).",
-            proof.unmatched_dispatches, proof.external_mutations
-        ));
+        missing_g4.push("Explain each difference between the results and your own record.".to_string());
     }
     if proof
         .reconciliation_anchor
@@ -1311,7 +1304,7 @@ pub fn evaluate_level(
         .is_none_or(|a| a.trim().is_empty())
     {
         missing_g4.push(
-            "Record a trusted reconciliation anchor/checkpoint digest (`reconciliation_anchor`)."
+            "Record the point up to which the results were compared (reconciliation_anchor)."
                 .to_string(),
         );
     }
@@ -1365,459 +1358,28 @@ fn merge_conservative(a: RuleVerdict, b: RuleVerdict) -> RuleVerdict {
     if rank(b) > rank(a) { b } else { a }
 }
 
-/// Renders a self-contained, printable 1-page HTML executive review for a
-/// [`Charter`] and optional [`ProofSummary`].
-///
-/// The output has zero external assets (no remote CSS, JS, or fonts) and
-/// strictly HTML-escapes every charter and proof field.
-pub fn render_review_html(
-    charter: &Charter,
-    proof: Option<&ProofSummary>,
-) -> Result<String, CharterValidationError> {
-    let eval = evaluate_level(charter, proof)?;
-
-    let badge_class = match eval.achieved {
-        AssuranceLevel::G1Declared => "badge-g1",
-        AssuranceLevel::G2CrashTested => "badge-g2",
-        AssuranceLevel::G3Guarded => "badge-g3",
-        AssuranceLevel::G4Reconciled => "badge-g4",
-    };
-
-    let ladder_steps = [
-        AssuranceLevel::G1Declared,
-        AssuranceLevel::G2CrashTested,
-        AssuranceLevel::G3Guarded,
-        AssuranceLevel::G4Reconciled,
-    ]
-    .iter()
-    .map(|lvl| {
-        let state = if *lvl <= eval.achieved {
-            "step-done"
-        } else {
-            "step-pending"
-        };
-        let target_marker = if *lvl == charter.target_level {
-            " · Target"
-        } else {
-            ""
-        };
-        format!(
-            "<div class=\"step {state}\"><strong>{}{}</strong><span>{}</span></div>",
-            lvl.code(),
-            target_marker,
-            escape_html(match lvl {
-                AssuranceLevel::G1Declared => "Declared",
-                AssuranceLevel::G2CrashTested => "Crash-Tested",
-                AssuranceLevel::G3Guarded => "Guarded",
-                AssuranceLevel::G4Reconciled => "Reconciled",
-            })
-        )
-    })
-    .collect::<Vec<_>>()
-    .join("\n        ");
-
-    let list_items = |items: &[String]| -> String {
-        if items.is_empty() {
-            "<p class=\"muted\">None declared.</p>".to_string()
-        } else {
-            let lis = items
-                .iter()
-                .map(|s| format!("<li>{}</li>", escape_html(s)))
-                .collect::<Vec<_>>()
-                .join("\n          ");
-            format!("<ul>\n          {lis}\n        </ul>")
+/// Plain text of a level evaluation, for a terminal (`geo charter level` and `geo-charter level`).
+pub fn format_level_text(charter: &Charter, eval: &LevelEvaluation) -> String {
+    let mut out = format!(
+        "{} ({})\nLevel reached: {}. The goal is {}.\nDigest: {}\n",
+        charter.title,
+        charter.id,
+        eval.achieved.label(),
+        eval.target_level.code(),
+        eval.charter_digest
+    );
+    let next = eval.achieved.next().map_or("", AssuranceLevel::code);
+    for (title, lines) in [
+        ("What this does not show".to_string(), &eval.honesty_warnings),
+        ("Not tested yet".to_string(), &eval.untested_gaps),
+        (format!("To reach {next}"), &eval.missing_for_next),
+    ] {
+        if !lines.is_empty() {
+            out.push_str(&format!("\n{title}\n"));
+            lines.iter().for_each(|line| out.push_str(&format!("  - {line}\n")));
         }
-    };
-
-    let exercised_set: BTreeSet<&str> = eval.exercised_faults.iter().map(String::as_str).collect();
-    let faults_rows = charter
-        .tests
-        .required_faults
-        .iter()
-        .map(|fault| {
-            let (cls, label) = if exercised_set.contains(fault.as_str()) {
-                ("verdict-pass", "EXERCISED")
-            } else {
-                ("verdict-untested", "UNTESTED")
-            };
-            format!(
-                "<tr><td><code>{}</code></td><td><span class=\"pill {cls}\">{label}</span></td></tr>",
-                escape_html(fault)
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n          ");
-
-    let rules_section = if eval.passed_rules.is_empty()
-        && eval.failed_rules.is_empty()
-        && eval.unknown_rules.is_empty()
-    {
-        String::new()
-    } else {
-        let mut rows = Vec::new();
-        for id in &eval.passed_rules {
-            rows.push(format!(
-                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-pass\">PASS</span></td></tr>",
-                escape_html(id)
-            ));
-        }
-        for id in &eval.failed_rules {
-            rows.push(format!(
-                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-fail\">FAIL</span></td></tr>",
-                escape_html(id)
-            ));
-        }
-        for id in &eval.unknown_rules {
-            rows.push(format!(
-                "<tr><td><code>{}</code></td><td><span class=\"pill verdict-unknown\">UNKNOWN / UNTESTED</span></td></tr>",
-                escape_html(id)
-            ));
-        }
-        format!(
-            "<h2>Rule Evidence Verdicts</h2>\n    <table><thead><tr><th>Rule ID</th><th>Verdict</th></tr></thead><tbody>\n      {}\n    </tbody></table>",
-            rows.join("\n      ")
-        )
-    };
-
-    let mem_summary = match &charter.modules.memory {
-        Some(m) if m.enabled => format!(
-            "Enabled (scope: {}, retention: {}d, provenance_required: {})",
-            m.scope.as_deref().unwrap_or("unspecified"),
-            m.max_retention_days
-                .map(|d| d.to_string())
-                .unwrap_or_else(|| "unspecified".to_string()),
-            m.provenance_required
-                .map(|b| b.to_string())
-                .unwrap_or_else(|| "unspecified".to_string())
-        ),
-        Some(_) => "Disabled".to_string(),
-        None => "Not configured".to_string(),
-    };
-    let priv_summary = match &charter.modules.privacy {
-        Some(p) if p.enabled => format!(
-            "Enabled (visibility: {}, redact: {} field(s), block_secret_egress: {})",
-            p.evidence_visibility.as_deref().unwrap_or("unspecified"),
-            p.redact_fields.len(),
-            p.block_secret_egress
-                .map(|b| b.to_string())
-                .unwrap_or_else(|| "unspecified".to_string())
-        ),
-        Some(_) => "Disabled".to_string(),
-        None => "Not configured".to_string(),
-    };
-    let sign_summary = match &charter.modules.signing {
-        Some(s) if s.enabled => format!(
-            "Enabled (suite: {}, profile: {}, tee: {})",
-            s.suite.as_deref().unwrap_or("unspecified"),
-            s.profile.as_deref().unwrap_or("unspecified"),
-            s.tee_attestation.as_deref().unwrap_or("none")
-        ),
-        Some(_) => "Disabled".to_string(),
-        None => "Not configured".to_string(),
-    };
-
-    let warnings_html = if eval.honesty_warnings.is_empty() {
-        "<p class=\"muted\">None.</p>".to_string()
-    } else {
-        list_items(&eval.honesty_warnings)
-    };
-
-    let gaps_html = if eval.untested_gaps.is_empty() {
-        "<p class=\"muted\">No untested fault or rule gaps.</p>".to_string()
-    } else {
-        list_items(&eval.untested_gaps)
-    };
-
-    let next_html = if eval.missing_for_next.is_empty() {
-        "<p class=\"ok-text\">Highest assurance level (G4 — Reconciled) achieved.</p>".to_string()
-    } else {
-        let next_label = eval
-            .achieved
-            .next()
-            .map(|l| l.label())
-            .unwrap_or("Next Level");
-        format!(
-            "<p class=\"subhead\">Required to reach {}:</p>{}",
-            escape_html(next_label),
-            list_items(&eval.missing_for_next)
-        )
-    };
-
-    let proof_meta = match proof {
-        Some(p) => format!(
-            "Explore runs: {} &middot; Confirmed failures: {} &middot; Guard: {} ({}) &middot; Verified packs: {} &middot; Reconciled: {}",
-            p.explore_runs,
-            p.confirmed_failures,
-            if p.guard_enforced {
-                "enforced"
-            } else {
-                "not enforced"
-            },
-            escape_html(p.guard_mode.as_deref().unwrap_or("unset")),
-            p.verified_evidence_packs,
-            if p.reconciled_with_system_of_record {
-                "yes"
-            } else {
-                "no"
-            },
-        ),
-        None => "No proof summary supplied (G1 declaration review only).".to_string(),
-    };
-
-    Ok(format!(
-        r#"<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Geometer Executive Review — {title}</title>
-  <style>
-    :root {{
-      --ink: #111827;
-      --muted: #4b5563;
-      --border: #d1d5db;
-      --bg: #ffffff;
-      --panel: #f9fafb;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --pass: #065f46;
-      --pass-bg: #d1fae5;
-      --fail: #991b1b;
-      --fail-bg: #fee2e2;
-      --unk: #92400e;
-      --unk-bg: #fef3c7;
-    }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      margin: 0;
-      padding: 20px 24px;
-      font-size: 12px;
-      line-height: 1.45;
-    }}
-    .page {{ max-width: 940px; margin: 0 auto; }}
-    header {{
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      gap: 16px;
-    }}
-    h1 {{ font-size: 18px; margin: 0 0 4px 0; }}
-    h2 {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 5px 0; color: var(--muted); }}
-    .meta {{ color: var(--muted); font-size: 11px; }}
-    .desc {{ margin: 6px 0 0 0; color: var(--ink); }}
-    .badge {{
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 12px;
-      white-space: nowrap;
-      border: 1px solid var(--border);
-    }}
-    .badge-g1 {{ background: #f3f4f6; color: #374151; }}
-    .badge-g2 {{ background: #dbeafe; color: #1e40af; border-color: #93c5fd; }}
-    .badge-g3 {{ background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }}
-    .badge-g4 {{ background: var(--pass-bg); color: var(--pass); border-color: #6ee7b7; }}
-    .ladder {{
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 10px 0 12px 0;
-    }}
-    .step {{
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }}
-    .step-done {{ background: var(--pass-bg); border-color: #6ee7b7; color: var(--pass); }}
-    .step-pending {{ background: var(--panel); color: var(--muted); }}
-    .grid-2 {{
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
-    }}
-    .grid-3 {{
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }}
-    .box {{
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      background: var(--panel);
-    }}
-    .box-warn {{
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-    }}
-    ul {{ margin: 4px 0 0 0; padding-left: 18px; }}
-    li {{ margin: 2px 0; }}
-    table {{ width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 11px; }}
-    th, td {{ border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }}
-    th {{ background: var(--panel); font-weight: 600; }}
-    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }}
-    .pill {{
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 10px;
-    }}
-    .verdict-pass {{ background: var(--pass-bg); color: var(--pass); }}
-    .verdict-fail {{ background: var(--fail-bg); color: var(--fail); }}
-    .verdict-unknown, .verdict-untested {{ background: var(--unk-bg); color: var(--unk); }}
-    .muted {{ color: var(--muted); margin: 4px 0 0 0; }}
-    .subhead {{ font-weight: 600; margin: 0 0 4px 0; }}
-    .ok-text {{ color: var(--pass); font-weight: 600; margin: 4px 0 0 0; }}
-    footer {{
-      margin-top: 14px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 10px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }}
-    @media print {{
-      body {{ padding: 0; font-size: 10.5px; }}
-      .page {{ max-width: none; }}
-      .box, table {{ break-inside: avoid; }}
-    }}
-  </style>
-</head>
-<body>
-  <div class="page">
-    <header>
-      <div>
-        <h1>{title}</h1>
-        <div class="meta">
-          Charter ID: <code>{id}</code> &middot; Version: <code>{version}</code> &middot; Spec: <code>{spec}</code> &middot; Target: <strong>{target_level}</strong><br>
-          Owner: <strong>{owner_role}</strong> ({owner_contact}) &middot; Approval: {owner_approval}<br>
-          Action: <code>{action_name}</code> &rarr; <code>{action_target}</code> &middot; System of Record: <code>{sor}</code><br>
-          Digest: <code>{digest}</code>
-        </div>
-        <p class="desc">{action_desc}</p>
-      </div>
-      <div class="badge {badge_class}">{achieved_label}</div>
-    </header>
-
-    <div class="ladder">
-        {ladder_steps}
-    </div>
-
-    <div class="grid-2">
-      <div class="box box-warn">
-        <h2>Honesty Warnings &amp; Epistemic Status</h2>
-        {warnings_html}
-        <h2>Untested Gaps</h2>
-        {gaps_html}
-      </div>
-      <div class="box">
-        <h2>Next Assurance Step</h2>
-        {next_html}
-        <h2>Assurance Modules &amp; Unknown Policy</h2>
-        <div class="meta">
-          On Unknown Outcome: <code>{on_unknown}</code><br>
-          Memory: {mem_summary}<br>
-          Privacy: {priv_summary}<br>
-          Signing: {sign_summary}
-        </div>
-      </div>
-    </div>
-
-    <h2>Autonomy Partition</h2>
-    <div class="grid-3">
-      <div class="box">
-        <p class="subhead">Allowed Autonomously</p>
-        {allow_html}
-      </div>
-      <div class="box">
-        <p class="subhead">Requires Human Approval</p>
-        {human_html}
-      </div>
-      <div class="box">
-        <p class="subhead">Strictly Forbidden</p>
-        {forbid_html}
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <h2>Required Fault Classes ({faults_exercised}/{faults_total} Exercised)</h2>
-        <table>
-          <thead><tr><th>Fault Class</th><th>Status</th></tr></thead>
-          <tbody>
-              {faults_rows}
-          </tbody>
-        </table>
-        {rules_section}
-      </div>
-      <div>
-        <h2>Coverage Boundary &amp; Explicit Exclusions</h2>
-        <div class="box">
-          <p class="subhead">Covered Paths</p>
-          {covered_html}
-          <p class="subhead" style="margin-top:8px;">Explicit Exclusions ({excl_count})</p>
-          {exclusions_html}
-        </div>
-      </div>
-    </div>
-
-    <footer>
-      <span>Evidence summary: {proof_meta}</span>
-      <span>Generated by <code>geo-charter</code> (Apache-2.0) — Unknown never promotes to Pass</span>
-    </footer>
-  </div>
-</body>
-</html>
-"#,
-        title = escape_html(&charter.title),
-        id = escape_html(&charter.id),
-        version = escape_html(&charter.version),
-        spec = escape_html(&charter.spec),
-        target_level = escape_html(charter.target_level.code()),
-        owner_role = escape_html(&charter.owner.role),
-        owner_contact = escape_html(&charter.owner.contact),
-        owner_approval = escape_html(&charter.owner.approval_system),
-        action_name = escape_html(&charter.action.name),
-        action_target = escape_html(&charter.action.target),
-        sor = escape_html(&charter.action.system_of_record),
-        action_desc = escape_html(&charter.action.description),
-        digest = escape_html(&eval.charter_digest),
-        badge_class = badge_class,
-        achieved_label = escape_html(eval.achieved.label()),
-        ladder_steps = ladder_steps,
-        warnings_html = warnings_html,
-        gaps_html = gaps_html,
-        next_html = next_html,
-        on_unknown = escape_html(charter.autonomy.on_unknown_outcome.as_str()),
-        mem_summary = escape_html(&mem_summary),
-        priv_summary = escape_html(&priv_summary),
-        sign_summary = escape_html(&sign_summary),
-        allow_html = list_items(&charter.autonomy.allow),
-        human_html = list_items(&charter.autonomy.require_human),
-        forbid_html = list_items(&charter.autonomy.forbid),
-        faults_exercised = eval.exercised_faults.len(),
-        faults_total = charter.tests.required_faults.len(),
-        faults_rows = faults_rows,
-        rules_section = rules_section,
-        covered_html = list_items(&charter.coverage.covered_paths),
-        excl_count = charter.coverage.exclusions.len(),
-        exclusions_html = list_items(&charter.coverage.exclusions),
-        proof_meta = proof_meta,
-    ))
+    }
+    out
 }
 
 /// Recursively sorts all JSON object keys by UTF-8 byte order for deterministic
@@ -1975,7 +1537,7 @@ mod tests {
         assert!(
             eval.honesty_warnings
                 .iter()
-                .any(|w| w.contains("No proof summary supplied"))
+                .any(|w| w.contains("No test results are attached"))
         );
     }
 
@@ -2120,7 +1682,7 @@ mod tests {
         assert!(
             eval.honesty_warnings
                 .iter()
-                .any(|w| w.contains("refuses to promote unknown verdicts to pass"))
+                .any(|w| w.contains("An unknown result never counts as a pass"))
         );
     }
 
@@ -2186,7 +1748,7 @@ mod tests {
         assert!(
             eval.honesty_warnings
                 .iter()
-                .any(|w| w.contains("does not match current charter digest"))
+                .any(|w| w.contains("The rules changed after these tests"))
         );
     }
 
@@ -2206,6 +1768,13 @@ mod tests {
             "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; Ops &#x27;Agent&#x27;"
         ));
         assert!(html.contains("alice+&lt;sec&gt;@example.com"));
+        // One file: it runs no script and loads nothing from elsewhere.
+        for outside in ["<script", "<link", "src=", "url(", "@import"] {
+            assert!(!html.contains(outside), "{outside}");
+        }
+        for words in ["Goes ahead", "Needs approval", "Blocked", "0 of 3 situations tested", "No test results are attached"] {
+            assert!(html.contains(words), "{words}");
+        }
     }
 
     #[test]

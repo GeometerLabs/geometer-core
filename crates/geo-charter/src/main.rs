@@ -11,7 +11,8 @@
 use geo_charter::{
     BenchError, Charter, CharterParseError, ImproveError, ProofSummary, ReviewBundleError,
     current_utc_iso8601, evaluate_bench, evaluate_level, export_review_bundle, format_bench_text,
-    format_import_receipt_text, format_withdrawal_receipt_text, import_incident_to_regression,
+    format_import_receipt_text, format_level_text, format_withdrawal_receipt_text,
+    import_incident_to_regression,
     load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
     read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
     withdraw_and_purge,
@@ -184,31 +185,7 @@ fn main() {
                     if json {
                         println!("{}", serde_json::to_string_pretty(&eval).unwrap());
                     } else {
-                        println!("Charter:  {} ({})", charter.title, charter.id);
-                        println!("Digest:   {}", eval.charter_digest);
-                        println!(
-                            "Achieved: {} (target: {})",
-                            eval.achieved.label(),
-                            eval.target_level.code()
-                        );
-                        if !eval.honesty_warnings.is_empty() {
-                            println!("\nHonesty warnings:");
-                            for w in &eval.honesty_warnings {
-                                println!("  ! {w}");
-                            }
-                        }
-                        if !eval.untested_gaps.is_empty() {
-                            println!("\nUntested gaps:");
-                            for g in &eval.untested_gaps {
-                                println!("  - {g}");
-                            }
-                        }
-                        if !eval.missing_for_next.is_empty() {
-                            println!("\nMissing for next level:");
-                            for m in &eval.missing_for_next {
-                                println!("  * {m}");
-                            }
-                        }
+                        print!("{}", format_level_text(&charter, &eval));
                     }
                 }
                 Err(err) => exit_validation_errors(&err),
@@ -245,7 +222,7 @@ fn main() {
             match render_review_html(&charter, proof.as_ref()) {
                 Ok(html) => {
                     write_file_creating_parents(&out_path, &html, "report");
-                    println!("Wrote executive review report to {out_path}");
+                    println!("Saved the rules on one page to {out_path}. Open it in a browser, or print it.");
                 }
                 Err(err) => exit_validation_errors(&err),
             }
@@ -292,7 +269,7 @@ fn main() {
                 write_file_creating_parents(out, &html, "decision sheet");
                 if json {
                     // Keep stdout pure JSON when --json is combined with --out.
-                    eprintln!("Wrote comparative decision sheet to {out}");
+                    eprintln!("Saved the comparison to {out}");
                 }
             }
             if json {
@@ -300,7 +277,7 @@ fn main() {
             } else {
                 print!("{}", format_bench_text(&report));
                 if let Some(out) = &out_path {
-                    println!("\nWrote comparative decision sheet to {out}");
+                    println!("\nSaved the comparison to {out}. Open it in a browser, or print it.");
                 }
             }
         }
