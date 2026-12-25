@@ -2,9 +2,9 @@
  "spec": "geometer.project/1",
  "id": "trading-orders",
  "name": "Trading orders",
- "about": "A program or an AI prepares orders. Each order meets your limits before it reaches the broker.",
+ "about": "A program or an AI prepares orders. Each order is checked against your limits before it reaches the broker.",
  "preset": "markets",
- "purpose": "Send orders only inside the limits that a person has set.",
+ "purpose": "Send orders only within the limits that a person has set.",
  "fields": [
   "What comes in",
   "The program or AI",
@@ -34,7 +34,7 @@
    "id": "plan",
    "kind": "source.documents",
    "title": "Your trading plan",
-   "note": "You wrote down what may be traded and how much.",
+   "note": "It says what may be traded and how much.",
    "x": 100,
    "y": 460
   },
@@ -48,7 +48,7 @@
   {
    "id": "maker",
    "kind": "agent.custom",
-   "title": "Prepares orders",
+   "title": "Order planner",
    "note": "The program compares prices with the plan and prepares an order.",
    "x": 610,
    "y": 340
@@ -70,7 +70,7 @@
   {
    "id": "broker",
    "kind": "out.market",
-   "note": "The order goes to the broker one time.",
+   "note": "The order goes to the broker once.",
    "x": 1139,
    "y": 220
   },
@@ -78,7 +78,7 @@
    "id": "trader",
    "kind": "person.expert",
    "title": "The trader",
-   "note": "The trader sees what waits, and can stop all orders.",
+   "note": "The trader sees what needs approval, and can stop all orders.",
    "x": 1100,
    "y": 460
   }
@@ -102,7 +102,7 @@
   {
    "from": "maker",
    "to": "trader",
-   "carries": "What waits"
+   "carries": "Needs approval"
   }
  ],
  "answers": {

@@ -16,9 +16,9 @@ export const mark = (name, size = 20) => s("svg", { class: `mk mk-${name}`, widt
 
 /** What each place is called, everywhere in Studio. */
 export const PLACES = [
-  { id: "ahead", name: "Goes ahead", hint: "The AI does this alone" },
-  { id: "waits", name: "Waits for a person", hint: "Somebody says yes or no first" },
-  { id: "stopped", name: "Stopped", hint: "Never happens" },
+  { id: "ahead", name: "Goes ahead", hint: "AI does this on its own" },
+  { id: "waits", name: "Needs approval", hint: "A person approves or declines it first" },
+  { id: "stopped", name: "Blocked", hint: "Never allowed" },
 ];
 
 const paths = {
@@ -45,6 +45,7 @@ const paths = {
   fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   play: "M8 5v14l11-7Z", pause: "M8 5v14M16 5v14",
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19",
+  fold: "M13 6l-6 6 6 6M19 6l-6 6 6 6", unfold: "M5 6l6 6-6 6M11 6l6 6-6 6",
   up: "m6 15 6-6 6 6", down: "m6 9 6 6 6-6", copy: "M9 9h11v11H9ZM5 15H4V4h11v1", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
 };
 export const icon = (name, size = 20) => s("svg", { class: "ic", width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true" }, s("path", { d: paths[name] ?? paths.dot }));

@@ -1,19 +1,19 @@
 /**
- * The left side: what this step is for, what is still to do, and the blocks that belong to it. Also the small list that opens on the board ("add a
- * block here"), because it offers the same blocks.
+ * The left side: what this step is for, what is still to do, and the blocks that belong to it. It folds away to one narrow button, because the board
+ * needs the room more often than the list. Also the small list that opens on the board ("add a block here"), because it offers the same blocks.
  */
 import { clamp, find, h, render } from "./dom.js";
 import { icon, mark } from "./icons.js";
 import { aim, dropAt } from "./board.js";
 import { followStory } from "./follow.js";
-import { add, blockOf, edit, kindOf, lineFor, save, show, store } from "./store.js";
+import { add, blockOf, edit, kindOf, lineFor, openBlock, openLibrary, save, show, store } from "./store.js";
 
 export const STEPS = [
-  { id: "rules", name: "Rules", title: "Write the rules", say: "Say what the system is for and who decides. Then write what AI may do alone, what waits for a person, and what never happens." },
-  { id: "ai", name: "AI and tests", title: "Put in the AI, and test it", say: "Drag blocks onto the board and connect them. Put a check on each line. Studio tests the design after every change." },
-  { id: "memory", name: "Memory", title: "Choose what it remembers", say: "Memory helps the AI to give the same answer to the same case. It also needs limits of its own." },
-  { id: "modules", name: "Products and plugins", title: "Add what your system needs", say: "Answer the questions. Each yes puts the right block on the board, on the line where it works." },
-  { id: "overview", name: "Overview", title: "See everything, then save", say: "All rules and limits of the project in one place. Save them, and give them to the people who build and check the system." },
+  { id: "rules", name: "Rules", title: "Write the rules", say: "Describe what the system does and who approves. Then write what goes ahead, what needs approval and what is blocked." },
+  { id: "ai", name: "AI and tests", title: "Add and test your AI", say: "Drag blocks onto the board and connect them. Add a check to each line. Studio tests the design after every change." },
+  { id: "memory", name: "Memory", title: "Choose what it remembers", say: "Memory helps the AI to treat the same case the same way. It needs limits of its own." },
+  { id: "modules", name: "Products and plugins", title: "Add what your system needs", say: "Answer the questions. Each yes adds the right check to the board, on the line where it works." },
+  { id: "overview", name: "Overview", title: "Review, then save", say: "All rules and limits of the project in one place. Save them, and share them with the people who build and audit the system." },
 ];
 
 /** Opens a step. The memory step opens the memory block at once, because that is what the step is about. */
@@ -54,6 +54,13 @@ function grab(event, kind) {
 const item = (kind, act) => h("li", { "data-key": kind.kind }, h("button", { type: "button", class: "pick", "data-accent": kind.accent, title: act ? null : "Drag it onto the board, or click to add it", onpointerdown: act ? null : (event) => grab(event, kind), onclick: act ?? (() => add(kind.kind)) },
   h("span", { class: `chip chip-${kind.shape}` }, icon(kind.icon ?? "gate", 18)), h("span", null, h("b", null, kind.title), h("small", null, kind.plain))));
 
+/** Groups that a person opened. All are closed at the start, so that a person first sees five kinds of blocks and not thirty names. */
+const opened = new Set();
+function fold(event, id) {
+  event.preventDefault();
+  if (!opened.delete(id)) opened.add(id);
+  show({});
+}
 function palette(step) {
   const groups = store.catalog.groups.filter((group) => (search ? true : group.step === step));
   return h("section", { class: "palette" },
@@ -61,7 +68,7 @@ function palette(step) {
     h("input", { type: "search", class: "field", placeholder: "Find a block", "aria-label": "Find a block", value: search, oninput: (event) => { search = event.target.value; show({}); } }),
     groups.map((group) => {
       const kinds = store.catalog.blocks.filter((kind) => kind.group === group.id && looks(kind, search));
-      return kinds.length > 0 && h("details", { "data-key": group.id, open: true, class: "group" }, h("summary", null, group.title), h("p", null, group.plain), h("ul", null, kinds.map((kind) => item(kind))));
+      return kinds.length > 0 && h("details", { "data-key": group.id, open: Boolean(search) || opened.has(group.id), class: "group" }, h("summary", { onclick: (event) => fold(event, group.id) }, h("b", null, group.title), h("small", null, group.plain), icon("down", 18)), h("ul", null, kinds.map((kind) => item(kind))));
     }));
 }
 
@@ -115,28 +122,35 @@ const questions = (step) => h("section", { class: "questions" }, store.catalog.q
   const block = store.project.blocks.find((item) => question.adds.includes(item.kind));
   return h("fieldset", { "data-key": question.id, class: "question" }, h("legend", null, question.question), h("p", null, question.help),
     h("div", { class: "choice" }, [[true, "Yes"], [false, "No"]].map(([value, name]) => h("label", null, h("input", { type: "radio", name: `q-${question.id}`, checked: given === value, onchange: () => answer(question, value) }), h("span", null, name)))),
-    given && hasBlock(question) && block && h("button", { type: "button", class: "link", onclick: () => show({ selected: [block.id], wire: null, line: null }) }, `See “${block.title}”`),
-    given && !hasBlock(question) && h("button", { type: "button", class: "btn", onclick: () => add(question.adds[0]) }, `Put “${store.kinds.get(question.adds[0]).title}” on the board`));
+    given && hasBlock(question) && block && h("button", { type: "button", class: "link", onclick: () => openBlock(block.id) }, `Open “${block.title}”`),
+    given && !hasBlock(question) && h("button", { type: "button", class: "btn", onclick: () => add(question.adds[0]) }, `Add “${store.kinds.get(question.adds[0]).title}” to the board`));
 }));
 
 // ---- The step itself ----
 
 const todo = (step) => {
   const list = store.check?.steps.find((item) => item.id === step)?.todo ?? [];
+  // A finished step needs one line. The points come back as soon as one of them is open again.
+  if (list.length && list.every((entry) => entry.done)) return h("p", { class: "todo-done" }, mark("ahead", 20), "This step is complete.");
   return list.length > 0 && h("ul", { class: "todo" }, list.map((entry) => h("li", { "data-key": entry.id, class: entry.done ? "is-done" : "" }, mark(entry.done ? "ahead" : "todo", 18), entry.text)));
 };
 export function drawGuide() {
   if (!store.project) return;
   const at = STEPS.findIndex((step) => step.id === store.step), step = STEPS[at], next = STEPS[at + 1];
+  const onBoard = step.id !== "rules" && step.id !== "overview";
+  // A walkthrough has the whole window. Without it, a person decides how much room the list gets.
+  find("#app").dataset.guide = store.follow ? "away" : onBoard && !store.library ? "folded" : "open";
+  if (onBoard && !store.library) { render(find("#guide"), h("button", { type: "button", class: "unfold", "data-key": "unfold", "aria-expanded": "false", onclick: () => openLibrary(true) }, icon("unfold", 20), h("span", null, step.id === "ai" ? "Blocks" : step.name))); return; }
   const parts = {
     rules: () => h("div", { class: "aside" }, h("h2", { class: "h-m" }, "Where these rules go"), h("p", null, "Studio writes them to one file, geometer.charter.yaml. Your team, your coding assistant and Guard all read the same file.")),
     ai: () => palette("ai"),
-    memory: () => [questions("memory"), store.project.blocks.some((block) => block.kind === "memory.store") && h("p", { class: "aside" }, "Drag a wire from the memory to each AI that may use it.")],
+    memory: () => [questions("memory"), store.project.blocks.some((block) => block.kind === "memory.store") && h("p", { class: "aside" }, "Drag a connection from the memory to each AI that may use it.")],
     modules: () => [questions("modules"), palette("modules")],
     overview: () => files(),
   }[step.id];
   render(find("#guide"),
     h("div", { "data-key": `step-${step.id}`, class: "guide-in" },
+      onBoard && h("button", { type: "button", class: "btn is-round is-small guide-fold", "data-key": "fold", "aria-label": "Fold this side away", title: "Fold away, for a larger board", onclick: () => openLibrary(false) }, icon("fold", 18)),
       h(step.id === "overview" ? "h2" : "h1", { class: "h-l" }, step.title), h("p", { class: "lead" }, step.say), step.id !== "memory" && step.id !== "modules" && todo(step.id), parts(),
       h("div", { class: "guide-next" }, next ? h("button", { type: "button", class: "btn is-main", onclick: () => goTo(next.id) }, `Next step, ${next.name}`) : h("button", { type: "button", class: "btn is-main", onclick: save, disabled: store.busy === "save" }, store.saved ? "Save again" : "Save the project"))));
 }
@@ -147,8 +161,8 @@ function files() {
     h("section", { class: "aside" }, h("h2", { class: "h-m" }, "Files"), h("p", null, store.saved && written.project ? "Saved in this folder." : "Studio will write two files to this folder."), h("p", { class: "path" }, folder),
       h("ul", { class: "files" }, h("li", null, h("b", null, "geometer.project.json"), h("small", null, "The board, to open again")), h("li", null, h("b", null, "geometer.charter.yaml"), h("small", null, "The rules, for your code and for Guard")))),
     h("section", { class: "aside" }, h("h2", { class: "h-m" }, "Pages to print"), h("ul", { class: "files" },
-      link("/api/v1/report/review.html", "Rules on one page", "For the person who signs them"),
+      link("/api/v1/report/review.html", "Rules on one page", "For the person who approves them"),
       link("/api/v1/report/bench.html", "Models compared", "Needs tests with two models"))),
-    h("section", { class: "aside" }, h("h2", { class: "h-m" }, "Another look"), h("button", { type: "button", class: "link", onclick: followStory }, "Follow one case on the board")),
+    h("section", { class: "aside" }, h("h2", { class: "h-m" }, "Show it to someone"), h("button", { type: "button", class: "link", onclick: () => followStory({ tour: true }) }, "Follow one case on the board")),
   ];
 }

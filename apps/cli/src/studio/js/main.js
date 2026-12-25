@@ -1,14 +1,15 @@
 /** Starts Studio: loads the project, draws the top bar, and draws every part again when something changes. */
-import { drawBoard, fit, keys, setUpBoard } from "./board.js";
+import { drawBoard, keys, setUpBoard } from "./board.js";
 import { find, h, render, s } from "./dom.js";
 import { drawDock } from "./dock.js";
 import { icon, mark } from "./icons.js";
 import { drawInspector } from "./inspect.js";
 import { overviewPage } from "./overview.js";
+import { drawPhone } from "./phone.js";
 import { rulesPage } from "./rules.js";
 import { drawStart } from "./start.js";
 import { drawGuide, drawMenu, goTo, STEPS } from "./steps.js";
-import { begin, history, listen, redo, save, show, store, undo } from "./store.js";
+import { begin, history, listen, redo, save, show, small, store, undo } from "./store.js";
 
 const root = document.documentElement;
 const themes = { get now() { return root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } };
@@ -34,6 +35,7 @@ function drawBar() {
 let page = null, noteTimer;
 function drawPage() {
   const host = find("#page"), make = { rules: rulesPage, overview: overviewPage }[store.step];
+  find("#app").hidden = small.matches;
   host.hidden = !make;
   if (make && store.project) render(host, make());
   if (page !== store.step) { page = store.step; host.scrollTop = 0; find("#guide").scrollTop = 0; }
@@ -61,9 +63,9 @@ find("#start").addEventListener("cancel", (event) => { if (store.server?.opened 
 addEventListener("pointerdown", (event) => { if (store.menu && !event.target.closest("#menu, #board")) show({ menu: null }); });
 addEventListener("beforeunload", (event) => { if (!store.saved && history.undo) event.preventDefault(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => show({}));
+small.addEventListener("change", () => show({}));
 
-listen(drawBar); listen(drawGuide); listen(drawPage); listen(drawInspector); listen(drawDock); listen(drawBoard); listen(drawMenu); listen(drawStart); listen(drawNote);
+// The board is drawn after the parts around it, because they decide how much room it has.
+listen(drawBar); listen(drawGuide); listen(drawPage); listen(drawInspector); listen(drawDock); listen(drawBoard); listen(drawPhone); listen(drawMenu); listen(drawStart); listen(drawNote);
 setUpBoard();
 begin().catch((error) => { render(find("#note"), h("div", { class: "toast is-no" }, mark("stopped", 22), h("p", null, error.message))); });
-// Panels change the room for the board, so a wide board is fitted again after the window changes.
-addEventListener("resize", () => { if (store.project && !find("#board").hidden) fit(); });

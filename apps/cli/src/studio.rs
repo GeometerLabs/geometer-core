@@ -87,6 +87,7 @@ static ASSETS: &[Asset] = &[
     asset!("js/start.js", JS),
     asset!("js/icons.js", JS),
     asset!("js/picture.js", JS),
+    asset!("js/phone.js", JS),
     asset!("fonts/dm-sans-400.woff2", FONT),
     asset!("fonts/dm-sans-500.woff2", FONT),
     asset!("fonts/dm-sans-600.woff2", FONT),

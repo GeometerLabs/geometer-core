@@ -50,7 +50,7 @@ const MAX_PROJECT_BYTES: u64 = 4 * 1024 * 1024;
 /// Fields that privacy covers when a block on the board hides secrets.
 const REDACT_FIELDS: [&str; 6] = ["password", "api_key", "private_key", "name", "email", "phone"];
 /// Placeholders of a new project. `review::steps` does not count them as an answer.
-pub const NO_OWNER: &str = "The person who decides";
+pub const NO_OWNER: &str = "The approver";
 pub const NO_RECORD: &str = "not yet named";
 
 // ---- The catalogue ----
@@ -603,7 +603,7 @@ fn first_charter(id: &str, name: &str, purpose: &str, owner: &str) -> Charter {
         title: title.clone(),
         owner: CharterOwner {
             role: or(owner, NO_OWNER),
-            approval_system: "A review queue for the person who decides".into(),
+            approval_system: "A review queue for the approver".into(),
             contact: "to be filled in".into(),
         },
         action: CharterAction {
@@ -623,7 +623,8 @@ fn first_charter(id: &str, name: &str, purpose: &str, owner: &str) -> Charter {
             required_faults: vec!["hostile_tool_response".into()],
             runner: TestRunner {
                 kind: "custom".into(),
-                command: format!("geo explore --charter {CHARTER_FILE}"),
+                // The everyday command for the team's own code: it runs the crash tests and says what to do next.
+                command: "geo check".into(),
                 doubles_only: Some(true),
                 timeout_seconds: Some(60),
             },
@@ -1071,7 +1072,7 @@ mod tests {
     #[test]
     fn what_a_person_emptied_stays_empty_and_what_is_missing_is_filled() {
         let mut p = small();
-        assert_eq!(p.blocks[1].title.as_deref(), Some("Hide secrets and names"));
+        assert_eq!(p.blocks[1].title.as_deref(), Some("Hide passwords and names"));
         assert!(!p.blocks[1].rules.as_ref().unwrap().stopped.is_empty());
         p.blocks[1].title = Some(String::new());
         p.blocks[1].rules = Some(Rules::default());
@@ -1105,7 +1106,7 @@ mod tests {
         });
         assert!(many.contains("200 blocks"));
         let high = refusal(|p| p.blocks[2].limits.as_mut().unwrap()[0].value = 100_001.0);
-        assert!(high.starts_with("The block “AI helper” has a limit that is too high"), "{high}");
+        assert!(high.starts_with("The block “AI agent” has a limit that is too high"), "{high}");
         let low = refusal(|p| p.blocks[2].limits.as_mut().unwrap()[0].value = -1.0);
         assert!(low.contains("too low"));
         // An unknown field is refused, not dropped.

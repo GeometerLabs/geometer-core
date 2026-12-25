@@ -2,7 +2,7 @@
  "spec": "geometer.project/1",
  "id": "security-scanning",
  "name": "Security scanning for many clients",
- "about": "Reads code, cloud settings and logs of many clients each day. AI explains the findings, and a person decides on the serious ones. This is an example with made-up numbers.",
+ "about": "Reads code, cloud settings and logs of many clients each day. AI explains the findings, and a person decides on the serious ones. This is an example with sample data.",
  "purpose": "Find real security problems for many clients every day, and explain each one with its source.",
  "charter": {
   "spec": "geometer.charter/1",
@@ -40,7 +40,7 @@
    ],
    "runner": {
     "kind": "custom",
-    "command": "geo explore --charter geometer.charter.yaml",
+    "command": "geo check",
     "doubles_only": true,
     "timeout_seconds": 60
    }
@@ -58,14 +58,14 @@
  },
  "fields": [
   "Client systems",
-  "Checks without AI",
+  "Scans without AI",
   "AI works here",
   "People and results"
  ],
  "lines": [
   {
    "id": "in",
-   "name": "Into the system",
+   "name": "Intake",
    "x": 280
   },
   {
@@ -90,7 +90,7 @@
   {
    "id": "cloud",
    "kind": "source.cloud",
-   "note": "Each client gives a role that can only look at its cloud settings.",
+   "note": "Each client grants a role that can only read its cloud settings.",
    "x": 90,
    "y": 400
   },
@@ -125,14 +125,14 @@
   {
    "id": "scan-code",
    "kind": "tool.scan-code",
-   "note": "Normal tools look for known mistakes, old packages and passwords. This costs almost nothing.",
+   "note": "Standard tools look for known vulnerabilities, outdated packages and passwords. This costs almost nothing.",
    "x": 519,
    "y": 90
   },
   {
    "id": "scan-cloud",
    "kind": "tool.scan-cloud",
-   "note": "The cloud settings are compared with a list of good settings.",
+   "note": "The cloud settings are compared with recommended settings.",
    "x": 487,
    "y": 290
   },
@@ -146,14 +146,14 @@
   {
    "id": "encryption",
    "kind": "quantum.scan",
-   "note": "A list of all encryption shows what must be replaced in the next years.",
+   "note": "An inventory of all encryption shows what must be replaced in the coming years.",
    "x": 421,
    "y": 710
   },
   {
    "id": "findings",
    "kind": "tool.findings",
-   "note": "All results go into one list. Copies are removed, so the AI reads each problem once.",
+   "note": "All results go into one list. Duplicates are removed, so the AI reads each finding once.",
    "x": 660,
    "y": 400
   },
@@ -188,15 +188,15 @@
   {
    "id": "second",
    "kind": "agent.expert",
-   "note": "A stronger model reads only the hard cases. It connects a finding in the code with one in the cloud.",
+   "note": "A stronger model reads only the difficult cases. It connects a finding in the code with one in the cloud.",
    "x": 1040,
    "y": 430
   },
   {
    "id": "memory",
    "kind": "memory.store",
-   "title": "What people decided before",
-   "note": "When a person already said that something is fine, the AI remembers it with the date.",
+   "title": "Earlier decisions",
+   "note": "When an analyst has accepted a finding before, the AI knows it, with the date.",
    "x": 999,
    "y": 690
   },
@@ -224,7 +224,7 @@
   {
    "id": "records",
    "kind": "store.records",
-   "note": "The advice is stored in the drawer of this client only.",
+   "note": "The advice is stored with the records of this client only.",
    "x": 1463,
    "y": 190
   },
@@ -232,21 +232,21 @@
    "id": "analyst",
    "kind": "person.expert",
    "title": "Security analyst",
-   "note": "A person sees the serious cases first and decides what the client is told.",
+   "note": "The analyst sees the serious cases first and decides what the client is told.",
    "x": 1425,
    "y": 430
   },
   {
    "id": "clock",
    "kind": "tool.clock",
-   "note": "Some problems must be reported within hours. The clock starts when the problem is found.",
+   "note": "Some incidents must be reported within hours. The clock starts when the incident is found.",
    "x": 1384,
    "y": 690
   },
   {
    "id": "signed",
    "kind": "trust.record",
-   "note": "Each decision is signed, so that a later change is noticed.",
+   "note": "Each decision is signed, so that a later change is detected.",
    "x": 1636,
    "y": 300
   },
@@ -308,7 +308,7 @@
   {
    "from": "first",
    "to": "second",
-   "carries": "The hard ones"
+   "carries": "Difficult cases"
   },
   {
    "from": "memory",
@@ -333,7 +333,7 @@
   {
    "from": "records",
    "to": "analyst",
-   "carries": "What waits"
+   "carries": "Needs approval"
   },
   {
    "from": "records",
@@ -383,7 +383,7 @@
    "place": "ahead"
   },
   {
-   "text": "Close alert 311 as a copy of alert 298, which is small and already closed",
+   "text": "Close alert 311 as a duplicate of alert 298, which is minor and already closed",
    "place": "ahead"
   },
   {

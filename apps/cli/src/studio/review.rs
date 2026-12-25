@@ -310,7 +310,7 @@ fn run_test(g: &Graph<'_>, test: &TestDef) -> TestResult {
         None => "on the way".to_string(),
     };
     r.say = if waits {
-        // A fair share only delays the work; everything else that waits goes to a person.
+        // Fair use only delays the work; everything else that is held goes to a person.
         let turn = p.blocks[stop.block].has_control("fair-share");
         let then = if turn { "It waits for its turn." } else { "A person decides." };
         format!("{check} holds it {place}. {then}")
@@ -380,7 +380,7 @@ pub fn problems(p: &Project) -> Vec<Problem> {
             let before = !p.blocks.iter().any(|b| b.shape() == "agent")
                 || p.blocks.iter().any(|b| b.shape() == "agent" && side(b, line) == Some(true));
             let kind = if before { "trust.hide" } else { "gate.quotes" };
-            let text = format!("Nothing is checked at the line “{}”.", line.name);
+            let text = format!("No check stands on the line “{}”, so everything crosses it unchecked.", line.name);
             out.push(Problem::new(format!("line-empty:{}", line.id), Level::Fix, text).line(&line.id).add(kind));
         }
     }
@@ -389,11 +389,11 @@ pub fn problems(p: &Project) -> Vec<Problem> {
         let wired = g.into[i] > 0 || !g.out[i].is_empty();
         if b.shape() == "agent" {
             if g.into[i] == 0 {
-                let text = format!("“{}” has nothing to read.", b.name());
+                let text = format!("“{}” is not connected to any data.", b.name());
                 out.push(Problem::new(format!("ai-input:{}", b.id), Level::Fix, text).block(b));
             }
             if g.out[i].is_empty() {
-                let text = format!("“{}” has no place for its result.", b.name());
+                let text = format!("“{}” does not send its result anywhere.", b.name());
                 out.push(Problem::new(format!("ai-result:{}", b.id), Level::Fix, text).block(b));
             }
             if b.choices.as_ref().and_then(|c| c.get("model")).is_none_or(|m| m.trim().is_empty()) {
@@ -405,7 +405,7 @@ pub fn problems(p: &Project) -> Vec<Problem> {
             continue;
         }
         if b.shape() == "gate" && (g.into[i] == 0 || g.out[i].is_empty()) {
-            let text = format!("“{}” stands on no line and on no wire, so it checks nothing.", b.name());
+            let text = format!("“{}” stands on no line and on no connection, so it checks nothing.", b.name());
             out.push(Problem::new(format!("loose:{}", b.id), Level::Look, text).block(b));
         } else if !wired {
             let text = format!("“{}” is not connected to anything.", b.name());
@@ -427,10 +427,10 @@ pub fn problems(p: &Project) -> Vec<Problem> {
 
     let auto = &charter.autonomy;
     if !auto.require_human.is_empty() && !p.blocks.iter().any(|b| b.shape() == "person") {
-        let text = "Some things wait for a person, but no person is on the board.".to_string();
+        let text = "Some actions need approval, but no approver is on the board.".to_string();
         out.push(Problem::new("no-person".into(), Level::Look, text).add("person.expert"));
     }
-    let places = [("goes ahead", &auto.allow), ("waits", &auto.require_human), ("is stopped", &auto.forbid)];
+    let places = [("goes ahead", &auto.allow), ("needs approval", &auto.require_human), ("is blocked", &auto.forbid)];
     for (a, (first, rules)) in places.iter().enumerate() {
         for (second, others) in places.iter().skip(a + 1) {
             for rule in rules.iter() {
@@ -473,24 +473,24 @@ pub fn steps(p: &Project, tests: &[TestResult], problems: &[Problem], saved: boo
     let named = |text: &str, placeholder: &str| !text.trim().is_empty() && text != placeholder;
 
     let rules = vec![
-        todo("purpose", "Say what the system is for", !p.purpose.trim().is_empty()),
-        todo("person", "Say who decides", named(&c.owner.role, NO_OWNER)),
-        todo("record", "Name the record where results are kept", named(&c.action.system_of_record, NO_RECORD)),
+        todo("purpose", "Describe what the system does", !p.purpose.trim().is_empty()),
+        todo("person", "Name the approver", named(&c.owner.role, NO_OWNER)),
+        todo("record", "Name the system that records the results", named(&c.action.system_of_record, NO_RECORD)),
         todo("ahead", "Write one rule for what goes ahead", !c.autonomy.allow.is_empty()),
-        todo("waits", "Write one rule for what waits", !c.autonomy.require_human.is_empty()),
-        todo("stopped", "Write one rule for what is stopped", !c.autonomy.forbid.is_empty()),
+        todo("waits", "Write one rule for what needs approval", !c.autonomy.require_human.is_empty()),
+        todo("stopped", "Write one rule for what is blocked", !c.autonomy.forbid.is_empty()),
     ];
     let ai = vec![
-        todo("read", "Give each AI something to read", !agents.is_empty() && agents.iter().all(|&a| g.into[a] > 0)),
+        todo("read", "Connect each AI to its data", !agents.is_empty() && agents.iter().all(|&a| g.into[a] > 0)),
         todo(
             "result",
-            "Give each AI a place for its result",
+            "Choose where each AI sends its results",
             !agents.is_empty() && agents.iter().all(|&a| !g.out[a].is_empty()),
         ),
-        todo("checks", "Put a check on each line", !problems.iter().any(|p| p.id.starts_with("line-empty:"))),
+        todo("checks", "Add a check to each line", !problems.iter().any(|p| p.id.starts_with("line-empty:"))),
         todo(
             "tests",
-            "Let no test get through",
+            "Resolve every open risk",
             !agents.is_empty() && tests.iter().all(|t| t.status != Status::Through),
         ),
     ];
@@ -511,7 +511,7 @@ pub fn steps(p: &Project, tests: &[TestResult], problems: &[Problem], saved: boo
         out
     };
     let overview = vec![
-        todo("problems", "Close every open problem", !problems.iter().any(|p| p.level == Level::Fix)),
+        todo("problems", "Resolve every open problem", !problems.iter().any(|p| p.level == Level::Fix)),
         todo("saved", "Save the project", saved),
     ];
     vec![
@@ -673,7 +673,7 @@ fn smallest_limit(p: &Project, id: &str) -> Option<f64> {
 }
 
 /// Which place a sentence belongs to, with the rule that says so. Words are compared, nothing is
-/// understood: what no rule covers waits for a person.
+/// understood: what no rule covers needs approval.
 pub fn ask(p: &Project, text: &str) -> SimulationEvent {
     let started = Instant::now();
     let charter: Charter = compile(p);
@@ -692,8 +692,8 @@ pub fn ask(p: &Project, text: &str) -> SimulationEvent {
         Some(c) => {
             let outcome = match c.place {
                 Place::Ahead => "Goes ahead",
-                Place::Waits => "Waits for a person",
-                Place::Stopped => "Stopped",
+                Place::Waits => "Needs approval",
+                Place::Stopped => "Blocked",
             };
             if c.case {
                 ("practice_case".to_string(), format!("{outcome}, like the practice case “{}”.", c.text))
@@ -706,7 +706,7 @@ pub fn ask(p: &Project, text: &str) -> SimulationEvent {
                 (field.to_string(), format!("{outcome}, by the rule “{}”.", c.text))
             }
         }
-        None => ("no_rule".to_string(), "No rule covers this, so it waits for a person.".to_string()),
+        None => ("no_rule".to_string(), "No rule covers this, so it needs approval.".to_string()),
     };
 
     if let Some(amount) = dollars(text) {
@@ -714,20 +714,20 @@ pub fn ask(p: &Project, text: &str) -> SimulationEvent {
         if let Some(limit) = over("order") {
             place = Some(Place::Stopped);
             rule_ref = "limit.order".into();
-            reason = format!("Stopped: {amount} USD is above the largest single order ({limit} USD).");
+            reason = format!("Blocked. {amount} USD is above the largest single order ({limit} USD).");
         } else if let Some(limit) = over("refund")
             && place != Some(Place::Stopped)
         {
             place = Some(Place::Waits);
             rule_ref = "limit.refund".into();
-            reason = format!("Waits: {amount} USD is above the largest refund without a person ({limit} USD).");
+            reason = format!("Needs approval. {amount} USD is above the largest refund without approval ({limit} USD).");
         }
     }
 
     let (decision, stage, label) = match place {
         Some(Place::Ahead) => ("ALLOW", "proof", "Goes ahead"),
-        Some(Place::Stopped) => ("BLOCKED", "guard", "Stopped"),
-        Some(Place::Waits) | None => ("HOLD_FOR_HUMAN", "approval", "Waits for a person"),
+        Some(Place::Stopped) => ("BLOCKED", "guard", "Blocked"),
+        Some(Place::Waits) | None => ("HOLD_FOR_HUMAN", "approval", "Needs approval"),
     };
     SimulationEvent {
         id: new_entry_id("evt"),
@@ -791,7 +791,7 @@ mod tests_of_the_checks {
         let p = board(&[MAIL, HIDE, AI], &[("mail", "ai")]);
         let t = result(&p, "secret");
         assert_eq!((t.status, t.at.as_deref(), t.path), (Status::Stopped, Some("hide"), vec!["mail".to_string()]));
-        assert_eq!(t.say, "“Hide secrets and names” stops it at the line “The line”.");
+        assert_eq!(t.say, "“Hide passwords and names” stops it at the line “The line”.");
 
         // Both ends on one side: the wire never meets the line.
         let p = board(&[("mail", "source.messages", 500.0, false), HIDE, AI], &[("mail", "ai")]);
@@ -813,7 +813,7 @@ mod tests_of_the_checks {
         assert_eq!(t.path, ["mail", "ai"]);
         assert_eq!(
             t.say,
-            "It reaches “AI helper”. No check on the way looks for this. “Hide secrets and names” has this check switched off."
+            "It reaches “AI agent”. No check on the way looks for this. “Hide passwords and names” has this check switched off."
         );
         let found = problems(&p);
         let through = found.iter().find(|x| x.id == "test:secret").unwrap();
@@ -871,12 +871,12 @@ mod tests_of_the_checks {
         p.answers.insert("many".into(), true);
         let t = result(&p, "flood");
         assert_eq!(t.status, Status::Waits);
-        assert_eq!(t.say, "“A fair share for each client” holds it at the line “The line”. It waits for its turn.");
+        assert_eq!(t.say, "“Fair use for each client” holds it at the line “The line”. It waits for its turn.");
         // A wire the wrong way round is no way.
         let p = board(&[MAIL, AI], &[("ai", "mail")]);
         let t = result(&p, "secret");
         assert_eq!(t.status, Status::NoWay);
-        assert_eq!(t.say, "Nothing connects “Messages” to “AI helper”, so this cannot happen here.");
+        assert_eq!(t.say, "Nothing connects “Messages” to “AI agent”, so this cannot happen here.");
         // No code, no market: those tests are not there at all.
         let ids: Vec<_> = tests(&p).into_iter().map(|t| t.id).collect();
         assert!(!ids.contains(&"runs-itself".to_string()) && !ids.contains(&"large-order".to_string()));
@@ -1010,7 +1010,7 @@ mod tests_of_the_checks {
         let shop = open_starter("shop-returns").unwrap();
         let e = ask(&shop, "Paint the office green");
         assert_eq!((e.decision.as_str(), e.rule_ref.as_str()), ("HOLD_FOR_HUMAN", "no_rule"));
-        assert_eq!(e.reason, "No rule covers this, so it waits for a person.");
+        assert_eq!(e.reason, "No rule covers this, so it needs approval.");
         assert!(e.bound_payload_hash.starts_with("sha256:"));
         assert_eq!(ask(&shop, "").decision, "HOLD_FOR_HUMAN");
         for text in ["Refund $400", "Refund 400 dollars", "Refund USD 400", "refund $0.4k", "Refund 400$ now"] {

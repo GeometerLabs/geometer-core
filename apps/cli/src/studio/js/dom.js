@@ -52,7 +52,12 @@ function children(from, to) {
     while (match && !keyOf(next) && keyOf(match)) match = match.nextSibling;
     if (match && fits(match, next)) {
       if (match === place) place = place.nextSibling;
-      else from.insertBefore(match, place);
+      else {
+        // An element that moves loses the focus, so it gets the focus back.
+        const held = match.contains(document.activeElement) ? document.activeElement : null;
+        from.insertBefore(match, place);
+        held?.focus({ preventScroll: true });
+      }
       patch(match, next);
     } else from.insertBefore(next, place);
   }

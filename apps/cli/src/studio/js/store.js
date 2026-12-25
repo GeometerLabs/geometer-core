@@ -8,6 +8,10 @@ import { api } from "./api.js";
 import { idFrom } from "./dom.js";
 import { GATE_WIDTH, LEAN, REF, WIDTH, fieldAt, lineX } from "./geometry.js";
 
+/** On a phone the page is for reading and checking (phone.js): thirty blocks cannot be drawn with a finger. */
+export const small = matchMedia("(max-width: 760px)");
+const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+
 export const store = {
   catalog: null, kinds: new Map(), controls: new Map(),
   /** What the server said about the folder, the models and the waiting steps. */
@@ -15,6 +19,10 @@ export const store = {
   project: null, check: null,
   step: "ai", selected: [], wire: null, line: null,
   lens: "names", dock: null, menu: null, start: false,
+  /** Whether the left side with the blocks is open. A person can fold it away to give the board more room, and Studio remembers that. */
+  library: (kept("studio-library") ?? (innerWidth > 1060 ? "open" : "folded")) === "open",
+  /** One request to the board: bring this block into view, and come nearer when it is too small to read. */
+  look: null,
   /** A test or the story that is being shown on the board: see follow.js. */
   follow: null,
   saved: true, busy: "", message: null, question: null,
@@ -74,6 +82,13 @@ function step(from, to) {
 export const undo = () => step(past, future);
 export const redo = () => step(future, past);
 
+/** Opens a block from anywhere on the page, so that its details show and its name can be read on the board. */
+export const openBlock = (id, more = {}) => show({ selected: [id], wire: null, line: null, look: { id, near: true }, ...more });
+export function openLibrary(open) {
+  try { localStorage.setItem("studio-library", open ? "open" : "folded"); } catch { /* A browser may forbid storage. Then it is open again next time. */ }
+  show({ library: open });
+}
+
 /** Takes a whole new project from the server (opened, new, or read from the folder). */
 export function take(server, extra = {}) {
   past.length = 0; future.length = 0; last = null;
@@ -132,7 +147,7 @@ function blockFrom(kind, project, at) {
   };
 }
 /** The free height on a line or in a column that is nearest to the wanted one, so that a new block never lands on another one. */
-function freeHeight(blocks, near, y, step = 96) {
+function freeHeight(blocks, near, y, step = 110) {
   for (let i = 0; i < 40; i += 1) {
     const at = y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * step;
     if (blocks.every((block) => Math.abs(block.y - at) >= step - 10 || !near(block))) return at;
@@ -173,7 +188,7 @@ export function add(kind, at = null, { line = null, from = null, to = null } = {
       const agents = project.blocks.filter((block) => kindOf(block).shape === "agent");
       const pool = same.length ? same : agents.length ? agents : project.blocks;
       const base = pool.length ? pool[pool.length - 1] : { x: 400, y: 300 };
-      const y = freeHeight(project.blocks, (block) => Math.abs(block.x - (base.x + LEAN * (base.y - block.y))) < WIDTH, base.y + 96, 100);
+      const y = freeHeight(project.blocks, (block) => Math.abs(block.x - (base.x + LEAN * (base.y - block.y))) < WIDTH, base.y + 110);
       place = { x: base.x + LEAN * (base.y - y), y };
     }
     made = blockFrom(kind, project, place);
@@ -182,7 +197,7 @@ export function add(kind, at = null, { line = null, from = null, to = null } = {
     if (from) project.wires.push({ from, to: made.id, carries: "" });
     if (to) project.wires.push({ from: made.id, to, carries: "" });
   });
-  show({ selected: [made.id], wire: null, line: null, menu: null, follow: null });
+  show({ selected: [made.id], wire: null, line: null, menu: null, follow: null, look: { id: made.id, near: false } });
   return made.id;
 }
 /** What closes the hole that a test found: a check that is switched off is switched on again, otherwise a new check is added. */
@@ -192,7 +207,7 @@ export function repairOf(test, kind, line = null) {
   if (!off) return { name: `Add “${store.kinds.get(kind).title}”`, run: () => add(kind, null, { line }) };
   return { name: `Switch on “${off.title}”`, run: () => {
     edit((project) => { const block = blockOf(off.id, project); block.off = block.off.filter((control) => !controls.includes(control)); });
-    show({ follow: null, selected: [off.id], wire: null, line: null });
+    openBlock(off.id, { follow: null });
   } };
 }
 

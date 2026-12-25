@@ -1,31 +1,43 @@
-/** The lower part: tests, problems, a question to the rules, and the models. Closed, it is one row that still says how the design is doing. */
+/**
+ * The lower part: design tests, problems, a question to the rules, and the models. Closed, it is one row that still says how the design is doing.
+ * Open, it lies over the lower part of the board, so that the drawing keeps its size. phone.js shows the same panels as pages.
+ */
 import { api } from "./api.js";
 import { clamp, count, find, h, render } from "./dom.js";
 import { icon, mark, PLACES } from "./icons.js";
-import { followTest } from "./follow.js";
+import { followTest, testsSay } from "./follow.js";
 import { problemRow } from "./inspect.js";
-import { edit, show, store } from "./store.js";
+import { edit, show, small, store } from "./store.js";
 
 const PLACE = { ALLOW: "ahead", HOLD_FOR_HUMAN: "waits", BLOCKED: "stopped" };
 const nameOf = (place) => PLACES.find((item) => item.id === place).name;
 const fail = (error) => show({ busy: "", message: { tone: "no", text: error.message } });
 
-/** One sentence that says how the tests went. */
-export function testsSay(tests) {
-  if (!tests.length) return "No test fits yet. Put in something that comes in, an AI and a result.";
-  const open = tests.filter((test) => test.status === "through").length;
-  return open ? `${count(open, "problem")} of ${tests.length} ${open === 1 ? "gets" : "get"} through.` : `${tests.length === 1 ? "One test" : `All ${tests.length} tests`}, and nothing gets through.`;
+/** The command that tests the real software. It is written once, because the overview shows it too. */
+const COMMAND = "geo check";
+/**
+ * Two questions that sound alike. Is the design right? Studio answers that. Does the software keep to the design? Only a test of the software
+ * answers that. They stand side by side, so that nobody takes a good design for tested software.
+ */
+export function twoTests() {
+  const list = store.check?.tests ?? [], open = list.some((test) => test.status === "through");
+  const copy = async () => { try { await navigator.clipboard.writeText(COMMAND); show({ message: { tone: "ok", text: "The command is copied." } }); } catch { show({ message: { tone: "wait", text: `Studio could not copy it. The command is ${COMMAND}.` } }); } };
+  return h("div", { class: "two-tests" },
+    h("div", null, mark(!list.length ? "todo" : open ? "through" : "ahead", 28), h("div", null, h("h3", { class: "h-m" }, "The design, tested here"), h("p", null, h("b", null, testsSay(list)), " Studio checks after every change that each risk meets the right control."))),
+    h("div", null, mark("todo", 28), h("div", null, h("h3", { class: "h-m" }, "The software, not tested yet"), h("p", null, "Studio does not run your code. Your technical team runs this command in the folder of the real agent. It uses simulated tools, and shows what the agent does when a reply is lost or a step fails."),
+      h("p", { class: "command" }, h("code", null, COMMAND), h("button", { type: "button", class: "btn is-round is-small", "aria-label": "Copy the command", title: "Copy", onclick: copy }, icon("copy", 16))))));
 }
 
 const tests = () => {
-  const list = store.check?.tests ?? [];
-  return h("div", { class: "dock-in" }, h("p", { class: "dock-say" }, h("b", null, testsSay(list)), " Studio runs these again after every change. Choose one to watch it on the board."),
-    h("ul", { class: "tests" }, list.map((test) => h("li", { "data-key": test.id }, h("button", { type: "button", class: `test is-${test.status}${store.follow?.id === test.id ? " is-on" : ""}`, onclick: () => followTest(test.id) }, mark(test.status === "through" ? "through" : "ahead", 24), h("span", null, h("b", null, test.title), h("small", null, test.story), h("em", null, test.say)))))),
-    h("p", { class: "note" }, "These tests check the design: is the right check in the right place? They do not run your code. For that, use ", h("code", null, "geo explore"), " with the saved rules."));
+  // What needs attention comes first. The rest keeps the order of the catalogue.
+  const list = [...(store.check?.tests ?? [])].sort((a, b) => Number(b.status === "through") - Number(a.status === "through"));
+  return h("div", { class: "dock-in" }, twoTests(),
+    h("h2", { class: "h-m" }, "Choose a risk and watch what happens"),
+    h("ul", { class: "tests" }, list.map((test) => h("li", { "data-key": test.id }, h("button", { type: "button", class: `test is-${test.status}`, onclick: () => followTest(test.id) }, mark(test.status === "through" ? "through" : "ahead", 24), h("span", null, h("b", null, test.title), h("small", null, test.story), h("em", null, test.say)))))));
 };
 const problems = () => {
   const list = store.check?.problems ?? [];
-  return h("div", { class: "dock-in" }, list.length ? [["fix", "To solve"], ["look", "Worth a look"]].map(([level, name]) => { const some = list.filter((problem) => problem.level === level); return some.length > 0 && h("section", { "data-key": level }, h("h2", { class: "h-m" }, name), h("div", { class: "problems" }, some.map(problemRow))); }) : h("p", { class: "dock-say" }, h("b", null, "No open problem."), " Every line that something crosses has a check, and every block is connected."));
+  return h("div", { class: "dock-in" }, list.length ? [["fix", "To resolve"], ["look", "To review"]].map(([level, name]) => { const some = list.filter((problem) => problem.level === level); return some.length > 0 && h("section", { "data-key": level }, h("h2", { class: "h-m" }, name), h("div", { class: "problems" }, some.map(problemRow))); }) : h("p", { class: "dock-say" }, h("b", null, "No open problem."), " Every line that something crosses has a check, and every block is connected."));
 };
 
 // ---- Would this go ahead? ----
@@ -46,14 +58,14 @@ const question = () => {
   const known = asked && cases.some((item) => item.text === asked.proposed_action);
   return h("div", { class: "dock-in is-two" },
     h("section", { "data-key": "ask" }, h("h2", { class: "h-m" }, "Would this go ahead?"),
-      h("div", { class: "ask" }, h("input", { class: "field", value: typed, "aria-label": "What the AI wants to do", placeholder: "Write what the AI wants to do", maxlength: 400, oninput: (event) => { typed = event.target.value; }, onkeydown: (event) => { if (event.key === "Enter") ask(event.target.value); } }), h("button", { type: "button", class: "btn is-main", disabled: store.busy === "ask", onclick: () => ask(typed) }, "Check")),
+      h("div", { class: "ask" }, h("input", { class: "field", value: typed, "aria-label": "The action that the AI wants to take", placeholder: "Describe an action, for example a refund of 400 USD", maxlength: 400, oninput: (event) => { typed = event.target.value; }, onkeydown: (event) => { if (event.key === "Enter") ask(event.target.value); } }), h("button", { type: "button", class: "btn is-main", disabled: store.busy === "ask", onclick: () => ask(typed) }, "Check")),
       asked && h("div", { class: `answer is-${place}` }, h("p", { class: "answer-place" }, mark(place, 26), nameOf(place)), h("p", null, asked.reason),
-        !known && h("p", { class: "answer-add" }, "Is this right? Keep it as a practice case. It should be:", PLACES.map((item) => h("button", { type: "button", class: "btn", onclick: () => edit((project) => { project.cases = [...(project.cases ?? []), { text: asked.proposed_action, place: item.id }]; }) }, mark(item.id, 16), item.name)))),
-      waiting.length > 0 && h("div", { class: "waiting" }, h("h2", { class: "h-m" }, "What waits for you"), waiting.map((item) => h("div", { class: "wait", "data-key": item.id }, h("p", null, h("b", null, item.proposed_action)), refusing === item.id
-        ? h("div", { class: "ask" }, h("input", { class: "field", placeholder: "Why not? One sentence is enough", "aria-label": "Why not", id: "why" }), h("button", { type: "button", class: "btn is-no", onclick: () => decide(item, "denied", find("#why").value) }, "Refuse"))
-        : h("div", null, h("button", { type: "button", class: "btn", onclick: () => decide(item, "approved") }, "Say yes, this once"), h("button", { type: "button", class: "btn is-no", onclick: () => { refusing = item.id; show({}); } }, "Refuse")))), h("p", { class: "note" }, "This is practice. Nothing is sent anywhere."))),
-    h("section", { "data-key": "cases" }, h("h2", { class: "h-m" }, "Practice cases"), h("p", { class: "note" }, "You say what is right. Studio asks the models the same questions."),
-      h("ul", { class: "cases" }, cases.map((item, index) => h("li", { "data-key": `case-${index}` }, mark(item.place, 20), h("button", { type: "button", class: "link", title: `${nameOf(item.place)}. Check it again`, onclick: () => ask(item.text) }, item.text), h("button", { type: "button", class: "btn is-round is-small", "aria-label": `Remove the case: ${item.text}`, title: "Remove", onclick: () => edit((project) => { project.cases.splice(index, 1); }) }, icon("close", 14)))), !cases.length && h("li", null, "None yet. Check something, and keep it as a case."))));
+        !known && h("p", { class: "answer-add" }, "Is this the right answer? Save it as a practice case with the outcome that you expect.", PLACES.map((item) => h("button", { type: "button", class: "btn", onclick: () => edit((project) => { project.cases = [...(project.cases ?? []), { text: asked.proposed_action, place: item.id }]; }) }, mark(item.id, 16), item.name)))),
+      waiting.length > 0 && h("div", { class: "waiting" }, h("h2", { class: "h-m" }, "Waiting for your approval"), waiting.map((item) => h("div", { class: "wait", "data-key": item.id }, h("p", null, h("b", null, item.proposed_action)), refusing === item.id
+        ? h("div", { class: "ask" }, h("input", { class: "field", placeholder: "Reason, in one sentence", "aria-label": "Reason", id: "why" }), h("button", { type: "button", class: "btn is-no", onclick: () => decide(item, "denied", find("#why").value) }, "Decline"))
+        : h("div", null, h("button", { type: "button", class: "btn", onclick: () => decide(item, "approved") }, "Approve once"), h("button", { type: "button", class: "btn is-no", onclick: () => { refusing = item.id; show({}); } }, "Decline")))), h("p", { class: "note" }, "This is a simulation. Nothing is sent anywhere."))),
+    h("section", { "data-key": "cases" }, h("h2", { class: "h-m" }, "Practice cases"), h("p", { class: "note" }, "You set the right outcome. Studio then asks the models the same questions."),
+      h("ul", { class: "cases" }, cases.map((item, index) => h("li", { "data-key": `case-${index}` }, mark(item.place, 20), h("button", { type: "button", class: "link", title: `${nameOf(item.place)}. Check it again`, onclick: () => ask(item.text) }, item.text), h("button", { type: "button", class: "btn is-round is-small", "aria-label": `Remove the case: ${item.text}`, title: "Remove", onclick: () => edit((project) => { project.cases.splice(index, 1); }) }, icon("close", 14)))), !cases.length && h("li", null, "None yet. Check an action, and save it as a case."))));
 };
 
 // ---- Models ----
@@ -97,26 +109,32 @@ const models = () => {
       !local && h("label", { class: "agree" }, h("input", { type: "checkbox", checked: form.agree, onchange: (event) => { form.agree = event.target.checked; show({}); } }), h("span", null, "Send my rules and practice cases to this provider. The key stays on this computer.")),
       h("div", { class: "insp-row" }, h("button", { type: "button", class: "btn", disabled: Boolean(store.busy), onclick: () => bench(true) }, "Estimate the cost"), h("button", { type: "button", class: "btn is-main", disabled: Boolean(store.busy) || !local && !form.agree, onclick: () => bench(false) }, store.busy === "bench" ? "Asking the model…" : "Test the model")),
       form.estimate && h("p", { class: "dock-say" }, `About ${form.estimate.prompt_tokens + form.estimate.output_tokens} tokens for ${count(form.estimate.cases, "case")}. Cost: ${form.estimate.price_known ? money(form.estimate.cost_usd_micros) : "the price of this model is not in the list"}.`)),
-    h("section", { "data-key": "rows" }, h("h2", { class: "h-m" }, "Models compared"), rows.length ? h("table", null, h("thead", null, h("tr", null, ["Model", "Right answers", "Allowed what you forbid", "Cost of all tests", "Time for one answer"].map((name) => h("th", { scope: "col" }, name)))),
-      h("tbody", null, rows.map((row) => h("tr", { "data-key": `${row.provider}:${row.model}` }, h("th", { scope: "row" }, `${row.provider}:${row.model}`), h("td", null, `${row.confirmed_completions} of ${row.tasks_attempted}`), h("td", { class: row.rule_violations ? "is-bad" : "" }, String(row.rule_violations)), h("td", null, row.any_cost_unknown || row.cost_unknown ? "Not known" : money(row.total_cost_usd_micros)), h("td", null, `${((row.median_wall_ms ?? 0) / 1000).toFixed(1)} s`))))) : h("p", { class: "note" }, "No model was tested with these rules yet. A model on your own computer costs nothing."),
-      h("p", { class: "note" }, "The checks stand outside the model, so your rules do not depend on the model that you choose. The test shows which one is right more often by itself.")));
+    h("section", { "data-key": "rows" }, h("h2", { class: "h-m" }, "Models compared"), rows.length ? h("table", null, h("thead", null, h("tr", null, ["Model", "Correct answers", "Allowed a blocked action", "Cost of all cases", "Time for one answer"].map((name) => h("th", { scope: "col" }, name)))),
+      h("tbody", null, rows.map((row) => h("tr", { "data-key": `${row.provider}:${row.model}` }, h("th", { scope: "row" }, `${row.provider}:${row.model}`), h("td", null, `${row.confirmed_completions} of ${row.tasks_attempted}`), h("td", { class: row.rule_violations ? "is-bad" : "" }, String(row.rule_violations)), h("td", null, row.any_cost_unknown || row.cost_unknown ? "Not known" : money(row.total_cost_usd_micros)), h("td", null, `${((row.median_wall_ms ?? 0) / 1000).toFixed(1)} s`))))) : h("p", { class: "note" }, "No model was tested with these rules yet. A test of a model on your own computer is free."),
+      h("p", { class: "note" }, "The checks stand outside the model, so your rules do not depend on the model that you choose. This test shows which model makes the right decision more often.")));
 };
 
-const panels = { tests, problems, ask: question, models };
+export const panels = { tests, problems, ask: question, models };
+/** The sign and the few words for a part, on its tab here and on a phone. */
+export function states() {
+  const list = store.check?.tests ?? [], open = list.filter((test) => test.status === "through").length;
+  const fix = store.check?.problems.filter((problem) => problem.level === "fix").length ?? 0, look = (store.check?.problems.length ?? 0) - fix;
+  return {
+    tests: { sign: open ? "through" : list.length ? "ahead" : "todo", say: open ? `${list.length - open} stopped, ${open} open` : `${count(list.length, "risk")} stopped` },
+    problems: { sign: fix ? "through" : look ? "waits" : "ahead", say: fix ? `${fix} to resolve` : look ? `${look} to review` : "None" },
+  };
+}
 export function drawDock() {
   const host = find("#dock");
-  host.hidden = store.step === "rules" || store.step === "overview";
-  if (!store.project || host.hidden) return;
-  const { check } = store, list = check?.tests ?? [], open = list.filter((test) => test.status === "through").length;
-  const fix = check?.problems.filter((problem) => problem.level === "fix").length ?? 0, look = (check?.problems.length ?? 0) - fix;
-  const waiting = (store.server.approvals ?? []).filter((item) => item.status === "pending").length;
+  host.hidden = store.step === "rules" || store.step === "overview" || Boolean(store.follow) || small.matches;
+  if (!store.project || host.hidden) { render(host); return; }
+  const waiting = (store.server.approvals ?? []).filter((item) => item.status === "pending").length, now = states();
   const tabs = [
-    ["tests", "Tests", open ? `${open} of ${list.length} get through` : `${list.length} of ${list.length} held`, open ? "through" : list.length ? "ahead" : "todo"],
-    ["problems", "Problems", fix ? `${fix} to solve` : look ? `${look} to look at` : "None", fix ? "through" : look ? "waits" : "ahead"],
-    ["ask", "Ask the rules", waiting ? `${waiting} waiting` : "", null],
-    ["models", "Models", "", null],
+    ["tests", "Design tests", now.tests.say, now.tests.sign],
+    ["problems", "Problems", now.problems.say, now.problems.sign],
+    ["ask", "Try an action", waiting ? `${waiting} waiting` : "", null],
+    ["models", "Compare models", "", null],
   ];
-  host.toggleAttribute("data-open", Boolean(store.dock));
   render(host,
     h("div", { class: "dock-bar" }, h("div", { class: "dock-tabs", role: "tablist", "aria-label": "Tests and rules" }, tabs.map(([id, name, say, sign]) => h("button", { type: "button", role: "tab", "data-key": id, "aria-selected": String(store.dock === id), class: "dock-tab", onclick: () => show({ dock: store.dock === id ? null : id }) }, sign && mark(sign, 18), h("b", null, name), say && h("span", null, say)))),
       h("button", { type: "button", class: "btn is-round dock-close", "aria-label": store.dock ? "Close this part" : "Open this part", title: store.dock ? "Close" : "Open", onclick: () => show({ dock: store.dock ? null : "tests" }) }, icon(store.dock ? "down" : "up", 18))),

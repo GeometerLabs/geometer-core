@@ -2,9 +2,9 @@
  "spec": "geometer.project/1",
  "id": "shop-returns",
  "name": "Shop returns and prices",
- "about": "AI answers customers and handles small refunds. Large refunds and new prices wait for you.",
+ "about": "AI answers customers and handles small refunds. Large refunds and new prices need your approval.",
  "preset": "commerce",
- "purpose": "Answer customers quickly, and keep prices and refunds inside the limits of the shop.",
+ "purpose": "Answer customers quickly, and keep prices and refunds within the limits of the shop.",
  "fields": [
   "What comes in",
   "AI works here",
@@ -42,7 +42,7 @@
    "id": "policy",
    "kind": "source.documents",
    "title": "Return policy",
-   "note": "The policy of the shop says what can come back.",
+   "note": "The policy of the shop says which items can be returned.",
    "x": 91,
    "y": 520
   },
@@ -64,7 +64,7 @@
   {
    "id": "fair",
    "kind": "gate.fair-share",
-   "title": "A fair share for each customer",
+   "title": "Fair use for each customer",
    "line": "before-ai",
    "x": 324,
    "y": 500
@@ -72,7 +72,7 @@
   {
    "id": "helper",
    "kind": "agent.custom",
-   "title": "Shop helper",
+   "title": "Shop assistant",
    "note": "The AI reads the message, the order and the policy, and writes an answer.",
    "x": 625,
    "y": 240
@@ -81,7 +81,7 @@
    "id": "memory",
    "kind": "memory.store",
    "title": "Policy dates",
-   "note": "The helper remembers which policy was in force on which day.",
+   "note": "The assistant knows which policy was in force on which day.",
    "x": 589,
    "y": 470
   },
@@ -109,7 +109,7 @@
   {
    "id": "reply",
    "kind": "out.reply",
-   "note": "The customer reads a clear answer.",
+   "note": "The customer receives a clear answer.",
    "x": 1148,
    "y": 160
   },
@@ -117,7 +117,7 @@
    "id": "refund",
    "kind": "out.shop",
    "title": "Refunds and prices",
-   "note": "A small refund is paid one time. A large refund waits.",
+   "note": "A small refund is paid once. A large refund needs approval.",
    "x": 1120,
    "y": 340
   },
@@ -125,7 +125,7 @@
    "id": "owner",
    "kind": "person.expert",
    "title": "Shop manager",
-   "note": "The manager sees what waits and says yes or no.",
+   "note": "The manager sees each request and approves or declines it.",
    "x": 1091,
    "y": 520
   }
@@ -164,7 +164,7 @@
   {
    "from": "helper",
    "to": "owner",
-   "carries": "What waits"
+   "carries": "Needs approval"
   }
  ],
  "answers": {
