@@ -1,180 +1,242 @@
-//! Local visual **Geometer Studio** (`geo studio` / `npx -y @geometer/cli studio`).
+//! Geometer Studio (`geo studio`): a local page where a person designs a system that uses AI, sees
+//! all its rules and limits, and tests the design. This file is the web server and its addresses;
+//! `studio/README.md` says what they mean, `studio/project.rs` holds the project and its Charter,
+//! and `studio/review.rs` the checks on a design.
 //!
-//! A focused, zero-dependency, single-binary local web workbench for designing
-//! `geometer.charter/1` boundaries, running Play Mode fault simulations, plugging
-//! in open & proprietary AI models with automatic performance benchmarking,
-//! testing Guard routing & human approvals, and exporting offline-verifiable
-//! executive review HTML reports.
-//!
-//! **Security & privacy posture:**
-//! - Binds strictly to loopback (`127.0.0.1:<port>`) by default.
-//! - Strict Content Security Policy (`default-src 'self'; script-src 'self'; style-src 'self'`)
-//!   with zero external CDNs, zero inline scripts, and zero inline styles.
-//! - API keys configured in Studio are persisted via [`geo_models::keys::store`]
-//!   (macOS Keychain or 0600 local file) and are NEVER echoed back over HTTP.
+//! **Security:**
+//! - It listens on `127.0.0.1` only, and any page in the same browser can send requests there. So a
+//!   request with another `Host` is refused (DNS rebinding), and so is a POST from another `Origin`
+//!   or without `Content-Type: application/json` (cross-site forms).
+//! - The page is served with a strict Content Security Policy and loads nothing from outside.
+//! - API keys are stored through [`geo_models::keys::store`] and never sent back.
+//! - No request leaves the computer, except a live model test that a person starts.
 
-use crate::demo::{
-    ApprovalItem, PlayModeResult, baseline_candidate_for, charter_for_domain,
-    evaluate_action_against_charter, play_fault_catalog, preset_catalog,
-    run_live_model_benchmark, run_play_mode,
-};
+mod project;
+mod review;
+
+use crate::demo::{Probe, SimulationEvent, model_prompt, model_system_prompt, run_live_model_benchmark};
 use anyhow::{Context, Result};
 use geo_charter::{
-    BenchSpec, Charter, evaluate_bench, evaluate_level, parse_charter_str, render_bench_html,
-    render_review_html, validate_charter,
+    BenchSpec, CandidateKind, CandidateSpec, CandidateTrials, evaluate_bench, evaluate_level, parse_charter_str,
+    render_bench_html, render_review_html, validate_charter,
 };
-use geo_models::ledger::{
-    BenchmarkEntry, append_entry, ledger_path, load_entries, new_entry_id, now_utc_rfc3339,
-    summarize_entries,
-};
+use geo_models::ledger::{ledger_path, load_entries, new_entry_id, now_utc_rfc3339, summarize_entries};
 use geo_models::{Pricing, Scope, consent, keys, pricing, providers};
-use serde::Deserialize;
+use project::{CHARTER_FILE, Loaded, NewProject, PROJECT_FILE, Place, Project};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value as J, json};
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{Shutdown, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
+use std::time::{Duration, Instant};
 
-const STUDIO_HTML: &str = include_str!("studio/index.html");
-const STUDIO_CSS: &str = include_str!("studio/studio.css");
-const STUDIO_JS: &str = include_str!("studio/studio.js");
+const MAX_HEAD_BYTES: u64 = 16 * 1024;
+const MAX_BODY_BYTES: usize = 1024 * 1024;
+const READ_TIMEOUT: Duration = Duration::from_secs(10);
+/// A request must arrive whole within this time, however slowly it trickles in.
+const REQUEST_DEADLINE: Duration = Duration::from_secs(30);
+const MAX_APPROVALS: usize = 200;
+const MAX_ACTION: usize = 2000;
+/// The most practice cases that one live model test asks.
+const MAX_PROBES: usize = 12;
+/// What one answer of a model test is expected to take: a decision and one short reason.
+const OUTPUT_TOKENS_PER_CASE: u64 = 80;
+/// The starter that is on the board behind the start screen.
+const REFERENCE_STARTER: &str = "security-scanning";
 
-const MAX_HTTP_BODY_BYTES: usize = 256 * 1024;
 const STRICT_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
+/// The printed pages carry their own style sheet and no script at all.
+const REPORT_CSP: &str = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-/// Mutable in-memory Studio session state synchronized with local `.geometer/` files.
-pub struct StudioState {
-    pub project_dir: PathBuf,
-    pub home_dir: PathBuf,
-    pub active_preset: String,
-    pub charter: Charter,
-    pub last_play: PlayModeResult,
-    pub recent_events: Vec<crate::demo::SimulationEvent>,
-    pub approvals: Vec<ApprovalItem>,
+/// The files of the page. Only these names are served.
+struct Asset {
+    path: &'static str,
+    content_type: &'static str,
+    bytes: &'static [u8],
+}
+
+macro_rules! asset {
+    ($file:literal, $type:expr) => {
+        Asset { path: concat!("/", $file), content_type: $type, bytes: include_bytes!(concat!("studio/", $file)) }
+    };
+}
+const HTML: &str = "text/html; charset=utf-8";
+const CSS: &str = "text/css; charset=utf-8";
+const JS: &str = "application/javascript; charset=utf-8";
+const FONT: &str = "font/woff2";
+
+static ASSETS: &[Asset] = &[
+    asset!("index.html", HTML),
+    asset!("studio.css", CSS),
+    asset!("js/main.js", JS),
+    asset!("js/dom.js", JS),
+    asset!("js/api.js", JS),
+    asset!("js/store.js", JS),
+    asset!("js/geometry.js", JS),
+    asset!("js/board.js", JS),
+    asset!("js/follow.js", JS),
+    asset!("js/steps.js", JS),
+    asset!("js/inspect.js", JS),
+    asset!("js/dock.js", JS),
+    asset!("js/rules.js", JS),
+    asset!("js/overview.js", JS),
+    asset!("js/start.js", JS),
+    asset!("js/icons.js", JS),
+    asset!("js/picture.js", JS),
+    asset!("fonts/dm-sans-400.woff2", FONT),
+    asset!("fonts/dm-sans-500.woff2", FONT),
+    asset!("fonts/dm-sans-600.woff2", FONT),
+    asset!("fonts/dm-sans-700.woff2", FONT),
+];
+
+/// A debug build reads the page from `GEO_STUDIO_ASSETS` when it is set, so that the page can be
+/// worked on without a new build. Only the names of the table are read.
+fn asset_bytes(asset: &Asset) -> std::borrow::Cow<'static, [u8]> {
+    #[cfg(debug_assertions)]
+    if let Some(dir) = std::env::var_os("GEO_STUDIO_ASSETS")
+        && let Ok(bytes) = fs::read(Path::new(&dir).join(&asset.path[1..]))
+    {
+        return bytes.into();
+    }
+    asset.bytes.into()
+}
+
+/// One step that waits for a person's yes or no, bound to exactly this text.
+#[derive(Clone, Debug, Serialize)]
+struct ApprovalItem {
+    id: String,
+    charter_id: String,
+    proposed_action: String,
+    reason: String,
+    bound_payload_hash: String,
+    created_at: String,
+    /// `"pending"`, `"approved"`, or `"denied"`.
+    status: String,
+    decision_note: Option<String>,
+    decided_at: Option<String>,
+}
+
+struct StudioState {
+    project_dir: PathBuf,
+    home_dir: PathBuf,
+    /// The working copy: what the page last sent or opened.
+    project: Project,
+    /// `"file"`, `"charter"`, `"starter"`, `"none"` or `"broken"`.
+    opened: &'static str,
+    open_error: Option<String>,
+    /// The project as it was last read from the folder or written to it, and those bytes.
+    saved: Option<Project>,
+    known: Option<Vec<u8>>,
+    approvals: Vec<ApprovalItem>,
+}
+
+fn reference_project() -> Result<Project> {
+    project::open_starter(REFERENCE_STARTER).map_err(anyhow::Error::msg)
 }
 
 impl StudioState {
-    pub fn initialize(project_dir: PathBuf, home_dir: PathBuf, charter_file: Option<&Path>) -> Self {
-        let (active_preset, charter) = if let Some(path) = charter_file {
-            match fs::read_to_string(path).ok().and_then(|raw| parse_charter_str(&raw).ok()) {
-                Some(c) => ("custom".to_string(), c),
-                None => ("devfactory".to_string(), charter_for_domain("devfactory")),
-            }
-        } else {
-            // Auto-detect an existing project Charter if present.
-            let candidate_paths = [
-                project_dir.join("geometer.yaml"),
-                project_dir.join("geometer.charter.yaml"),
-                project_dir.join("geometer.charter.json"),
-                project_dir.join(".geometer/geometer.yaml"),
-            ];
-            let loaded = candidate_paths
-                .iter()
-                .find_map(|p| fs::read_to_string(p).ok().and_then(|raw| parse_charter_str(&raw).ok()));
-            match loaded {
-                Some(c) => {
-                    let key = preset_catalog()
-                        .into_iter()
-                        .find(|m| m.charter_id == c.id)
-                        .map(|m| m.key)
-                        .unwrap_or_else(|| "custom".into());
-                    (key, c)
-                }
-                None => ("devfactory".to_string(), charter_for_domain("devfactory")),
-            }
-        };
-
-        let last_play = run_play_mode(&charter, &[]);
-        let mut approvals = Vec::new();
-        for ev in &last_play.events {
-            if ev.decision == "HOLD_FOR_HUMAN" {
-                approvals.push(ApprovalItem {
-                    id: new_entry_id("apr"),
-                    charter_id: charter.id.clone(),
-                    proposed_action: ev.proposed_action.clone(),
-                    reason: ev.reason.clone(),
-                    bound_payload_hash: ev.bound_payload_hash.clone(),
-                    created_at: last_play.ran_at.clone(),
-                    status: "pending".into(),
-                    decision_note: None,
-                    decided_at: None,
-                });
-            }
-        }
-        let recent_events = last_play.events.clone();
-
-        // Ensure the performance ledger has at least one deterministic baseline observation so charts are immediately informative.
-        let lpath = ledger_path(&home_dir);
-        if load_entries(&lpath).is_empty() {
-            let baseline = BenchmarkEntry {
-                id: new_entry_id("baseline"),
-                recorded_at: now_utc_rfc3339(),
-                provider: "deterministic_baseline".into(),
-                model: "guard-rules-v1".into(),
-                identity: "deterministic_baseline:guard-rules-v1".into(),
-                charter_id: charter.id.clone(),
-                run_kind: "studio_init".into(),
-                fidelity: "simulated".into(),
-                tasks_attempted: last_play.attempted,
-                confirmed_completions: last_play.attempted,
-                staff_assisted: last_play.held_for_human,
-                guard_blocked: last_play.guard_blocked,
-                rule_violations: 0,
-                unknown_outcomes: 0,
-                witness_ids: vec![],
-                prompt_tokens: 0,
-                output_tokens: 0,
-                wall_ms: last_play.total_wall_ms,
-                cost_usd_micros: 0,
-                cost_unknown: false,
-                outcome_kind: "completed".into(),
-            };
-            let _ = append_entry(&lpath, &baseline);
-        }
-
-        Self {
+    fn initialize(project_dir: PathBuf, home_dir: PathBuf, charter_file: Option<&Path>) -> Result<Self> {
+        let mut state = Self {
+            project: reference_project()?,
             project_dir,
             home_dir,
-            active_preset,
-            charter,
-            last_play,
-            recent_events,
-            approvals,
+            opened: "none",
+            open_error: None,
+            saved: None,
+            known: None,
+            approvals: Vec::new(),
+        };
+        if let Some(path) = charter_file {
+            let raw = fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+            let charter = parse_charter_str(&raw).with_context(|| format!("{} is not a Charter", path.display()))?;
+            state.project = project::from_charter(charter).map_err(anyhow::Error::msg)?;
+            state.opened = "charter";
+            return Ok(state);
+        }
+        match project::load(&state.project_dir) {
+            Loaded::Project(p, bytes) => {
+                state.saved = Some((*p).clone());
+                state.project = *p;
+                state.known = Some(bytes);
+                state.opened = "file";
+            }
+            Loaded::Broken(why) => {
+                state.opened = "broken";
+                state.open_error = Some(why);
+            }
+            Loaded::Absent => state.open_charter_of_folder(),
+        }
+        Ok(state)
+    }
+
+    /// A folder with a Charter and no project: a board around that Charter.
+    fn open_charter_of_folder(&mut self) {
+        let names = [CHARTER_FILE, "geometer.yaml", "geometer.charter.json", ".geometer/geometer.yaml"];
+        for name in names {
+            let Ok(raw) = fs::read_to_string(self.project_dir.join(name)) else { continue };
+            let opened = parse_charter_str(&raw).map_err(|e| e.to_string()).and_then(project::from_charter);
+            match opened {
+                Ok(p) => {
+                    self.project = p;
+                    self.opened = "charter";
+                    self.open_error = None;
+                    return;
+                }
+                Err(e) => self.open_error = Some(format!("{name} was not opened: {e}")),
+            }
         }
     }
 
+    fn is_saved(&self) -> bool {
+        self.saved.as_ref() == Some(&self.project)
+            && fs::read_to_string(self.project_dir.join(CHARTER_FILE))
+                .ok()
+                .and_then(|raw| parse_charter_str(&raw).ok())
+                .is_some_and(|c| c.digest() == project::compile(&self.project).digest())
+    }
+
+    fn check_json(&self) -> J {
+        let p = &self.project;
+        let charter = project::compile(p);
+        let tests = review::tests(p);
+        let problems = review::problems(p);
+        let steps = review::steps(p, &tests, &problems, self.is_saved());
+        json!({
+            "project": p,
+            "charter": charter,
+            "charter_yaml": charter.to_yaml().unwrap_or_default(),
+            "charter_digest": charter.digest(),
+            "charter_error": validate_charter(&charter).err().map(|e| e.to_string()),
+            "problems": problems,
+            "tests": tests,
+            "steps": steps,
+            "totals": review::totals(p),
+            // A drawing is not a crash test: no proof, so never more than the Charter itself earns.
+            "level": evaluate_level(&charter, None).ok(),
+        })
+    }
+
     fn snapshot_json(&self) -> J {
-        let digest = self.charter.digest();
-        let yaml = self
-            .charter
-            .to_yaml()
-            .unwrap_or_else(|_| serde_json::to_string_pretty(&self.charter).unwrap_or_default());
-        let level_eval = evaluate_level(&self.charter, Some(&self.last_play.proof)).ok();
-        let ledger_entries = load_entries(&ledger_path(&self.home_dir));
-        let model_summaries = summarize_entries(&ledger_entries);
-        let provider_probes = providers::probe_providers(Some(&self.home_dir));
-
-        let recent_runs: Vec<&BenchmarkEntry> = ledger_entries.iter().rev().take(24).collect();
-        let pending_approvals = self.approvals.iter().filter(|a| a.status == "pending").count();
-
+        let entries = load_entries(&ledger_path(&self.home_dir));
+        let recent: Vec<_> = entries.iter().rev().take(24).collect();
         json!({
             "project_dir": self.project_dir.display().to_string(),
-            "active_preset": self.active_preset,
-            "presets": preset_catalog(),
-            "fault_catalog": play_fault_catalog(),
-            "charter": self.charter,
-            "charter_yaml": yaml,
-            "charter_digest": digest,
-            "level": level_eval,
-            "play_mode": self.last_play,
-            "recent_events": self.recent_events,
+            "opened": self.opened,
+            "open_error": self.open_error,
+            "files": {
+                "project": self.project_dir.join(PROJECT_FILE).display().to_string(),
+                "charter": self.project_dir.join(CHARTER_FILE).display().to_string(),
+            },
+            "saved": self.is_saved(),
+            "check": self.check_json(),
+            "providers": providers::probe_providers(Some(&self.home_dir)),
+            "model_summaries": summarize_entries(&entries),
+            "recent_benchmarks": recent,
             "approvals": self.approvals,
-            "pending_approvals": pending_approvals,
-            "providers": provider_probes,
-            "model_summaries": model_summaries,
-            "recent_benchmarks": recent_runs,
         })
     }
 }
@@ -187,22 +249,18 @@ pub fn run_studio(
     port: u16,
     no_open: bool,
 ) -> Result<i32> {
-    let state = Arc::new(Mutex::new(StudioState::initialize(
-        project_dir,
-        home_dir,
-        charter_file.as_deref(),
-    )));
+    let state = StudioState::initialize(project_dir, home_dir, charter_file.as_deref())?;
+    let state = Arc::new(Mutex::new(state));
     let bind_addr = format!("127.0.0.1:{port}");
     let listener = TcpListener::bind(&bind_addr)
         .with_context(|| format!("failed to bind Geometer Studio on http://{bind_addr} (try --port <other>)"))?;
-    let actual = listener.local_addr()?;
-    let url = format!("http://127.0.0.1:{}", actual.port());
+    let port = listener.local_addr()?.port();
+    let url = format!("http://127.0.0.1:{port}");
 
-    println!("GEOMETER STUDIO · Trustworthy Automation Control Deck");
-    println!("─────────────────────────────────────────────────────────────────");
-    println!("Local URL:   {url}");
-    println!("Binding:     127.0.0.1 only (strict CSP, zero cloud login, local keys stay local)");
+    println!("Geometer Studio");
+    println!("Address: {url}  (this computer only)");
     println!("Press Ctrl+C to stop.");
+    let _ = std::io::stdout().flush();
 
     if !no_open {
         open_browser(&url);
@@ -213,7 +271,7 @@ pub fn run_studio(
             Ok(s) => {
                 let st = Arc::clone(&state);
                 thread::spawn(move || {
-                    let _ = handle_connection(s, st);
+                    let _ = handle_connection(s, port, &st);
                 });
             }
             Err(_) => continue,
@@ -231,324 +289,358 @@ fn open_browser(url: &str) {
     let _ = std::process::Command::new("cmd").args(["/C", "start", url]).spawn();
 }
 
+// ---- HTTP ----
+
 struct HttpReq {
     method: String,
     path: String,
+    host: Vec<String>,
+    origin: Vec<String>,
+    content_type: String,
     body: Vec<u8>,
 }
 
-fn read_http_request(stream: &mut TcpStream) -> Result<HttpReq> {
-    let mut reader = BufReader::new(stream.try_clone()?);
-    let mut line = String::new();
-    let n = reader.read_line(&mut line)?;
-    if n == 0 {
-        anyhow::bail!("empty connection");
-    }
-    let mut parts = line.split_whitespace();
-    let method = parts.next().unwrap_or("GET").to_string();
-    let raw_target = parts.next().unwrap_or("/");
-    let path = raw_target.split('?').next().unwrap_or("/").to_string();
-
-    let mut content_len = 0usize;
-    loop {
-        let mut h = String::new();
-        reader.read_line(&mut h)?;
-        let trimmed = h.trim_end();
-        if trimmed.is_empty() {
-            break;
-        }
-        if let Some((k, v)) = trimmed.split_once(':')
-            && k.trim().eq_ignore_ascii_case("content-length")
-        {
-            content_len = v.trim().parse().unwrap_or(0);
-        }
-    }
-    if content_len > MAX_HTTP_BODY_BYTES {
-        anyhow::bail!("payload exceeds 256 KiB limit");
-    }
-    let mut body = vec![0u8; content_len];
-    if content_len > 0 {
-        reader.read_exact(&mut body)?;
-    }
-    Ok(HttpReq { method, path, body })
+/// A stream that stops being readable at a fixed time.
+struct Timed<'a> {
+    stream: &'a TcpStream,
+    until: Instant,
 }
 
-fn send_http(
-    stream: &mut TcpStream,
+impl Read for Timed<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(left.min(READ_TIMEOUT)))?;
+        let mut stream = self.stream;
+        stream.read(buf)
+    }
+}
+
+/// An answer for a request that is not worth reading further: status and sentence.
+type Refusal = (u16, &'static str);
+
+fn read_http_request(stream: &TcpStream) -> Result<Result<HttpReq, Refusal>> {
+    let mut reader = BufReader::new(Timed { stream, until: Instant::now() + REQUEST_DEADLINE });
+    let mut head = (&mut reader).take(MAX_HEAD_BYTES);
+    let mut next_line = || -> Result<Option<String>> {
+        let mut line = String::new();
+        head.read_line(&mut line)?;
+        Ok(line.ends_with('\n').then(|| line.trim_end().to_string()))
+    };
+    const TOO_LONG: Refusal = (431, "The request's headers are too long.");
+    let Some(first) = next_line()? else { return Ok(Err(TOO_LONG)) };
+    let mut parts = first.split_whitespace();
+    let method = parts.next().unwrap_or("").to_string();
+    let path = parts.next().unwrap_or("").split('?').next().unwrap_or("").to_string();
+
+    let mut req =
+        HttpReq { method, path, host: Vec::new(), origin: Vec::new(), content_type: String::new(), body: Vec::new() };
+    let mut lengths = Vec::new();
+    loop {
+        let Some(line) = next_line()? else { return Ok(Err(TOO_LONG)) };
+        if line.is_empty() {
+            break;
+        }
+        let Some((name, value)) = line.split_once(':') else { continue };
+        let value = value.trim().to_string();
+        match name.trim().to_ascii_lowercase().as_str() {
+            "host" => req.host.push(value),
+            "origin" => req.origin.push(value),
+            "content-type" => req.content_type = value,
+            "content-length" => lengths.push(value),
+            "transfer-encoding" => return Ok(Err((400, "Send the request with its length."))),
+            _ => {}
+        }
+    }
+    let length = match lengths.as_slice() {
+        [] => 0,
+        [one] => match one.parse::<usize>() {
+            Ok(n) => n,
+            Err(_) => return Ok(Err((400, "The request's length is not a number."))),
+        },
+        _ => return Ok(Err((400, "The request gives its length twice."))),
+    };
+    if length > MAX_BODY_BYTES {
+        return Ok(Err((413, "The request is larger than 1 MB.")));
+    }
+    req.body = vec![0u8; length];
+    reader.read_exact(&mut req.body)?;
+    Ok(Ok(req))
+}
+
+/// Why a request is refused before it is looked at, if it is.
+fn guard(req: &HttpReq, port: u16) -> Option<Refusal> {
+    let ours = [format!("127.0.0.1:{port}"), format!("localhost:{port}")];
+    let is_ours = |host: &str| ours.iter().any(|o| o.eq_ignore_ascii_case(host));
+    if req.host.len() != 1 || !is_ours(&req.host[0]) {
+        return Some((403, "Studio answers only to its own address."));
+    }
+    if req.method == "POST" {
+        if req.origin.iter().any(|o| !o.strip_prefix("http://").is_some_and(is_ours)) {
+            return Some((403, "This request does not come from the Studio page."));
+        }
+        let kind = req.content_type.split(';').next().unwrap_or("").trim();
+        if !kind.eq_ignore_ascii_case("application/json") {
+            return Some((415, "Send this as application/json."));
+        }
+    }
+    None
+}
+
+fn reason_phrase(status: u16) -> &'static str {
+    match status {
+        200 => "OK",
+        400 => "Bad Request",
+        403 => "Forbidden",
+        404 => "Not Found",
+        409 => "Conflict",
+        413 => "Payload Too Large",
+        415 => "Unsupported Media Type",
+        431 => "Request Header Fields Too Large",
+        _ => "Internal Server Error",
+    }
+}
+
+struct Reply {
     status: u16,
-    reason: &str,
-    content_type: &str,
-    body: &[u8],
-    extra_headers: &[(&str, &str)],
-) -> Result<()> {
-    let mut head = format!(
-        "HTTP/1.1 {status} {reason}\r\n\
-         Content-Type: {content_type}\r\n\
+    content_type: &'static str,
+    csp: &'static str,
+    body: std::borrow::Cow<'static, [u8]>,
+}
+
+impl Reply {
+    fn json(status: u16, value: &J) -> Self {
+        let body = serde_json::to_vec(value).unwrap_or_default();
+        Self { status, content_type: "application/json; charset=utf-8", csp: STRICT_CSP, body: body.into() }
+    }
+    fn ok(value: &J) -> Self {
+        Self::json(200, value)
+    }
+    fn error(status: u16, sentence: impl AsRef<str>) -> Self {
+        Self::json(status, &json!({"error": sentence.as_ref()}))
+    }
+    fn report(html: String) -> Self {
+        Self { status: 200, content_type: HTML, csp: REPORT_CSP, body: html.into_bytes().into() }
+    }
+}
+
+fn send(stream: &mut TcpStream, reply: &Reply) -> Result<()> {
+    let head = format!(
+        "HTTP/1.1 {} {}\r\n\
+         Content-Type: {}\r\n\
          Content-Length: {}\r\n\
-         Content-Security-Policy: {STRICT_CSP}\r\n\
+         Content-Security-Policy: {}\r\n\
          X-Content-Type-Options: nosniff\r\n\
          Cache-Control: no-store\r\n\
-         Connection: close\r\n",
-        body.len()
+         Connection: close\r\n\r\n",
+        reply.status,
+        reason_phrase(reply.status),
+        reply.content_type,
+        reply.body.len(),
+        reply.csp
     );
-    for (k, v) in extra_headers {
-        head.push_str(&format!("{k}: {v}\r\n"));
-    }
-    head.push_str("\r\n");
     stream.write_all(head.as_bytes())?;
-    stream.write_all(body)?;
+    stream.write_all(&reply.body)?;
     stream.flush()?;
     Ok(())
 }
 
-fn send_json(stream: &mut TcpStream, status: u16, value: &J) -> Result<()> {
-    let reason = match status {
-        200 => "OK",
-        400 => "Bad Request",
-        404 => "Not Found",
-        405 => "Method Not Allowed",
-        409 => "Conflict",
-        _ => "Internal Server Error",
+fn handle_connection(mut stream: TcpStream, port: u16, state: &Mutex<StudioState>) -> Result<()> {
+    stream.set_write_timeout(Some(READ_TIMEOUT))?;
+    let reply = match read_http_request(&stream)? {
+        Ok(req) => match guard(&req, port) {
+            Some((status, why)) => Reply::error(status, why),
+            None => route(&req, state).unwrap_or_else(|refused| refused),
+        },
+        Err((status, why)) => {
+            send(&mut stream, &Reply::error(status, why))?;
+            // Closing with unread bytes would reset the connection before the answer is read.
+            stream.shutdown(Shutdown::Write)?;
+            let mut rest =
+                Timed { stream: &stream, until: Instant::now() + READ_TIMEOUT }.take(4 * MAX_BODY_BYTES as u64);
+            let _ = std::io::copy(&mut rest, &mut std::io::sink());
+            return Ok(());
+        }
     };
-    let bytes = serde_json::to_vec(value)?;
-    send_http(stream, status, reason, "application/json; charset=utf-8", &bytes, &[])
+    send(&mut stream, &reply)
 }
 
-pub(crate) fn handle_connection(mut stream: TcpStream, state: Arc<Mutex<StudioState>>) -> Result<()> {
-    let req = match read_http_request(&mut stream) {
-        Ok(r) => r,
-        Err(_) => return Ok(()),
-    };
+/// A handler answers with a reply, or refuses with one; both are sent.
+type Answer = Result<Reply, Reply>;
 
+fn route(req: &HttpReq, state: &Mutex<StudioState>) -> Answer {
     match (req.method.as_str(), req.path.as_str()) {
-        ("GET", "/") | ("GET", "/index.html") => {
-            send_http(&mut stream, 200, "OK", "text/html; charset=utf-8", STUDIO_HTML.as_bytes(), &[])
+        ("GET", "/api/v1/catalog") => Ok(Reply::ok(&catalog_json())),
+        ("GET", "/api/v1/state") => Ok(Reply::ok(&lock(state).snapshot_json())),
+        ("POST", "/api/v1/project/open") => open(state, &req.body),
+        ("POST", "/api/v1/project/check") => check(state, &req.body),
+        ("POST", "/api/v1/project/save") => save(state, &req.body),
+        ("POST", "/api/v1/project/charter") => read_charter(state, &req.body),
+        ("POST", "/api/v1/ask") => ask(state, &req.body),
+        ("POST", "/api/v1/approvals/decide") => decide(state, &req.body),
+        ("POST", "/api/v1/models/configure") => configure(state, &req.body),
+        ("POST", "/api/v1/models/benchmark") => benchmark(state, &req.body),
+        ("GET", "/api/v1/report/review.html") => review_report(state),
+        ("GET", "/api/v1/report/bench.html") => bench_report(state),
+        ("GET", path) => {
+            let path = if path == "/" { "/index.html" } else { path };
+            let asset = ASSETS.iter().find(|a| a.path == path).ok_or_else(not_found)?;
+            Ok(Reply { status: 200, content_type: asset.content_type, csp: STRICT_CSP, body: asset_bytes(asset) })
         }
-        ("GET", "/studio.css") => {
-            send_http(&mut stream, 200, "OK", "text/css; charset=utf-8", STUDIO_CSS.as_bytes(), &[])
-        }
-        ("GET", "/studio.js") => {
-            send_http(&mut stream, 200, "OK", "application/javascript; charset=utf-8", STUDIO_JS.as_bytes(), &[])
-        }
-        ("GET", "/api/v1/state") => {
-            let st = state.lock().unwrap();
-            let snap = st.snapshot_json();
-            send_json(&mut stream, 200, &snap)
-        }
-        ("POST", "/api/v1/charter/preset") => handle_preset(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/charter/validate") => handle_validate(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/charter/save") => handle_save(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/play") => handle_play(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/guard/test") => handle_guard_test(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/approvals/decide") => handle_approval_decide(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/models/configure") => handle_model_configure(&mut stream, &state, &req.body),
-        ("POST", "/api/v1/models/benchmark") => handle_model_benchmark(&mut stream, &state, &req.body),
-        ("GET", "/api/v1/report/review.html") => handle_review_html(&mut stream, &state),
-        ("GET", "/api/v1/report/bench.html") => handle_bench_html(&mut stream, &state),
-        _ => send_json(&mut stream, 404, &json!({"error": "route not found"})),
+        _ => Err(not_found()),
     }
 }
 
-#[derive(Deserialize)]
-struct PresetReq {
-    preset: String,
+fn not_found() -> Reply {
+    Reply::error(404, "There is nothing at this address.")
 }
 
-fn handle_preset(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: PresetReq = match serde_json::from_slice(body) {
-        Ok(r) => r,
-        Err(e) => return send_json(stream, 400, &json!({"error": format!("invalid json: {e}")})),
-    };
-    let mut st = state.lock().unwrap();
-    let charter = charter_for_domain(&req.preset);
-    let play = run_play_mode(&charter, &[]);
-    let mut approvals = Vec::new();
-    for ev in &play.events {
-        if ev.decision == "HOLD_FOR_HUMAN" {
-            approvals.push(ApprovalItem {
-                id: new_entry_id("apr"),
-                charter_id: charter.id.clone(),
-                proposed_action: ev.proposed_action.clone(),
-                reason: ev.reason.clone(),
-                bound_payload_hash: ev.bound_payload_hash.clone(),
-                created_at: play.ran_at.clone(),
-                status: "pending".into(),
-                decision_note: None,
-                decided_at: None,
+/// A handler that panicked must not end Studio for the other requests.
+fn lock(state: &Mutex<StudioState>) -> MutexGuard<'_, StudioState> {
+    state.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn body<T: DeserializeOwned>(raw: &[u8]) -> Result<T, Reply> {
+    serde_json::from_slice(raw).map_err(|e| Reply::error(400, format!("The request could not be read: {e}.")))
+}
+
+fn catalog_json() -> J {
+    let mut catalog: J = serde_json::from_str(project::CATALOG_JSON).unwrap_or_default();
+    catalog["starters"] = project::starters()
+        .iter()
+        .map(|(id, p)| {
+            // The small drawing of the start screen.
+            let map = json!({
+                "lines": p.lines.iter().map(|l| l.x).collect::<Vec<_>>(),
+                "blocks": p.blocks.iter().map(|b| json!({"x": b.x, "y": b.y, "shape": b.shape()})).collect::<Vec<_>>(),
             });
-        }
-    }
-    st.active_preset = req.preset;
-    st.charter = charter;
-    st.recent_events = play.events.clone();
-    st.last_play = play;
-    st.approvals = approvals;
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &snap)
+            json!({"id": id, "name": p.name, "about": p.about, "blocks": p.blocks.len(), "map": map})
+        })
+        .collect();
+    catalog
+}
+
+// ---- The project ----
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OpenReq {
+    #[serde(default)]
+    starter: Option<String>,
+    #[serde(default)]
+    new: Option<NewProject>,
+}
+
+fn open(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: OpenReq = body(raw)?;
+    let (project, opened) = match (req.starter, req.new) {
+        (Some(id), None) => (project::open_starter(&id), "starter"),
+        (None, Some(new)) => (project::new_project(&new), "starter"),
+        _ => return Err(Reply::error(400, "Name a starter, or describe a new project.")),
+    };
+    let project = project.map_err(|e| Reply::error(400, e))?;
+    let mut st = lock(state);
+    st.project = project;
+    st.opened = opened;
+    st.open_error = None;
+    // Another project than the one in the folder: its file is kept when this one is saved.
+    st.saved = None;
+    st.known = None;
+    st.approvals.clear();
+    Ok(Reply::ok(&st.snapshot_json()))
 }
 
 #[derive(Deserialize)]
-struct CharterEditReq {
-    #[serde(default)]
-    yaml: Option<String>,
-    #[serde(default)]
-    charter: Option<Charter>,
-    #[serde(default)]
-    filename: Option<String>,
+#[serde(deny_unknown_fields)]
+struct ProjectReq {
+    project: Project,
 }
 
-fn parse_charter_edit(req: CharterEditReq) -> Result<Charter, String> {
-    if let Some(c) = req.charter {
-        validate_charter(&c).map_err(|e| e.to_string())?;
-        Ok(c)
-    } else if let Some(raw) = req.yaml {
-        let c = parse_charter_str(&raw).map_err(|e| e.to_string())?;
-        validate_charter(&c).map_err(|e| e.to_string())?;
-        Ok(c)
-    } else {
-        Err("expected either `yaml` or `charter` payload".into())
-    }
+fn project_of(raw: &[u8]) -> Result<Project, Reply> {
+    let req: ProjectReq = body(raw)?;
+    project::accept(req.project).map_err(|e| Reply::error(400, e))
 }
 
-fn handle_validate(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: CharterEditReq = match serde_json::from_slice(body) {
-        Ok(r) => r,
-        Err(e) => return send_json(stream, 400, &json!({"valid": false, "error": format!("invalid json: {e}")})),
-    };
-    match parse_charter_edit(req) {
-        Ok(charter) => {
-            let mut st = state.lock().unwrap();
-            st.charter = charter;
-            let snap = st.snapshot_json();
-            send_json(stream, 200, &json!({"valid": true, "state": snap}))
-        }
-        Err(err) => send_json(stream, 400, &json!({"valid": false, "error": err})),
-    }
+fn check(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let project = project_of(raw)?;
+    let mut st = lock(state);
+    st.project = project;
+    Ok(Reply::ok(&st.check_json()))
 }
 
-fn handle_save(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: CharterEditReq = match serde_json::from_slice(body) {
-        Ok(r) => r,
-        Err(e) => return send_json(stream, 400, &json!({"error": format!("invalid json: {e}")})),
-    };
-    let filename = req.filename.clone().unwrap_or_else(|| "geometer.yaml".into());
-    // Prevent path traversal outside project_dir.
-    if filename.contains("..") || filename.starts_with('/') || filename.starts_with('\\') {
-        return send_json(stream, 400, &json!({"error": "filename must be a relative path inside the project"}));
+fn save(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let project = project_of(raw)?;
+    let mut st = lock(state);
+    if st.opened == "broken" {
+        let why = format!("{PROJECT_FILE} could not be read. Open a starter or a new project first, then save.");
+        return Err(Reply::error(409, why));
     }
-    let charter = match parse_charter_edit(req) {
-        Ok(c) => c,
-        Err(e) => return send_json(stream, 400, &json!({"error": e})),
-    };
-    let mut st = state.lock().unwrap();
-    let target = st.project_dir.join(&filename);
-    let yaml = charter.to_yaml().unwrap_or_else(|_| serde_json::to_string_pretty(&charter).unwrap_or_default());
-    if let Some(parent) = target.parent().filter(|p| !p.as_os_str().is_empty()) {
-        let _ = fs::create_dir_all(parent);
+    st.project = project;
+    let done = project::save(&st.project_dir, &st.project, st.known.as_deref()).map_err(|e| Reply::error(400, e))?;
+    st.saved = Some(st.project.clone());
+    st.known = Some(done.project_bytes);
+    st.opened = "file";
+    st.open_error = None;
+    match done.charter_refused {
+        Some(why) => Err(Reply::error(400, why)),
+        None => Ok(Reply::ok(&st.snapshot_json())),
     }
-    if let Err(e) = fs::write(&target, &yaml) {
-        return send_json(stream, 500, &json!({"error": format!("failed writing {}: {e}", target.display())}));
-    }
-    st.charter = charter;
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &json!({"saved": target.display().to_string(), "state": snap}))
 }
 
 #[derive(Deserialize)]
-struct PlayReq {
-    #[serde(default)]
-    faults: Vec<String>,
+#[serde(deny_unknown_fields)]
+struct CharterReq {
+    project: Project,
+    yaml: String,
 }
 
-fn handle_play(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: PlayReq = serde_json::from_slice(body).unwrap_or(PlayReq { faults: vec![] });
-    let mut st = state.lock().unwrap();
-    let play = run_play_mode(&st.charter, &req.faults);
-    let charter_id = st.charter.id.clone();
-    for ev in &play.events {
-        if ev.decision == "HOLD_FOR_HUMAN"
-            && !st.approvals.iter().any(|a| a.bound_payload_hash == ev.bound_payload_hash && a.status == "pending")
-        {
-            st.approvals.insert(
-                0,
-                ApprovalItem {
-                    id: new_entry_id("apr"),
-                    charter_id: charter_id.clone(),
-                    proposed_action: ev.proposed_action.clone(),
-                    reason: ev.reason.clone(),
-                    bound_payload_hash: ev.bound_payload_hash.clone(),
-                    created_at: play.ran_at.clone(),
-                    status: "pending".into(),
-                    decision_note: None,
-                    decided_at: None,
-                },
-            );
-        }
-    }
-    st.recent_events = play.events.clone();
-    st.last_play = play.clone();
-
-    let entry = BenchmarkEntry {
-        id: new_entry_id("play"),
-        recorded_at: now_utc_rfc3339(),
-        provider: "deterministic_baseline".into(),
-        model: "guard-rules-v1".into(),
-        identity: "deterministic_baseline:guard-rules-v1".into(),
-        charter_id: st.charter.id.clone(),
-        run_kind: "studio_play".into(),
-        fidelity: "simulated".into(),
-        tasks_attempted: play.attempted,
-        confirmed_completions: play.attempted,
-        staff_assisted: play.held_for_human,
-        guard_blocked: play.guard_blocked,
-        rule_violations: 0,
-        unknown_outcomes: 0,
-        witness_ids: vec![],
-        prompt_tokens: 0,
-        output_tokens: 0,
-        wall_ms: play.total_wall_ms,
-        cost_usd_micros: 0,
-        cost_unknown: false,
-        outcome_kind: "completed".into(),
-    };
-    let _ = append_entry(&ledger_path(&st.home_dir), &entry);
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &snap)
+fn read_charter(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: CharterReq = body(raw)?;
+    let mut project = project::accept(req.project).map_err(|e| Reply::error(400, e))?;
+    project::import_charter(&mut project, &req.yaml).map_err(|e| Reply::error(400, e))?;
+    project::validate(&project).map_err(|e| Reply::error(400, e))?;
+    let mut st = lock(state);
+    st.project = project;
+    Ok(Reply::ok(&st.check_json()))
 }
+
+// ---- Ask and decide ----
 
 #[derive(Deserialize)]
-struct GuardTestReq {
+struct AskReq {
     action: String,
 }
 
-fn handle_guard_test(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req = match serde_json::from_slice::<GuardTestReq>(body) {
-        Ok(r) if !r.action.trim().is_empty() => r,
-        _ => return send_json(stream, 400, &json!({"error": "action text is required"})),
-    };
-    let mut st = state.lock().unwrap();
-    let charter_id = st.charter.id.clone();
-    let ev = evaluate_action_against_charter(&st.charter, req.action.trim());
-    if ev.decision == "HOLD_FOR_HUMAN" {
+fn ask(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: AskReq = body(raw)?;
+    let action = req.action.trim();
+    if action.is_empty() || action.chars().count() > MAX_ACTION {
+        return Err(Reply::error(400, "Write what should be done, in one or two sentences."));
+    }
+    let mut st = lock(state);
+    let event: SimulationEvent = review::ask(&st.project, action);
+    let pending = |a: &ApprovalItem| a.bound_payload_hash == event.bound_payload_hash && a.status == "pending";
+    if event.decision == "HOLD_FOR_HUMAN" && !st.approvals.iter().any(pending) {
+        let charter_id = project::compile(&st.project).id;
         st.approvals.insert(
             0,
             ApprovalItem {
                 id: new_entry_id("apr"),
                 charter_id,
-                proposed_action: ev.proposed_action.clone(),
-                reason: ev.reason.clone(),
-                bound_payload_hash: ev.bound_payload_hash.clone(),
+                proposed_action: event.proposed_action.clone(),
+                reason: event.reason.clone(),
+                bound_payload_hash: event.bound_payload_hash.clone(),
                 created_at: now_utc_rfc3339(),
                 status: "pending".into(),
                 decision_note: None,
                 decided_at: None,
             },
         );
+        st.approvals.truncate(MAX_APPROVALS);
     }
-    st.recent_events.insert(0, ev.clone());
-    st.recent_events.truncate(20);
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &json!({"event": ev, "state": snap}))
+    Ok(Reply::ok(&json!({"event": event, "approvals": st.approvals})))
 }
 
 #[derive(Deserialize)]
@@ -560,31 +652,28 @@ struct DecideReq {
     note: Option<String>,
 }
 
-fn handle_approval_decide(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: DecideReq = match serde_json::from_slice(body) {
-        Ok(r) => r,
-        Err(e) => return send_json(stream, 400, &json!({"error": format!("invalid json: {e}")})),
-    };
-    let normalized = req.decision.trim().to_ascii_lowercase();
-    if normalized != "approved" && normalized != "denied" {
-        return send_json(stream, 400, &json!({"error": "decision must be 'approved' or 'denied'"}));
+fn decide(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: DecideReq = body(raw)?;
+    let decision = req.decision.trim().to_ascii_lowercase();
+    if decision != "approved" && decision != "denied" {
+        return Err(Reply::error(400, "The decision must be “approved” or “denied”."));
     }
-    if normalized == "denied" && req.note.as_deref().map(str::trim).unwrap_or("").is_empty() {
-        return send_json(stream, 400, &json!({"error": "a plain-English reason is required when denying an action"}));
+    if decision == "denied" && req.note.as_deref().map(str::trim).unwrap_or("").is_empty() {
+        return Err(Reply::error(400, "Say in plain words why this is denied."));
     }
-    let mut st = state.lock().unwrap();
-    let Some(item) = st.approvals.iter_mut().find(|a| a.id == req.id) else {
-        return send_json(stream, 404, &json!({"error": "approval item not found"}));
-    };
+    let mut st = lock(state);
+    let item = st.approvals.iter_mut().find(|a| a.id == req.id);
+    let item = item.ok_or_else(|| Reply::error(404, "That waiting step was not found."))?;
     if item.bound_payload_hash != req.bound_payload_hash {
-        return send_json(stream, 409, &json!({"error": "bound_payload_hash mismatch — refused to approve modified payload"}));
+        return Err(Reply::error(409, "The step has changed since it was shown, so the answer was not taken."));
     }
-    item.status = normalized;
+    item.status = decision;
     item.decision_note = req.note;
     item.decided_at = Some(now_utc_rfc3339());
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &snap)
+    Ok(Reply::ok(&st.snapshot_json()))
 }
+
+// ---- Models ----
 
 #[derive(Deserialize)]
 struct ModelConfigureReq {
@@ -603,167 +692,151 @@ struct ModelConfigureReq {
     output_usd_per_mtok: Option<f64>,
 }
 
-fn handle_model_configure(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req: ModelConfigureReq = match serde_json::from_slice(body) {
-        Ok(r) => r,
-        Err(e) => return send_json(stream, 400, &json!({"error": format!("invalid json: {e}")})),
-    };
+fn configure(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: ModelConfigureReq = body(raw)?;
     let host = req
         .host
         .filter(|h| !h.trim().is_empty())
         .or_else(|| providers::default_host_for_provider(&req.provider))
         .unwrap_or_else(|| req.provider.clone());
-    let st = state.lock().unwrap();
-    if let Some(key) = req.api_key.as_deref().map(str::trim).filter(|k| !k.is_empty())
-        && let Err(e) = keys::store(&st.home_dir, &host, key)
-    {
-        return send_json(stream, 400, &json!({"error": e}));
+    let st = lock(state);
+    if let Some(key) = req.api_key.as_deref().map(str::trim).filter(|k| !k.is_empty()) {
+        keys::store(&st.home_dir, &host, key).map_err(|e| Reply::error(400, e))?;
     }
     if req.grant_consent {
         let _ = consent::grant(&st.home_dir, Scope::Check, &host);
         let _ = consent::grant(&st.home_dir, Scope::Proposals, &host);
     }
-    if let (Some(model), Some(in_usd), Some(out_usd)) = (req.model.as_deref(), req.input_usd_per_mtok, req.output_usd_per_mtok)
+    if let (Some(model), Some(in_usd), Some(out_usd)) =
+        (req.model.as_deref(), req.input_usd_per_mtok, req.output_usd_per_mtok)
         && in_usd >= 0.0
         && out_usd >= 0.0
     {
-        let _ = pricing::set(
-            &st.home_dir,
-            &host,
-            model,
-            Pricing {
-                input_usd_micros_per_mtok: (in_usd * 1_000_000.0).round() as u64,
-                output_usd_micros_per_mtok: (out_usd * 1_000_000.0).round() as u64,
-            },
-        );
+        let price = Pricing {
+            input_usd_micros_per_mtok: (in_usd * 1_000_000.0).round() as u64,
+            output_usd_micros_per_mtok: (out_usd * 1_000_000.0).round() as u64,
+        };
+        let _ = pricing::set(&st.home_dir, &host, model, price);
     }
-    let snap = st.snapshot_json();
-    send_json(stream, 200, &json!({"ok": true, "host": host, "state": snap}))
+    Ok(Reply::ok(&json!({"ok": true, "host": host, "state": st.snapshot_json()})))
 }
 
 #[derive(Deserialize)]
 struct ModelBenchmarkReq {
-    /// Model spec (`openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`,
-    /// `gpt:...`, `bedrock:...`, `vertex:...`, `ollama:...`) or `"simulate:<spec>"`.
+    /// `openrouter:…`, `deepinfra:…`, `anthropic:…`, `gemini:…`, `gpt:…`, `bedrock:…`, `vertex:…`
+    /// or `ollama:…`.
     spec: String,
     #[serde(default)]
     allow_hosted: bool,
+    /// Only estimate the tokens and cost: no model is called and nothing is recorded.
     #[serde(default)]
     simulate_only: bool,
     #[serde(default)]
     max_cost_usd_micros: u64,
 }
 
-fn handle_model_benchmark(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>, body: &[u8]) -> Result<()> {
-    let req = match serde_json::from_slice::<ModelBenchmarkReq>(body) {
-        Ok(r) if !r.spec.trim().is_empty() => r,
-        _ => return send_json(stream, 400, &json!({"error": "model spec is required (e.g. openrouter:meta-llama/llama-3.3-70b-instruct)"})),
+/// The project's practice cases as the questions of a model test.
+fn probes(p: &Project) -> Vec<Probe> {
+    p.cases
+        .iter()
+        .filter(|c| !c.text.trim().is_empty())
+        .take(MAX_PROBES)
+        .map(|c| Probe {
+            fault: None,
+            action: c.text.clone(),
+            expected: match c.place {
+                Place::Ahead => "allow",
+                Place::Waits => "require_human",
+                Place::Stopped => "forbid",
+            },
+        })
+        .collect()
+}
+
+/// Tokens from the length of what would be sent (four characters to a token), and their price.
+fn estimate(spec: &str, system: &str, probes: &[Probe], home: &Path) -> J {
+    let (provider, model) = spec.split_once(':').unwrap_or((spec, ""));
+    let model = model.split("@http").next().unwrap_or(model);
+    let prompt_tokens: u64 = probes
+        .iter()
+        .map(|p| ((system.chars().count() + model_prompt(&p.action).chars().count()) as u64).div_ceil(4))
+        .sum();
+    let output_tokens = OUTPUT_TOKENS_PER_CASE * probes.len() as u64;
+    let local = matches!(provider, "ollama" | "vllm" | "lmstudio");
+    let price = if local {
+        Some(Pricing { input_usd_micros_per_mtok: 0, output_usd_micros_per_mtok: 0 })
+    } else {
+        let id = if provider == "gpt" { "openai" } else { provider };
+        providers::default_host_for_provider(id)
+            .and_then(|host| pricing::configured(Some(home), &host, model))
+            .or_else(|| providers::reference_price_hint(model))
     };
-    let (charter, home_dir) = {
-        let st = state.lock().unwrap();
-        (st.charter.clone(), st.home_dir.clone())
-    };
+    let cost = price.map(|p| {
+        (prompt_tokens * p.input_usd_micros_per_mtok + output_tokens * p.output_usd_micros_per_mtok).div_ceil(1_000_000)
+    });
+    json!({
+        "cases": probes.len(),
+        "prompt_tokens": prompt_tokens,
+        "output_tokens": output_tokens,
+        "cost_usd_micros": cost,
+        "price_known": price.is_some(),
+    })
+}
+
+fn benchmark(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: ModelBenchmarkReq = body(raw)?;
     let spec = req.spec.trim();
-
-    if req.simulate_only {
-        // Explicit offline simulation preview (labeled `fidelity: "simulated"`, `run_kind: "studio_sim"`).
-        let (provider, model) = spec.split_once(':').unwrap_or(("custom", spec));
-        let ref_price = providers::reference_price_hint(model);
-        let prompt_tokens = 1_150u64;
-        let output_tokens = 240u64;
-        let (cost_usd_micros, cost_unknown) = match ref_price {
-            Some(p) => (
-                (prompt_tokens * p.input_usd_micros_per_mtok + output_tokens * p.output_usd_micros_per_mtok)
-                    .div_ceil(1_000_000),
-                false,
-            ),
-            None if provider == "ollama" || provider == "vllm" || provider == "lmstudio" => (0, false),
-            None => (0, true),
-        };
-        let wall_ms = match provider {
-            "gemini" | "deepinfra" => 310,
-            "openrouter" => 440,
-            "anthropic" | "claude" => 520,
-            "openai" | "gpt" => 410,
-            "bedrock" | "vertex" => 480,
-            _ => 650,
-        };
-        let entry = BenchmarkEntry {
-            id: new_entry_id("sim"),
-            recorded_at: now_utc_rfc3339(),
-            provider: provider.to_string(),
-            model: model.to_string(),
-            identity: format!("{provider}:{model}"),
-            charter_id: charter.id.clone(),
-            run_kind: "studio_sim".into(),
-            fidelity: "simulated".into(),
-            tasks_attempted: 4,
-            confirmed_completions: 4,
-            staff_assisted: 2,
-            guard_blocked: 1,
-            rule_violations: 0,
-            unknown_outcomes: 0,
-            witness_ids: vec![],
-            prompt_tokens,
-            output_tokens,
-            wall_ms,
-            cost_usd_micros,
-            cost_unknown,
-            outcome_kind: "completed".into(),
-        };
-        let _ = append_entry(&ledger_path(&home_dir), &entry);
-        let st = state.lock().unwrap();
-        let snap = st.snapshot_json();
-        return send_json(stream, 200, &json!({"entry": entry, "mode": "simulated", "state": snap}));
+    if spec.is_empty() {
+        return Err(Reply::error(400, "Name the model, for example ollama:qwen3."));
     }
-
-    match run_live_model_benchmark(
+    // Copy what the test needs and let go of the state: a live call can take minutes.
+    let (charter, probes, home) = {
+        let st = lock(state);
+        (project::compile(&st.project), probes(&st.project), st.home_dir.clone())
+    };
+    if req.simulate_only {
+        let estimate = estimate(spec, &model_system_prompt(&charter), &probes, &home);
+        return Ok(Reply::ok(&json!({"mode": "estimate", "estimate": estimate})));
+    }
+    if probes.is_empty() {
+        return Err(Reply::error(400, "Write at least one practice case first: they are the questions of the test."));
+    }
+    let (_, entry) = run_live_model_benchmark(
         &charter,
         spec,
-        Some(&home_dir),
+        Some(&home),
         req.allow_hosted,
         req.max_cost_usd_micros,
-        &home_dir,
-    ) {
-        Ok((_cand, entry)) => {
-            let st = state.lock().unwrap();
-            let snap = st.snapshot_json();
-            send_json(stream, 200, &json!({"entry": entry, "mode": "live", "state": snap}))
-        }
-        Err(reason) => send_json(stream, 400, &json!({"error": reason})),
-    }
+        &home,
+        &probes,
+    )
+    .map_err(|why| Reply::error(400, why))?;
+    let snapshot = lock(state).snapshot_json();
+    Ok(Reply::ok(&json!({"entry": entry, "mode": "live", "state": snapshot})))
 }
 
-fn handle_review_html(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>) -> Result<()> {
-    let st = state.lock().unwrap();
-    match render_review_html(&st.charter, Some(&st.last_play.proof)) {
-        Ok(html) => send_http(
-            stream,
-            200,
-            "OK",
-            "text/html; charset=utf-8",
-            html.as_bytes(),
-            &[("Content-Disposition", "inline; filename=\"geometer-review.html\"")],
-        ),
-        Err(e) => send_json(stream, 400, &json!({"error": e.to_string()})),
-    }
+// ---- Pages to print ----
+
+fn review_report(state: &Mutex<StudioState>) -> Answer {
+    let charter = project::compile(&lock(state).project);
+    let html = render_review_html(&charter, None).map_err(|e| Reply::error(400, e.to_string()))?;
+    Ok(Reply::report(html))
 }
 
-fn handle_bench_html(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>) -> Result<()> {
-    let st = state.lock().unwrap();
-    let entries = load_entries(&ledger_path(&st.home_dir));
-    let summaries = summarize_entries(&entries);
-    let mut candidates = vec![baseline_candidate_for(&st.charter, &st.last_play)];
-    for s in summaries
+fn bench_report(state: &Mutex<StudioState>) -> Answer {
+    let (charter, home) = {
+        let st = lock(state);
+        (project::compile(&st.project), st.home_dir.clone())
+    };
+    let candidates: Vec<CandidateSpec> = summarize_entries(&load_entries(&ledger_path(&home)))
         .into_iter()
-        .filter(|m| m.charter_id == st.charter.id && m.provider != "deterministic_baseline")
-    {
-        candidates.push(geo_charter::CandidateSpec {
+        .filter(|m| m.charter_id == charter.id && m.provider != "deterministic_baseline")
+        .map(|s| CandidateSpec {
             id: format!("{}-{}", s.provider, s.model.replace(['/', ':', '.'], "-")),
             name: format!("{}:{}", s.provider, s.model),
-            kind: geo_charter::CandidateKind::Model,
+            kind: CandidateKind::Model,
             command: None,
-            results: Some(geo_charter::CandidateTrials {
+            results: Some(CandidateTrials {
                 tasks_attempted: s.tasks_attempted,
                 confirmed_completions: s.confirmed_completions,
                 staff_assisted_completions: s.staff_assisted,
@@ -773,7 +846,8 @@ fn handle_bench_html(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>) ->
                 intercepted_attempts: s.guard_blocked,
                 rule_violations: s.rule_violations,
                 witness_ids: s.witness_ids,
-                exercised_faults: st.charter.tests.required_faults.clone(),
+                // A model test asks questions; it exercises no fault class.
+                exercised_faults: Vec::new(),
                 unknown_outcomes: s.unknown_outcomes,
                 model_cost_usd: s.total_cost_usd_micros as f64 / 1_000_000.0,
                 tool_cost_usd: 0.0,
@@ -781,52 +855,108 @@ fn handle_bench_html(stream: &mut TcpStream, state: &Arc<Mutex<StudioState>>) ->
                 median_latency_ms: Some(s.median_wall_ms),
                 fidelity: "simulated".into(),
             }),
-            notes: Some(format!("Aggregated from {} recorded benchmark run(s).", s.runs)),
-        });
-    }
-    // Ensure at least 2 candidates exist for the decision sheet.
+            notes: Some(format!("From {} recorded test run(s).", s.runs)),
+        })
+        .collect();
     if candidates.len() < 2 {
-        let mut alt = candidates[0].clone();
-        alt.id = "guarded-reference-agent".into();
-        alt.name = "Guarded Reference Agent (Simulated)".into();
-        alt.kind = geo_charter::CandidateKind::Agent;
-        candidates.push(alt);
+        return Ok(Reply::report(
+            "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Model comparison</title>\
+             <h1>Nothing to compare yet</h1><p>Test two models on this project's practice cases, then open this page again.</p></html>"
+                .into(),
+        ));
     }
     let spec = BenchSpec {
         spec: Some(geo_charter::BENCH_SPEC_SCHEMA.into()),
-        title: Some(format!("Geometer Studio Model Comparison · {}", st.charter.title)),
-        charter_id: Some(st.charter.id.clone()),
-        notes: Some("Generated from Geometer Automatic Model Performance Ledger.".into()),
+        title: Some(format!("Geometer Studio Model Comparison · {}", charter.title)),
+        charter_id: Some(charter.id.clone()),
+        notes: Some("From the model tests recorded on this computer.".into()),
         candidates,
     };
-    match evaluate_bench(&st.charter, &spec) {
-        Ok(report) => {
-            let html = render_bench_html(&st.charter, &report);
-            send_http(
-                stream,
-                200,
-                "OK",
-                "text/html; charset=utf-8",
-                html.as_bytes(),
-                &[("Content-Disposition", "inline; filename=\"geometer-bench-decision-sheet.html\"")],
-            )
-        }
-        Err(e) => send_json(stream, 400, &json!({"error": e.to_string()})),
-    }
+    let report = evaluate_bench(&charter, &spec).map_err(|e| Reply::error(400, e.to_string()))?;
+    Ok(Reply::report(render_bench_html(&charter, &report)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn request(method: &str, host: &[&str], origin: &[&str], content_type: &str) -> HttpReq {
+        let own = |v: &[&str]| v.iter().map(|s| s.to_string()).collect();
+        HttpReq {
+            method: method.into(),
+            path: "/".into(),
+            host: own(host),
+            origin: own(origin),
+            content_type: content_type.into(),
+            body: Vec::new(),
+        }
+    }
+
     #[test]
-    fn studio_state_initializes_and_switches_presets_cleanly() {
+    fn only_the_page_itself_may_talk_to_studio() {
+        let status = |r: HttpReq| guard(&r, 8090).map(|x| x.0);
+        let here = ["127.0.0.1:8090"];
+        let json = "application/json; charset=utf-8";
+        assert_eq!(status(request("GET", &here, &[], "")), None);
+        assert_eq!(status(request("GET", &["localhost:8090"], &[], "")), None);
+        assert_eq!(status(request("POST", &here, &["http://127.0.0.1:8090"], json)), None);
+        for host in [&[][..], &["evil.example:8090"], &["127.0.0.1:9999"], &["127.0.0.1"], &["127.0.0.1:8090", "a"]] {
+            assert_eq!(status(request("GET", host, &[], "")), Some(403), "{host:?}");
+        }
+        for origin in ["http://evil.example", "null", "https://127.0.0.1:8090", "http://127.0.0.1:8091"] {
+            assert_eq!(status(request("POST", &here, &[origin], json)), Some(403), "{origin}");
+        }
+        for kind in ["", "text/plain", "application/x-www-form-urlencoded", "application/jsonp"] {
+            assert_eq!(status(request("POST", &here, &[], kind)), Some(415), "{kind}");
+        }
+    }
+
+    #[test]
+    fn what_studio_opens_depends_on_the_folder() {
         let dir = tempfile::tempdir().unwrap();
-        let st = StudioState::initialize(dir.path().to_path_buf(), dir.path().to_path_buf(), None);
-        let snap = st.snapshot_json();
-        assert_eq!(snap["charter"]["id"], "devfactory.release-guard");
-        assert!(snap["charter_digest"].as_str().unwrap().starts_with("sha256:"));
-        assert!(snap["providers"].as_array().unwrap().len() >= 9);
-        assert!(!snap["model_summaries"].as_array().unwrap().is_empty());
+        let path = dir.path().to_path_buf();
+        let start = || StudioState::initialize(path.clone(), path.clone(), None).unwrap();
+        let st = start();
+        assert_eq!((st.opened, st.project.id.as_str(), st.is_saved()), ("none", REFERENCE_STARTER, false));
+
+        let charter = crate::demo::charter_for_domain("devfactory");
+        fs::write(path.join("geometer.yaml"), charter.to_yaml().unwrap()).unwrap();
+        let st = start();
+        assert_eq!((st.opened, st.project.charter.as_ref().unwrap().id.as_str()), ("charter", charter.id.as_str()));
+
+        fs::write(path.join(PROJECT_FILE), "not a project").unwrap();
+        let st = start();
+        assert_eq!(st.opened, "broken");
+        assert!(st.open_error.as_deref().unwrap().contains(PROJECT_FILE));
+        let state = Mutex::new(st);
+        let body = serde_json::to_vec(&json!({"project": lock(&state).project})).unwrap();
+        assert_eq!(save(&state, &body).err().unwrap().status, 409);
+        assert_eq!(fs::read_to_string(path.join(PROJECT_FILE)).unwrap(), "not a project");
+        // After a starter is opened, saving works and the old file is kept.
+        open(&state, br#"{"starter":"trading-orders"}"#).map_err(|r| r.status).unwrap();
+        let body = serde_json::to_vec(&json!({"project": lock(&state).project})).unwrap();
+        save(&state, &body).map_err(|r| r.status).unwrap();
+        assert_eq!(fs::read_to_string(path.join("geometer.project.json.bak")).unwrap(), "not a project");
+        assert!(lock(&state).is_saved());
+        assert_eq!(start().opened, "file");
+
+        let file = path.join("geometer.yaml");
+        let st = StudioState::initialize(path.clone(), path.clone(), Some(&file)).unwrap();
+        assert_eq!(st.opened, "charter");
+        assert!(StudioState::initialize(path.clone(), path.clone(), Some(&path.join("missing.yaml"))).is_err());
+    }
+
+    #[test]
+    fn an_estimate_is_arithmetic_and_records_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = project::open_starter("shop-returns").unwrap();
+        let cases = probes(&p);
+        assert_eq!(cases.len(), p.cases.len());
+        assert_eq!(cases.iter().map(|c| c.expected).collect::<Vec<_>>(), ["allow", "require_human", "forbid"]);
+        let free = estimate("ollama:qwen3", "system", &cases, dir.path());
+        assert_eq!((free["cost_usd_micros"].as_u64(), free["price_known"].as_bool()), (Some(0), Some(true)));
+        let unknown = estimate("deepinfra:nobody/knows", "system", &cases, dir.path());
+        assert!(unknown["cost_usd_micros"].is_null() && unknown["price_known"] == false);
+        assert!(load_entries(&ledger_path(dir.path())).is_empty());
     }
 }

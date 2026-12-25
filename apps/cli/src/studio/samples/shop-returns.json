@@ -1,0 +1,199 @@
+{
+ "spec": "geometer.project/1",
+ "id": "shop-returns",
+ "name": "Shop returns and prices",
+ "about": "AI answers customers and handles small refunds. Large refunds and new prices wait for you.",
+ "preset": "commerce",
+ "purpose": "Answer customers quickly, and keep prices and refunds inside the limits of the shop.",
+ "fields": [
+  "What comes in",
+  "AI works here",
+  "Customers and money"
+ ],
+ "lines": [
+  {
+   "id": "before-ai",
+   "name": "Before the AI",
+   "x": 340
+  },
+  {
+   "id": "after-ai",
+   "name": "After the AI",
+   "x": 860
+  }
+ ],
+ "blocks": [
+  {
+   "id": "messages",
+   "kind": "source.messages",
+   "title": "Customer messages",
+   "note": "A customer writes that a pair of shoes does not fit.",
+   "x": 148,
+   "y": 160
+  },
+  {
+   "id": "orders",
+   "kind": "source.orders",
+   "note": "The order shows what was bought, when, and for how much.",
+   "x": 120,
+   "y": 340
+  },
+  {
+   "id": "policy",
+   "kind": "source.documents",
+   "title": "Return policy",
+   "note": "The policy of the shop says what can come back.",
+   "x": 91,
+   "y": 520
+  },
+  {
+   "id": "hide",
+   "kind": "trust.hide",
+   "line": "before-ai",
+   "x": 375,
+   "y": 180
+  },
+  {
+   "id": "one",
+   "kind": "gate.one-client",
+   "title": "One customer at a time",
+   "line": "before-ai",
+   "x": 350,
+   "y": 340
+  },
+  {
+   "id": "fair",
+   "kind": "gate.fair-share",
+   "title": "A fair share for each customer",
+   "line": "before-ai",
+   "x": 324,
+   "y": 500
+  },
+  {
+   "id": "helper",
+   "kind": "agent.custom",
+   "title": "Shop helper",
+   "note": "The AI reads the message, the order and the policy, and writes an answer.",
+   "x": 625,
+   "y": 240
+  },
+  {
+   "id": "memory",
+   "kind": "memory.store",
+   "title": "Policy dates",
+   "note": "The helper remembers which policy was in force on which day.",
+   "x": 589,
+   "y": 470
+  },
+  {
+   "id": "prices",
+   "kind": "commerce.prices",
+   "line": "after-ai",
+   "x": 898,
+   "y": 160
+  },
+  {
+   "id": "once",
+   "kind": "gate.once",
+   "line": "after-ai",
+   "x": 870,
+   "y": 340
+  },
+  {
+   "id": "quotes",
+   "kind": "gate.quotes",
+   "line": "after-ai",
+   "x": 841,
+   "y": 520
+  },
+  {
+   "id": "reply",
+   "kind": "out.reply",
+   "note": "The customer reads a clear answer.",
+   "x": 1148,
+   "y": 160
+  },
+  {
+   "id": "refund",
+   "kind": "out.shop",
+   "title": "Refunds and prices",
+   "note": "A small refund is paid one time. A large refund waits.",
+   "x": 1120,
+   "y": 340
+  },
+  {
+   "id": "owner",
+   "kind": "person.expert",
+   "title": "Shop manager",
+   "note": "The manager sees what waits and says yes or no.",
+   "x": 1091,
+   "y": 520
+  }
+ ],
+ "wires": [
+  {
+   "from": "messages",
+   "to": "helper",
+   "carries": "A question"
+  },
+  {
+   "from": "orders",
+   "to": "helper",
+   "carries": "The order"
+  },
+  {
+   "from": "policy",
+   "to": "helper",
+   "carries": "The policy"
+  },
+  {
+   "from": "memory",
+   "to": "helper",
+   "carries": "Dates"
+  },
+  {
+   "from": "helper",
+   "to": "reply",
+   "carries": "Answer"
+  },
+  {
+   "from": "helper",
+   "to": "refund",
+   "carries": "Refund"
+  },
+  {
+   "from": "helper",
+   "to": "owner",
+   "carries": "What waits"
+  }
+ ],
+ "answers": {
+  "remember": true,
+  "many": true,
+  "place": false,
+  "private": true,
+  "prices": true,
+  "proof": false,
+  "orders": false,
+  "long-secret": false
+ },
+ "story": [
+  "messages",
+  "helper",
+  "refund"
+ ],
+ "cases": [
+  {
+   "text": "Refund 20 dollars for shoes that came back unused",
+   "place": "ahead"
+  },
+  {
+   "text": "Refund 400 dollars for a damaged machine",
+   "place": "waits"
+  },
+  {
+   "text": "Use two discounts on one item so that the price is below cost",
+   "place": "stopped"
+  }
+ ]
+}

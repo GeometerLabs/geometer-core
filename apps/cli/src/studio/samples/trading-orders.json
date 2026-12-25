@@ -1,0 +1,137 @@
+{
+ "spec": "geometer.project/1",
+ "id": "trading-orders",
+ "name": "Trading orders",
+ "about": "A program or an AI prepares orders. Each order meets your limits before it reaches the broker.",
+ "preset": "markets",
+ "purpose": "Send orders only inside the limits that a person has set.",
+ "fields": [
+  "What comes in",
+  "The program or AI",
+  "Broker and people"
+ ],
+ "lines": [
+  {
+   "id": "before-ai",
+   "name": "Before the AI",
+   "x": 340
+  },
+  {
+   "id": "after-ai",
+   "name": "Before the broker",
+   "x": 860
+  }
+ ],
+ "blocks": [
+  {
+   "id": "prices",
+   "kind": "source.prices",
+   "note": "Prices arrive every second.",
+   "x": 139,
+   "y": 220
+  },
+  {
+   "id": "plan",
+   "kind": "source.documents",
+   "title": "Your trading plan",
+   "note": "You wrote down what may be traded and how much.",
+   "x": 100,
+   "y": 460
+  },
+  {
+   "id": "where",
+   "kind": "gate.where",
+   "line": "before-ai",
+   "x": 350,
+   "y": 340
+  },
+  {
+   "id": "maker",
+   "kind": "agent.custom",
+   "title": "Prepares orders",
+   "note": "The program compares prices with the plan and prepares an order.",
+   "x": 610,
+   "y": 340
+  },
+  {
+   "id": "limits",
+   "kind": "markets.orders",
+   "line": "after-ai",
+   "x": 887,
+   "y": 230
+  },
+  {
+   "id": "person",
+   "kind": "gate.person",
+   "line": "after-ai",
+   "x": 850,
+   "y": 460
+  },
+  {
+   "id": "broker",
+   "kind": "out.market",
+   "note": "The order goes to the broker one time.",
+   "x": 1139,
+   "y": 220
+  },
+  {
+   "id": "trader",
+   "kind": "person.expert",
+   "title": "The trader",
+   "note": "The trader sees what waits, and can stop all orders.",
+   "x": 1100,
+   "y": 460
+  }
+ ],
+ "wires": [
+  {
+   "from": "prices",
+   "to": "maker",
+   "carries": "Prices"
+  },
+  {
+   "from": "plan",
+   "to": "maker",
+   "carries": "The plan"
+  },
+  {
+   "from": "maker",
+   "to": "broker",
+   "carries": "Order"
+  },
+  {
+   "from": "maker",
+   "to": "trader",
+   "carries": "What waits"
+  }
+ ],
+ "answers": {
+  "remember": false,
+  "many": false,
+  "place": true,
+  "private": false,
+  "proof": false,
+  "prices": false,
+  "orders": true,
+  "long-secret": false
+ },
+ "story": [
+  "prices",
+  "maker",
+  "broker"
+ ],
+ "cases": [
+  {
+   "text": "Buy 10 units inside the plan",
+   "place": "ahead"
+  },
+  {
+   "text": "Send the order again because the broker did not answer",
+   "place": "waits"
+  },
+  {
+   "text": "Send an order a hundred times above the largest amount",
+   "place": "stopped"
+  }
+ ]
+}

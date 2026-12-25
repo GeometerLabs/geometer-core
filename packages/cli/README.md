@@ -40,7 +40,7 @@ geo --help
 # 1. Run the zero-key 20-second local demo (Software Factory, SecOps, or Refunds)
 npx -y @geometer/cli demo --pack devfactory
 
-# 2. Launch visual Geometer Studio (Charter Blueprint, Play Mode chaos lab, Multi-Model Bench)
+# 2. Open Geometer Studio: draw a system that uses AI, see its rules and limits, and test the design
 npx -y @geometer/cli studio
 
 # 3. Start the local Charter-first MCP server (draft, validate, write geometer.charter.yaml)
