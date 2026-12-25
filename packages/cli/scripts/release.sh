@@ -45,20 +45,21 @@ check_source() {
 
 published() { [ "$(npm view "$1@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; }
 
-# Tries one program: it starts, it names this version, and it has Studio. The Mac runs its own; Docker runs the Linux ones, with no network.
+# Tries the two programs of one platform: both start and name this version, and geo has Studio. The Mac runs its own; Docker runs the Linux
+# ones, with no network. A program that does not start leaves no "ok", and the last line of this function stops the release with a reason.
 try_platform() {
   local dir="$CLI/platforms/$1/bin" out=""
   case "$1" in
     darwin-*)
       [ "$(uname -s)" = Darwin ] || { echo "not tried (this is not a Mac)"; return; }
       if [ "$1" = darwin-x64 ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then echo "not tried (Rosetta is not installed)"; return; fi
-      out="$("$dir/geo" --version && "$dir/geo" studio --help >/dev/null && "$dir/geo-verify" --help >/dev/null && echo ok)" ;;
+      out="$("$dir/geo" --version && "$dir/geo" studio --help >/dev/null && "$dir/geo-verify" --version && echo ok)" || true ;;
     linux-*)
       docker info >/dev/null 2>&1 || { echo "not tried (Docker is not running)"; return; }
       local plat=linux/amd64; [ "$1" = linux-x64 ] || plat=linux/arm64
-      out="$(docker run --rm --platform "$plat" --network none -v "$dir:/p:ro" alpine:3.22 sh -c '/p/geo --version && /p/geo studio --help >/dev/null && /p/geo-verify --help >/dev/null && echo ok')" ;;
+      out="$(docker run --rm --platform "$plat" --network none -v "$dir:/p:ro" alpine:3.22 sh -c '/p/geo --version && /p/geo studio --help >/dev/null && /p/geo-verify --version && echo ok')" || true ;;
   esac
-  case "$out" in *"$VERSION"*ok) echo "${out%%$'\n'*}" ;; *) stop "the $1 program did not start, or it names another version: $out" ;; esac
+  case "$out" in "geo $VERSION"*"geo-verify $VERSION"*ok) echo "${out%%$'\n'*}" ;; *) stop "the $1 program did not start, or it names another version: $out" ;; esac
 }
 
 build() {
