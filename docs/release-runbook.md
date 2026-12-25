@@ -521,6 +521,15 @@ docker buildx imagetools inspect "${I}:${V}"   # one index, linux/arm64 and linu
 
 ### 9.3 The Guard image
 
+**Two ways exist since December 2026, and the owner chooses one for the next image.** This repository has a workflow,
+`.github/workflows/guard-image.yml`, although the rule at the top of this page says "no CI/CD". It builds the image from
+`docker/geo-guard.Dockerfile` for a tag `v*`, or by hand from the Actions tab. It pushes both platforms, signs the index digest with cosign (keyless)
+and attaches the SBOM and the provenance. Its first run (tag `v0.2.0`, 22 December) built both platforms and could not push:
+`permission_denied: write_package`. Before the next run, give `geometer-core` the Write role on the `geo-guard` package (on GitHub, the settings of the
+package, "Manage Actions access").
+
+The rest of this section is the way by hand. Its scripts in `tools/release/` stayed in the archived monorepo.
+
 `ghcr.io/geometerlabs/geo-guard` is what every shop's server runs. Its tag is the release number, `geo-guard:<V>`
 (decision 34, ADR-0069). Before that it was published on its own line: the owner said yes for `pathways-preview.1` on
 3 November 2026 and for `pathways-preview.2` on 4 November (built after the licence-field fix, so its SBOMs name
@@ -531,7 +540,7 @@ image by the **index digest** (`ghcr.io/geometerlabs/geo-guard@sha256:...`), nev
 is public, a builder gets the image as a file and loads it
 (`docker save`, then `docker load`; the agents bundle README says how). The description is "Geometer Guard for
 the deploy bundle." (owner, 25 December 2026: Guard is for production; images published before that day carry an older,
-longer sentence; `ARG DESCRIPTION` in `tools/release/Dockerfile.guard`). In the commands below `V` is the
+longer sentence). In the commands below `V` is the
 release number, which is also the Guard tag (for example `0.1.0`).
 
 **When the Linux files came from the runner (section 5), steps 0 and 1 are already done**: `DIR` is `<OUT>/work`, which holds `.share-<V>`
