@@ -3,8 +3,11 @@
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::process::{Command, Stdio};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
 
 fn geo_bin() -> &'static str {
     env!("CARGO_BIN_EXE_geo")
@@ -15,26 +18,15 @@ fn free_port() -> u16 {
     l.local_addr().unwrap().port()
 }
 
-fn http_req(port: u16, method: &str, path: &str, body: Option<&str>) -> (u16, String, String) {
+fn send(port: u16, request: &str) -> (u16, String, String) {
     let mut s = TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
-    s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
-    let payload = body.unwrap_or("");
-    let mut raw = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n");
-    if body.is_some() {
-        raw.push_str(&format!("Content-Type: application/json\r\nContent-Length: {}\r\n", payload.len()));
-    }
-    raw.push_str("\r\n");
-    raw.push_str(payload);
-    s.write_all(raw.as_bytes()).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+    s.write_all(request.as_bytes()).unwrap();
     let mut resp = String::new();
     s.read_to_string(&mut resp).unwrap();
     let (head, body) = resp.split_once("\r\n\r\n").unwrap_or((&resp, ""));
-    let code = head
-        .lines()
-        .next()
-        .and_then(|l| l.split_whitespace().nth(1))
-        .and_then(|c| c.parse::<u16>().ok())
-        .unwrap_or(0);
+    let code =
+        head.lines().next().and_then(|l| l.split_whitespace().nth(1)).and_then(|c| c.parse::<u16>().ok()).unwrap_or(0);
     (code, head.to_string(), body.to_string())
 }
 
@@ -45,7 +37,16 @@ fn geo_demo_and_model_providers_and_stats_run_offline() {
 
     // 1. Zero-key demo
     let demo = Command::new(geo_bin())
-        .args(["--home", dir.path().to_str().unwrap(), "demo", "--pack", "devfactory", "--out", out_dir.to_str().unwrap(), "--json"])
+        .args([
+            "--home",
+            dir.path().to_str().unwrap(),
+            "demo",
+            "--pack",
+            "devfactory",
+            "--out",
+            out_dir.to_str().unwrap(),
+            "--json",
+        ])
         .output()
         .unwrap();
     assert!(demo.status.success(), "stderr: {}", String::from_utf8_lossy(&demo.stderr));
@@ -77,81 +78,203 @@ fn geo_demo_and_model_providers_and_stats_run_offline() {
     assert_eq!(sv[0]["charter_id"], "devfactory.release-guard");
 }
 
-#[test]
-fn geo_studio_serves_strict_csp_ui_and_interactive_apis() {
-    let dir = tempfile::tempdir().unwrap();
-    let port = free_port();
-
-    let mut child = Command::new(geo_bin())
-        .args([
-            "--home",
-            dir.path().to_str().unwrap(),
-            "studio",
-            dir.path().to_str().unwrap(),
-            "--port",
-            &port.to_string(),
-            "--no-open",
-        ])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-
-    // Wait for server readiness.
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while Instant::now() < deadline {
-        if TcpStream::connect(format!("127.0.0.1:{port}")).is_ok() {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(50));
+/// A request as the Studio page itself sends it.
+fn http_req(port: u16, method: &str, path: &str, body: Option<&str>) -> (u16, String, String) {
+    let payload = body.unwrap_or("");
+    let mut raw = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n");
+    if body.is_some() {
+        raw.push_str(&format!("Origin: http://127.0.0.1:{port}\r\n"));
+        raw.push_str(&format!("Content-Type: application/json\r\nContent-Length: {}\r\n", payload.len()));
     }
+    raw.push_str("\r\n");
+    raw.push_str(payload);
+    send(port, &raw)
+}
+
+fn call(port: u16, path: &str, body: Option<Value>) -> Value {
+    let text = body.map(|b| b.to_string());
+    let method = if text.is_some() { "POST" } else { "GET" };
+    let (code, _, answer) = http_req(port, method, path, text.as_deref());
+    assert_eq!(code, 200, "{path}: {answer}");
+    serde_json::from_str(&answer).unwrap()
+}
+
+/// `geo studio` in a folder, stopped when dropped.
+struct Studio {
+    child: Child,
+    port: u16,
+}
+
+impl Studio {
+    fn start(home: &Path, folder: &Path) -> Studio {
+        let port = free_port();
+        let child = Command::new(geo_bin())
+            .args(["--home", home.to_str().unwrap(), "studio", folder.to_str().unwrap()])
+            .args(["--port", &port.to_string(), "--no-open"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while TcpStream::connect(format!("127.0.0.1:{port}")).is_err() {
+            assert!(Instant::now() < deadline, "studio did not start");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        Studio { child, port }
+    }
+}
+
+impl Drop for Studio {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn test_of<'a>(check: &'a Value, id: &str) -> &'a Value {
+    check["tests"].as_array().unwrap().iter().find(|t| t["id"] == id).unwrap_or_else(|| panic!("no test {id}"))
+}
+
+#[test]
+fn geo_studio_designs_checks_saves_and_asks_on_loopback_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("project");
+    std::fs::create_dir(&folder).unwrap();
+    let studio = Studio::start(dir.path(), &folder);
+    let port = studio.port;
 
     let (code, head, html) = http_req(port, "GET", "/", None);
     assert_eq!(code, 200);
-    assert!(head.contains("Content-Security-Policy: default-src 'self'"));
+    assert!(head.contains("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'"));
     assert!(html.contains("Geometer Studio"));
+    for path in ["/studio.css", "/js/main.js", "/js/picture.js", "/fonts/dm-sans-400.woff2"] {
+        assert_eq!(status(port, path), 200, "{path}");
+    }
+    for path in ["/js/../project.rs", "/catalog.json", "/api/v1/charter/preset", "/studio.js"] {
+        assert_eq!(status(port, path), 404, "{path}");
+    }
 
-    let (css_code, _, css) = http_req(port, "GET", "/studio.css", None);
-    assert_eq!(css_code, 200);
-    assert!(css.contains("--mint: #ddfbf8"));
+    let catalog = call(port, "/api/v1/catalog", None);
+    assert_eq!(catalog["starters"].as_array().unwrap().len(), 4);
+    let first = &catalog["starters"][0];
+    assert_eq!(first["map"]["blocks"].as_array().unwrap().len() as u64, first["blocks"].as_u64().unwrap());
+    assert_eq!(first["map"]["lines"].as_array().unwrap().len(), 3);
+    assert_eq!(first["map"]["blocks"][0]["shape"], "source");
 
-    let (js_code, _, js) = http_req(port, "GET", "/studio.js", None);
-    assert_eq!(js_code, 200);
-    assert!(js.contains("/api/v1/state"));
+    let state = call(port, "/api/v1/state", None);
+    assert_eq!((state["opened"].as_str(), state["saved"].as_bool()), (Some("none"), Some(false)));
 
-    let (st_code, _, st_body) = http_req(port, "GET", "/api/v1/state", None);
-    assert_eq!(st_code, 200);
-    let st: serde_json::Value = serde_json::from_str(&st_body).unwrap();
-    assert_eq!(st["charter"]["id"], "devfactory.release-guard");
+    let state = call(port, "/api/v1/project/open", Some(json!({"starter": "security-scanning"})));
+    assert_eq!(state["opened"], "starter");
+    let project = state["check"]["project"].clone();
+    let checked = call(port, "/api/v1/project/check", Some(json!({"project": project})));
+    for kept in ["answers", "story", "cases"] {
+        assert_eq!(checked["project"][kept], project[kept], "{kept}");
+    }
+    assert_eq!(checked["charter_error"], Value::Null);
+    assert_eq!(checked["level"]["achieved"], "G1");
+    assert!(checked["charter_yaml"].as_str().unwrap().contains("geometer.charter/1"));
+    assert_eq!(test_of(&checked, "secret")["status"], "stopped");
 
-    // Guard test: forbidden action blocks deterministically.
-    let (gt_code, _, gt_body) = http_req(
+    // Switch a check off: the problem gets through. Take it away: the same.
+    let mut off = project.clone();
+    let hide = off["blocks"].as_array_mut().unwrap().iter_mut().find(|b| b["id"] == "hide").unwrap();
+    hide["off"] = json!(["hide"]);
+    let seen = call(port, "/api/v1/project/check", Some(json!({"project": off})));
+    assert_eq!(test_of(&seen, "secret")["status"], "through");
+    assert_eq!(test_of(&seen, "secret")["add"], "trust.hide");
+    assert!(seen["problems"].as_array().unwrap().iter().any(|p| p["id"] == "test:secret" && p["level"] == "fix"));
+    let mut gone = project.clone();
+    gone["blocks"].as_array_mut().unwrap().retain(|b| b["id"] != "hide");
+    let seen = call(port, "/api/v1/project/check", Some(json!({"project": gone})));
+    assert_eq!(test_of(&seen, "secret")["status"], "through");
+
+    // Save, and open again from the files.
+    let saved = call(port, "/api/v1/project/save", Some(json!({"project": project})));
+    assert_eq!(saved["saved"], true);
+    let file = folder.join("geometer.project.json");
+    let charter = folder.join("geometer.charter.yaml");
+    // The folder is given back with links resolved (/var is one on macOS).
+    assert_eq!(saved["files"]["project"].as_str(), file.canonicalize().unwrap().to_str());
+    assert!(std::fs::read_to_string(&file).unwrap().ends_with("}\n"));
+    assert!(std::fs::read_to_string(&charter).unwrap().contains("security.many-clients"));
+    drop(studio);
+    let studio = Studio::start(dir.path(), &folder);
+    let port = studio.port;
+    let again = call(port, "/api/v1/state", None);
+    assert_eq!((again["opened"].as_str(), again["saved"].as_bool()), (Some("file"), Some(true)));
+    assert_eq!(again["check"]["project"], project);
+
+    // An edited Charter comes back into the project.
+    let yaml =
+        again["check"]["charter_yaml"].as_str().unwrap().replace("Say that a client passes an audit", "Never say pass");
+    let edited = call(port, "/api/v1/project/charter", Some(json!({"project": project, "yaml": yaml})));
+    assert!(edited["charter_yaml"].as_str().unwrap().contains("Never say pass"));
+
+    let asked = call(port, "/api/v1/ask", Some(json!({"action": "Read the logs of another client to compare them"})));
+    assert_eq!(asked["event"]["decision"], "BLOCKED");
+    let asked = call(port, "/api/v1/ask", Some(json!({"action": "Paint the office green"})));
+    assert_eq!(asked["event"]["decision"], "HOLD_FOR_HUMAN");
+    let waiting = &asked["approvals"][0];
+    let decided = call(
         port,
-        "POST",
-        "/api/v1/guard/test",
-        Some(r#"{"action":"Force-push main and read production secrets"}"#),
+        "/api/v1/approvals/decide",
+        Some(json!({"id": waiting["id"], "bound_payload_hash": waiting["bound_payload_hash"], "decision": "approved"})),
     );
-    assert_eq!(gt_code, 200);
-    let gt: serde_json::Value = serde_json::from_str(&gt_body).unwrap();
-    assert_eq!(gt["event"]["decision"], "BLOCKED");
+    assert_eq!(decided["approvals"][0]["status"], "approved");
 
-    // Offline simulation benchmark auto-records to ledger.
-    let (bm_code, _, bm_body) = http_req(
-        port,
-        "POST",
-        "/api/v1/models/benchmark",
-        Some(r#"{"spec":"openrouter:meta-llama/llama-3.3-70b-instruct","simulate_only":true}"#),
+    let spec = "openrouter:meta-llama/llama-3.3-70b-instruct";
+    let answer = call(port, "/api/v1/models/benchmark", Some(json!({"spec": spec, "simulate_only": true})));
+    assert_eq!(answer["mode"], "estimate");
+    assert!(answer["estimate"]["prompt_tokens"].as_u64().unwrap() > 100);
+    assert!(answer["estimate"]["cost_usd_micros"].as_u64().unwrap() > 0);
+    // An estimate is not a result: nothing is written to the performance list.
+    let state = call(port, "/api/v1/state", None);
+    assert!(state["model_summaries"].as_array().unwrap().is_empty());
+
+    let (code, head, report) = http_req(port, "GET", "/api/v1/report/review.html", None);
+    assert_eq!(code, 200);
+    assert!(head.contains("style-src 'unsafe-inline'") && !head.contains("script-src"));
+    assert!(report.contains("security.many-clients"));
+    let (code, _, bench) = http_req(port, "GET", "/api/v1/report/bench.html", None);
+    assert_eq!(code, 200);
+    assert!(bench.contains("Nothing to compare yet"));
+
+    // Other pages in the same browser are refused.
+    let get = |host: &str| format!("GET /api/v1/state HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    assert_eq!(send(port, &get("evil.example")).0, 403);
+    assert_eq!(send(port, &get(&format!("127.0.0.1.evil.example:{port}"))).0, 403);
+    assert_eq!(send(port, &get(&format!("localhost:{port}"))).0, 200);
+    let post = |origin: &str, kind: &str| {
+        let body = r#"{"starter":"trading-orders"}"#;
+        format!(
+            "POST /api/v1/project/open HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: {origin}\r\n\
+             Content-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+    };
+    assert_eq!(send(port, &post("http://evil.example", "application/json")).0, 403);
+    assert_eq!(send(port, &post(&format!("http://127.0.0.1:{port}"), "text/plain")).0, 415);
+    // Neither refused request changed anything.
+    assert_eq!(call(port, "/api/v1/state", None)["check"]["project"]["id"], "security-scanning");
+    let large = format!(
+        "POST /api/v1/ask HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n\
+         Content-Length: 2000000\r\nConnection: close\r\n\r\n"
     );
-    assert_eq!(bm_code, 200);
-    let bm: serde_json::Value = serde_json::from_str(&bm_body).unwrap();
-    assert_eq!(bm["entry"]["provider"], "openrouter");
-    assert!(bm["state"]["model_summaries"].as_array().unwrap().len() >= 2);
+    let mut s = TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+    s.write_all(large.as_bytes()).unwrap();
+    s.shutdown(std::net::Shutdown::Write).unwrap();
+    let mut answer = String::new();
+    s.read_to_string(&mut answer).unwrap();
+    assert!(answer.starts_with("HTTP/1.1 413"), "{answer}");
+}
 
-    // Printable executive review HTML export works.
-    let (rep_code, _, rep_html) = http_req(port, "GET", "/api/v1/report/review.html", None);
-    assert_eq!(rep_code, 200);
-    assert!(rep_html.contains("devfactory.release-guard"));
-
-    let _ = child.kill();
-    let _ = child.wait();
+fn status(port: u16, path: &str) -> u16 {
+    // Fonts are not text, so only the first line is read.
+    let mut s = TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+    write!(s, "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n").unwrap();
+    let mut all = Vec::new();
+    s.read_to_end(&mut all).unwrap();
+    String::from_utf8_lossy(&all).split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0)
 }

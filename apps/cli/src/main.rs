@@ -832,13 +832,14 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Launch local Geometer Studio — visual Charter Blueprint, Play Mode chaos lab,
-    /// plug-and-play multi-model benchmarking, live Guard & Approvals, and Proof export.
+    /// Draw a system that uses AI in Geometer Studio, and test its rules.
+    ///
+    /// Opens a page in your browser, served from this computer only (127.0.0.1).
     Studio {
-        /// Project folder to read/write geometer.yaml (default: current directory).
+        /// Project folder for geometer.project.json and geometer.charter.yaml (default: current directory).
         #[arg(default_value = ".")]
         path: PathBuf,
-        /// Optional explicit Charter YAML or JSON file to load on startup.
+        /// Open a board around this Charter file (YAML or JSON).
         #[arg(long, value_name = "FILE")]
         charter: Option<PathBuf>,
         /// Loopback port on 127.0.0.1 (default: 8090).
@@ -2585,11 +2586,12 @@ fn main() {
 }
 
 /// What `geo --help` shows: the commands most people use, in the order they are met.
-const EVERYDAY: [&str; 7] = ["check", "status", "practice", "replay", "verify", "regression", "guard"];
+const EVERYDAY: [&str; 8] = ["studio", "check", "status", "practice", "replay", "verify", "regression", "guard"];
 
 /// `geo help --all` groups every command. Each (visible) command is in exactly one group; names and flags are
 /// what they always were.
-const GROUPS: [(&str, &[&str]); 5] = [
+const GROUPS: [(&str, &[&str]); 6] = [
+    ("Design (draw a system and its rules)", &["studio", "demo"]),
     (
         "Explore (find problems in your agent)",
         &["check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade", "bench"],

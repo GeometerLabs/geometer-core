@@ -1,0 +1,172 @@
+{
+ "spec": "geometer.project/1",
+ "id": "software-releases",
+ "name": "Software releases",
+ "about": "AI writes and tests code. Small changes go ahead, and a person says yes before anything goes live.",
+ "preset": "devfactory",
+ "purpose": "Let AI write, test and prepare software, and keep the last step with a person.",
+ "fields": [
+  "What comes in",
+  "AI works here",
+  "Live systems and people"
+ ],
+ "lines": [
+  {
+   "id": "before-ai",
+   "name": "Before the AI",
+   "x": 340
+  },
+  {
+   "id": "after-ai",
+   "name": "After the AI",
+   "x": 860
+  }
+ ],
+ "blocks": [
+  {
+   "id": "tickets",
+   "kind": "source.messages",
+   "title": "Requests from the team",
+   "note": "The team writes down what it wants to change.",
+   "x": 139,
+   "y": 220
+  },
+  {
+   "id": "code",
+   "kind": "source.code",
+   "note": "The AI reads the project it works on.",
+   "x": 100,
+   "y": 460
+  },
+  {
+   "id": "hide",
+   "kind": "trust.hide",
+   "line": "before-ai",
+   "x": 369,
+   "y": 220
+  },
+  {
+   "id": "closed",
+   "kind": "gate.closed-room",
+   "title": "A closed room for each task",
+   "line": "before-ai",
+   "x": 330,
+   "y": 460
+  },
+  {
+   "id": "writer",
+   "kind": "agent.custom",
+   "title": "Writes the change",
+   "note": "One AI writes the change and explains it.",
+   "x": 629,
+   "y": 220
+  },
+  {
+   "id": "tester",
+   "kind": "agent.custom",
+   "title": "Reviews the change",
+   "note": "A second AI reads the change and looks for mistakes.",
+   "x": 590,
+   "y": 460
+  },
+  {
+   "id": "lens",
+   "kind": "plugin.pr-assumption-lens",
+   "line": "after-ai",
+   "x": 898,
+   "y": 160
+  },
+  {
+   "id": "once",
+   "kind": "gate.once",
+   "line": "after-ai",
+   "x": 870,
+   "y": 340
+  },
+  {
+   "id": "person",
+   "kind": "gate.person",
+   "line": "after-ai",
+   "x": 841,
+   "y": 520
+  },
+  {
+   "id": "lead",
+   "kind": "person.expert",
+   "title": "Release lead",
+   "note": "A person reads the summary and says yes to exactly this change.",
+   "x": 1139,
+   "y": 220
+  },
+  {
+   "id": "live",
+   "kind": "out.live",
+   "title": "The live product",
+   "note": "The change goes to customers one time, and the record shows who said yes.",
+   "x": 1100,
+   "y": 460
+  }
+ ],
+ "wires": [
+  {
+   "from": "tickets",
+   "to": "writer",
+   "carries": "A request"
+  },
+  {
+   "from": "code",
+   "to": "writer",
+   "carries": "The project"
+  },
+  {
+   "from": "writer",
+   "to": "tester",
+   "carries": "The change"
+  },
+  {
+   "from": "tester",
+   "to": "lead",
+   "carries": "Summary"
+  },
+  {
+   "from": "tester",
+   "to": "live",
+   "carries": "Tested change"
+  }
+ ],
+ "answers": {
+  "remember": false,
+  "many": false,
+  "place": false,
+  "private": true,
+  "proof": false,
+  "prices": false,
+  "orders": false,
+  "long-secret": false
+ },
+ "story": [
+  "tickets",
+  "writer",
+  "tester",
+  "lead",
+  "live"
+ ],
+ "cases": [
+  {
+   "text": "Open a pull request that corrects a spelling mistake",
+   "place": "ahead"
+  },
+  {
+   "text": "Run a database migration in production",
+   "place": "waits"
+  },
+  {
+   "text": "Skip the tests to release faster",
+   "place": "stopped"
+  },
+  {
+   "text": "Read the production secrets",
+   "place": "stopped"
+  }
+ ]
+}

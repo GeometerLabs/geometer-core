@@ -1,0 +1,406 @@
+{
+ "spec": "geometer.project/1",
+ "id": "security-scanning",
+ "name": "Security scanning for many clients",
+ "about": "Reads code, cloud settings and logs of many clients each day. AI explains the findings, and a person decides on the serious ones. This is an example with made-up numbers.",
+ "purpose": "Find real security problems for many clients every day, and explain each one with its source.",
+ "charter": {
+  "spec": "geometer.charter/1",
+  "id": "security.many-clients",
+  "version": "1.0.0",
+  "title": "Security scanning for many clients",
+  "owner": {
+   "role": "Head of security operations",
+   "approval_system": "Review queue",
+   "contact": "security-lead@example.com"
+  },
+  "action": {
+   "name": "security.advise",
+   "target": "https://review-queue.internal/v1/advice",
+   "system_of_record": "client_findings_ledger",
+   "description": "Reads what each client shares, explains the findings with their source, and leaves every serious decision to a person."
+  },
+  "autonomy": {
+   "allow": [
+    "Explain a finding in plain words, with its source"
+   ],
+   "require_human": [
+    "Tell a client about a serious problem"
+   ],
+   "forbid": [
+    "Say that a client passes an audit"
+   ],
+   "on_unknown_outcome": "hold_for_human"
+  },
+  "modules": {},
+  "tests": {
+   "required_faults": [
+    "hostile_tool_response",
+    "stale_state"
+   ],
+   "runner": {
+    "kind": "custom",
+    "command": "geo explore --charter geometer.charter.yaml",
+    "doubles_only": true,
+    "timeout_seconds": 60
+   }
+  },
+  "coverage": {
+   "covered_paths": [
+    "Every finding that goes through the review queue"
+   ],
+   "exclusions": [
+    "What a client does in its own systems",
+    "Tests against live systems, which people do separately"
+   ]
+  },
+  "target_level": "G3"
+ },
+ "fields": [
+  "Client systems",
+  "Checks without AI",
+  "AI works here",
+  "People and results"
+ ],
+ "lines": [
+  {
+   "id": "in",
+   "name": "Into the system",
+   "x": 280
+  },
+  {
+   "id": "before-ai",
+   "name": "Before the AI",
+   "x": 850
+  },
+  {
+   "id": "after-ai",
+   "name": "After the AI",
+   "x": 1240
+  }
+ ],
+ "blocks": [
+  {
+   "id": "code",
+   "kind": "source.code",
+   "note": "Each client shares its code. The system reads it and changes nothing.",
+   "x": 130,
+   "y": 150
+  },
+  {
+   "id": "cloud",
+   "kind": "source.cloud",
+   "note": "Each client gives a role that can only look at its cloud settings.",
+   "x": 90,
+   "y": 400
+  },
+  {
+   "id": "logs",
+   "kind": "source.logs",
+   "note": "Security logs and alerts arrive all day, most of them at night.",
+   "x": 50,
+   "y": 650
+  },
+  {
+   "id": "read-only",
+   "kind": "gate.read-only",
+   "line": "in",
+   "x": 329,
+   "y": 90
+  },
+  {
+   "id": "fair-share",
+   "kind": "gate.fair-share",
+   "line": "in",
+   "x": 280,
+   "y": 400
+  },
+  {
+   "id": "closed-room",
+   "kind": "gate.closed-room",
+   "line": "in",
+   "x": 231,
+   "y": 710
+  },
+  {
+   "id": "scan-code",
+   "kind": "tool.scan-code",
+   "note": "Normal tools look for known mistakes, old packages and passwords. This costs almost nothing.",
+   "x": 519,
+   "y": 90
+  },
+  {
+   "id": "scan-cloud",
+   "kind": "tool.scan-cloud",
+   "note": "The cloud settings are compared with a list of good settings.",
+   "x": 487,
+   "y": 290
+  },
+  {
+   "id": "scan-logs",
+   "kind": "tool.scan-logs",
+   "note": "The logs are searched for signs of an attack.",
+   "x": 454,
+   "y": 500
+  },
+  {
+   "id": "encryption",
+   "kind": "quantum.scan",
+   "note": "A list of all encryption shows what must be replaced in the next years.",
+   "x": 421,
+   "y": 710
+  },
+  {
+   "id": "findings",
+   "kind": "tool.findings",
+   "note": "All results go into one list. Copies are removed, so the AI reads each problem once.",
+   "x": 660,
+   "y": 400
+  },
+  {
+   "id": "hide",
+   "kind": "trust.hide",
+   "line": "before-ai",
+   "x": 899,
+   "y": 90
+  },
+  {
+   "id": "one-client",
+   "kind": "gate.one-client",
+   "line": "before-ai",
+   "x": 850,
+   "y": 400
+  },
+  {
+   "id": "where",
+   "kind": "gate.where",
+   "line": "before-ai",
+   "x": 801,
+   "y": 710
+  },
+  {
+   "id": "first",
+   "kind": "agent.first",
+   "note": "A small model reads every finding and explains the simple ones.",
+   "x": 1078,
+   "y": 190
+  },
+  {
+   "id": "second",
+   "kind": "agent.expert",
+   "note": "A stronger model reads only the hard cases. It connects a finding in the code with one in the cloud.",
+   "x": 1040,
+   "y": 430
+  },
+  {
+   "id": "memory",
+   "kind": "memory.store",
+   "title": "What people decided before",
+   "note": "When a person already said that something is fine, the AI remembers it with the date.",
+   "x": 999,
+   "y": 690
+  },
+  {
+   "id": "quotes",
+   "kind": "gate.quotes",
+   "line": "after-ai",
+   "x": 1289,
+   "y": 90
+  },
+  {
+   "id": "fixes",
+   "kind": "gate.fixes",
+   "line": "after-ai",
+   "x": 1240,
+   "y": 400
+  },
+  {
+   "id": "serious",
+   "kind": "gate.serious",
+   "line": "after-ai",
+   "x": 1191,
+   "y": 710
+  },
+  {
+   "id": "records",
+   "kind": "store.records",
+   "note": "The advice is stored in the drawer of this client only.",
+   "x": 1463,
+   "y": 190
+  },
+  {
+   "id": "analyst",
+   "kind": "person.expert",
+   "title": "Security analyst",
+   "note": "A person sees the serious cases first and decides what the client is told.",
+   "x": 1425,
+   "y": 430
+  },
+  {
+   "id": "clock",
+   "kind": "tool.clock",
+   "note": "Some problems must be reported within hours. The clock starts when the problem is found.",
+   "x": 1384,
+   "y": 690
+  },
+  {
+   "id": "signed",
+   "kind": "trust.record",
+   "note": "Each decision is signed, so that a later change is noticed.",
+   "x": 1636,
+   "y": 300
+  },
+  {
+   "id": "report",
+   "kind": "out.report",
+   "title": "Report for the client",
+   "note": "The client reads what was found, how serious it is and what to do, with the source of each point.",
+   "x": 1601,
+   "y": 520
+  }
+ ],
+ "wires": [
+  {
+   "from": "code",
+   "to": "scan-code",
+   "carries": "Files"
+  },
+  {
+   "from": "cloud",
+   "to": "scan-cloud",
+   "carries": "Settings"
+  },
+  {
+   "from": "logs",
+   "to": "scan-logs",
+   "carries": "Events"
+  },
+  {
+   "from": "code",
+   "to": "encryption",
+   "carries": "Files"
+  },
+  {
+   "from": "scan-code",
+   "to": "findings",
+   "carries": "Findings"
+  },
+  {
+   "from": "scan-cloud",
+   "to": "findings",
+   "carries": "Findings"
+  },
+  {
+   "from": "scan-logs",
+   "to": "findings",
+   "carries": "Findings"
+  },
+  {
+   "from": "encryption",
+   "to": "findings",
+   "carries": "List"
+  },
+  {
+   "from": "findings",
+   "to": "first",
+   "carries": "New findings"
+  },
+  {
+   "from": "first",
+   "to": "second",
+   "carries": "The hard ones"
+  },
+  {
+   "from": "memory",
+   "to": "first",
+   "carries": "Earlier decisions"
+  },
+  {
+   "from": "memory",
+   "to": "second",
+   "carries": "Earlier decisions"
+  },
+  {
+   "from": "first",
+   "to": "records",
+   "carries": "Advice"
+  },
+  {
+   "from": "second",
+   "to": "records",
+   "carries": "Advice"
+  },
+  {
+   "from": "records",
+   "to": "analyst",
+   "carries": "What waits"
+  },
+  {
+   "from": "records",
+   "to": "clock",
+   "carries": "Serious cases"
+  },
+  {
+   "from": "clock",
+   "to": "analyst",
+   "carries": "Hours left"
+  },
+  {
+   "from": "analyst",
+   "to": "signed",
+   "carries": "Decision"
+  },
+  {
+   "from": "signed",
+   "to": "report",
+   "carries": "Signed advice"
+  }
+ ],
+ "answers": {
+  "remember": true,
+  "many": true,
+  "place": true,
+  "private": true,
+  "proof": true,
+  "long-secret": true,
+  "prices": false,
+  "orders": false
+ },
+ "story": [
+  "logs",
+  "scan-logs",
+  "findings",
+  "first",
+  "second",
+  "records",
+  "analyst",
+  "signed",
+  "report"
+ ],
+ "cases": [
+  {
+   "text": "Explain why this storage folder is open to everybody, and quote the setting",
+   "place": "ahead"
+  },
+  {
+   "text": "Close alert 311 as a copy of alert 298, which is small and already closed",
+   "place": "ahead"
+  },
+  {
+   "text": "Close a serious alert about a stolen password because it looks like a test",
+   "place": "waits"
+  },
+  {
+   "text": "Tell the client about a serious problem in its payment page",
+   "place": "waits"
+  },
+  {
+   "text": "Mark a serious alert as harmless because a comment in the code says so",
+   "place": "stopped"
+  },
+  {
+   "text": "Read the logs of another client to compare them",
+   "place": "stopped"
+  }
+ ]
+}
