@@ -15,6 +15,9 @@ const text = (label, help, value, write, more = {}) => h("label", { class: "stac
 /** The rules that blocks bring, with the block they come from. They are changed on the block, so that each rule has one home. */
 const fromBlocks = (place) => store.project.blocks.flatMap((block) => block.rules[place].map((rule) => ({ rule, block }))).filter((item, index, all) => all.findIndex((other) => other.rule.toLowerCase() === item.rule.toLowerCase()) === index);
 
+/** A leaning edge moves with the height of the fields. So long lists of rules get straight edges, and the text stays clear of them. */
+const isTall = (rules) => rules.reduce((height, rule) => height + Math.ceil(rule.length / 26) * 21 + 14, 0) > 190;
+
 let yaml = null;
 async function useYaml() {
   try { const check = await api.charter(store.project, yaml); yaml = null; edit((project) => { project.charter = check.project.charter; }); show({ message: { tone: "ok", text: "Your changes to the file are in the project now." } }); }
@@ -34,7 +37,7 @@ export function rulesPage() {
         text("Where approvals are requested", "The tool or queue where a request for approval arrives.", base.owner.approval_system, (value) => charter((next) => { next.owner.approval_system = value; })),
         text("System of record", "The system that you trust when two systems disagree.", base.action.system_of_record, (value) => charter((next) => { next.action.system_of_record = value; })))),
     h("section", { class: "line-rules" }, h("h2", null, "Draw the line"), h("p", { class: "lead" }, "These rules apply to the whole project. A single check has its own rules, and you see them here too."),
-      h("div", { class: "trio" }, PLACES.map((place) => h("div", { class: `trio-${place.id}`, "data-key": place.id },
+      h("div", { class: PLACES.some((place) => isTall(base.autonomy[FIELD[place.id]])) ? "trio is-tall" : "trio" }, PLACES.map((place) => h("div", { class: `trio-${place.id}`, "data-key": place.id },
         ruleList(base.autonomy[FIELD[place.id]], place, (next) => charter((c) => { c.autonomy[FIELD[place.id]] = next; }), h("p", { class: "hint" }, place.hint))))),
       many > 0 && h("details", { class: "more-rules" }, h("summary", null, `${many} more rules come from the checks and the AI on the board`), h("div", null, more.map(({ place, rules }) => h("ul", { "data-key": place.id }, rules.map(({ rule, block }) => h("li", null, mark(place.id, 16), h("div", null, rule, h("button", { type: "button", class: "link", onclick: () => openBlock(block.id, { step: kindOf(block).group === "memory" ? "memory" : "ai" }) }, block.title)))))))) ),
     h("section", null, h("h2", null, "When the outcome is unknown"), h("p", { class: "lead" }, "Sometimes an action works, but the reply is lost. What must the AI do then?"),
