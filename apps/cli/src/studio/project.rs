@@ -705,7 +705,7 @@ fn board(base: Charter, reads: &[String], results: &[String], before: &[String],
         purpose: String::new(),
         charter: Some(base),
         preset: None,
-        fields: vec!["What comes in".into(), "AI works here".into(), "People and results".into()],
+        fields: vec!["What comes in".into(), "The AI".into(), "People and results".into()],
         lines: vec![
             Line { id: BEFORE.into(), name: "Before the AI".into(), x: COLUMNS[1] },
             Line { id: AFTER.into(), name: "After the AI".into(), x: COLUMNS[3] },

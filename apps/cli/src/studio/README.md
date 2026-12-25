@@ -56,7 +56,7 @@ and change rules and limits. To add, move or connect blocks, they open the proje
 ```json
 { "spec": "geometer.project/1", "id": "security-scanning", "name": "…", "about": "…", "purpose": "…",
   "charter": { "spec": "geometer.charter/1", "…": "the rules for the whole project, without those of the blocks" },
-  "fields": ["Client systems", "AI works here", "People and results"],
+  "fields": ["Client systems", "The AI", "People and results"],
   "lines": [{ "id": "before-ai", "name": "Before the AI", "x": 940 }],
   "blocks": [{ "id": "hide", "kind": "trust.hide", "title": "…", "note": "…", "x": 960, "y": 130, "line": "before-ai",
     "rules": { "ahead": [], "waits": [], "stopped": [] },

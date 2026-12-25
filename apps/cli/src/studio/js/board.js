@@ -13,7 +13,7 @@ import { add, addLine, blockOf, checksOn, connect, draw, duplicate, edit, kindOf
 /** `auto` is true while the whole board is shown: then it fits itself again when the window changes. It ends when the person moves the view. */
 const view = { x: 60, y: 60, z: 0.8, auto: true };
 /** The height of the names at the top edge, and of the tools at the bottom edge. */
-const HEAD = 46, TOOLS = 68;
+const HEAD = 46;
 /** Heights as the browser drew them: a wire needs to know where a block ends. */
 const heights = new Map();
 /** Positions while something is being dragged. They reach the project once, at the end, so that undo has one step. */
@@ -42,7 +42,9 @@ function measure() { for (const element of find("#blocks").children) heights.set
 function room() {
   const r = board().getBoundingClientRect(), panel = find("#inspect").getBoundingClientRect();
   const below = find("#caption .cap")?.offsetHeight ?? 0, dock = find("#dock .dock-body")?.offsetHeight ?? 0;
-  return { w: Math.max(260, r.width - panel.width), h: Math.max(140, r.height - HEAD - (below ? below + 28 : TOOLS + dock)) };
+  // The buttons need one row or two, and they are away while a part below is open.
+  const tools = (find("#tools").offsetHeight || 36) + 32;
+  return { w: Math.max(260, r.width - panel.width), h: Math.max(140, r.height - HEAD - (below ? below + 28 : tools + dock)) };
 }
 const bounds = (boxes) => {
   const x = Math.min(...boxes.map((b) => b.x - b.w / 2)), y = Math.min(...boxes.map((b) => b.y - b.h / 2));
