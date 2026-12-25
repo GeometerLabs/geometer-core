@@ -185,6 +185,17 @@ export function add(kind, at = null, { line = null, from = null, to = null } = {
   show({ selected: [made.id], wire: null, line: null, menu: null, follow: null });
   return made.id;
 }
+/** What closes the hole that a test found: a check that is switched off is switched on again, otherwise a new check is added. */
+export function repairOf(test, kind, line = null) {
+  const controls = store.catalog.tests.find((item) => item.id === test)?.stopped_by ?? [];
+  const off = store.project.blocks.find((block) => block.off?.some((control) => controls.includes(control)));
+  if (!off) return { name: `Add “${store.kinds.get(kind).title}”`, run: () => add(kind, null, { line }) };
+  return { name: `Switch on “${off.title}”`, run: () => {
+    edit((project) => { const block = blockOf(off.id, project); block.off = block.off.filter((control) => !controls.includes(control)); });
+    show({ follow: null, selected: [off.id], wire: null, line: null });
+  } };
+}
+
 export function connect(from, to) {
   if (from === to || store.project.wires.some((wire) => wire.from === from && wire.to === to)) return;
   edit((project) => project.wires.push({ from, to, carries: "" }));

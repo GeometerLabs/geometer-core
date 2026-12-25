@@ -2,7 +2,7 @@
 import { find, h, render } from "./dom.js";
 import { icon, mark, PLACES } from "./icons.js";
 import { followTest } from "./follow.js";
-import { add, blockOf, checksOn, connect, duplicate, edit, kindOf, linesBetween, linesInOrder, removeSelected, show, store } from "./store.js";
+import { blockOf, checksOn, connect, duplicate, edit, kindOf, linesBetween, linesInOrder, removeSelected, repairOf, show, store } from "./store.js";
 
 const close = () => show({ selected: [], wire: null, line: null });
 const head = (title, say, hidden) => h("div", { class: "insp-head" }, h("div", null, hidden && h("h2", { class: "sr" }, hidden), title, say && h("p", null, say)), h("button", { type: "button", class: "btn is-round", "aria-label": "Close", title: "Close", onclick: close }, icon("close", 18)));
@@ -102,7 +102,8 @@ function ofLine(id) {
 /** A problem with the one thing that solves it. */
 export function problemRow(problem) {
   const target = problem.block && blockOf(problem.block);
-  const act = problem.add ? h("button", { type: "button", class: "btn is-main", onclick: () => add(problem.add, null, { line: problem.line }) }, `Add “${store.kinds.get(problem.add).title}”`)
+  const repair = problem.add && repairOf(problem.id.replace("test:", ""), problem.add, problem.line);
+  const act = repair ? h("button", { type: "button", class: "btn is-main", onclick: repair.run }, repair.name)
     : problem.id.startsWith("test:") ? h("button", { type: "button", class: "btn", onclick: () => followTest(problem.id.slice(5)) }, "Show it") : null;
   return h("div", { class: `problem is-${problem.level}`, "data-key": problem.id }, h("p", null, problem.text), h("div", null, act,
     problem.id.startsWith("test:") && problem.add && h("button", { type: "button", class: "btn", onclick: () => followTest(problem.id.slice(5)) }, "Show it"),

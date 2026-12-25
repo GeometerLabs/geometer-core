@@ -8,7 +8,7 @@ import { clamp, count, find, h, render, s } from "./dom.js";
 import { LEAN, REACH, fieldAt, lineX, meets, wirePath } from "./geometry.js";
 import { icon, mark, PLACES } from "./icons.js";
 import { followStory, go, nextTest, stop, togglePlay } from "./follow.js";
-import { add, addLine, blockOf, checksOn, connect, draw, duplicate, edit, kindOf, linesBetween, linesInOrder, removeSelected, show, standOn, store, widthOf } from "./store.js";
+import { add, addLine, blockOf, checksOn, connect, draw, duplicate, edit, kindOf, linesBetween, linesInOrder, removeSelected, repairOf, show, standOn, store, widthOf } from "./store.js";
 
 /** `auto` is true until the person moves the view: then the board fits itself again when a panel opens or the window changes. */
 const view = { x: 60, y: 60, z: 0.8, auto: true };
@@ -222,7 +222,7 @@ function travel() {
     return;
   }
   const total = path.getTotalLength(), line = now.line && lines().find((item) => item.id === now.line);
-  const goal = line ? Math.max(0, (meets(path, line)?.at ?? total) - 11) : total;
+  const goal = line ? Math.max(0, (meets(path, line)?.at ?? total) - 11) : total - (now.end ? 30 : 0);
   const key = now.wire.join(">"), from = token.key === key && token.at <= goal ? token.at : 0;
   token.key = key;
   const start = performance.now(), length = calm.matches ? 0 : 260 + Math.abs(goal - from) * 2.200;
@@ -267,7 +267,7 @@ function caption() {
       h("p", null, now.say)),
     h("div", { class: "cap-acts" },
       h("span", { class: "cap-count" }, `${follow.at + 1} of ${follow.stops.length}`),
-      now.add && h("button", { type: "button", class: "btn is-main", onclick: () => add(now.add) }, `Add “${store.kinds.get(now.add).title}”`),
+      now.add && ((repair) => h("button", { type: "button", class: "btn is-main", onclick: repair.run }, repair.name))(repairOf(store.follow.id, now.add)),
       h("button", { type: "button", class: "btn", disabled: follow.at === 0, onclick: () => go(-1) }, "Back"),
       !last && h("button", { type: "button", class: "btn is-main", onclick: () => go(1) }, "Next"),
       h("button", { type: "button", class: "btn is-round", "aria-label": follow.playing ? "Pause" : last ? "Play again" : "Play", title: follow.playing ? "Pause" : last ? "Play again" : "Play", onclick: togglePlay }, icon(follow.playing ? "pause" : "play", 18)),
