@@ -40,7 +40,7 @@ The terminal and your coding assistant share the same records on your computer; 
 
 This is `0.1.0`, the first release for builders. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/docs/works-with) and on its own open agents, and has so far been used only by its own team. Expect rough edges, and please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
-> warning Read the limits: The alpha supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Alpha limits](/docs/alpha-limits).
+> warning Read the limits: The alpha supports only Apple silicon on macOS, and runs agents only when it can find and simulate their tools. Certificates are signed with a key made on your own computer. The full list is on [Alpha limits](/docs/alpha-limits).
 
 ## next | Where to go next
 

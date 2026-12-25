@@ -530,8 +530,8 @@ them; **nothing moves `:pathways-preview` any more**. Every new tag needs its ow
 image by the **index digest** (`ghcr.io/geometerlabs/geo-guard@sha256:...`), never by a floating tag. Until the package
 is public, a builder gets the image as a file and loads it
 (`docker save`, then `docker load`; the agents bundle README says how). The description is "Geometer Guard for
-the deploy bundle. Not yet qualified for production traffic." since 0.1.0 (`ARG DESCRIPTION` in
-`tools/release/Dockerfile.guard`) until the fail-closed minimum (plan B14) passes. In the commands below `V` is the
+the deploy bundle." (owner, 25 December 2026: Guard is for production; images published before that day carry an older,
+longer sentence; `ARG DESCRIPTION` in `tools/release/Dockerfile.guard`). In the commands below `V` is the
 release number, which is also the Guard tag (for example `0.1.0`).
 
 **When the Linux files came from the runner (section 5), steps 0 and 1 are already done**: `DIR` is `<OUT>/work`, which holds `.share-<V>`
@@ -587,7 +587,7 @@ for P in amd64 arm64; do tools/release/guard-image-smoke.sh "$P" "${I}:${V}-${P}
 #      crane copy "$S/geo-guard@$AMD" "${I}:${V}-amd64"; crane copy "$S/geo-guard@$ARM" "${I}:${V}-arm64"
 #      python3 -I tools/release/ghcr_index.py --repo geometerlabs/geo-guard --version "$V" --tag "$V" --digest amd64=$AMD --digest arm64=$ARM \
 #        --annotation org.opencontainers.image.source=https://github.com/GeometerLabs/geometer --annotation org.opencontainers.image.version="$V" \
-#        --annotation "org.opencontainers.image.description=Geometer Guard for the deploy bundle. Not yet qualified for production traffic." \
+#        --annotation "org.opencontainers.image.description=Geometer Guard for the deploy bundle." \
 #        --annotation org.opencontainers.image.licenses=LicenseRef-Geometer-Terms | tee guard-index.txt   # 9.3a reads the digests from this file
 #    `--digest` keeps each manifest exactly (it refuses one that is not that OCI manifest on ghcr.io) and writes only the index. Steps 0 to 3 are done on the VMs.
 #    The Mac's own push, for the fallback: Write the braces in zsh (see 9.2). `docker push` needs a
@@ -596,7 +596,7 @@ for P in amd64 arm64; do tools/release/guard-image-smoke.sh "$P" "${I}:${V}-${P}
 docker push "${I}:${V}-arm64" && docker push "${I}:${V}-amd64"
 python3 -I tools/release/ghcr_index.py --repo geometerlabs/geo-guard --version "$V" --tag "$V" \
   --annotation org.opencontainers.image.source=https://github.com/GeometerLabs/geometer \
-  --annotation "org.opencontainers.image.description=Geometer Guard for the deploy bundle. Not yet qualified for production traffic." \
+  --annotation "org.opencontainers.image.description=Geometer Guard for the deploy bundle." \
   --annotation org.opencontainers.image.version="$V" \
   --annotation org.opencontainers.image.licenses=LicenseRef-Geometer-Terms | tee guard-index.txt   # 9.3a reads the digests from this file
 docker buildx imagetools inspect "${I}:${V}"   # an OCI index: linux/amd64 and linux/arm64, with the annotations
@@ -631,7 +631,7 @@ docker pull --platform linux/amd64 "${I}@sha256:<index digest>" && tools/release
   Then check an anonymous pull (9.2), or without Docker (so nothing is signed out): a token from
   `https://ghcr.io/token?scope=repository:geometerlabs/geo-guard:pull` (401 while the package is private) and a GET of the
   manifest with it.
-- **Signing & release hygiene (ADR-0052 Slice 18)**: use `tools/release/sign-release.sh` and `tools/release/verify-guard-release.py` as documented in [Verifying Signatures, SBOMs, and Guard Release Hygiene (ADR-0052 Slice 18)](#verifying-signatures-sboms-and-guard-release-hygiene-adr-0052-slice-18) below. macOS signing stays tracked under U21, and signing alone does not qualify Guard for production traffic (ADR-0052 §9).
+- **Signing & release hygiene (ADR-0052 Slice 18)**: use `tools/release/sign-release.sh` and `tools/release/verify-guard-release.py` as documented in [Verifying Signatures, SBOMs, and Guard Release Hygiene (ADR-0052 Slice 18)](#verifying-signatures-sboms-and-guard-release-hygiene-adr-0052-slice-18) below. macOS signing stays tracked under U21, and signing is not an outside review or a load test (ADR-0052 §9).
 
 **The model gateway's image** (B73, plan decision 36: offered to builders who host their own models). It is made from
 the same Linux tarballs, the same way: the static `geo-model-gateway` from `adapters/programs/`, the same distroless
@@ -652,7 +652,7 @@ for P in amd64 arm64; do
   tools/release/model-gateway-image-smoke.sh "$P" "${G}:${V}-${P}"
 done
 # Push only with the owner's yes, as step 4 above with --repo geometerlabs/geo-model-gateway and the description
-# "Geometer model gateway, preview for builders who host their own models. Not yet qualified for production traffic."
+# "Geometer model gateway for builders who host their own models."
 ```
 
 ### 9.3a The agents pin (after the Guard push, before the agents tag)

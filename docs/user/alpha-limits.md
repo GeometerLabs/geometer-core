@@ -52,8 +52,9 @@ Geometer has been used by its own team only. No outside person has installed it 
 
 ## guard | Guard
 
-- Guard is for trying in development and staging. It has not been qualified for production traffic.
-- Guard only sees calls that go through it.
+- Guard is for production. It protects only the calls that go through it.
+- Start with Guard watching, read what it would have blocked, then switch it to stopping calls.
+- An outside company has not reviewed Guard yet, and no result of a long load test is published.
 - `geo guard stop` waits for Guard to finish the calls it holds and says so if one does not exit. It cannot stop a Guard it did not start (a login item or a container); it says that too.
 - **The Guard in the shop image needs Geometer's licence.** It refuses to start a shop's configuration that has no `[licence]` block. A server you pair gets one trial of 30 days for up to three client businesses; after a lease ends or when none lists a shop, Guard takes no new work for it but still lets refunds, cancellations and reads through. The `geo-guard` in the terminal download has no licence check and is for trying agents on your own computer.
 - It runs as its own program. It starts again after a crash only if you started it with `--supervise` or as a login item.

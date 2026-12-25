@@ -115,7 +115,7 @@ Does Geometer change my files? :: Only when you keep a check: it writes a file u
 Is "No problems found within these limits" a pass? :: No. It means nothing broke in the runs that were tried. Read **What was not checked**.
 What agents does it work with? :: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [Works with](/docs/works-with), each marked Supported, Partial or Not yet. The alpha has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
 Can I try my agent against a simulated Stripe or Adyen? :: Yes, with `geo mcp try` or `geo check`. The simulated services are modelled on each provider's public documentation. They are not the real services, and nothing real is charged or sent. See [Put Geometer in front of your MCP servers](/docs/mcp-wrap).
-Can I use Guard in front of live customers' money? :: Not yet. Guard is for development and staging in the alpha.
+Can I use Guard in front of live customers' money? :: Yes. Guard is for production. Start with Guard watching, read what it would have blocked, then switch it to stopping calls. It protects only the calls that go through it.
 Who signs a certificate? :: Your own computer, with a key it made. That shows nobody changed the file, not who issued it.
 Is it free? :: The alpha is free to download and use under the [alpha terms](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
 Does it work on Windows or an Intel Mac? :: Not in the alpha. See [Alpha limits](/docs/alpha-limits).

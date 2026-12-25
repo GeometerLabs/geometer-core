@@ -7,9 +7,8 @@ lede: Guard first only watches. You see what it would have stopped, and only the
 ---
 ## before | Before you start
 
-- Guard is for trying in development and staging. It has not been qualified for production traffic.
 - Guard's policy is built from the rules you have reviewed. Review them first with `geo rules review <ID> --accept`. A rule that Guard cannot decide from a single call is listed with the reason instead of being approximated.
-- Guard only sees calls that go through it. See [Guard](/docs/guard#sees).
+- Guard protects only the calls that go through it. See [Guard](/docs/guard#sees).
 
 ## setup | Set Guard up to watch
 
@@ -46,7 +45,7 @@ geo guard stop
 geo guard start
 ```
 
-The word "production" in the command is the name of Guard's stopping mode. It does not mean that Guard is ready for production traffic. `geo guard promote` without `--confirm-production` does nothing.
+The word "production" in the command is the name of Guard's stopping mode. `geo guard promote` without `--confirm-production` does nothing.
 
 ## controls | Controls you can use at any time
 

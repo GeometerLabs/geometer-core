@@ -147,4 +147,4 @@ via = "guard"
 engine = "ready"
 families = []
 faults = []
-gap = "Guard stops calls in development and staging today; production is not checked."
+gap = "Guard covers only the calls that go through it."

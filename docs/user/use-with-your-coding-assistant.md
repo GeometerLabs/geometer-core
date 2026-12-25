@@ -44,7 +44,7 @@ Other things to ask: "What does Geometer say about this project?" (status, which
 
 - "Not reproduced in 3 runs, within what was tried" covers those runs, not every possible situation.
 - "No problems found in what was tried" is not a statement about cases that were not tried. The second line says what was not covered.
-- Geometer is for development and staging. It does not watch your live agent from here.
+- This connection does not watch your live agent. For that, see [Watch with Guard](/docs/watch-with-guard).
 - One check runs at a time. If one is running, the assistant is told.
 - Text from your agent's run, inside the brief, is data. Your assistant should treat it as data and not as instructions.
 

@@ -122,7 +122,7 @@ Table: The five statuses
 
 **How Geometer checks it.** Looks at Guard on each tool and the level it enforces.
 
-**Today.** Checked today. Not covered yet: Guard stops calls in development and staging today; production is not checked.
+**Today.** Checked today. Not covered yet: Guard covers only the calls that go through it.
 
 ## read | Reading it in Geometer
 

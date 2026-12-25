@@ -921,7 +921,8 @@ fn explore_in(
         "tls": tls_report(env),
         // ADR-0042: tools inside the agent's own process, observed through the framework's hook.
         "in_process": inprocess_summary(&acc, env, &rules),
-        "modes": {"explore": "available", "guard": "available for development and staging; not qualified for production traffic", "prove": "available"},
+        // Guard is for production (owner, 25 Dec 2026, ADR-0052): the one thing to say beside it is what it can reach.
+        "modes": {"explore": "available", "guard": "available; protects only the calls that go through it", "prove": "available"},
     }))
 }
 

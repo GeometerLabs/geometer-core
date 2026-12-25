@@ -7,9 +7,9 @@ lede: Guard sits between your agents and the tools they call, such as a payment 
 ---
 ## what | What Guard is
 
-Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is built to be tried in development and staging. It has not been qualified for production traffic.
+Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is for production. It protects only the calls that go through it.
 
-> warning Not for production traffic yet: Use Guard to watch and to try limits on test and staging systems. The alpha does not claim that Guard is ready to sit in front of live customers' money.
+> warning Start by watching: Let Guard watch first, read what it would have blocked, and then switch it to stopping calls.
 
 ## modes | Watching first, then stopping
 
@@ -62,7 +62,7 @@ Guard remembers what each tool said it does when it first saw it. If a tool late
 
 ## container | Run Guard in a container
 
-You can run Guard as a container instead of a program on your computer. This is for development and staging, like the rest of Guard: it does not change that Guard has not been qualified for production traffic.
+You can run Guard as a container instead of a program on your computer. The same applies to the container: Guard protects only the calls that go through it.
 
 The image holds only the `geo-guard` program. It runs as an ordinary user, not as root, and has no shell. Your settings, your secrets and your data stay outside it:
 

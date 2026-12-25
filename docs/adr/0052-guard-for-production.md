@@ -1,6 +1,6 @@
 # ADR-0052: Guard for production
 
-Status: **accepted; slices 1–15 and the 16a spike built** (28 October 2026; status updated the same day). Left: 16 (Geometer attacks Guard with its own engine; 16a found host changes are needed first), 17 (load and soak; quotes in the docs repo, spend needs the owner), 18 (signed image and binaries), 19 (approver sign-in and the approval webhook), 20 (the public wording change, after the outside security review). Public wording stays "development and staging". The order of work is in
+Status: **accepted; slices 1–15 and the 16a spike built** (28 October 2026; status updated the same day). Left: 16 (Geometer attacks Guard with its own engine; 16a found host changes are needed first), 17 (load and soak; quotes in the docs repo, spend needs the owner), 18 (signed image and binaries), 19 (approver sign-in and the approval webhook). Slice 20 (the public wording change) was decided by the owner on 25 December 2026, before the outside security review: **Guard is for production** ("Guard is for prod.", section 9). The order of work is in
 [guard-production-slices.md](../design/guard-production-slices.md), which also holds the file-level detail. Owner
 request, 28 October: "I also want Guard to be production capable." Builds on [ADR-0020](0020-guard-runtime.md),
 [ADR-0039](0039-provider-qualified-guard-controls.md), [ADR-0040](0040-guard-review-and-policy-lifecycle.md) and
@@ -8,8 +8,8 @@ request, 28 October: "I also want Guard to be production capable." Builds on [AD
 [D07](../Deferred.md#d07--production-enforcement-and-anchored-evidence), [D23](../Deferred.md#d23--guard-limits-r15),
 [D27](../Deferred.md#d27--shipping-guard-and-prove-limits), [D42](../Deferred.md#d42--provider-qualified-guard-control-limits-m3),
 [D43](../Deferred.md#d43--guard-review-and-policy-lifecycle-limits-m4), [D44](../Deferred.md#d44--guard-production-operation-limits-m5),
-[D52](../Deferred.md#d52--alpha-release-limits-adr-0049). Public wording stays "development and staging" until section 9
-passes (workspace plan `professional-quality.md`, U34). Paths are under `adapters/boundaries/guard/src/` unless they say
+[D52](../Deferred.md#d52--alpha-release-limits-adr-0049). Public wording stayed "development and staging" until the owner's
+decision of 25 December 2026 (section 9). Paths are under `adapters/boundaries/guard/src/` unless they say
 otherwise.
 
 ## Context
@@ -351,8 +351,14 @@ TLS on both sides.
 
 ### 9. Qualification before any claim changes
 
-Nothing in sections 1-8 changes a public sentence. The claim changes only when all of these pass on the release
-revision:
+**Owner decision, 25 December 2026: "Guard is for prod."** Guard is sold and used in production. The public words
+"development and staging", "not qualified for production traffic", "alpha" and "preview" go where they describe Guard.
+This replaces the rule written here before, that no public sentence changes until every case below passes. It passes no
+case and adds no claim: what is still open stays open, Guard is never called production-qualified, certified or audited,
+and where limits are listed the docs say that Guard protects only the calls that go through it, that an outside company
+has not reviewed it and that no result of a long load test is published.
+
+A qualification statement still needs all of these to pass on the release revision:
 
 | Case (proposed) | Gate, class | What it shows |
 | --- | --- | --- |
@@ -378,11 +384,11 @@ revision:
 - **Pass condition.** At-most-once, the cap and the approval rule hold in every explored schedule, or the outcome is the
   declared hold or refusal. The stand-in's own ledger is the oracle.
 
-**The wording that would follow** names exactly what was qualified. For example: "Guard is production-qualified for
+**The wording of a qualification statement** names exactly what was qualified. For example: "Guard is production-qualified for
 HTTP/1.1, HTTP/2 and MCP Streamable HTTP tool calls on Linux containers (x86_64, arm64) under Kubernetes, Docker Compose
 or systemd, with PostgreSQL 16 or 17 and up to three replicas, at up to N calls per second per replica adding at most
 X ms at p99 on the measured hardware, for refunds on Stripe in test mode. Guard protects only the calls that go through
-it." Anything not named there stays "development and staging". The support matrix and the claims register change in the
+it." Anything not named there is not covered by the statement. The support matrix and the claims register change in the
 same pass.
 
 ### 10. Free and paid

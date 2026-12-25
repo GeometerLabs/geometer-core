@@ -194,7 +194,7 @@ Table: Subcommands of geo guard
 | `reconcile` | Settles calls whose outcome is uncertain, or only acknowledged, from the provider's own records. Nothing is sent again. |
 | `rollout`, `rollback` | Rolls the policy bundle written for a tool out to the running Guard (`--tool`), or back. |
 | `backup --to FOLDER` | Backs up each Guard's store and evidence into a folder, checked with `geo-verify`. |
-| `promote --confirm-production` | Reviews the rules to production and switches the Guard to stopping calls. An explicit decision, which needs `--confirm-production`. It does not mean Guard is ready for production traffic. |
+| `promote --confirm-production` | Reviews the rules to production and switches the Guard to stopping calls. An explicit decision, which needs `--confirm-production`. |
 
 ## prove | Prove
 
