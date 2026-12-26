@@ -36,9 +36,9 @@ target_of() {
 
 commit() { git -C "$REPO" rev-parse --short=12 HEAD; }
 
-# The programs carry the version and the commit, so both must be what the source says.
+# The programs carry the version and the commit, so both must be what the source says. $1 is the part of the repository that counts.
 check_source() {
-  [ -z "$(git -C "$REPO" status --porcelain)" ] || stop "there are changes that are not committed (git status shows them). The program names the commit it was built from."
+  [ -z "$(git -C "$REPO" status --porcelain -- "${1:-.}")" ] || stop "there are changes that are not committed (git status shows them). The program names the commit it was built from."
   local cargo_version
   cargo_version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$REPO/Cargo.toml")"
   [ "$cargo_version" = "$VERSION" ] || stop "Cargo.toml says $cargo_version and packages/cli/package.json says $VERSION."
@@ -51,10 +51,14 @@ same_programs() {
     docs/user/snippets qualification/applications tools/zig-cc-musl.sh ':(exclude,glob)**/tests/**'
 }
 
-# Sets `built` to the commit of the last full build, and stops when the programs of now would be different ones.
+# Whether the GitHub release of this version exists.
+released() { git ls-remote --exit-code https://github.com/GeometerLabs/geometer "refs/tags/v$VERSION" >/dev/null 2>&1; }
+
+# Sets `built` to the commit of the last full build, and stops when the programs of now would be different ones. With "or-released", they may
+# be different once the GitHub release exists: npm then gets the programs that are in it, whatever is on main by now.
 last_build() {
   local built_version=""; built=""; [ ! -f "$STAMP" ] || read -r built_version built < "$STAMP"
-  [ "$built_version" = "$VERSION" ] && same_programs "$built" \
+  [ "$built_version" = "$VERSION" ] && { same_programs "$built" || { [ "${1:-}" = or-released ] && released; }; } \
     || stop "the programs were not built from this source. Run: packages/cli/scripts/release.sh build"
 }
 
@@ -133,8 +137,8 @@ build() {
 }
 
 publish() {
-  check_source
-  local built; last_build
+  check_source packages/cli
+  local built; last_build or-released
   if published @geometer/cli; then stop "@geometer/cli@$VERSION is on npm already. A version can be published only once."; fi
   # The npm page and \`geo --version\` name a commit, so people must be able to find it.
   git -C "$REPO" fetch -q origin main
