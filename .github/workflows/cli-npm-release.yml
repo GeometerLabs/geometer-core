@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Semver version to stamp on @geometer/cli packages (e.g. 0.2.2)"
+        description: "Semver version to stamp on @geometer/cli packages (e.g. 0.2.3)"
         required: true
-        default: "0.2.2"
+        default: "0.2.3"
         type: string
       publish:
         description: "Publish packages to npm via OIDC Trusted Publishing"
@@ -118,6 +118,8 @@ jobs:
         with:
           pattern: cli-bin-*
           path: downloaded-bins
+      - name: Licences of the open-source parts in the programs
+        run: tools/release/notices.sh "${RUNNER_TEMP}/notices" "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}"
       - name: Determine release version & stage all 4 platform packages
         id: ver
         shell: bash
@@ -134,7 +136,8 @@ jobs:
           for plat in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
             node scripts/stage-binary.mjs \
               --platform "${plat}" \
-              --bin-dir "../../downloaded-bins/cli-bin-${plat}"
+              --bin-dir "../../downloaded-bins/cli-bin-${plat}" \
+              --notices "${RUNNER_TEMP}/notices"
           done
           npm test
       - name: Smoke-test linux-x64 staged wrapper locally

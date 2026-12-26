@@ -2491,7 +2491,7 @@ pub enum Client {
 pub const CLAUDE_DOCS: &str = "https://code.claude.com/docs/en/mcp";
 pub const CURSOR_DOCS: &str = "https://cursor.com/docs/context/mcp";
 
-fn shell_quote(s: &str) -> String {
+pub fn shell_quote(s: &str) -> String {
     if s.bytes().all(|b| b.is_ascii_alphanumeric() || b"/._-:=@".contains(&b)) {
         s.to_string()
     } else {

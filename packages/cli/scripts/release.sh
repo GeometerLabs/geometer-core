@@ -86,6 +86,16 @@ build_settings() {
   for triple in aarch64_unknown_linux_musl x86_64_unknown_linux_musl; do export "CC_$triple=$REPO/tools/zig-cc-musl.sh" "AR_$triple=ar"; done
 }
 
+# Stops when a program names a folder of this computer: people would see the name of its user. RUSTFLAGS above and crates/geo-gateway-embed/build.rs
+# take the names out, and this is the check that they did.
+no_folder_names() {
+  local program found
+  for program in "$@"; do
+    found="$(LC_ALL=C grep -aoE -m1 "($HOME|$REPO)/[ -~]{0,80}" "$program" | head -1 || true)"
+    [ -z "$found" ] || stop "$program names a folder of this computer: $found"
+  done
+}
+
 # Builds for one platform with low priority and four jobs, so that the computer stays usable. The rest of the arguments name the programs.
 compile() { local target; target="$(target_of "$1")"; shift; (cd "$REPO" && nice cargo build --release --locked -j "${JOBS:-4}" --target "$target" "$@"); }
 
@@ -94,10 +104,13 @@ build() {
   build_settings "$(commit)"
   local platform
   rm -f "$STAMP"
+  say "Licences of the open-source parts"
+  "$REPO/tools/release/notices.sh" "$REPO/target/cli-notices" "$VERSION"
   for platform in ${*:-$PLATFORMS}; do
     say "$platform: building $VERSION from commit $GEO_COMMIT"
     compile "$platform" -p geo-cli -p geo-verify
-    (cd "$CLI" && node scripts/stage-binary.mjs --platform "$platform" --bin-dir "../../target/$(target_of "$platform")/release")
+    (cd "$CLI" && node scripts/stage-binary.mjs --platform "$platform" --bin-dir "../../target/$(target_of "$platform")/release" --notices "$REPO/target/cli-notices")
+    no_folder_names "$CLI/platforms/$platform/bin/"*
     try_platform "$platform"
   done
   # Only a full build can be published.
@@ -153,6 +166,7 @@ downloads() {
     platform="${pair%%=*}"; name="geo-$VERSION-${pair#*=}"; stage="$out/work/$name"
     say "$name"
     compile "$platform" -p geo-guard
+    no_folder_names "$REPO/target/$(target_of "$platform")/release/geo-guard"
     mkdir -p "$stage/bin" "$stage/new"
     cp "$CLI/platforms/$platform/bin/geo" "$stage/bin/"
     cp "$CLI/platforms/$platform/bin/geo-verify" "$REPO/target/$(target_of "$platform")/release/geo-guard" "$REPO/recipes/images.toml" "$stage/new/"

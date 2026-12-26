@@ -820,7 +820,7 @@ pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> 
     );
     println!("The rules and the tests on one page, for the person who approves them:\n  {}", report_path.display());
     println!("The rules as a file that you can change:\n  {}\n", charter_path.display());
-    println!("Next, see the rules on a board and change them:\n  npx -y @geometer/cli studio");
+    println!("Next, see the rules on a board and change them:\n  {} studio", crate::own_command::own_command());
     Ok(0)
 }
 

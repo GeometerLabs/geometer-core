@@ -29,6 +29,14 @@ fn main() {
             cmd.env(&ar_var, "ar");
         }
     }
+    // The gateway is part of every `geo`, so it names no folder of the computer that built it: its panic messages say /src and /cargo. The
+    // flags of the caller do not come through, because they are for the caller's target. (0x1f separates flags, so a folder can hold a space.)
+    let cargo_home =
+        std::env::var("CARGO_HOME").unwrap_or_else(|_| std::env::var("HOME").unwrap_or_default() + "/.cargo");
+    let flags = [
+        format!("--remap-path-prefix={}=/src", workspace.display()),
+        format!("--remap-path-prefix={cargo_home}=/cargo"),
+    ];
     println!("cargo:rerun-if-env-changed={cc_var}");
     println!("cargo:rerun-if-env-changed={ar_var}");
     println!("cargo:rerun-if-env-changed=TARGET_CC");
@@ -37,7 +45,7 @@ fn main() {
         .current_dir(&workspace)
         .env_remove("CARGO_TARGET_DIR")
         .env_remove("RUSTFLAGS")
-        .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\u{1f}"))
         .args(["build", "-q", "--release", "--offline", "-p", "geo-gateway", "--target", target, "--target-dir"])
         .arg(&tdir)
         .args(["--config", "profile.release.strip=true", "--config", "profile.release.debug=false"])

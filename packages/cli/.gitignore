@@ -2,4 +2,6 @@
 # and never committed to git.
 platforms/*/bin/
 platforms/*/LICENSE
+platforms/*/NOTICE
+platforms/*/THIRD_PARTY_NOTICES.txt
 LICENSE

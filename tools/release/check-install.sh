@@ -51,6 +51,8 @@ check "a new install" get new "$VERSION" a; first_step
 for p in geo geo-guard geo-verify; do check "$p names version $VERSION" sh -c "'$T/a/bin/$p' --version | grep -q '^$p $VERSION'"; done
 check "the files beside geo are the right ones" "$T/a/bin/geo" bundle verify
 check "the demo runs without a key or Docker" "$T/a/bin/geo" demo
+# The demo ends with the command to run next. It has to work here, where geo is not on the PATH and there may be no Node.
+next="$(tail -1 log)"; check "the next step that it names works:$next" sh -c "$next --help"
 check "Studio is in the program" "$T/a/bin/geo" studio --help
 check "the licences are there" test -s "$T/a/lib/geometer/current/share/LICENSE" -a -s "$T/a/lib/geometer/current/share/THIRD_PARTY_NOTICES.txt"
 refused "no way back after a first install" "There is no earlier version" get new "$VERSION" a --rollback

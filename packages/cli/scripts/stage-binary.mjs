@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * Stages compiled Rust binaries (`geo` and `geo-verify`) and the Apache-2.0
- * `LICENSE` file into `packages/cli/platforms/<platform>/bin/` prior to `npm publish`.
+ * Stages compiled Rust binaries (`geo` and `geo-verify`) and their licence files
+ * into `packages/cli/platforms/<platform>/` prior to `npm publish`.
  *
  * Usage:
- *   node scripts/stage-binary.mjs --platform darwin-arm64 --bin-dir ../../target/release
+ *   node scripts/stage-binary.mjs --platform darwin-arm64 --bin-dir ../../target/release --notices DIR
+ *
+ * DIR is what `tools/release/notices.sh DIR <version>` made. The programs contain
+ * open-source parts whose licences ask for their text to come along, and npm
+ * leaves out a missing file without a word, so staging stops without them.
  */
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
@@ -29,12 +33,14 @@ function parseArgs(argv) {
       args.platform = argv[++i];
     } else if (argv[i] === "--bin-dir" && argv[i + 1]) {
       args.binDir = argv[++i];
+    } else if (argv[i] === "--notices" && argv[i + 1]) {
+      args.notices = argv[++i];
     }
   }
   return args;
 }
 
-const { platform = `${process.platform}-${process.arch}`, binDir } = parseArgs(
+const { platform = `${process.platform}-${process.arch}`, binDir, notices } = parseArgs(
   process.argv.slice(2),
 );
 
@@ -67,11 +73,13 @@ for (const name of ["geo", "geo-verify"]) {
   console.log(`Staged ${name} -> platforms/${platform}/bin/${name} (${sizeMb} MB)`);
 }
 
-// Copy repo-root Apache-2.0 LICENSE into both wrapper and platform package for clean npm tarballs.
-const licenseSrc = existsSync(resolve(repoRoot, "LICENSE"))
-  ? resolve(repoRoot, "LICENSE")
-  : resolve(repoRoot, "LICENSE-APACHE");
-if (existsSync(licenseSrc)) {
-  copyFileSync(licenseSrc, resolve(pkgRoot, "LICENSE"));
-  copyFileSync(licenseSrc, resolve(targetPlatformDir, "LICENSE"));
+for (const name of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
+  const src = resolve(notices || "", name);
+  if (!notices || !existsSync(src)) {
+    console.error(`Missing ${name}. Make the licence files with: tools/release/notices.sh DIR <version>, then name DIR with --notices`);
+    process.exit(1);
+  }
+  copyFileSync(src, resolve(targetPlatformDir, name));
 }
+// The wrapper package holds only our own code.
+copyFileSync(resolve(repoRoot, "LICENSE"), resolve(pkgRoot, "LICENSE"));

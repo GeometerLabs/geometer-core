@@ -1,6 +1,6 @@
 {
   "name": "@geometer/cli-linux-arm64",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Linux arm64 prebuilt binaries (geo, geo-verify) for @geometer/cli.",
   "author": "Geometer Labs",
   "license": "Apache-2.0",
@@ -22,7 +22,9 @@
   "files": [
     "bin/geo",
     "bin/geo-verify",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.txt"
   ],
   "preferUnplugged": true,
   "publishConfig": {

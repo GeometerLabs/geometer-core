@@ -19,8 +19,8 @@ release with new images still follows the rest of this runbook, and most of its 
 archived monorepo.
 
 1. **Version.** Set it in `Cargo.toml`, run `node packages/cli/scripts/sync-versions.mjs <V>` and `cargo update -w`, and commit. Never use a number again.
-2. **Programs.** `packages/cli/scripts/release.sh build` builds `geo` and `geo-verify` for four platforms and tries them (about 15 minutes). The owner
-   publishes them with `packages/cli/scripts/release.sh publish`, because npm asks for a second factor.
+2. **Programs.** `packages/cli/scripts/release.sh build` builds `geo` and `geo-verify` for four platforms, puts the licences of the open-source
+   parts beside them and tries them (about 15 minutes). It stops when a program names a folder of this Mac. The owner publishes them with `packages/cli/scripts/release.sh publish`, because npm asks for a second factor.
 3. **Files.** `packages/cli/scripts/release.sh downloads ../release-out/<V>` packs the same programs with `geo-guard`, the bundle that `geo` checks when
    it starts, the licences and the parts lists (about 5 minutes; Docker has to run). It stops when the source of the programs changed after step 2.
 4. **Check.** `tools/release/check-install.sh ../release-out/<V> ../release-out/<previous V>/release` installs, upgrades, goes back and uninstalls on this

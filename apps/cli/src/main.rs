@@ -19,6 +19,7 @@ mod mcp;
 mod mcp_record;
 mod mcp_try;
 mod mcp_wrap;
+mod own_command;
 mod status;
 mod studio;
 
@@ -2168,10 +2169,11 @@ fn model_command(dir: &std::path::Path, cmd: ModelCmd, top_json: bool) -> Result
                     println!("               env: {} · {}", p.provider.env_vars.join(", "), p.key_source);
                 }
             }
+            let geo = own_command::own_command();
             println!("\nBenchmark any model live against a Charter:");
-            println!("  geo bench geometer.yaml --model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model");
+            println!("  {geo} bench geometer.yaml --model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model");
             println!("Or manage keys & benchmarks visually in Geometer Studio:");
-            println!("  npx -y @geometer/cli studio");
+            println!("  {geo} studio");
             Ok(0)
         }
         ModelCmd::Stats { json } => {

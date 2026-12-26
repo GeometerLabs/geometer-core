@@ -38,6 +38,8 @@ test("root package.json keeps a single npx-safe bin entry and valid platform par
     assert.deepEqual(platPkg.cpu, [cpu]);
     assert.ok(platPkg.files.includes("bin/geo"));
     assert.ok(platPkg.files.includes("bin/geo-verify"));
+    // The programs contain open-source parts, whose licences have to come along.
+    for (const name of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) assert.ok(platPkg.files.includes(name), name);
   }
 });
 
