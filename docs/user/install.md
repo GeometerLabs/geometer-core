@@ -33,7 +33,7 @@ Table: Files in release 0.1.0
 | `geo-0.1.0-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
 | `geo-0.1.0-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
 | `SHA256SUMS` and `release.json` | The SHA-256 digest of every file, and the list of files |
-| `ghcr.io/geometerlabs/geo:0.1.0` | The Docker image that runs `geo ci` on Linux CI |
+| `ghcr.io/geometerlabs/geo:0.2.3` | The Docker image that runs `geo ci` on Linux CI |
 
 ## terminal | Install in the terminal, on macOS or Linux
 
@@ -121,7 +121,7 @@ On Linux CI systems you can run the checks without installing anything. The imag
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.1.0 ci
+  ghcr.io/geometerlabs/geo:0.2.3 ci
 ```
 
 [Run kept checks in CI](/docs/run-in-ci) explains each part and the exit codes.

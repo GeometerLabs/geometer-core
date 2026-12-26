@@ -11,14 +11,13 @@ release tools work: [Explanation §49](Explanation.md#49-the-alpha-release-adr-0
 [Deferred D52](Deferred.md#d52--alpha-release-limits-adr-0049) and D86. `0.1.0-alpha.1` (24 October 2026) and
 `0.1.0-alpha.2` (30 October) were made with the earlier version of this runbook, which also shipped the Desktop app.
 
-## The `geo` command: npm and the one-line installer (since 0.2.2)
+## The way since 0.2.2: npm, the one-line installer and the images
 
-This is the way of release 0.2.2 (26 December 2026). It gives one set of programs to both ways to install: the npm packages and the files behind
-`https://geometer.dev/install.sh` hold the same `geo` and `geo-verify`, byte for byte. It builds no container image and runs no release gate. A
-release with new images still follows the rest of this runbook, and most of its scripts (`tools/release/build*.sh`, `tools/gcp`) are only in the
-archived monorepo.
+This is the way of the releases since 26 December 2026. It gives one set of programs to every way to install: the npm packages, the files behind
+`https://geometer.dev/install.sh` and the CI image hold the same `geo` and `geo-verify`, byte for byte. It runs no release gate. The rest of this
+runbook is the way before that. Most of its scripts (`tools/release/build*.sh`, `tools/gcp`) are only in the archived monorepo.
 
-1. **Version.** Set it in `Cargo.toml`, run `node packages/cli/scripts/sync-versions.mjs <V>` and `cargo update -w`, and commit. Never use a number again.
+1. **Version.** Set it in `docs/user/snippets/github-actions.yml` (`geo ci --snippet github` prints it, so do it only when step 7 follows) and in `Cargo.toml`, run `node packages/cli/scripts/sync-versions.mjs <V>` and `cargo update -w`, and commit. Never use a number again.
 2. **Programs.** `packages/cli/scripts/release.sh build` builds `geo` and `geo-verify` for four platforms, puts the licences of the open-source
    parts beside them and tries them (about 15 minutes). It stops when a program names a folder of this Mac. The owner publishes them with `packages/cli/scripts/release.sh publish`, because npm asks for a second factor.
 3. **Files.** `packages/cli/scripts/release.sh downloads ../release-out/<V>` packs the same programs with `geo-guard`, the bundle that `geo` checks when
@@ -33,9 +32,20 @@ archived monorepo.
      `agents`, then `apex`. `tests/add-release.test.mjs` fails while the installer and the newest release differ.
    - The docs in `geometer-docs` that name the version: `install.md`, `introduction.md`, `alpha-limits.md`, `run-in-ci.md`.
    - Then `curl -fsSL https://geometer.dev/install.sh | sh` in a new folder (`--prefix`), and a row in the release history below.
+7. **Images** (`geo-guard` for servers, `geo` for CI), after the GitHub release is public and before the websites and the docs name them:
+   - `gh workflow run images.yml -R GeometerLabs/geometer-core -f version=<V>`. GitHub builds both from `docker/` and the files of the release, and
+     signs where they come from. It cannot publish. `gh run download <run> -R GeometerLabs/geometer-core -n images-<V> -D ../release-out/<V>/images`.
+   - `tools/release/check-images.sh ../release-out/<V>/images ../release-out/<V> ghcr.io/geometerlabs/geo-guard:<previous V>`. Do not push when a
+     line says FAILED.
+   - `gh auth token | crane auth login ghcr.io -u <GitHub user> --password-stdin`, then for each image
+     `crane push --index ../release-out/<V>/images/<image> ghcr.io/geometerlabs/<image>:<V>`, and `crane tag ghcr.io/geometerlabs/geo:<V> latest`.
+     The digests stay the ones in `digests.txt`. Then `crane auth logout ghcr.io`.
+   - `gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:<V> --repo GeometerLabs/geometer-core`, the same for `geo`.
+   - In `geometer-packs`: the digests and the tag in `bundle/release.json` and `DEFAULT_GUARD_IMAGE` in `bundle/lib/server.ts`. New servers get this Guard.
+   - `geo-model-gateway` has its source in `geometer-enterprise/control-plane/model-gateway`. It did not change since 0.1.0, so its image did not either.
 
-**Do not push a tag `v*` to this repository for a release:** it starts the workflows that publish to npm and push the Guard image. The release tag is
-in `GeometerLabs/geometer`.
+**Do not push a tag `v*` to this repository for a release:** it starts the workflow that publishes to npm. The release tag is in
+`GeometerLabs/geometer`.
 
 ## At a glance
 
@@ -547,14 +557,7 @@ docker buildx imagetools inspect "${I}:${V}"   # one index, linux/arm64 and linu
 
 ### 9.3 The Guard image
 
-**Two ways exist since December 2026, and the owner chooses one for the next image.** This repository has a workflow,
-`.github/workflows/guard-image.yml`, although the rule at the top of this page says "no CI/CD". It builds the image from
-`docker/geo-guard.Dockerfile` for a tag `v*`, or by hand from the Actions tab. It pushes both platforms, signs the index digest with cosign (keyless)
-and attaches the SBOM and the provenance. Its first run (tag `v0.2.0`, 22 December) built both platforms and could not push:
-`permission_denied: write_package`. Before the next run, give `geometer-core` the Write role on the `geo-guard` package (on GitHub, the settings of the
-package, "Manage Actions access").
-
-The rest of this section is the way by hand. Its scripts in `tools/release/` stayed in the archived monorepo.
+**Since 0.2.3 the images are made as in step 7 of "The way since 0.2.2" at the top.** The rest of this section is the way before that. Its scripts in `tools/release/` stayed in the archived monorepo.
 
 `ghcr.io/geometerlabs/geo-guard` is what every shop's server runs. Its tag is the release number, `geo-guard:<V>`
 (decision 34, ADR-0069). Before that it was published on its own line: the owner said yes for `pathways-preview.1` on

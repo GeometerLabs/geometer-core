@@ -1,0 +1,94 @@
+# Builds the two container images of a release, geo-guard and geo, and signs a statement of where they come from: this repository, this workflow
+# and the commit. People check it with `gh attestation verify` (docs/release-runbook.md).
+#
+# It runs only by hand, and it publishes nothing: it may not write to the packages. `tools/release/check-images.sh` tries its result on a Mac, and
+# the images are pushed from there, with the digests that were built, signed and tried.
+name: Container images
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The release to build the images of, for example 0.2.3. Its files have to be on GitHub already."
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # release.sh compares the source with the commit of the release
+      - name: Install Zig (it compiles the C parts for Linux)
+        uses: mlugg/setup-zig@v2
+        with:
+          version: "0.14.1"
+      - run: rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+      - name: The Linux files of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/release" && cd "$RUNNER_TEMP/out/release"
+          gh release download "v$VERSION" --repo GeometerLabs/geometer --pattern 'geo-*-linux-*.tar.gz' --pattern SHA256SUMS --pattern release.json
+          sha256sum --check --ignore-missing SHA256SUMS
+      - name: What each image is made from
+        run: packages/cli/scripts/release.sh images "$RUNNER_TEMP/out"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build geo-guard
+        id: guard
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ runner.temp }}/out/images/geo-guard
+          file: docker/geo-guard.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ inputs.version }}
+          provenance: false # the signed statement below replaces it; without it the index holds the two platforms and nothing else
+          outputs: type=oci,dest=${{ runner.temp }}/images/geo-guard,tar=false
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/GeometerLabs/geometer-core
+            index:org.opencontainers.image.version=${{ inputs.version }}
+            index:org.opencontainers.image.licenses=Apache-2.0
+            index:org.opencontainers.image.description=Geometer Guard: checks each action of an AI agent against your rules before it reaches your systems.
+      - name: Build geo
+        id: geo
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ runner.temp }}/out/images/geo
+          file: docker/geo.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ inputs.version }}
+          provenance: false
+          outputs: type=oci,dest=${{ runner.temp }}/images/geo,tar=false
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/GeometerLabs/geometer-core
+            index:org.opencontainers.image.version=${{ inputs.version }}
+            index:org.opencontainers.image.licenses=Apache-2.0
+            index:org.opencontainers.image.description=Geometer for CI: geo with the Docker command line. Uses the host's Docker through its socket.
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/geometerlabs/geo-guard
+          subject-digest: ${{ steps.guard.outputs.digest }}
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/geometerlabs/geo
+          subject-digest: ${{ steps.geo.outputs.digest }}
+      - name: Name the digests
+        run: |
+          printf 'geo-guard %s\ngeo %s\n' '${{ steps.guard.outputs.digest }}' '${{ steps.geo.outputs.digest }}' | tee "$RUNNER_TEMP/images/digests.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images-${{ inputs.version }}
+          path: ${{ runner.temp }}/images
+          retention-days: 14
+          compression-level: 0 # the layers are compressed already

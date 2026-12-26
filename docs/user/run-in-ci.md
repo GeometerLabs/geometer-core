@@ -54,13 +54,13 @@ geo ci --snippet github > .github/workflows/geometer.yml
 
 ## image | With the Docker image
 
-The image `ghcr.io/geometerlabs/geo:0.1.0` is for Linux CI. It runs `geo` and uses the host's Docker through the mounted socket. It starts no Docker of its own.
+The image `ghcr.io/geometerlabs/geo:0.2.3` is for Linux CI. It runs `geo` and uses the host's Docker through the mounted socket. It starts no Docker of its own.
 
 ```Terminal
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.1.0 ci
+  ghcr.io/geometerlabs/geo:0.2.3 ci
 ```
 
 - Mount the project at the same path, as above (`-v "$PWD:$PWD" -w "$PWD"`), because Geometer starts containers that need to see it.

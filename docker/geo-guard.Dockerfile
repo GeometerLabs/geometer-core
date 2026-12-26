@@ -1,110 +1,43 @@
-# syntax=docker/dockerfile:1.7
+# Guard for servers: the static geo-guard on a small base without a shell, a package manager or root. Nothing is compiled here.
 #
-# Multi-stage, multi-architecture container build for `geo-guard`
-# (`adapters/boundaries/guard`), the authenticating HTTP tool proxy and MCP
-# gateway enforcing pinned Geometer policy bundles with a durable store and
-# sequenced evidence ledger.
+# `packages/cli/scripts/release.sh images DIR` makes the folder that this file is built from (DIR/images/geo-guard):
+#   amd64/geo-guard, arm64/geo-guard   the program, with the public key of Geometer's licences built in (ADR-0070)
+#   share/                             the licences and the parts list
+#   state/                             an empty folder
 #
-# Build from the repository root (`geometer-core`):
-#   docker buildx build \
-#     --platform linux/amd64,linux/arm64 \
-#     -f docker/geo-guard.Dockerfile \
-#     -t ghcr.io/geometerlabs/geo-guard:0.1.0 .
+#   docker run -d --name guard --read-only \
+#     -v "$PWD/guard:/etc/geo-guard:ro" -v guard-state:/var/lib/geo-guard \
+#     -e PROVIDER_API_KEY -p 8080:8080 ghcr.io/geometerlabs/geo-guard:<version>
 #
-# Optional enterprise release build with embedded licence public keys (public
-# keys only — never private keys; see `adapters/boundaries/guard/build.rs`):
-#   docker buildx build \
-#     --secret id=licence_keys,src=/path/to/production-licence-keys.txt \
-#     -f docker/geo-guard.Dockerfile .
-
-ARG RUST_VERSION=1.96.1
-
-# -----------------------------------------------------------------------------
-# Stage 1: Builder — compiles the exact `geo-guard` binary target with locked
-# dependencies and strips debug symbols for a lean runtime layer.
-# -----------------------------------------------------------------------------
-FROM rust:${RUST_VERSION}-bookworm AS builder
-
-WORKDIR /src
-
-# Copy full Cargo workspace so `Cargo.lock` resolves deterministically under
-# `--locked` (including path crates `geo-contracts`, `geo-rules`, `geo-gateway`,
-# `geo-evidence`, `geo-mcp-relay`, and `geo-verify`).
-COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
-COPY crates ./crates
-COPY adapters ./adapters
-COPY apps ./apps
-COPY tools ./tools
-
-# Compile the release `geo-guard` binary (never enables `test-hooks`).
-# When an optional BuildKit secret named `licence_keys` is mounted at
-# `/run/secrets/licence_keys`, `adapters/boundaries/guard/build.rs` embeds those
-# production public keys; otherwise it uses the committed placeholder (open-source
-# build with no lease restriction).
-RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=secret,id=licence_keys,dst=/run/secrets/licence_keys,required=false \
-    set -eux; \
-    if [ -s /run/secrets/licence_keys ]; then \
-        export GEO_GUARD_LICENCE_KEYS=/run/secrets/licence_keys; \
-    fi; \
-    cargo build --release --locked --package geo-guard --bin geo-guard; \
-    strip /src/target/release/geo-guard; \
-    /src/target/release/geo-guard --version
-
-# -----------------------------------------------------------------------------
-# Stage 2: Minimal non-root runtime image (UID/GID 10001).
+# The configuration (guard.toml and the policy bundle) is mounted read-only and holds no secret: it names them as ${env:NAME} or ${file:/path}.
+# Guard writes only to the volume at /var/lib/geo-guard.
 #
-# Uses `debian:bookworm-slim` with `ca-certificates` (required by
-# `rustls-native-certs` when validating TLS certificates of live upstream
-# providers) and zero extra runtime tools. Health checks use the built-in
-# `geo-guard health` subcommand directly without needing curl or a shell.
-# -----------------------------------------------------------------------------
-FROM debian:bookworm-slim AS runtime
-
-ARG GEO_GUARD_UID=10001
-ARG GEO_GUARD_GID=10001
-
-# Install system root CA certificates for TLS verification to upstream providers
-# and create the unprivileged `geoguard` user plus config/state directories.
-RUN set -eux; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates; \
-    rm -rf /var/lib/apt/lists/*; \
-    groupadd --gid "${GEO_GUARD_GID}" --system geoguard; \
-    useradd --uid "${GEO_GUARD_UID}" --gid "${GEO_GUARD_GID}" --system \
-        --home-dir /var/lib/geo-guard --no-create-home --shell /usr/sbin/nologin geoguard; \
-    install -d -o "${GEO_GUARD_UID}" -g "${GEO_GUARD_GID}" -m 0750 /etc/geo-guard /var/lib/geo-guard
-
-# Place binary at `/usr/local/bin/geo-guard` to match Geometer deploy bundles.
-COPY --from=builder --chown=0:0 --chmod=0755 /src/target/release/geo-guard /usr/local/bin/geo-guard
-
-LABEL org.opencontainers.image.title="geo-guard" \
-      org.opencontainers.image.description="Geometer Guard runtime: authenticating HTTP tool proxy and MCP gateway enforcing pinned policy bundles" \
+# The base has CA certificates, time zones and the user 65532. The servers that run Guard keep its records in a volume of that user, so another
+# user would lock them out. To take a newer base, change the digest: crane digest gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+ARG VERSION
+ARG TARGETARCH
+COPY --chmod=0755 ${TARGETARCH}/geo-guard /usr/local/bin/geo-guard
+COPY share/ /usr/share/doc/geo-guard/
+# A new volume takes over the owner of this folder, so Guard can write to it.
+COPY --chown=65532:65532 state/ /var/lib/geo-guard/
+LABEL org.opencontainers.image.title="Geometer Guard" \
+      org.opencontainers.image.description="Geometer Guard: checks each action of an AI agent against your rules before it reaches your systems." \
+      org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/GeometerLabs/geometer-core" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      org.opencontainers.image.vendor="Geometer Labs"
-
-# Default configuration location; override via `GEO_GUARD_CONFIG` or `--config`.
-ENV GEO_GUARD_CONFIG=/etc/geo-guard/guard.toml
-
-# 8080: agent proxy listener
-# 8081: unauthenticated health listener (/healthz, /readyz)
-# 8082: admin listener (bind loopback 127.0.0.1:8082 by default)
-EXPOSE 8080 8081 8082
-
-# `geo-guard run` traps SIGTERM to enter draining state and finish in-flight calls cleanly.
-STOPSIGNAL SIGTERM
-
-# Drop all root privileges permanently before executing.
-USER 10001:10001
-
+      dev.geometer.notices="/usr/share/doc/geo-guard/THIRD_PARTY_NOTICES.txt"
+USER 65532:65532
+VOLUME /var/lib/geo-guard
 WORKDIR /var/lib/geo-guard
-
-# Built-in readiness probe (zero shell, zero curl): exits 0 only when `/readyz`
-# returns HTTP 200 (proxy alive, active policy loaded, tripwires passing, not draining).
-HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["/usr/local/bin/geo-guard", "health", "127.0.0.1:8081/readyz"]
-
+# GEO_GUARD_DRAIN_MS: how long Guard still takes calls after SIGTERM while /readyz says "draining". It is one second here and three outside a
+# container, because some Docker set-ups give `docker stop` little time. Raise it together with `docker run --stop-timeout`.
+ENV GEO_GUARD_CONFIG=/etc/geo-guard/guard.toml \
+    GEO_GUARD_HEALTH_LISTEN=0.0.0.0:8081 \
+    GEO_GUARD_DRAIN_MS=1000
+# 8080: the agents. 8081: health, without a token. 8082: the admin port.
+EXPOSE 8080 8081 8082
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 CMD ["/usr/local/bin/geo-guard", "health", "127.0.0.1:8081/readyz"]
+# `run` is only the default, so the image also runs the other commands, for example `compile` and `verify-bundle`.
 ENTRYPOINT ["/usr/local/bin/geo-guard"]
-CMD ["run", "--config", "/etc/geo-guard/guard.toml"]
+CMD ["run"]

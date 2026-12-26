@@ -1,13 +1,13 @@
-//! Slice 1 of ADR-0052: the Guard image, run for real (`#[ignore]`: it needs Docker and a static Linux
-//! `geo-guard`). Set `GEO_GUARD_LINUX_BIN` to the musl binary of this machine's architecture
-//! (tools/release/build-linux.sh leaves it in <target>/<arch>-unknown-linux-musl/release/geo-guard).
+//! Slice 1 of ADR-0052: the Guard image, run for real (`#[ignore]`: it needs Docker and an image). Set
+//! `GEO_GUARD_IMAGE` to one made from docker/geo-guard.Dockerfile with a `geo-guard` that has no licence key: the
+//! published one runs a shop only under a licence, and this shop has none. tools/release/check-images.sh does it.
 //!
-//! The image is built with tools/release/build-guard-image.sh, run read-only and non-root with the
-//! configuration mounted (no secret in it) and the provider key passed with `-e`. A held call goes
-//! through it against a simulated provider on the host, the container is killed, started again and has its
-//! store, and `docker stop` exits 0 in under 10 s. Everything it creates is removed afterwards.
+//! The image is run read-only and non-root with the configuration mounted (no secret in it) and the provider key
+//! passed with `-e`. A held call goes through it against a simulated provider on the host, the container is killed,
+//! started again and has its store, and `docker stop` exits 0 in under 10 s. Everything it creates is removed
+//! afterwards.
 //!
-//!   GEO_GUARD_LINUX_BIN=... cargo test -p geo-guard --test container -- --ignored --nocapture
+//!   GEO_GUARD_IMAGE=... cargo test -p geo-guard --test container -- --ignored --nocapture
 
 mod harness;
 use harness::*;
@@ -109,29 +109,14 @@ fn until(what: &str, secs: u64, mut f: impl FnMut() -> bool) {
 }
 
 #[test]
-#[ignore = "needs Docker and GEO_GUARD_LINUX_BIN"]
+#[ignore = "needs Docker and GEO_GUARD_IMAGE"]
 fn the_image_serves_a_held_call_survives_a_kill_and_stops_cleanly() {
-    let bin = std::env::var("GEO_GUARD_LINUX_BIN").expect("GEO_GUARD_LINUX_BIN: a static Linux geo-guard");
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let image = std::env::var("GEO_GUARD_IMAGE").expect("GEO_GUARD_IMAGE: a Guard image without a licence key");
     let id = std::process::id();
-    let (image, name, vol) =
-        (format!("geo-guard-test:{id}"), format!("geo-guard-test-{id}"), format!("geo-guard-test-vol-{id}"));
+    let (name, vol) = (format!("geo-guard-test-{id}"), format!("geo-guard-test-vol-{id}"));
     let mut clean = Cleanup(vec![]);
-    clean.0.push(vec!["image".into(), "rm".into(), "-f".into(), image.clone()]);
     clean.0.push(vec!["volume".into(), "rm".into(), "-f".into(), vol.clone()]);
     clean.0.push(vec!["rm".into(), "-f".into(), name.clone()]);
-
-    let built = Command::new(root.join("tools/release/build-guard-image.sh"))
-        .args(["--version", "test", "--binary", &bin, "--tag", &image])
-        .output()
-        .unwrap();
-    assert!(
-        built.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&built.stdout),
-        String::from_utf8_lossy(&built.stderr)
-    );
-    println!("{}", String::from_utf8_lossy(&built.stdout).lines().last().unwrap_or(""));
 
     // The configuration: no secret in it. The provider key is a reference to an environment variable.
     let (pport, seen) = provider();

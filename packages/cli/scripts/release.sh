@@ -5,6 +5,7 @@
 #   packages/cli/scripts/release.sh publish                publish what `build` made: the four platform packages, then the wrapper
 #   packages/cli/scripts/release.sh                        both, one after the other
 #   packages/cli/scripts/release.sh downloads DIR          put what `build` made into the files of the GitHub release; publishes nothing
+#   packages/cli/scripts/release.sh images DIR             make what the two container images are built from; .github/workflows/images.yml runs it
 #
 # The version is the one in packages/cli/package.json; change it with `node packages/cli/scripts/sync-versions.mjs <version>` and in Cargo.toml.
 # The Linux programs are static (musl), so they run on any Linux. The 0.2.0 ones were linked on a new Ubuntu and needed glibc 2.39, which
@@ -42,6 +43,19 @@ check_source() {
   cargo_version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$REPO/Cargo.toml")"
   [ "$cargo_version" = "$VERSION" ] || stop "Cargo.toml says $cargo_version and packages/cli/package.json says $VERSION."
   (cd "$CLI" && node scripts/sync-versions.mjs --check && npm test --silent >/dev/null) || stop "the wrapper's own tests failed: run npm test in packages/cli."
+}
+
+# Whether nothing that goes into the programs changed since a commit. Tests are left out: no program holds one.
+same_programs() {
+  git -C "$REPO" diff --quiet "$1" HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml toolchains.lock adapters apps contracts crates recipes \
+    docs/user/snippets qualification/applications tools/zig-cc-musl.sh ':(exclude,glob)**/tests/**'
+}
+
+# Sets `built` to the commit of the last full build, and stops when the programs of now would be different ones.
+last_build() {
+  local built_version=""; built=""; [ ! -f "$STAMP" ] || read -r built_version built < "$STAMP"
+  [ "$built_version" = "$VERSION" ] && same_programs "$built" \
+    || stop "the programs were not built from this source. Run: packages/cli/scripts/release.sh build"
 }
 
 published() { [ "$(npm view "$1@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; }
@@ -120,11 +134,11 @@ build() {
 
 publish() {
   check_source
-  [ "$(cat "$STAMP" 2>/dev/null || true)" = "$VERSION $(commit)" ] || stop "the programs were not all built from this commit. Run: packages/cli/scripts/release.sh build"
+  local built; last_build
   if published @geometer/cli; then stop "@geometer/cli@$VERSION is on npm already. A version can be published only once."; fi
   # The npm page and \`geo --version\` name a commit, so people must be able to find it.
   git -C "$REPO" fetch -q origin main
-  git -C "$REPO" merge-base --is-ancestor HEAD origin/main || stop "this commit is not on GitHub yet. Run: git push origin main"
+  git -C "$REPO" merge-base --is-ancestor "$built" origin/main || stop "the commit $built is not on GitHub yet. Run: git push origin main"
   npm whoami >/dev/null 2>&1 || npm login
   say "Publishing $VERSION as $(npm whoami). npm asks for your second factor."
   local platform
@@ -147,11 +161,7 @@ downloads() {
   [ -z "${GEO_GUARD_LICENCE_KEYS:-}" ] || stop "GEO_GUARD_LICENCE_KEYS is set, and the geo-guard of the downloads holds no licence key. Unset it."
   docker info >/dev/null 2>&1 || stop "Docker is not running. It runs the Linux programs, because each geo writes its own bundle."
   check_source
-  # Work since the last build does not matter when it changed nothing that goes into the programs.
-  local built_version="" built=""; [ ! -f "$STAMP" ] || read -r built_version built < "$STAMP"
-  [ "$built_version" = "$VERSION" ] && git -C "$REPO" diff --quiet "$built" HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml toolchains.lock \
-    adapters apps contracts crates recipes docs/user/snippets qualification/applications tools/zig-cc-musl.sh \
-    || stop "the programs were not built from this source. Run: packages/cli/scripts/release.sh build"
+  local built; last_build
   mkdir -p "$1"
   local out; out="$(cd "$1" && pwd)"
   [ ! -e "$out/release" ] || stop "$out/release exists already. Move it away, or name another folder."
@@ -199,10 +209,38 @@ downloads() {
   say "Ready, and not published. Try the files: tools/release/check-install.sh $out"
 }
 
+# What the two container images are built from (docker/geo.Dockerfile, docker/geo-guard.Dockerfile), out of the Linux files in DIR/release:
+#   DIR/images/geo         those files, unpacked
+#   DIR/images/geo-guard   their licences, and a geo-guard that is built again with the public key of Geometer's licences (ADR-0070)
+images() {
+  [ -s "${1:-}/release/release.json" ] || stop "usage: release.sh images DIR, the DIR of 'downloads'"
+  local out; out="$(cd "$1" && pwd)/images"
+  [ ! -e "$out" ] || stop "$out exists already. Move it away."
+  check_source
+  local released; released="$(node -p "const r = require('$out/../release/release.json'); r.version === '$VERSION' ? r.commit : ''")"
+  [ -n "$released" ] && same_programs "$released" || stop "the files in $1/release were not built from this source."
+  build_settings "$(commit)"
+  export GEO_GUARD_LICENCE_KEYS="$REPO/docker/licence-keys.txt"
+  local kind arch cpu platform
+  mkdir -p "$out/geo-guard/state"
+  for kind in amd64=x86_64=linux-x64 arm64=aarch64=linux-arm64; do
+    arch="${kind%%=*}"; platform="${kind##*=}"; cpu="${kind#*=}"; cpu="${cpu%=*}"
+    say "$arch"
+    mkdir -p "$out/geo/linux-$arch" "$out/geo-guard/$arch"
+    tar -xzf "$out/../release/geo-$VERSION-linux-$cpu.tar.gz" -C "$out/geo/linux-$arch" --strip-components 1 --exclude '*/install.sh' --exclude '*/uninstall.sh'
+    compile "$platform" -p geo-guard
+    no_folder_names "$REPO/target/$(target_of "$platform")/release/geo-guard"
+    cp "$REPO/target/$(target_of "$platform")/release/geo-guard" "$out/geo-guard/$arch/"
+  done
+  cp -R "$out/geo/linux-amd64/share" "$out/geo-guard/share"
+  say "Ready: $out"
+}
+
 case "${1:-all}" in
   build) shift; build "$@" ;;
   publish) publish ;;
   downloads) shift; downloads "$@" ;;
+  images) shift; images "$@" ;;
   all) build; publish ;;
-  *) stop "usage: release.sh [build [platform ...] | publish | downloads DIR]" ;;
+  *) stop "usage: release.sh [build [platform ...] | publish | downloads DIR | images DIR]" ;;
 esac
