@@ -1,7 +1,8 @@
-# Rust build outputs
+# Rust and Zig build outputs
 /target
 /target/
 **/target/
+.zig-cache/
 
 # Node / JS build outputs
 **/node_modules/
