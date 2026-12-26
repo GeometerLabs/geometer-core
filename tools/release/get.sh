@@ -106,7 +106,11 @@ for a in "$@"; do
   prev="$a"
 done
 say ""
-say "Done. See how it works: $PFX/bin/geo demo"
-say "Draw your own system and its rules: $PFX/bin/geo studio"
+if "$PFX/bin/geo" demo --help >/dev/null 2>&1; then
+  say "Done. See how it works: $PFX/bin/geo demo"
+  say "Draw your own system and its rules: $PFX/bin/geo studio"
+else   # a release before 0.2 has no demo and no Studio
+  say "Done. To see a first result on a practice agent, run: $PFX/bin/geo practice --check"
+fi
 say "To remove Geometer: $PFX/lib/geometer/current/uninstall.sh --prefix $PFX   (add --purge-records to delete your records too)"
 say "To go back to the previous version after an upgrade: run the installer again with --rollback."

@@ -26,6 +26,7 @@ cp "$DIR/release/SHA256SUMS" "$W/site/bad/"
 for f in "$DIR"/release/geo-*.tar.gz; do { cat "$f"; printf x; } > "$W/site/bad/${f##*/}"; done
 PORT=$((20000 + RANDOM % 20000))
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$W/site" >/dev/null 2>&1 & SERVER=$!
+for _ in $(seq 50); do curl -fso /dev/null "http://127.0.0.1:$PORT/install.sh" && break; sleep 0.2; done
 
 # What each computer does. It is plain sh, because it also runs in a small Linux image.
 cat > "$W/try.sh" <<'TRY'
@@ -36,29 +37,33 @@ ok() { echo "  ok      $1"; }
 no() { echo "  FAILED  $1"; bad=1; }
 # check <what it shows> <command…>: the command must succeed. Its output is shown only when it does not.
 check() { what="$1"; shift; if "$@" > log 2>&1; then ok "$what"; else no "$what"; sed 's/^/          /' log | tail -15; fi; }
-refused() { what="$1"; shift; if "$@" > log 2>&1; then no "$what"; else ok "$what: $(tail -1 log | cut -c1-110)"; fi; }
+# refused <what it shows> <words of the reason> <command…>: the command must fail, and say why.
+refused() { what="$1" why="$2"; shift 2; if "$@" > log 2>&1 || ! grep -q "$why" log; then no "$what"; tail -5 log; else ok "$what"; fi; }
 if command -v curl >/dev/null; then curl -fsSL "$SITE/install.sh" -o install.sh; else wget -qO install.sh "$SITE/install.sh"; fi
-# get <files of> <version> <folder> [more options]: runs the one-line installer.
-get() { from="$1" v="$2" into="$3"; shift 3; GEO_BASE_URL="$SITE/$from" GEO_VERSION="$v" sh install.sh --prefix "$T/$into" --home "$T/$into-records" "$@"; }
+[ -s install.sh ] || { no "the one-line installer can be downloaded"; exit 1; }
+# get <files of> <version> <folder> [more options]: runs the one-line installer. What it says stays in the file "said".
+get() { from="$1" v="$2" into="$3"; shift 3; GEO_BASE_URL="$SITE/$from" GEO_VERSION="$v" sh install.sh --prefix "$T/$into" --home "$T/$into-records" "$@" > said 2>&1; r=$?; cat said; return "$r"; }
+# The first step that the installer names at the end has to exist in the version that it installed.
+first_step() { check "its first step exists: geo $(sed -n 's/^Done.*bin\/geo //p' said)" sh -c "$(sed -n 's/^Done.*: //p' said) --help"; }
 answers() { "$T/$1/bin/geo" --version | grep -q "^geo $2 " || "$T/$1/bin/geo" --version | grep -q "^geo $2\$"; }
 
-check "a new install" get new "$VERSION" a
+check "a new install" get new "$VERSION" a; first_step
 for p in geo geo-guard geo-verify; do check "$p names version $VERSION" sh -c "'$T/a/bin/$p' --version | grep -q '^$p $VERSION'"; done
 check "the files beside geo are the right ones" "$T/a/bin/geo" bundle verify
-check "the demo runs without a network, a key or Docker" "$T/a/bin/geo" demo
+check "the demo runs without a key or Docker" "$T/a/bin/geo" demo
 check "Studio is in the program" "$T/a/bin/geo" studio --help
 check "the licences are there" test -s "$T/a/lib/geometer/current/share/LICENSE" -a -s "$T/a/lib/geometer/current/share/THIRD_PARTY_NOTICES.txt"
-refused "no way back after a first install" get new "$VERSION" a --rollback
-refused "a changed download is not installed" get bad "$VERSION" b
+refused "no way back after a first install" "There is no earlier version" get new "$VERSION" a --rollback
+refused "a changed download is not installed" "does not match its published checksum" get bad "$VERSION" b
 check "and it left nothing" test ! -e "$T/b"
-refused "a release that does not exist is not installed" get new 9.9.9 b
+refused "a release that does not exist is not installed" "Could not download" get new 9.9.9 b
 if [ -n "$OLD" ]; then
-  check "an install of the earlier release $OLD" get old "$OLD" c
+  check "an install of the earlier release $OLD" get old "$OLD" c; first_step
   check "geo names version $OLD" answers c "$OLD"
   check "the upgrade to $VERSION" get new "$VERSION" c
   check "geo names version $VERSION" answers c "$VERSION"
   check "no program of $OLD is left on the PATH" sh -c "for p in '$T'/c/bin/*; do \"\$p\" --version | grep -q ' $VERSION' || exit 1; done"
-  check "the way back to $OLD" get new "$VERSION" c --rollback
+  check "the way back to $OLD" get new "$VERSION" c --rollback; first_step
   check "geo names version $OLD again" answers c "$OLD"
   check "the upgrade a second time" get new "$VERSION" c
   check "geo names version $VERSION" answers c "$VERSION"

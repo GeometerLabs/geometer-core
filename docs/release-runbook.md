@@ -11,6 +11,32 @@ release tools work: [Explanation §49](Explanation.md#49-the-alpha-release-adr-0
 [Deferred D52](Deferred.md#d52--alpha-release-limits-adr-0049) and D86. `0.1.0-alpha.1` (24 October 2026) and
 `0.1.0-alpha.2` (30 October) were made with the earlier version of this runbook, which also shipped the Desktop app.
 
+## The `geo` command: npm and the one-line installer (since 0.2.2)
+
+This is the way of release 0.2.2 (26 December 2026). It gives one set of programs to both ways to install: the npm packages and the files behind
+`https://geometer.dev/install.sh` hold the same `geo` and `geo-verify`, byte for byte. It builds no container image and runs no release gate. A
+release with new images still follows the rest of this runbook, and most of its scripts (`tools/release/build*.sh`, `tools/gcp`) are only in the
+archived monorepo.
+
+1. **Version.** Set it in `Cargo.toml`, run `node packages/cli/scripts/sync-versions.mjs <V>` and `cargo update -w`, and commit. Never use a number again.
+2. **Programs.** `packages/cli/scripts/release.sh build` builds `geo` and `geo-verify` for four platforms and tries them (about 15 minutes). The owner
+   publishes them with `packages/cli/scripts/release.sh publish`, because npm asks for a second factor.
+3. **Files.** `packages/cli/scripts/release.sh downloads ../release-out/<V>` packs the same programs with `geo-guard`, the bundle that `geo` checks when
+   it starts, the licences and the parts lists (about 5 minutes; Docker has to run). It stops when the source of the programs changed after step 2.
+4. **Check.** `tools/release/check-install.sh ../release-out/<V> ../release-out/<previous V>/release` installs, upgrades, goes back and uninstalls on this
+   Mac and in Linux containers (about 2 minutes). Do not publish when a line says FAILED.
+5. **Notes.** `geometer-releases/agents/releases/<V>.md`, and the version in that repository's README and issue forms.
+6. **The owner's go**, then in this order, because the website points at the files of the GitHub release:
+   - `gh release create v<V> --repo GeometerLabs/geometer --target main --draft` with the notes and the files of `release/`, download it back and check
+     `SHA256SUMS`, then `gh release edit v<V> --repo GeometerLabs/geometer --draft=false --latest` (section 9.1).
+   - In `public-web`: copy `site/install.sh` to `public/install.sh`, add the release with `scripts/add-release.mjs` (section 9.7), build and deploy
+     `agents`, then `apex`. `tests/add-release.test.mjs` fails while the installer and the newest release differ.
+   - The docs in `geometer-docs` that name the version: `install.md`, `introduction.md`, `alpha-limits.md`, `run-in-ci.md`.
+   - Then `curl -fsSL https://geometer.dev/install.sh | sh` in a new folder (`--prefix`), and a row in the release history below.
+
+**Do not push a tag `v*` to this repository for a release:** it starts the workflows that publish to npm and push the Guard image. The release tag is
+in `GeometerLabs/geometer`.
+
 ## At a glance
 
 **The order is fixed, and the tools now refuse the wrong one.** Bump the version and commit it (section 3) **before** anything
