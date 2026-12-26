@@ -38,8 +38,9 @@ runbook is the way before that. Most of its scripts (`tools/release/build*.sh`, 
    - `tools/release/check-images.sh ../release-out/<V>/images ../release-out/<V> ghcr.io/geometerlabs/geo-guard:<previous V>`. Do not push when a
      line says FAILED.
    - `gh auth token | crane auth login ghcr.io -u <GitHub user> --password-stdin`, then for each image
-     `crane push --index ../release-out/<V>/images/<image> ghcr.io/geometerlabs/<image>:<V>`, and `crane tag ghcr.io/geometerlabs/geo:<V> latest`.
-     The digests stay the ones in `digests.txt`. Then `crane auth logout ghcr.io`.
+     `crane push ../release-out/<V>/images/<image> ghcr.io/geometerlabs/<image>:<V>`, and `crane tag ghcr.io/geometerlabs/geo:<V> latest`.
+     The digest that `crane push` prints must be the one in `digests.txt`. Do not add `--index`: it pushes a wrapper with another digest,
+     which nobody signed and Docker cannot start. Then `crane auth logout ghcr.io`.
    - `gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:<V> --repo GeometerLabs/geometer-core`, the same for `geo`.
    - In `geometer-packs`: the digests and the tag in `bundle/release.json` and `DEFAULT_GUARD_IMAGE` in `bundle/lib/server.ts`. New servers get this Guard.
    - `geo-model-gateway` has its source in `geometer-enterprise/control-plane/model-gateway`. It did not change since 0.1.0, so its image did not either.

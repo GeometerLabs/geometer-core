@@ -31,7 +31,7 @@ load() { # image, arch: loads it as <image>:<version>-<arch>
   crane pull --platform "linux/$2" --format tarball "$HERE/$1:$V" "$W/$1.tar" && docker load -qi "$W/$1.tar" && docker tag "$HERE/$1:$V" "$1:$V-$2" && docker image rm "$HERE/$1:$V"
 }
 for image in geo-guard geo; do
-  check "$image can be read" crane push --index "$IMAGES/$image" "$HERE/$image:$V"
+  check "$image can be read" crane push "$IMAGES/$image" "$HERE/$image:$V"
   want="$(sed -n "s/^$image //p" "$IMAGES/digests.txt")"
   check "its digest is the one that was signed: $want" test "$(crane digest "$HERE/$image:$V")" = "$want"
 done
