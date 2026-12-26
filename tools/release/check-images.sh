@@ -117,6 +117,7 @@ for arch in arm64 amd64; do
   echo "$licence" >> "$W/etc/guard.toml"
   docker volume rm -f "$ID" >/dev/null 2>&1
   start "$image" "$arch" "$W/etc-without"; check "it does not run a shop without a licence block" refuses
+  docker rm -f "$ID" >/dev/null 2>&1; docker volume rm -f "$ID" >/dev/null 2>&1
   if [ -n "$PREVIOUS" ] && [ "$(docker image inspect -f '{{.Architecture}}' "$PREVIOUS" 2>/dev/null)" = "$arch" ]; then
     start "$PREVIOUS" "$arch" "$W/etc"; check "$PREVIOUS runs" ready; check "and stops" stops
   fi
