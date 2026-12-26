@@ -1,0 +1,22 @@
+# cargo-about writes the Rust part of THIRD_PARTY_NOTICES.txt (tools/release/notices.sh). The list of licences is the one in deny.toml.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "MPL-2.0",
+    "CC0-1.0",
+    "0BSD",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
+# Geometer's own crates (publish = false) are not third-party, so the notices do not list them.
+private = { ignore = true }
+ignore-dev-dependencies = true
+ignore-build-dependencies = true
+workarounds = ["ring"]
