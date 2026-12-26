@@ -1,0 +1,16 @@
+# TLS front for Guard under Docker Compose. Guard shares this container's network, so it is reached on 127.0.0.1.
+# "tls internal" makes Caddy its own CA: fine for staging, where you trust that CA on the agents' machines. For a real
+# name, replace it with your own certificate or let Caddy get one.
+{
+	auto_https disable_redirects
+}
+
+https://:8443 {
+	tls internal
+	reverse_proxy 127.0.0.1:8080
+}
+
+https://:8444 {
+	tls internal
+	reverse_proxy 127.0.0.1:8082
+}

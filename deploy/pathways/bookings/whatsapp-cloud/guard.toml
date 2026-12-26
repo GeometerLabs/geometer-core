@@ -1,0 +1,57 @@
+# guard.toml for one upstream of one client: whatsapp-cloud. Production profile, based on deploy/compose/guard.example.toml.
+# Replace what the pathway generator fills in: tenant, deployment, bundle_digest (the digest `geo-guard compile` prints),
+# and the two credential hashes (`geo-guard credential` prints a token and its hash).
+# It holds no secret: the upstream credential is read from a file only Guard can read.
+# The secret file holds the whole header value, `Bearer ` and the access token, on one line. Behind a WhatsApp provider
+# that proxies the Cloud API with these same paths, set `upstream` to the provider's host.
+schema = 2
+profile = "production"
+# Agents (the pathway runtime) reach Guard on an internal-only network; the admin port stays on loopback and is
+# reached from sidecars that share Guard's network namespace (the approvals relay, the token refresher).
+listen = "0.0.0.0:8080"
+admin_listen = "127.0.0.1:8082"
+health_listen = "0.0.0.0:8081"
+deployment = "glow-salon-whatsapp"
+tenant = "glow-salon"
+tool = "whatsapp"
+mode = "enforce"
+upstream = "graph.facebook.com:443"
+upstream_timeout_ms = 15000
+state = "/var/lib/geo-guard/state.db"
+bundle = "/etc/geo-guard/bundle.json"
+# Pins the bundle: a file that does not hash to this is not loaded. All zeros never matches, so Guard will not start
+# until the real digest is written here.
+bundle_digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+unlisted_tools = "deny"
+
+# All-zero hashes match no token: nobody can sign in until the generator writes the real ones.
+[[admins]]
+id = "ops"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[agents]]
+id = "runtime-glow-salon"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+tenant = "glow-salon"
+
+[upstream_headers]
+Authorization = "${file:/run/secrets/whatsapp_authorization}"
+
+[upstream_tls]
+
+# Fleet's signed licence lease (plan B13, ADR-0062), checked offline with the public keys built into Guard's binary. The
+# deploy bundle writes this block with the server's id and the shop, and mounts its state/licence/ folder here read-only;
+# Guard reads the files again when they change, never needing a restart. With no good lease that lists the shop, it has
+# no licence: only refunds, cancellations, reads, lists, patch, delete and a send to the owner go through (ADR-0070). A
+# release of Guard does not start a shop's Guard without this block.
+[licence]
+lease_file = "/run/geometer/licence/lease"
+seen_file = "/run/geometer/licence/seen.json"
+extensions_dir = "/run/geometer/licence/extensions"
+deployment = "acme-vps-1"
+shop = "glow-salon"
+# In the wind-down these are refused with reason subscription_suspended (not a policy denial); in the final stop a send
+# is too, except to the owner's number. Never refused, in any state: refunds, cancel_link, reads, lists, patch, delete.
+wind_down_refuses = ["create_link", "insert"]
+stopped_refuses = ["create_link", "insert", "send"]
+owner_numbers = ["+910000000000"]

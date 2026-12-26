@@ -1,0 +1,40 @@
+# guard.toml for one upstream of one client: model-openai. Production profile, based on deploy/compose/guard.example.toml.
+# Replace what the pathway generator fills in: tenant, deployment, bundle_digest (the digest `geo-guard compile` prints),
+# and the two credential hashes (`geo-guard credential` prints a token and its hash).
+# It holds no secret: the upstream credential is read from a file only Guard can read.
+# The secret file holds the whole header value, `Bearer ` and the API key, on one line. For another OpenAI-compatible
+# provider, change `upstream` (its host) and keep the path.
+schema = 2
+profile = "production"
+# Agents (the pathway runtime) reach Guard on an internal-only network; the admin port stays on loopback and is
+# reached from sidecars that share Guard's network namespace (the approvals relay, the token refresher).
+listen = "0.0.0.0:8080"
+admin_listen = "127.0.0.1:8082"
+health_listen = "0.0.0.0:8081"
+deployment = "glow-salon-model"
+tenant = "glow-salon"
+tool = "model"
+mode = "enforce"
+upstream = "api.openai.com:443"
+upstream_timeout_ms = 15000
+state = "/var/lib/geo-guard/state.db"
+bundle = "/etc/geo-guard/bundle.json"
+# Pins the bundle: a file that does not hash to this is not loaded. All zeros never matches, so Guard will not start
+# until the real digest is written here.
+bundle_digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+unlisted_tools = "deny"
+
+# All-zero hashes match no token: nobody can sign in until the generator writes the real ones.
+[[admins]]
+id = "ops"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[agents]]
+id = "runtime-glow-salon"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+tenant = "glow-salon"
+
+[upstream_headers]
+Authorization = "${file:/run/secrets/model_authorization}"
+
+[upstream_tls]

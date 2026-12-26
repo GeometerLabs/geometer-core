@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: geo-guard
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - ledger-writer.yaml
+  - service.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+# Several replicas on PostgreSQL plus the ledger writer. Secrets:
+#   kubectl -n geo-guard create secret generic geo-guard-secrets \
+#     --from-file=provider_key=./provider_key --from-literal=database_url='postgres://guard:...@db.example/guard?sslmode=verify-full'
+#   kubectl -n geo-guard create secret tls geo-guard-tls --cert=tls.crt --key=tls.key
+# The database must be PostgreSQL 16 or newer. For a failover that loses nothing it needs synchronous replication
+# (docs/guard-runbook.md, "Several replicas on PostgreSQL").

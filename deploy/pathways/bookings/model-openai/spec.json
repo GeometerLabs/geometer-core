@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "tenant": "glow-salon",
+  "tool": "model",
+  "name": "glow-salon-model",
+  "version": 1,
+  "reviewed_by": "builder-arjun",
+  "approval_ttl_seconds": 900,
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "operation": "chat"
+    }
+  ],
+  "rules": [
+    {
+      "id": "model-pin",
+      "kind": "argument_allowlist",
+      "operation": "chat",
+      "field": "model",
+      "match": "exact",
+      "allowed_values": [
+        "gpt-4o-mini"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "id": "model-calls-per-day",
+      "kind": "count",
+      "operation": "chat",
+      "scope": [],
+      "cap": "2000",
+      "window_seconds": 86400
+    }
+  ],
+  "intents": [],
+  "fail_policy": []
+}

@@ -59,39 +59,35 @@ struct Asset {
     bytes: &'static [u8],
 }
 
-macro_rules! asset {
-    ($file:literal, $type:expr) => {
-        Asset { path: concat!("/", $file), content_type: $type, bytes: include_bytes!(concat!("studio/", $file)) }
-    };
-}
 const HTML: &str = "text/html; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
 const JS: &str = "application/javascript; charset=utf-8";
 const FONT: &str = "font/woff2";
 
+// Literal `include_bytes!` paths so `geo-qual` tracks every embedded Studio asset directly.
 static ASSETS: &[Asset] = &[
-    asset!("index.html", HTML),
-    asset!("studio.css", CSS),
-    asset!("js/main.js", JS),
-    asset!("js/dom.js", JS),
-    asset!("js/api.js", JS),
-    asset!("js/store.js", JS),
-    asset!("js/geometry.js", JS),
-    asset!("js/board.js", JS),
-    asset!("js/follow.js", JS),
-    asset!("js/steps.js", JS),
-    asset!("js/inspect.js", JS),
-    asset!("js/dock.js", JS),
-    asset!("js/rules.js", JS),
-    asset!("js/overview.js", JS),
-    asset!("js/start.js", JS),
-    asset!("js/icons.js", JS),
-    asset!("js/picture.js", JS),
-    asset!("js/phone.js", JS),
-    asset!("fonts/dm-sans-400.woff2", FONT),
-    asset!("fonts/dm-sans-500.woff2", FONT),
-    asset!("fonts/dm-sans-600.woff2", FONT),
-    asset!("fonts/dm-sans-700.woff2", FONT),
+    Asset { path: "/index.html", content_type: HTML, bytes: include_bytes!("studio/index.html") },
+    Asset { path: "/studio.css", content_type: CSS, bytes: include_bytes!("studio/studio.css") },
+    Asset { path: "/js/main.js", content_type: JS, bytes: include_bytes!("studio/js/main.js") },
+    Asset { path: "/js/dom.js", content_type: JS, bytes: include_bytes!("studio/js/dom.js") },
+    Asset { path: "/js/api.js", content_type: JS, bytes: include_bytes!("studio/js/api.js") },
+    Asset { path: "/js/store.js", content_type: JS, bytes: include_bytes!("studio/js/store.js") },
+    Asset { path: "/js/geometry.js", content_type: JS, bytes: include_bytes!("studio/js/geometry.js") },
+    Asset { path: "/js/board.js", content_type: JS, bytes: include_bytes!("studio/js/board.js") },
+    Asset { path: "/js/follow.js", content_type: JS, bytes: include_bytes!("studio/js/follow.js") },
+    Asset { path: "/js/steps.js", content_type: JS, bytes: include_bytes!("studio/js/steps.js") },
+    Asset { path: "/js/inspect.js", content_type: JS, bytes: include_bytes!("studio/js/inspect.js") },
+    Asset { path: "/js/dock.js", content_type: JS, bytes: include_bytes!("studio/js/dock.js") },
+    Asset { path: "/js/rules.js", content_type: JS, bytes: include_bytes!("studio/js/rules.js") },
+    Asset { path: "/js/overview.js", content_type: JS, bytes: include_bytes!("studio/js/overview.js") },
+    Asset { path: "/js/start.js", content_type: JS, bytes: include_bytes!("studio/js/start.js") },
+    Asset { path: "/js/icons.js", content_type: JS, bytes: include_bytes!("studio/js/icons.js") },
+    Asset { path: "/js/picture.js", content_type: JS, bytes: include_bytes!("studio/js/picture.js") },
+    Asset { path: "/js/phone.js", content_type: JS, bytes: include_bytes!("studio/js/phone.js") },
+    Asset { path: "/fonts/dm-sans-400.woff2", content_type: FONT, bytes: include_bytes!("studio/fonts/dm-sans-400.woff2") },
+    Asset { path: "/fonts/dm-sans-500.woff2", content_type: FONT, bytes: include_bytes!("studio/fonts/dm-sans-500.woff2") },
+    Asset { path: "/fonts/dm-sans-600.woff2", content_type: FONT, bytes: include_bytes!("studio/fonts/dm-sans-600.woff2") },
+    Asset { path: "/fonts/dm-sans-700.woff2", content_type: FONT, bytes: include_bytes!("studio/fonts/dm-sans-700.woff2") },
 ];
 
 /// A debug build reads the page from `GEO_STUDIO_ASSETS` when it is set, so that the page can be

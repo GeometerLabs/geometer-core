@@ -1,0 +1,42 @@
+# Guard as a system service, one instance per Guard: systemctl enable --now geo-guard@payments
+#   /etc/geo-guard/payments/guard.toml, bundle.json (and provider_key, mode 0600, root-owned)
+#   state: /var/lib/geo-guard/payments (StateDirectory)
+# In guard.toml write the provider key as  Authorization = "${file:/run/credentials/geo-guard@payments.service/provider_key}"
+[Unit]
+Description=Geometer Guard (%i)
+Documentation=https://geometer.dev/docs/guard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/local/bin/geo-guard run --config /etc/geo-guard/%i/guard.toml
+Environment=GEO_GUARD_STATE=%S/geo-guard/%i/state.db
+# Guard sends WATCHDOG=1 only while its own /healthz self-check passes; a stuck Guard stops and is restarted.
+WatchdogSec=30
+Restart=on-failure
+RestartSec=2
+# Time for the drain and the calls in flight (upstream timeout + a margin).
+TimeoutStopSec=45
+StateDirectory=geo-guard/%i
+StateDirectoryMode=0700
+LoadCredential=provider_key:/etc/geo-guard/%i/provider_key
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

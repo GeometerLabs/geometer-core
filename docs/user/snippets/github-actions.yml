@@ -10,7 +10,7 @@ jobs:
           docker run --rm --network host \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:$PWD" -w "$PWD" \
-            ghcr.io/geometerlabs/geo:0.2.3 ci \
+            ghcr.io/geometerlabs/geo:0.2.4 ci \
             --report geometer-report.json --junit geometer-junit.xml
       - uses: actions/upload-artifact@v4
         if: always()

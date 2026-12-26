@@ -1,0 +1,7 @@
+
+running 2 tests
+test geo_lease_validate_and_attenuate_enforce_strict_narrowing ... ok
+test geo_kernel_eval_matches_canonical_json_and_exit_policy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s
+

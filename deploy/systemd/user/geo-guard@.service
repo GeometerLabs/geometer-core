@@ -1,0 +1,24 @@
+# Guard as a user service (a developer's Linux machine): systemctl --user enable --now geo-guard@payments
+#   ~/.config/geo-guard/payments/guard.toml, bundle.json; state in ~/.local/state/geo-guard/payments
+# Starts at login; to keep it running when logged out: loginctl enable-linger $USER
+[Unit]
+Description=Geometer Guard (%i)
+After=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=%h/.local/bin/geo-guard run --config %h/.config/geo-guard/%i/guard.toml
+Environment=GEO_GUARD_STATE=%S/geo-guard/%i/state.db
+WatchdogSec=30
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=45
+StateDirectory=geo-guard/%i
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

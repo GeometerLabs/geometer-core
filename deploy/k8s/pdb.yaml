@@ -1,0 +1,13 @@
+# With one replica, a voluntary eviction (a node drain) would stop Guard. maxUnavailable 0 makes the drain wait for
+# an admin to decide; it also blocks the drain until then. Remove it if you prefer the short outage.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: geo-guard
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geo-guard

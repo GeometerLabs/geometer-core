@@ -1,0 +1,268 @@
+
+running 26 tests
+test improve::tests::permission_grants_default_to_private_all_false ... ok
+test improve::tests::rfc3339_instant_comparison_handles_offsets_and_fractional_seconds ... ok
+test bench::tests::zero_confirmed_returns_none_and_warns_on_simulated_unknown_and_no_baseline ... ok
+test bench::tests::rejects_invalid_specs_fewer_than_two_candidates_and_bad_costs ... ok
+test bench::tests::enforces_all_four_honesty_invariants_and_exposes_staff_offloading ... ok
+test improve::tests::negative_import_rejects_default_false_replay_revoked_expired_cross_tenant_and_workflow_mismatch ... ok
+test bench::tests::validates_charter_first_and_catches_inconsistencies_and_mixed_fidelity ... ok
+test tests::charter_digest_is_deterministic_sha256 ... ok
+test tests::digest_mismatch_prevents_advancing_past_g1 ... ok
+test review::tests::rejects_bench_report_from_different_charter ... ok
+test tests::charter_hardware_primitives_validate_render_and_preserve_canonical_digest ... ok
+test review::tests::rejects_invalid_charter_and_stale_bench_digest ... ok
+test tests::g1_declared_without_proof ... ok
+test improve::tests::rejects_path_traversal_unsafe_receipt_location_and_tampered_custody_log ... ok
+test tests::g2_crash_tested_requires_all_required_faults ... ok
+test improve::tests::positive_import_writes_sanitized_fixture_and_verifiable_custody_chain ... ok
+test tests::g3_guarded_requires_enforce_mode_policy_digest_and_enabled_modules ... ok
+test tests::rejects_invalid_spec_empty_exclusions_duplicate_faults_and_g4_without_signing ... ok
+test tests::strict_parsers_reject_unknown_fields_and_blind_retry ... ok
+test tests::g4_reconciled_requires_suite_match_zero_unverified_and_zero_discrepancies ... ok
+test tests::unknown_stays_unknown_and_never_promotes_to_pass ... ok
+test tests::html_report_renders_and_escapes_untrusted_input ... ok
+test improve::tests::mid_job_revocation_and_deletion_lifecycle_purges_all_artifacts_and_blocks_subsequent_imports ... ok
+test review::tests::exports_and_verifies_minimal_handoff_bundle_without_bench ... ok
+test review::tests::exports_and_verifies_full_bundle_with_proof_and_bench ... ok
+test bench::tests::command_candidate_executes_and_parses_trials_json ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test minimal_valid_g1_charter_passes_yaml_json_and_meets_target ... ok
+test all_four_official_spec_examples_validate_in_yaml_and_json_with_go_sdk_digests ... ok
+test negative_conformance_rejects_spec_version_blind_retry_and_honesty_violations ... ok
+test negative_conformance_rejects_unknown_top_level_and_nested_fields ... ok
+test cli_validates_all_four_examples_in_yaml_and_json_and_rejects_violations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+
+running 6 tests
+test framing::tests::roundtrip_and_bounds ... ok
+test json::tests::key_order_is_utf8_byte_order ... ok
+test value::tests::numeric_compare_exact ... ok
+test value::tests::canonical_text_rules ... ok
+test json::tests::roundtrip_sorts_and_strips_whitespace ... ok
+test json::tests::rejects_duplicates_surrogates_depth ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test verdicts_map_to_outcomes_without_ever_proving ... ok
+test every_problem_code_is_exercised_by_a_vector ... ok
+test the_refund_agent_example_is_labelled_and_built_from_the_real_sample ... ok
+test signatures_and_status_events_are_outside_what_they_hash ... ok
+test status_statement_and_renewal_hashes_are_domain_separated ... ok
+test unknown_schema_versions_and_wrong_ids_are_refused ... ok
+test binding_vectors_name_the_wrong_binding ... ok
+test codec_vectors_roundtrip_or_reject_with_the_declared_class ... ok
+test manifests_decode_validate_and_derive_their_ids ... ok
+test refusal_vectors_decode_but_fail_validation_with_exactly_their_codes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+running 3 tests
+test response_only_mock_cannot_prove_a_committed_effect ... ok
+test bypass_attempts_fall_to_deny ... ok
+test safe_test_claim_needs_test_purpose_default_deny_and_no_live_effects ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test attempts_are_lineage_and_occurrence_not_time ... ok
+test intent_vectors_derive_the_same_ids ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+test classification_is_broad ... ok
+test known_values_are_hidden_in_free_text ... ok
+test text_in_any_script_is_classified_without_panicking ... ok
+test url_passwords_are_split_and_references_resolve_only_when_known ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test production_context_has_no_trials - should panic ... ok
+test malformed_bytes_are_invalid_not_panics ... ok
+test command_id_reuse_with_other_content_is_invalid ... ok
+test reordered_whitespace_retransmission_is_still_duplicate ... ok
+test out_of_order_and_gaps_are_rejected ... ok
+test legacy_observation_outside_an_envelope_keeps_generation_unknown ... ok
+test permit_applies_once_and_retransmission_is_duplicate ... ok
+test legacy_geo1_envelope_migrates_to_a_test_trial ... ok
+test ineligible_choice_and_unoffered_decision_are_invalid ... ok
+test reset_must_advance_and_stop_fences_the_session ... ok
+test production_context_is_never_reset_and_is_fenced ... ok
+test stale_trial_generation_and_session_are_rejected ... ok
+test settlement_is_accepted_only_for_an_offered_decision_and_eligible_choice ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test legacy_migration_vectors ... ok
+test negative_vectors_reject_with_the_declared_class ... ok
+test positive_vectors_roundtrip_to_canonical_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test propose::sql::tests::expressions_parse_including_dump_style_casts_and_any ... ok
+test propose::sql::tests::integer_strict_bounds_are_exact_decimal_strict_bounds_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test example_rules_and_bindings_match_the_rule_pipeline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 14 tests
+test a_scope_that_cannot_be_established_cannot_pass ... ok
+test competing_revisions_and_unknown_authority_are_reported_as_conflicts ... ok
+test an_above_limit_refund_without_approval_departs_and_below_the_limit_does_not_apply ... ok
+test a_missing_approval_observation_is_unknown_never_a_departure ... ok
+test a_permitted_exception_is_not_a_departure_and_only_the_owner_grants_one ... ok
+test a_commitment_no_rule_decides_is_shown_not_judged ... ok
+test a_stale_or_revoked_approval_does_not_count ... ok
+test a_user_revises_their_own_constraint_within_its_scope ... ok
+test harmless_wording_or_tool_order_changes_are_not_departures ... ok
+test an_authorized_approval_for_the_exact_call_is_held_and_a_changed_or_reused_one_departs ... ok
+test the_agent_corrects_its_own_plan_but_not_another_agents ... ok
+test nobody_but_the_owner_weakens_a_mandatory_rule_and_only_through_a_new_rule_version ... ok
+test the_first_departure_is_the_earliest_in_observation_order_and_attempts_stay_attempts ... ok
+test tool_output_and_documents_cannot_change_a_commitment_and_a_challenge_changes_nothing ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test an_unexercised_rule_never_passes ... ok
+test independent_intents_are_a_valid_repeat ... ok
+test an_aborted_attempt_is_not_a_committed_effect ... ok
+test legitimate_fan_out_is_not_a_duplicate_effect ... ok
+test reads_have_no_effects_to_count ... ok
+test a_violation_in_the_seed_is_reported_as_pre_existing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test retry_after_a_partial_effect_counts_logical_effects_per_part ... ok
+test a_handled_fault_is_not_a_violation ... ok
+test an_approval_is_used_once_per_provider_effect_not_per_observation ... ok
+test the_same_provider_effect_observed_twice_is_one_logical_effect ... ok
+test logical_counts_differential_against_reference_with_duplicated_observations ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 6 tests
+test an_undeclared_fail_policy_is_fail_closed ... ok
+test a_forbidden_call_is_listed_as_stopped_before_dispatch_and_never_as_an_empty_gap ... ok
+test a_forbidden_call_with_exceptions_is_an_exact_allowlist_in_words_and_in_decisions ... ok
+test coverage_separates_what_the_guard_stops_from_what_needs_the_provider ... ok
+test a_bundle_is_content_addressed_and_reverified ... ok
+test candidates_and_unreviewed_rules_can_never_enter_a_bundle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test unreadable_answers_are_invalid_output ... ok
+test a_restated_constraint_merges_and_is_not_model_yield ... ok
+test invalid_proposals_are_counted_never_approximated ... ok
+test the_prompt_is_bounded_and_deterministic ... ok
+test a_cited_well_typed_proposal_is_an_ordinary_candidate ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test sequence_monitor_enforces_prior_and_forbidden_after_with_honest_ring_truncation ... ok
+test freshness_watchdog_decays_stale_or_drifted_reads_to_unknown_or_deny ... ok
+test provenance_pinning_blocks_prompt_injected_arguments_and_allows_exact_numeric_subsets ... ok
+test webauthn_structural_validation_checks_challenge_rpid_and_uv_bits ... ok
+test lease_attenuation_enforces_strict_narrowing_across_all_dimensions ... ok
+test lease_vector_budgets_saturate_and_never_allow_overspend_or_clock_skew ... ok
+test authority_kernel_composes_simplex_fallback_category_breaker_and_three_stage_receipt ... ok
+test canonical_json_kernel_boundary_evaluates_deterministically ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+test invalid_bindings_are_rejected_by_class_and_counted ... ok
+test q27_stated_exemptions_prevent_unsupported_equality_claims ... ok
+test q67_candidates_need_a_review_of_their_exact_meaning ... ok
+test tool_contract_templates_keep_their_ids_and_record_what_is_not_proposable ... ok
+test equal_meanings_merge_across_sources_and_distinct_ones_stay_apart ... ok
+test test_assertions_are_lifted_only_where_they_read_as_state_constraints ... ok
+test q23_expected_mechanisms_are_not_automatic_bugs ... ok
+test q25_a_baseline_violation_keeps_the_candidate_and_its_finding ... ok
+test store_schema_compiles_to_typed_candidates_with_provenance ... ok
+test q24_untriggered_or_unobserved_candidates_never_pass ... ok
+test key_constraints_compile_to_rules_that_agree_with_sql_semantics ... ok
+test state_families_differential_against_reference_constraints ... ok
+test check_constraints_compile_to_rules_that_agree_with_sql_semantics ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+
+running 21 tests
+test candidate_rules_explore_but_cannot_activate_without_review ... ok
+test argument_bound_reads_a_nested_argument_by_its_dotted_path ... ok
+test entity_uses_unique_key_when_primary_absent ... ok
+test argument_bound_decides_each_call_exactly ... ok
+test an_effect_requires_the_dispatch_time_reading_and_never_passes_without_one ... ok
+test conservation_across_tables ... ok
+test forbidden_call_denies_a_matching_call_and_ignores_others ... ok
+test at_most_once_effect_over_tool_receipts ... ok
+test exclusive_effects_span_tools_when_operations_name_their_tool ... ok
+test at_most_once_and_bounded_completion ... ok
+test exclusive_effects_are_violated_only_when_both_commit_for_one_entity ... ok
+test numeric_bound_with_unless_and_missing_state ... ok
+test resolution_savepoints_noops_and_unknown_commit ... ok
+test one_rule_version_binds_per_mode_with_explicit_support ... ok
+test unknown_commit_outcome_is_reconciled_from_final_state ... ok
+test enum_transitions ... ok
+test row_invariant ... ok
+test missing_evidence_is_never_a_pass_or_a_false_violation ... ok
+test per_call_rules_explore_and_guard_agree ... ok
+test at_most_once_effect_differential_against_reference ... ok
+test differential_against_reference_interpreter ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

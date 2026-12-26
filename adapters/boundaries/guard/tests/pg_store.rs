@@ -269,3 +269,138 @@ fn the_database_link_is_encrypted_and_sslmode_is_honoured() {
     let s = PgStore::open(&at("localhost", &format!("sslmode=verify-full&{root}")), &PgOptions::default());
     assert!(s.is_ok(), "{:?}", s.err());
 }
+
+#[test]
+fn authority_leases_category_revocations_and_hardware_approvals_persist_and_serialize_on_postgres() {
+    need_pg!();
+    use geo_contracts::*;
+    use geo_guard::store::{Admission, AdmitError, AuthorityLeaseCharge};
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Barrier};
+
+    let u = url();
+    let o = PgOptions::default();
+    let now = 5_000u64;
+    let lease = AuthorityLease {
+        id: Id::new("pg-lease-race").unwrap(),
+        parent_lease: None,
+        charter_digest: Digest::of(b"charter-pg"),
+        tenant: Id::new("acme").unwrap(),
+        subject: Id::new("agent-py").unwrap(),
+        allowed_tools: vec![Id::new("payments").unwrap()],
+        allowed_operations: vec!["refund".into()],
+        allowed_categories: vec!["money_movement".into()],
+        issued_ms: 1_000,
+        expires_ms: 100_000,
+        max_staleness_ms: None,
+        budgets: vec![ResourceBudget {
+            dimension: "currency_minor_units".into(),
+            cap: Value::Int("1000".into()),
+            used: Value::Int("0".into()),
+            unit: Some("cents".into()),
+        }],
+        revoked_ms: None,
+        note: None,
+    };
+
+    let st = PgStore::open(&u, &o).unwrap();
+    assert_eq!(st.register_authority_lease(&lease, now).unwrap(), Ok(()));
+    st.set_category_revocation(&CategoryRevocation {
+        category: "money_movement".into(),
+        revoked: true,
+        reason: "pg pause".into(),
+        by: Id::new("admin-1").unwrap(),
+        at_ms: now,
+        operations: vec!["refund".into()],
+    })
+    .unwrap();
+    assert_eq!(st.category_revocations().unwrap().len(), 1);
+    drop(st);
+
+    // Concurrent Postgres admissions lock the lease row FOR UPDATE: at most 3 of 8 succeed (900 <= 1000).
+    let threads = 8usize;
+    let barrier = Arc::new(Barrier::new(threads));
+    let mut handles = Vec::with_capacity(threads);
+    for idx in 0..threads {
+        let u2 = u.clone();
+        let b = barrier.clone();
+        handles.push(std::thread::spawn(move || {
+            let st = PgStore::open(&u2, &PgOptions::default()).unwrap();
+            let generation = st.generation().unwrap();
+            let d = GuardDecision {
+                id: Id::new(format!("pg-gd-{idx}")).unwrap(),
+                context: ExecutionContext::ProductionSession {
+                    tenant: Id::new("acme").unwrap(),
+                    deployment: Id::new("dep-pg").unwrap(),
+                    session: Id::new("sess-pg").unwrap(),
+                    policy_generation: generation,
+                },
+                mode: GuardMode::Enforce,
+                principal: PrincipalContext {
+                    workload: Id::new("agent-py").unwrap(),
+                    delegated_user: None,
+                    tenant: Some(Id::new("acme").unwrap()),
+                    issuer: None,
+                    scopes: vec![],
+                    authentication: Authentication::GatewayVerified,
+                },
+                tool: Id::new("payments").unwrap(),
+                operation: "refund".into(),
+                call: Digest::of(format!("pg-call-{idx}").as_bytes()),
+                arguments: BTreeMap::new(),
+                policy: Digest::of(b"bundle-v1"),
+                policy_version: 1,
+                evaluations: vec![],
+                evidence_age_ms: None,
+                freshness_ms: None,
+                outcome: GuardOutcome::Allow,
+                enforced: true,
+                dispatched: true,
+                prevented: false,
+                fail_cause: None,
+                fail_action: None,
+                approval: None,
+                reservations: vec![],
+                reasons: vec![],
+                at_ms: now + idx as u64,
+            };
+            let mut charges = BTreeMap::new();
+            charges.insert("currency_minor_units".into(), Value::Int("300".into()));
+            let charge = AuthorityLeaseCharge {
+                lease_id: Id::new("pg-lease-race").unwrap(),
+                tenant: Id::new("acme").unwrap(),
+                subject: Id::new("agent-py").unwrap(),
+                tool: Id::new("payments").unwrap(),
+                operation: "refund".into(),
+                categories: vec!["money_movement".into()],
+                charges,
+                observed_input_age_ms: None,
+            };
+            b.wait();
+            st.admit(&Admission {
+                outbox: vec![],
+                decision: &d,
+                generation,
+                approval: None,
+                limits: vec![],
+                intent: None,
+                authority_lease: Some(charge),
+                now_ms: now + idx as u64,
+            })
+        }));
+    }
+
+    let mut ok_count = 0usize;
+    let mut exhausted = 0usize;
+    for h in handles {
+        match h.join().unwrap() {
+            Ok(_) => ok_count += 1,
+            Err(AdmitError::LeaseRejected { budget_exhausted: true, .. }) => exhausted += 1,
+            Err(other) => panic!("unexpected Postgres concurrent lease error: {other:?}"),
+        }
+    }
+    assert_eq!(ok_count, 3);
+    assert_eq!(exhausted, threads - 3);
+    let st = PgStore::open(&u, &o).unwrap();
+    assert_eq!(st.authority_lease("pg-lease-race").unwrap().unwrap().budgets[0].used, Value::Int("900".into()));
+}

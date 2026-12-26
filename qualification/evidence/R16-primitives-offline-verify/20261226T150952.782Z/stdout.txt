@@ -1,0 +1,93 @@
+
+running 2 tests
+test envelope::tests::detect_agents_suite_ignores_spoofed_body_substrings ... ok
+test tests::disjoint_anchors_are_order_independent_and_never_cover_unanchored_gap ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test a_signed_bundle_verifies_against_the_key_the_reader_trusts ... ok
+test a_wrong_issuer_is_never_trusted_because_the_bundle_names_its_key ... ok
+test a_wrong_subject_or_rule_fails_its_binding_and_the_report_no_longer_applies ... ok
+test an_unsigned_assessment_is_unsigned_and_a_bare_record_reads_as_a_bundle ... ok
+test tampering_with_the_manifest_is_detected_with_or_without_a_new_id ... ok
+test a_signature_cannot_be_moved_stripped_or_relabelled ... ok
+test expiry_unsupported_and_hybrid_suites ... ok
+test withdrawal_supersession_and_invalidation_are_separate_and_never_change_results ... ok
+test changed_missing_and_withheld_evidence_are_told_apart ... ok
+test status_must_be_recent_signed_and_about_this_assessment ... ok
+test revoked_retired_rotated_and_recovered_keys ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 5 tests
+test a_pq_only_assessment_verifies_with_the_ml_dsa_signature ... ok
+test a_hybrid_assessment_missing_its_second_signature_is_invalid ... ok
+test lowering_the_required_suites_is_a_different_assessment_and_its_signatures_fail ... ok
+test a_hybrid_assessment_with_both_signatures_verifies ... ok
+test an_ml_dsa_signature_relabelled_or_damaged_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 6 tests
+test the_version_flag_prints_the_name_and_version_and_exits_zero ... ok
+test an_unknown_or_missing_profile_is_bad_usage ... ok
+test requiring_hybrid_accepts_a_hybrid_assessment_with_both_keys_trusted ... ok
+test requiring_hybrid_refuses_a_classical_assessment ... ok
+test a_pack_verifies_as_recorded_without_the_flag ... ok
+test requiring_hybrid_refuses_a_classical_anchor_and_accepts_a_hybrid_one ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+
+running 4 tests
+test wrapped_envelope_rejects_invalid_headers ... ok
+test wrapped_envelope_roundtrip_canonical_digest_and_tamper_rejection ... ok
+test detects_all_unwrapped_geometer_products ... ok
+test cli_wrap_and_inspect_end_to_end ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 3 tests
+test webauthn_es256_reports_structural_only_and_never_promotes_to_cryptographic_verified ... ok
+test stage_receipt_and_envelope_decision_stages_enforce_three_stage_invariants ... ok
+test ed25519_and_webauthn_ed25519_hardware_approvals_verify_cryptographically_offline ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test unknown_profile_and_envelope_return_unsupported_never_pass ... ok
+test profile_trust_privacy_modes_non_mixing_and_gtv1 ... ok
+test profile_agents_core_valid_tampered_and_malformed ... ok
+test profile_quantum_dual_sig_anti_downgrade_and_7_result_types ... ok
+test profile_markets_cryptographic_valid_and_failure_modes ... ok
+test profile_commerce_cryptographic_valid_and_failure_modes ... ok
+test profile_memory_and_geometerdb_cryptographic_and_chain_verification ... ok
+test cli_verify_envelope_and_inspect_report_depths_and_exit_codes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+test profiles_require_every_suite_they_name ... ok
+test malformed_keys_and_signatures_are_invalid_and_unknown_suites_are_unsupported ... ok
+test the_suite_fixes_its_context_so_a_vector_with_another_context_does_not_verify_under_it ... ok
+test acvp_ml_dsa_65_signature_verification_vectors_agree ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

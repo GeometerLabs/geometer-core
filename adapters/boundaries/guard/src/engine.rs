@@ -88,20 +88,9 @@ pub fn parse_limit_amount_field(raw: &str) -> (&str, bool) {
     }
 }
 
-/// Look up an argument by flat name, or by a dotted path into nested objects (`amount.value`).
-/// An exact top-level key wins over a dotted traversal.
-pub fn lookup_arg<'a>(args: &'a BTreeMap<String, Value>, path: &str) -> Option<&'a Value> {
-    if let Some(v) = args.get(path) {
-        return Some(v);
-    }
-    let (first, rest) = path.split_once('.')?;
-    let mut v = args.get(first)?;
-    for k in rest.split('.') {
-        let Value::Map(m) = v else { return None };
-        v = m.get(k)?;
-    }
-    Some(v)
-}
+/// Look up an argument by flat name or dotted path (`amount.value`), re-exported
+/// directly from Layer-0 `geo_rules::calls::lookup_arg` (zero duplicated traversal logic).
+pub use geo_rules::calls::lookup_arg;
 
 fn exact_number_value(v: &Value) -> Option<Value> {
     match v {
@@ -267,6 +256,11 @@ pub struct Guard {
     pub(crate) licence_read: Mutex<()>,
     /// The shop's standing as last recorded, so each change is recorded once.
     pub(crate) licence_label: Mutex<Option<&'static str>>,
+    /// ADR-0072: portable Layer-0 authority kernel enforcing multi-dimensional leases,
+    /// freshness watchdogs, wire-level provenance argument pinning, bounded sequence
+    /// automata, Simplex fallbacks, and category-scoped circuit breakers. Durable leases,
+    /// category switches, and verified hardware approvals are persisted in `self.store`.
+    pub(crate) primitives: Mutex<geo_rules::primitives::AuthorityKernel>,
 }
 
 thread_local! {
@@ -421,6 +415,12 @@ impl Guard {
         } else {
             crate::evidence::Recorder::open(&cfg_state, &cfg_tenant)
         };
+        let init_tool = id(cfg.tool.clone());
+        let init_kernel_policy = crate::primitives::build_kernel_policy(
+            &init_tool,
+            Digest::of(b"initializing"),
+            &cfg.primitives,
+        )?;
         let g = Guard {
             session: id(format!("{}-{}", cfg.deployment, util::random_hex(16))),
             cfg: RwLock::new(Arc::new(cfg)),
@@ -444,6 +444,7 @@ impl Guard {
             licence: RwLock::new(Arc::new(crate::licence::Held::default())),
             licence_read: Mutex::new(()),
             licence_label: Mutex::new(None),
+            primitives: Mutex::new(geo_rules::primitives::AuthorityKernel::new(init_kernel_policy)),
         };
         g.clock_hw.store(g.store.clock_high_water().unwrap_or(0), Ordering::SeqCst);
         g.seed_directory(&g.cfg(), (g.clock)())?;
@@ -487,7 +488,20 @@ impl Guard {
                     a.bundle.ceiling.as_str()
                 ));
             }
-            Some(_) => {}
+            Some(a) => {
+                // Pin the active policy bundle digest into the Layer-0 AuthorityKernel and
+                // rehydrate any persisted category circuit breakers from the durable store.
+                let kp = crate::primitives::build_kernel_policy(
+                    &id(g.cfg().tool.clone()),
+                    a.digest.clone(),
+                    &g.cfg().primitives,
+                )?;
+                let mut kernel = geo_rules::primitives::AuthorityKernel::new(kp);
+                if let Ok(revs) = g.store.category_revocations() {
+                    kernel.sync_category_revocations(&revs);
+                }
+                *g.primitives.lock().unwrap_or_else(|e| e.into_inner()) = kernel;
+            }
         }
         // The licence lease (B13): read before the first call, so a stated wind-down holds from the start.
         g.refresh_licence();
@@ -1155,6 +1169,222 @@ impl Guard {
             }
         }
 
+        // 5d. ADR-0072 hardware-inspired authority primitives: category circuit breakers,
+        // multi-dimensional AuthorityLeases, input-freshness watchdogs, wire-level provenance
+        // argument pinning, bounded sequence automata, Simplex fallback routing, and
+        // three-stage StageReceipt emission. Only runs when primitives, persisted category
+        // switches, or a lease header are active.
+        let lease_hdr = header(&req.headers, "x-geometer-lease").map(str::trim).filter(|s| !s.is_empty());
+        let snap_hdr = header(&req.headers, "x-geometer-snapshot").and_then(Digest::parse);
+        let charges_hdr = crate::primitives::parse_charges_header(header(&req.headers, "x-geometer-charges"));
+        let mut pending_lease_charge: Option<crate::store::AuthorityLeaseCharge> = None;
+        let mut record_primitives_event = false;
+
+        // Refresh durable category switches from the shared store so sibling replicas and
+        // restarted Guards see pauses immediately. If the store is unreachable and NO static
+        // primitives or lease header are configured, defer to Step 6's declared store_unavailable
+        // fail-policy rather than short-circuiting it here.
+        let store_categories = self.store.category_revocations();
+        let prim_decision = {
+            let mut kernel = self.primitives.lock().unwrap_or_else(|e| e.into_inner());
+            let static_active = crate::primitives::kernel_has_active_controls(&kernel, lease_hdr.is_some());
+            match &store_categories {
+                Ok(revs) => kernel.sync_category_revocations(revs),
+                Err(e) if static_active => {
+                    drop(kernel);
+                    let why = format!("cannot verify durable category switches or lease state: {e}");
+                    if enforce {
+                        self.finish_refusal(d, GuardOutcome::Deny, vec![why.clone()], None);
+                        return reply_kind.refuse(503, &why, "deny", None);
+                    }
+                    return self.shadow_forward(
+                        req,
+                        &path,
+                        d,
+                        &reply_kind,
+                        &active.bundle,
+                        GuardOutcome::Deny,
+                        vec![why],
+                    );
+                }
+                Err(_) => {}
+            }
+            if crate::primitives::kernel_has_active_controls(&kernel, lease_hdr.is_some()) {
+                let lease_id = match lease_hdr {
+                    Some(raw) => match Id::new(raw) {
+                        Ok(id_val) => Some(id_val),
+                        Err(_) => {
+                            drop(kernel);
+                            let why = format!("malformed X-Geometer-Lease id {raw:?}");
+                            if enforce {
+                                self.finish_refusal(d, GuardOutcome::Deny, vec![why.clone()], None);
+                                return reply_kind.refuse(403, &why, "deny", None);
+                            }
+                            return self.shadow_forward(
+                                req,
+                                &path,
+                                d,
+                                &reply_kind,
+                                &active.bundle,
+                                GuardOutcome::Deny,
+                                vec![why],
+                            );
+                        }
+                    },
+                    None => None,
+                };
+                let tenant_id = principal.tenant.clone().unwrap_or_else(|| id(self.cfg().tenant.clone()));
+                let hw_verified = self
+                    .store
+                    .usable_approval(&tenant_id, &principal.workload, &digest, &active.digest, now)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|a| self.store.has_hardware_approval(a.id.as_str()).unwrap_or(false));
+                let input = geo_rules::primitives::CallInput {
+                    tenant: &tenant_id,
+                    subject: &principal.workload,
+                    tool: &tool,
+                    operation: &op,
+                    args: &args,
+                    lease_id: lease_id.as_ref(),
+                    charges: &charges_hdr,
+                    expected_snapshot: snap_hdr.as_ref(),
+                    hardware_approval_verified: hw_verified,
+                    now_ms: now,
+                };
+                // Dry-run the lease check against the durable store (commit = false) so a call
+                // that is later held or denied in Step 6 never burns lease budget. The actual
+                // ACID budget debit runs inside `self.store.admit(...)` in Step 7!
+                let mut lease_store_err: Option<crate::store::StoreError> = None;
+                let mut captured_charge: Option<crate::store::AuthorityLeaseCharge> = None;
+                let kd = kernel.evaluate_call_with_lease_checker(&input, false, |lid, lreq, now_ms| {
+                    let charge = crate::store::AuthorityLeaseCharge {
+                        lease_id: lid.clone(),
+                        tenant: lreq.tenant.clone(),
+                        subject: lreq.subject.clone(),
+                        tool: lreq.tool.clone(),
+                        operation: lreq.operation.to_string(),
+                        categories: lreq.categories.to_vec(),
+                        charges: lreq.charges.clone(),
+                        observed_input_age_ms: lreq.observed_input_age_ms,
+                    };
+                    match self.store.check_or_charge_authority_lease(&charge, now_ms, false) {
+                        Ok(check) => {
+                            if matches!(check.verdict, geo_rules::primitives::PrimitiveVerdict::Allow(_)) {
+                                captured_charge = Some(charge);
+                            }
+                            check
+                        }
+                        Err(err) => {
+                            let msg = format!("cannot check durable authority lease {lid}: {err}");
+                            lease_store_err = Some(err);
+                            geo_rules::primitives::LeaseCheck {
+                                verdict: geo_rules::primitives::PrimitiveVerdict::Unknown(msg),
+                                budget_exhausted: false,
+                                stale_context: false,
+                                updated_lease: None,
+                            }
+                        }
+                    }
+                });
+                if let Some(err) = lease_store_err {
+                    drop(kernel);
+                    let why = format!("cannot check durable authority lease: {err}");
+                    if enforce {
+                        self.finish_refusal(d, GuardOutcome::Deny, vec![why.clone()], None);
+                        return reply_kind.refuse(503, &why, "deny", None);
+                    }
+                    return self.shadow_forward(
+                        req,
+                        &path,
+                        d,
+                        &reply_kind,
+                        &active.bundle,
+                        GuardOutcome::Deny,
+                        vec![why],
+                    );
+                }
+                if kd.verdict == KernelVerdict::Allow {
+                    pending_lease_charge = captured_charge;
+                    record_primitives_event = true;
+                }
+                Some(kd)
+            } else {
+                None
+            }
+        };
+        if let Some(kd) = prim_decision {
+            if let Ok(stage_json) = serde_json::from_slice::<J>(&kd.stage_receipt.encode()) {
+                let _ = self.evidence.control(
+                    "stage_receipt",
+                    json!({"decision": d.id.as_str(), "operation": &op, "stage_receipt": stage_json}),
+                    now,
+                );
+            }
+            match kd.verdict {
+                KernelVerdict::Allow => {}
+                KernelVerdict::SimplexFallback => {
+                    let why = kd.reasons.join("; ");
+                    if !enforce {
+                        return self.shadow_forward(
+                            req,
+                            &path,
+                            d,
+                            &reply_kind,
+                            &active.bundle,
+                            GuardOutcome::Deny,
+                            kd.reasons,
+                        );
+                    }
+                    self.finish_refusal(d, GuardOutcome::Deny, kd.reasons.clone(), None);
+                    let fb_json = kd
+                        .fallback
+                        .as_ref()
+                        .and_then(|f| serde_json::from_slice::<J>(&f.encode()).ok())
+                        .unwrap_or(J::Null);
+                    let stage_json = serde_json::from_slice::<J>(&kd.stage_receipt.encode()).unwrap_or(J::Null);
+                    let mut resp = reply_kind.coded_body(
+                        409,
+                        &why,
+                        "simplex_fallback",
+                        Some("simplex_fallback"),
+                        json!({
+                            "fallback": fb_json,
+                            "trigger": kd.trigger.map(|t| t.as_str()),
+                            "stage_receipt": stage_json,
+                        }),
+                    );
+                    resp.headers.push(("Guard-Fallback".into(), "true".into()));
+                    if let Some(f) = &kd.fallback {
+                        resp.headers.push(("Guard-Fallback-Mode".into(), f.mode.as_str().into()));
+                        resp.headers.push(("Guard-Fallback-Target".into(), f.target.clone()));
+                    }
+                    return resp;
+                }
+                KernelVerdict::Deny | KernelVerdict::Unknown | KernelVerdict::Hold => {
+                    let why = kd.reasons.join("; ");
+                    let outcome = if kd.verdict == KernelVerdict::Hold {
+                        GuardOutcome::Hold
+                    } else {
+                        GuardOutcome::Deny
+                    };
+                    if !enforce {
+                        return self.shadow_forward(req, &path, d, &reply_kind, &active.bundle, outcome, kd.reasons);
+                    }
+                    self.finish_refusal(d, outcome, kd.reasons, None);
+                    let status = if kd.verdict == KernelVerdict::Unknown { 409 } else { 403 };
+                    let stage_json = serde_json::from_slice::<J>(&kd.stage_receipt.encode()).unwrap_or(J::Null);
+                    return reply_kind.coded_body(
+                        status,
+                        &why,
+                        if outcome == GuardOutcome::Hold { "hold" } else { "deny" },
+                        kd.trigger.map(|t| t.as_str()),
+                        json!({"stage_receipt": stage_json}),
+                    );
+                }
+            }
+        }
+
         // 6. Decide (with a time bound) under the policy's expiry contract.
         let t_decide = std::time::Instant::now();
         let verdict = self.decide(&active, &principal, &tool, &op, &args, &digest, &d, now, req);
@@ -1326,6 +1556,7 @@ impl Guard {
             approval: verdict.approval.clone(),
             limits: verdict.limits.clone(),
             intent: intent_claim.clone(),
+            authority_lease: pending_lease_charge,
             now_ms: now,
         };
         // M5: below the free-space floor the declared ledger_full policy applies before anything is
@@ -1352,6 +1583,12 @@ impl Guard {
                 d.reservations = ad.reservations;
                 if let (Some(c), Some(f)) = (intent_claim.as_mut(), ad.fence) {
                     c.fence = f;
+                }
+                if record_primitives_event {
+                    self.primitives
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .record_admitted_call(&tool, &op, &args, now);
                 }
             }
             Err(e) => return self.admission_failed(e, d, &reply_kind, req, &path, &active.bundle, &op),
@@ -2522,6 +2759,43 @@ impl Guard {
                 self.finish_refusal(d, GuardOutcome::Deny, vec![w.clone()], None);
                 rk.refuse(409, &w, "deny", None)
             }
+            AdmitError::LeaseRejected { reason, budget_exhausted, stale_context, unknown } => {
+                let trigger = if budget_exhausted {
+                    FallbackTrigger::BudgetExhausted
+                } else if stale_context {
+                    FallbackTrigger::StaleContext
+                } else if unknown {
+                    FallbackTrigger::UnknownOutcome
+                } else {
+                    FallbackTrigger::BoundaryBreach
+                };
+                let fb = {
+                    let kernel = self.primitives.lock().unwrap_or_else(|e| e.into_inner());
+                    geo_rules::primitives::select_fallback(&kernel.policy().simplex_fallbacks, op, trigger)
+                };
+                if let Some(m) = fb {
+                    let why = format!("{reason}; {}", m.reason);
+                    self.finish_refusal(d, GuardOutcome::Deny, vec![reason, m.reason], None);
+                    let fb_json = serde_json::from_slice::<J>(&m.fallback.encode()).unwrap_or(J::Null);
+                    let mut resp = rk.coded_body(
+                        409,
+                        &why,
+                        "simplex_fallback",
+                        Some("simplex_fallback"),
+                        json!({
+                            "fallback": fb_json,
+                            "trigger": trigger.as_str(),
+                        }),
+                    );
+                    resp.headers.push(("Guard-Fallback".into(), "true".into()));
+                    resp.headers.push(("Guard-Fallback-Mode".into(), m.fallback.mode.as_str().into()));
+                    resp.headers.push(("Guard-Fallback-Target".into(), m.fallback.target));
+                    return resp;
+                }
+                self.finish_refusal(d, GuardOutcome::Deny, vec![reason.clone()], None);
+                let status = if unknown { 409 } else { 403 };
+                rk.refuse_coded(status, &reason, trigger.as_str(), json!({}))
+            }
             AdmitError::Store(StoreError::Full(m)) => {
                 // The ledger cannot record the admission. Declared policy decides.
                 let action = policy::fail_action(bundle, op, FailCause::LedgerFull);
@@ -2862,6 +3136,24 @@ impl Guard {
         let now = (self.clock)();
         if let Dispatch::Reply(rel) = &result {
             self.note_provider_clock(&rel.headers, now);
+            // ADR-0072: capture authoritative 2xx read responses into VerifiedReadCache
+            // for freshness watchdogs and wire-level provenance argument pinning.
+            if (200..300).contains(&rel.status)
+                && let Some(vr) = crate::primitives::capture_verified_read(
+                    &self.cfg().primitives,
+                    &d.tool,
+                    &d.operation,
+                    &d.arguments,
+                    &rel.headers,
+                    &rel.body,
+                    now,
+                )
+            {
+                self.primitives
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .record_verified_read(vr);
+            }
         }
         match result {
             Dispatch::Reply(rel) if declared.is_some() => {
@@ -3757,5 +4049,496 @@ mod unit_tests {
         });
         assert_eq!(r.status, 202, "hold decision must succeed even when webhook is unreachable");
         assert!(t0.elapsed() < std::time::Duration::from_secs(2), "webhook delivery must be non-blocking");
+    }
+
+    #[test]
+    fn adr0072_leases_attenuation_vector_budgets_and_category_circuit_breakers_in_guard() {
+        let spec = json!({
+            "schema": 1,
+            "tenant": "acme",
+            "tool": "payments",
+            "name": "prim-leases",
+            "version": 1,
+            "reviewed_by": "owner",
+            "routes": [
+                {"method": "POST", "path": "/v1/refunds", "operation": "refund"},
+                {"method": "GET", "path": "/v1/orders", "operation": "orders_get"}
+            ],
+            "rules": [
+                {"id": "r1", "kind": "argument_bound", "operation": "refund", "field": "amount", "max": "1000"}
+            ]
+        });
+        let (_dir, g) = guard_for_spec(spec, |c| {
+            c.primitives.categories.insert("money_movement".into(), vec!["refund".into()]);
+            c.primitives.categories.insert("read_only".into(), vec!["orders_get".into()]);
+        });
+        let policy_digest = g.store.active().unwrap().unwrap().digest;
+
+        let admin_post = |path: &str, body: J| {
+            crate::admin::handle(
+                &g,
+                &Request {
+                    method: "POST".into(),
+                    path: path.into(),
+                    headers: vec![
+                        ("Authorization".into(), "Bearer tok-admin".into()),
+                        ("Content-Type".into(), "application/json".into()),
+                    ],
+                    body: body.to_string().into_bytes(),
+                },
+            )
+        };
+
+        // 1. Register parent lease via /admin/leases.
+        let parent = AuthorityLease {
+            id: id("lease-parent"),
+            parent_lease: None,
+            charter_digest: policy_digest.clone(),
+            tenant: id("acme"),
+            subject: id("agent-py"),
+            allowed_tools: vec![id("payments")],
+            allowed_operations: vec!["refund".into(), "orders_get".into()],
+            allowed_categories: vec!["money_movement".into(), "read_only".into()],
+            issued_ms: 1_799_999_000_000,
+            expires_ms: 1_800_001_000_000,
+            max_staleness_ms: None,
+            budgets: vec![
+                ResourceBudget {
+                    dimension: "currency_minor_units".into(),
+                    cap: Value::Int("1000".into()),
+                    used: Value::Int("0".into()),
+                    unit: Some("cents".into()),
+                },
+                ResourceBudget {
+                    dimension: "effect_count".into(),
+                    cap: Value::Int("2".into()),
+                    used: Value::Int("0".into()),
+                    unit: None,
+                },
+            ],
+            revoked_ms: None,
+            note: None,
+        };
+        let r_reg = admin_post("/admin/leases", serde_json::from_slice(&parent.encode()).unwrap());
+        assert_eq!(r_reg.status, 200, "{}", String::from_utf8_lossy(&r_reg.body));
+
+        // 2. Child lease widening budget cap must be refused with 409!
+        let mut bad_child = parent.clone();
+        bad_child.id = id("lease-bad-child");
+        bad_child.parent_lease = Some(id("lease-parent"));
+        bad_child.budgets[0].cap = Value::Int("2000".into());
+        let r_bad = admin_post("/admin/leases", serde_json::from_slice(&bad_child.encode()).unwrap());
+        assert_eq!(r_bad.status, 409);
+
+        // 3. Call exceeding lease vector budget saturates and refuses with 403 + budget_exhausted!
+        let r_over = g.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+                ("X-Geometer-Lease".into(), "lease-parent".into()),
+                ("X-Geometer-Charges".into(), r#"{"currency_minor_units": 1500}"#.into()),
+            ],
+            body: json!({"amount": 500}).to_string().into_bytes(),
+        });
+        assert_eq!(r_over.status, 403, "{}", String::from_utf8_lossy(&r_over.body));
+        assert!(String::from_utf8_lossy(&r_over.body).contains("budget_exhausted"));
+
+        // 4. Category circuit breaker revokes money_movement via /admin/categories/revoke.
+        let r_cat = admin_post(
+            "/admin/categories/revoke",
+            json!({"category": "money_movement", "revoked": true, "reason": "pause payouts", "operations": ["refund"]}),
+        );
+        assert_eq!(r_cat.status, 200);
+        let r_blocked = g.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+            ],
+            body: json!({"amount": 100}).to_string().into_bytes(),
+        });
+        assert_eq!(r_blocked.status, 403, "{}", String::from_utf8_lossy(&r_blocked.body));
+        assert!(String::from_utf8_lossy(&r_blocked.body).contains("category_revoked"));
+    }
+
+    #[test]
+    fn adr0072_freshness_provenance_and_simplex_fallback_in_guard() {
+        let spec = json!({
+            "schema": 1,
+            "tenant": "acme",
+            "tool": "payments",
+            "name": "prim-simplex",
+            "version": 1,
+            "reviewed_by": "owner",
+            "routes": [{"method": "POST", "path": "/v1/refunds", "operation": "refund"}],
+            "rules": [{"id": "r1", "kind": "argument_bound", "operation": "refund", "field": "amount", "max": "1000"}]
+        });
+        let (_dir, g) = guard_for_spec(spec, |c| {
+            c.primitives.freshness_rules.push(crate::config::FreshnessRuleDecl {
+                id: "fresh-order".into(),
+                operation: "refund".into(),
+                source_operation: "orders.get".into(),
+                key_field: "order_id".into(),
+                max_staleness_ms: 5_000,
+                require_snapshot_match: false,
+                min_provenance: Some("system_of_record".into()),
+            });
+            c.primitives.provenance_rules.push(crate::config::ProvenanceRuleDecl {
+                id: "pin-iban".into(),
+                operation: "refund".into(),
+                field: "destination".into(),
+                source_operation: "orders.get".into(),
+                source_field: "iban".into(),
+                key_field: Some("order_id".into()),
+                min_provenance: Some("system_of_record".into()),
+                max_staleness_ms: Some(5_000),
+                allow_numeric_le: false,
+            });
+            c.primitives.simplex_fallbacks.push(crate::config::SimplexFallbackDecl {
+                operation: "refund".into(),
+                mode: "reconcile_lookup".into(),
+                target: "payments.orders.reconcile".into(),
+                triggers: vec!["stale_context".into()],
+                description: Some("Re-fetch order before refunding".into()),
+            });
+        });
+
+        // 1. No prior read -> stale_context triggers SimplexFallback (HTTP 409 + Guard-Fallback headers)!
+        let r_fb = g.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+            ],
+            body: json!({"order_id": "ord-1", "destination": "IBAN-REAL", "amount": 100})
+                .to_string()
+                .into_bytes(),
+        });
+        assert_eq!(r_fb.status, 409, "{}", String::from_utf8_lossy(&r_fb.body));
+        assert_eq!(header(&r_fb.headers, "guard-fallback"), Some("true"));
+        assert_eq!(header(&r_fb.headers, "guard-fallback-mode"), Some("reconcile_lookup"));
+        assert_eq!(header(&r_fb.headers, "guard-fallback-target"), Some("payments.orders.reconcile"));
+
+        // 2. Seed fresh authoritative read, then send prompt-injected attacker destination -> 403 Deny!
+        let mut fields = BTreeMap::new();
+        fields.insert("iban".into(), Value::Str("IBAN-REAL".into()));
+        g.primitives.lock().unwrap().record_verified_read(VerifiedRead {
+            source: id("payments"),
+            operation: "orders.get".into(),
+            entity_key: "ord-1".into(),
+            fields,
+            snapshot_digest: Some(Digest::of(b"snap-ord-1")),
+            observed_ms: 1_799_999_998_000, // 2s old at clock 1_800_000_000_000
+            provenance: ProvenanceTier::SystemOfRecord,
+        });
+        let r_inj = g.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+            ],
+            body: json!({"order_id": "ord-1", "destination": "IBAN-ATTACKER", "amount": 100})
+                .to_string()
+                .into_bytes(),
+        });
+        assert_eq!(r_inj.status, 403, "{}", String::from_utf8_lossy(&r_inj.body));
+        assert!(String::from_utf8_lossy(&r_inj.body).contains("untrusted argument"));
+    }
+
+    #[test]
+    fn adr0072_hardware_approval_challenge_and_webauthn_ed25519_verification_in_guard() {
+        use ed25519_dalek::{Signer, SigningKey};
+        use sha2::Digest as _;
+
+        let sk = SigningKey::from_bytes(&[99u8; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let key_id_str = format!("key:{}", hex::encode(sha2::Sha256::digest(pk)));
+
+        let spec = json!({
+            "schema": 1,
+            "tenant": "acme",
+            "tool": "payments",
+            "name": "prim-hw-approval",
+            "version": 1,
+            "reviewed_by": "owner",
+            "routes": [{"method": "POST", "path": "/v1/refunds", "operation": "refund"}],
+            "rules": [{"id": "r1", "kind": "call_bound_approval", "operation": "refund", "amount_field": "amount", "threshold": "50.00"}]
+        });
+        let (_dir, g) = guard_for_spec(spec, |c| {
+            c.roles.push(crate::config::RoleDecl {
+                id: "finance".into(),
+                tools: vec!["payments".into()],
+                operations: vec!["refund".into()],
+                rules: vec!["*".into()],
+                tenants: vec!["acme".into()],
+                max_amount: None,
+                amount_unit: None,
+                escalate_after_seconds: None,
+                escalates_to: None,
+                approvals_needed: None,
+            });
+            c.approvers.push(crate::config::ApproverDecl {
+                id: "alice".into(),
+                token_sha256: Some(util::sha256_hex("tok-alice")),
+                roles: vec!["finance".into()],
+            });
+            c.primitives.hardware_approval = Some(crate::config::HardwareApprovalPolicy {
+                required: true,
+                require_uv: true,
+                rp_id: Some("approvals.geometer.dev".into()),
+                allowed_suites: vec!["webauthn_ed25519".into()],
+                trusted_key_ids: vec![key_id_str.clone()],
+            });
+        });
+
+        // 1. Trigger a 202 Held call.
+        let r_hold = g.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+            ],
+            body: json!({"amount": "120.00"}).to_string().into_bytes(),
+        });
+        assert_eq!(r_hold.status, 202);
+        let aid = serde_json::from_slice::<J>(&r_hold.body).unwrap()["guard"]["detail"]["approval"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        // 2. Approving without a hardware assertion must be refused with 403!
+        let r_no_hw = crate::admin::handle(
+            &g,
+            &Request {
+                method: "POST".into(),
+                path: format!("/admin/approvals/{aid}/approve"),
+                headers: vec![("Authorization".into(), "Bearer tok-alice".into())],
+                body: b"{}".to_vec(),
+            },
+        );
+        assert_eq!(r_no_hw.status, 403, "{}", String::from_utf8_lossy(&r_no_hw.body));
+
+        // 3. Fetch canonical challenge from GET /admin/approvals/{id}/challenge.
+        let r_ch = crate::admin::handle(
+            &g,
+            &Request {
+                method: "GET".into(),
+                path: format!("/admin/approvals/{aid}/challenge"),
+                headers: vec![("Authorization".into(), "Bearer tok-alice".into())],
+                body: vec![],
+            },
+        );
+        assert_eq!(r_ch.status, 200, "{}", String::from_utf8_lossy(&r_ch.body));
+        let ch_json: J = serde_json::from_slice(&r_ch.body).unwrap();
+        let ch_digest = Digest::parse(ch_json["challenge_digest"].as_str().unwrap()).unwrap();
+        let ch_b64 = ch_json["challenge_base64url"].as_str().unwrap();
+
+        // 4. Sign WebAuthn Ed25519 assertion and approve!
+        let rp_id = "approvals.geometer.dev";
+        let mut auth_data = sha2::Sha256::digest(rp_id.as_bytes()).to_vec();
+        auth_data.push(0x05); // UP | UV
+        auth_data.extend_from_slice(&1u32.to_be_bytes());
+        let client_data = format!(
+            r#"{{"type":"webauthn.get","challenge":"{ch_b64}","origin":"https://approvals.geometer.dev"}}"#
+        )
+        .into_bytes();
+        let msg = geo_rules::primitives::webauthn_signing_message(&auth_data, &client_data);
+        let sig = sk.sign(&msg).to_bytes();
+
+        let assertion = HardwareApprovalAssertion {
+            suite: HardwareAuthSuite::WebauthnEd25519,
+            key_id: id(&key_id_str),
+            public_key: Bytes(pk.to_vec()),
+            challenge_digest: ch_digest,
+            authenticator_data: Some(Bytes(auth_data)),
+            client_data_json: Some(Bytes(client_data)),
+            signature: Bytes(sig.to_vec()),
+            rp_id: Some(rp_id.into()),
+            user_verified: true,
+            signed_at_ms: 1_800_000_000_000,
+        };
+        let body = json!({
+            "hardware_assertion": serde_json::from_slice::<J>(&assertion.encode()).unwrap()
+        });
+        let r_ok = crate::admin::handle(
+            &g,
+            &Request {
+                method: "POST".into(),
+                path: format!("/admin/approvals/{aid}/approve"),
+                headers: vec![
+                    ("Authorization".into(), "Bearer tok-alice".into()),
+                    ("Content-Type".into(), "application/json".into()),
+                ],
+                body: body.to_string().into_bytes(),
+            },
+        );
+        assert_eq!(r_ok.status, 200, "{}", String::from_utf8_lossy(&r_ok.body));
+        assert_eq!(serde_json::from_slice::<J>(&r_ok.body).unwrap()["state"], "approved");
+        assert!(g.store.has_hardware_approval(&aid).unwrap());
+    }
+
+    #[test]
+    fn adr0072_guard_restart_and_sibling_replica_enforce_persisted_leases_and_categories() {
+        let dir = tempfile::tempdir().unwrap();
+        let spec = json!({
+            "schema": 1,
+            "tenant": "acme",
+            "tool": "payments",
+            "name": "adr0072-restart",
+            "version": 1,
+            "reviewed_by": "owner",
+            "routes": [
+                {"method": "POST", "path": "/v1/refunds", "operation": "refund"},
+                {"method": "GET", "path": "/v1/orders", "operation": "orders_get"}
+            ],
+            "rules": [
+                {"id": "r1", "kind": "argument_bound", "operation": "refund", "field": "amount", "max": "10000"}
+            ]
+        });
+        let bundle = crate::compile::compile(spec.to_string().as_bytes()).unwrap().bundle;
+        let bundle_path = dir.path().join("bundle.json");
+        std::fs::write(&bundle_path, bundle.encode()).unwrap();
+
+        let make_guard = || {
+            let mut cfg = Config {
+                deployment: "dep-restart".into(),
+                tenant: "acme".into(),
+                tool: "payments".into(),
+                mode: "enforce".into(),
+                upstream: "127.0.0.1:9".into(),
+                state: dir.path().join("state.db"),
+                bundle: bundle_path.clone(),
+                admins: vec![Admin { id: "admin-1".into(), token_sha256: util::sha256_hex("tok-admin") }],
+                agents: vec![Agent {
+                    id: "agent-py".into(),
+                    token_sha256: util::sha256_hex("tok-py"),
+                    tenant: "acme".into(),
+                    delegated_user: None,
+                    operations: vec![],
+                    cert_subject: None,
+                }],
+                ..Default::default()
+            };
+            cfg.primitives.categories.insert("money_movement".into(), vec!["refund".into()]);
+            cfg.primitives.categories.insert("read_only".into(), vec!["orders_get".into()]);
+            cfg.primitives.simplex_fallbacks.push(crate::config::SimplexFallbackDecl {
+                operation: "refund".into(),
+                mode: "reconcile_lookup".into(),
+                target: "payments.orders_get".into(),
+                triggers: vec!["budget_exhausted".into()],
+                description: Some("Fall back to read-only reconcile when lease budget saturates".into()),
+            });
+            Guard::new(cfg, Arc::new(|| 1_800_000_000_000), None).unwrap()
+        };
+
+        // 1. Guard Instance 1 registers a 500-cent lease and admits a 300-cent call.
+        //    (Upstream 127.0.0.1:9 returns 502 after durable admission commits the 300-cent debit.)
+        {
+            let g1 = make_guard();
+            let policy_digest = g1.store.active().unwrap().unwrap().digest;
+            let lease = AuthorityLease {
+                id: id("lease-durable"),
+                parent_lease: None,
+                charter_digest: policy_digest,
+                tenant: id("acme"),
+                subject: id("agent-py"),
+                allowed_tools: vec![id("payments")],
+                allowed_operations: vec!["refund".into(), "orders_get".into()],
+                allowed_categories: vec!["money_movement".into(), "read_only".into()],
+                issued_ms: 1_799_999_000_000,
+                expires_ms: 1_800_001_000_000,
+                max_staleness_ms: None,
+                budgets: vec![ResourceBudget {
+                    dimension: "currency_minor_units".into(),
+                    cap: Value::Int("500".into()),
+                    used: Value::Int("0".into()),
+                    unit: Some("cents".into()),
+                }],
+                revoked_ms: None,
+                note: None,
+            };
+            let r_reg = crate::admin::handle(
+                &g1,
+                &Request {
+                    method: "POST".into(),
+                    path: "/admin/leases".into(),
+                    headers: vec![
+                        ("Authorization".into(), "Bearer tok-admin".into()),
+                        ("Content-Type".into(), "application/json".into()),
+                    ],
+                    body: lease.encode(),
+                },
+            );
+            assert_eq!(r_reg.status, 200, "{}", String::from_utf8_lossy(&r_reg.body));
+
+            let r1 = g1.handle(&Request {
+                method: "POST".into(),
+                path: "/v1/refunds".into(),
+                headers: vec![
+                    ("Authorization".into(), "Bearer tok-py".into()),
+                    ("Content-Type".into(), "application/json".into()),
+                    ("X-Geometer-Lease".into(), "lease-durable".into()),
+                    ("X-Geometer-Charges".into(), r#"{"currency_minor_units": 300}"#.into()),
+                ],
+                body: json!({"amount": 300}).to_string().into_bytes(),
+            });
+            // Admission succeeded (upstream 127.0.0.1:9 is unreachable -> 502), debiting 300 cents.
+            assert_eq!(r1.status, 502, "expected upstream 502 after durable admit, got {}", r1.status);
+        }
+
+        // 2. Guard Instance 2 (restarted) + Guard Instance 3 (sibling sharing state.db):
+        //    300 + 300 > 500 must trigger Simplex fallback (409 + Guard-Fallback: true)!
+        let g2 = make_guard();
+        let g3 = make_guard();
+
+        let r2 = g2.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+                ("X-Geometer-Lease".into(), "lease-durable".into()),
+                ("X-Geometer-Charges".into(), r#"{"currency_minor_units": 300}"#.into()),
+            ],
+            body: json!({"amount": 300}).to_string().into_bytes(),
+        });
+        assert_eq!(r2.status, 409, "{}", String::from_utf8_lossy(&r2.body));
+        assert_eq!(header(&r2.headers, "guard-fallback"), Some("true"));
+        assert_eq!(header(&r2.headers, "guard-fallback-target"), Some("payments.orders_get"));
+
+        // 3. Pause money_movement on Instance 2; sibling Instance 3 enforces it immediately!
+        let r_pause = crate::admin::handle(
+            &g2,
+            &Request {
+                method: "POST".into(),
+                path: "/admin/categories/revoke".into(),
+                headers: vec![
+                    ("Authorization".into(), "Bearer tok-admin".into()),
+                    ("Content-Type".into(), "application/json".into()),
+                ],
+                body: json!({"category": "money_movement", "revoked": true, "reason": "pause across replicas", "operations": ["refund"]})
+                    .to_string()
+                    .into_bytes(),
+            },
+        );
+        assert_eq!(r_pause.status, 200);
+
+        let r3_blocked = g3.handle(&Request {
+            method: "POST".into(),
+            path: "/v1/refunds".into(),
+            headers: vec![
+                ("Authorization".into(), "Bearer tok-py".into()),
+                ("Content-Type".into(), "application/json".into()),
+            ],
+            body: json!({"amount": 100}).to_string().into_bytes(),
+        });
+        assert_eq!(r3_blocked.status, 403, "{}", String::from_utf8_lossy(&r3_blocked.body));
+        assert!(String::from_utf8_lossy(&r3_blocked.body).contains("category_revoked"));
     }
 }

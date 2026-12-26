@@ -617,6 +617,8 @@ fn first_charter(id: &str, name: &str, purpose: &str, owner: &str) -> Charter {
             require_human: vec!["Anything that is sent, paid, changed or deleted".into()],
             forbid: vec!["Share passwords, keys or private data outside".into()],
             on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+            simplex_fallback: None,
+            hardware_approval: None,
         },
         modules: CharterModules::default(),
         tests: CharterTests {
@@ -634,6 +636,9 @@ fn first_charter(id: &str, name: &str, purpose: &str, owner: &str) -> Charter {
             exclusions: vec!["What people do outside this system".into()],
         },
         target_level: AssuranceLevel::G3Guarded,
+        leases: None,
+        freshness: None,
+        revocation_categories: None,
     }
 }
 

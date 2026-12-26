@@ -1,0 +1,44 @@
+# guard.toml and the policy bundle. They hold no secret: the provider key is read from the environment
+# (${env:PROVIDER_API_KEY}, filled from the Secret geo-guard-secrets). Replace the example values.
+# profile = "production": Guard refuses a secret written in this file, and serves the agent and admin ports over TLS
+# from the Secret geo-guard-tls (a kubernetes.io/tls Secret mounted at /etc/geo-guard-tls). The health port stays
+# plain HTTP for the probes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: geo-guard-config
+  labels:
+    app.kubernetes.io/name: geo-guard
+data:
+  guard.toml: |
+    schema = 2
+    profile = "production"
+    listen = "0.0.0.0:8080"
+    admin_listen = "0.0.0.0:8082"
+    health_listen = "0.0.0.0:8081"
+    deployment = "k8s"
+    tenant = "default"
+    tool = "payments"
+    mode = "shadow"
+    upstream = "payments.example.com:443"
+    upstream_timeout_ms = 15000
+    state = "/var/lib/geo-guard/state.db"
+    bundle = "/etc/geo-guard/bundle.json"
+    unlisted_tools = "deny"
+    # Replace the all-zero hashes with the ones `geo-guard credential` prints. Nobody has a token that hashes to
+    # zeros, so until you do, no one can sign in.
+    [[admins]]
+    id = "ops"
+    token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    [[agents]]
+    id = "agent-1"
+    token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    tenant = "default"
+    [listen_tls]
+    cert_file = "/etc/geo-guard-tls/tls.crt"
+    key_file = "/etc/geo-guard-tls/tls.key"
+    [upstream_headers]
+    Authorization = "${env:PROVIDER_API_KEY}"
+    [upstream_tls]
+  bundle.json: |
+    {}

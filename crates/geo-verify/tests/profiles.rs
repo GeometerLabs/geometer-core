@@ -595,7 +595,7 @@ fn profile_quantum_dual_sig_anti_downgrade_and_7_result_types() {
     assert_eq!(r.depth, VerificationDepth::StructuralEnvelopeVerified, "errors: {:?}", r.errors);
     assert!(r.checks_passed.iter().any(|c| c.contains("quantum_7_type_honesty_classification_valid(7)")));
     assert!(
-        r.notes.iter().any(|n| n.contains("unknown never promotes to quantum-safe")),
+        r.notes.iter().any(|n| n.contains("unknown never promotes to post-quantum")),
         "notes: {:?}",
         r.notes
     );

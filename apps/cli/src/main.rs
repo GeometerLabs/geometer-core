@@ -20,6 +20,7 @@ mod mcp_record;
 mod mcp_try;
 mod mcp_wrap;
 mod own_command;
+mod primitives;
 mod status;
 mod studio;
 
@@ -757,6 +758,24 @@ enum Cmd {
     Charter {
         #[command(subcommand)]
         cmd: charter::CharterCmd,
+    },
+    /// Validate and attenuate multi-dimensional authority leases (ADR-0072).
+    ///
+    /// A lease bounds an agent across space (tools, operations, categories), time
+    /// (issued_ms..expires_ms), optional freshness ceiling, and saturating vector
+    /// resource budgets. Child leases must strictly narrow their parent (child ⊑ parent).
+    Lease {
+        #[command(subcommand)]
+        cmd: primitives::LeaseCmd,
+    },
+    /// Evaluate canonical authority traces through the portable Layer-0 AuthorityKernel.
+    ///
+    /// Runs the exact same zero-I/O decision logic used by Guard and embedded targets
+    /// across category circuit breakers, freshness watchdogs, provenance pinning,
+    /// bounded temporal sequence monitors, leases, and Simplex fallback routing.
+    Kernel {
+        #[command(subcommand)]
+        cmd: primitives::KernelCmd,
     },
     /// Show how far the rules of a charter are checked, from level G1 to G4.
     ///
@@ -2997,6 +3016,8 @@ fn real_main() -> Result<i32> {
             | Cmd::App { cmd: AppCmd::Worker { .. } }
             | Cmd::Doctor { .. }
             | Cmd::Charter { .. }
+            | Cmd::Lease { .. }
+            | Cmd::Kernel { .. }
             | Cmd::CheckLevel { .. }
             | Cmd::Report { .. }
             | Cmd::Bench { .. }
@@ -3437,6 +3458,8 @@ fn real_main() -> Result<i32> {
         Cmd::Assessment { cmd } => assessment::run(&cli.home, cmd),
         Cmd::Certificate { cmd } => certificate::run(&cli.home, cmd),
         Cmd::Charter { cmd } => charter::run_charter(cmd),
+        Cmd::Lease { cmd } => primitives::run_lease(cmd),
+        Cmd::Kernel { cmd } => primitives::run_kernel(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
         Cmd::Bench { charter, candidates, models, allow_hosted_model, max_cost_usd_micros, out, json } => {

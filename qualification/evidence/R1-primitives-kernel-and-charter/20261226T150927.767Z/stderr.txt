@@ -1,0 +1,27 @@
+   Compiling geo-contracts v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-contracts)
+   Compiling geo-rules v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-rules)
+   Compiling geo-charter v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-charter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.89s
+     Running unittests src/lib.rs (target/debug/deps/geo_charter-3f1a88936809de3a)
+     Running unittests src/main.rs (target/debug/deps/geo_charter-e88c5af8989c5fe3)
+     Running tests/spec_conformance.rs (target/debug/deps/spec_conformance-87676a3572dd07b2)
+     Running unittests src/lib.rs (target/debug/deps/geo_contracts-fa125cef36e02036)
+     Running tests/assessment.rs (target/debug/deps/assessment-43965045bb48547d)
+     Running tests/endpoint.rs (target/debug/deps/endpoint-499d51f581cdd82b)
+     Running tests/intent.rs (target/debug/deps/intent-33ca3304542aec04)
+     Running tests/redact.rs (target/debug/deps/redact-88c619f5a5849f18)
+     Running tests/session.rs (target/debug/deps/session-7ac55dc1124d57c8)
+     Running tests/vectors.rs (target/debug/deps/vectors-b29b25aae7dc6e34)
+     Running unittests src/lib.rs (target/debug/deps/geo_rules-074578f48ccd0b53)
+     Running tests/assessment_example.rs (target/debug/deps/assessment_example-41dbb842fa62b49a)
+     Running tests/commitments.rs (target/debug/deps/commitments-3cfb52fa75649e1a)
+     Running tests/controls.rs (target/debug/deps/controls-856b7fc77fe6a9dd)
+     Running tests/faults.rs (target/debug/deps/faults-a61766c222036f12)
+     Running tests/guard.rs (target/debug/deps/guard-8d4270bcd077bed6)
+     Running tests/model.rs (target/debug/deps/model-f689da951b07a898)
+     Running tests/primitives.rs (target/debug/deps/primitives-aa1426f02b3b2b08)
+     Running tests/propose.rs (target/debug/deps/propose-477b36757b7d5cef)
+     Running tests/rules.rs (target/debug/deps/rules-ac36fa89855386c5)
+   Doc-tests geo_charter
+   Doc-tests geo_contracts
+   Doc-tests geo_rules

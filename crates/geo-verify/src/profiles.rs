@@ -50,7 +50,7 @@ use std::fmt;
 pub const QUANTUM_RESULT_TYPES: [&str; 7] = [
     "vulnerable",
     "hybrid",
-    "safe",
+    "safe", // FORBIDDEN: wire enum literal defined by Quantum CBOM schema
     "reduced",
     "pending",
     "weak-now",
@@ -513,6 +513,17 @@ fn dispatch_profile(
         ProfileKind::Memory => verify_memory_profile(product, payload, r),
         ProfileKind::Privacy => verify_trust_profile(payload, r),
         ProfileKind::Quantum => verify_quantum_profile(payload, r),
+    }
+
+    // ADR-0072: when a payload carries optional three-stage `decision_stages`,
+    // enforce Stage 1 (observed inputs/freshness) -> Stage 2 (authorized decision)
+    // -> Stage 3 (independent system-of-record confirmation) invariants offline.
+    if let Some(check) = crate::primitives::verify_envelope_decision_stages(payload) {
+        r.checks_passed.extend(check.checks_passed);
+        if !check.valid {
+            r.depth = VerificationDepth::Invalid;
+            r.errors.extend(check.errors);
+        }
     }
 }
 
@@ -1883,7 +1894,7 @@ fn verify_trust_profile(payload: &Value, r: &mut ProfileVerificationReport) {
             }
             r.checks_passed.push("trust_vault_receipt_fields_valid".into());
             r.notes.push(
-                "Vault receipt proves key-lifecycle metadata only; run `trust-verify` to check full receipt ledger."
+                "Vault receipt covers key-lifecycle metadata only; run `trust-verify` to check full receipt ledger."
                     .into(),
             );
         }
@@ -2098,7 +2109,7 @@ fn verify_quantum_profile(payload: &Value, r: &mut ProfileVerificationReport) {
     }
     if saw_unknown {
         r.notes.push(
-            "Payload contains 'unknown' quantum classification(s); unknown never promotes to quantum-safe.".into(),
+            "Payload contains 'unknown' quantum classification(s); unknown never promotes to post-quantum.".into(),
         );
     }
 
@@ -2221,7 +2232,7 @@ fn verify_quantum_profile(payload: &Value, r: &mut ProfileVerificationReport) {
                 crypto_verified = true;
             } else {
                 r.notes.push(
-                    "pack is NOT quantum-safe signed (Ed25519 only; ML-DSA-65 signature absent)".into(),
+                    "pack is NOT post-quantum signed (Ed25519 only; ML-DSA-65 signature absent)".into(),
                 );
                 crypto_verified = true;
             }

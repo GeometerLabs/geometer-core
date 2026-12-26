@@ -1,0 +1,61 @@
+# ADR-0072: Hardware-inspired software authority primitives across Layer-0 contracts/rules,
+# Charter validation, offline verification, Guard durable storage (SQLite v8 / PostgreSQL v6),
+# and offline CLI evaluation. All five cases (including live Docker PostgreSQL R15-primitives-pg-durable)
+# have passing recorded evidence under qualification/evidence/.
+
+[[case]]
+id = "R1-primitives-kernel-and-charter"
+gate = "R1"
+title = "ADR-0072 Layer-0 contracts, portable AuthorityKernel (leases, vector budgets, freshness watchdogs, wire-level provenance pinning, bounded sequence monitor, Simplex fallbacks, category circuit breakers, WebAuthn challenge binding, three-stage StageReceipt, eval_canonical_json), and geometer.charter/1 validation + HTML review rendering"
+scenarios = []
+class = "contract_vectors"
+run = "cargo test -p geo-contracts -p geo-rules -p geo-charter --locked"
+parser = "cargo-test"
+inputs = ["contracts/schemas/core.toml", "crates/geo-contracts", "crates/geo-rules", "crates/geo-charter"]
+crates = ["geo-contracts", "geo-rules", "geo-charter"]
+
+[[case]]
+id = "R16-primitives-offline-verify"
+gate = "R16"
+title = "ADR-0072 offline verifier: cryptographic verification for Ed25519Key and WebauthnEd25519 hardware approvals, honest StructuralOnly depth for WebauthnEs256 (preserving geo-verify minimalism), and Stage 1/2/3 decision_stages consistency checks on geometer.envelope/1"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-verify --locked"
+parser = "cargo-test"
+inputs = ["crates/geo-verify", "crates/geo-contracts/src"]
+crates = ["geo-verify"]
+
+[[case]]
+id = "R15-primitives-guard-durable"
+gate = "R15"
+title = "ADR-0072 Guard runtime & SQLite v8 durability: v0/v1->v8 migration and newer v9 refusal, ACID lease budget debit inside admit() with rollback on fenced admission, 12-thread concurrent zero-double-spend race, restart survival and sibling-replica enforcement of leases/budgets/category pauses, freshness/provenance/Simplex fallback routing, and persisted WebAuthn Ed25519 hardware approvals"
+scenarios = ["Q59", "Q64"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test primitives_persistence --test store_schema && cargo test -p geo-guard --locked --lib adr0072_"
+parser = "cargo-test"
+inputs = ["adapters/boundaries/guard", "crates/geo-rules", "crates/geo-contracts/src", "crates/geo-evidence/src", "crates/geo-verify/src"]
+crates = ["geo-guard"]
+
+[[case]]
+id = "R15-primitives-cli-eval"
+gate = "R15"
+title = "ADR-0072 offline CLI: geo lease validate, geo lease attenuate (strict child <= parent narrowing), and geo kernel eval (byte-identical canonical JSON equivalence with Layer-0 eval_canonical_json and honest exit codes 0/1/2)"
+scenarios = []
+class = "live_owned"
+run = "cargo test -p geo-cli --locked --test primitives_cli"
+parser = "cargo-test"
+inputs = ["apps/cli/src/primitives.rs", "apps/cli/tests/primitives_cli.rs", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-cli"]
+
+[[case]]
+id = "R15-primitives-pg-durable"
+gate = "R15"
+title = "Live (Docker): ADR-0072 PostgreSQL v6 migration (additive, N/N+1 compatible), durable leases, category pauses, hardware approvals, and 8-thread concurrent SELECT ... FOR UPDATE zero-double-spend serialization"
+scenarios = ["Q59", "Q60"]
+class = "live_owned"
+run = "cargo test -p geo-guard --locked --test pg_store authority_leases_category_revocations_and_hardware_approvals_persist_and_serialize_on_postgres"
+parser = "cargo-test"
+env = { GEO_GUARD_TEST_STORE = "postgres" }
+inputs = ["adapters/boundaries/guard/src/store", "adapters/boundaries/guard/tests/pg_store.rs", "crates/geo-rules", "crates/geo-contracts/src"]
+crates = ["geo-guard"]
+timeout_secs = 1800

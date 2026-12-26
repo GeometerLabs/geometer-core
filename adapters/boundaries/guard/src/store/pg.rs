@@ -249,6 +249,38 @@ ALTER TABLE approvals ADD COLUMN needed BIGINT;
 ALTER TABLE approvals ADD COLUMN votes TEXT;
 ",
     },
+    Migration {
+        version: 6,
+        // Add only, preserving N / N+1 rolling upgrades (ADR-0052). Adds durable multi-dimensional
+        // AuthorityLeases, category circuit breakers, and verified hardware approvals (ADR-0072).
+        name: "durable authority leases, category circuit breakers, and hardware approvals (ADR-0072, add only)",
+        min_writer: "0.1.0-alpha.1",
+        sql: "
+CREATE TABLE authority_leases(
+    id TEXT PRIMARY KEY,
+    parent_lease TEXT,
+    tenant TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    issued_ms BIGINT NOT NULL,
+    expires_ms BIGINT NOT NULL,
+    revoked_ms BIGINT,
+    blob BYTEA NOT NULL
+);
+CREATE INDEX authority_leases_tenant ON authority_leases(tenant, expires_ms);
+CREATE TABLE category_revocations(
+    category TEXT PRIMARY KEY,
+    revoked BOOLEAN NOT NULL,
+    at_ms BIGINT NOT NULL,
+    blob BYTEA NOT NULL
+);
+CREATE TABLE hardware_approvals(
+    approval_id TEXT PRIMARY KEY,
+    key_id TEXT NOT NULL,
+    verified_ms BIGINT NOT NULL,
+    assertion BYTEA NOT NULL
+);
+",
+    },
 ];
 
 /// The newest schema this Guard writes.
@@ -321,6 +353,13 @@ fn approval_state(s: &str) -> ApprovalState {
 fn retry_once<T>(mut f: impl FnMut() -> Result<T, AdmitError>) -> Result<T, AdmitError> {
     match f() {
         Err(AdmitError::Store(e)) if deadlock(&e) => f(),
+        r => r,
+    }
+}
+
+fn retry_store_once<T>(mut f: impl FnMut() -> R<T>) -> R<T> {
+    match f() {
+        Err(e) if deadlock(&e) => f(),
         r => r,
     }
 }
@@ -945,6 +984,12 @@ impl PgStore {
             )?;
             reservations.push(rid);
         }
+        // ADR-0072: lock the lease row FOR UPDATE inside the same admission transaction so
+        // concurrent Guard replicas cannot double-spend a shared AuthorityLease, and any later
+        // failure (intent conflict / fence / limit) rolls back the budget debit atomically.
+        if let Some(charge) = &a.authority_lease {
+            charge_lease_in_tx(&mut tx, charge, a.now_ms)?;
+        }
         let fence = match &a.intent {
             Some(i) => Some(claim_intent(&mut tx, i, a)?),
             None => None,
@@ -1547,6 +1592,216 @@ impl PgStore {
         }
         Ok(out)
     }
+
+    // ---------------------------------------------------------------- ADR-0072 durable primitives
+
+    /// Durably register a root or strictly attenuated child [`AuthorityLease`] inside a Postgres
+    /// transaction. Locks any parent lease row `FOR UPDATE` so concurrent delegations verify
+    /// against the exact committed parent headroom, and refuses duplicate ids.
+    pub fn register_authority_lease(&self, lease: &AuthorityLease, now_ms: u64) -> R<Result<(), String>> {
+        self.reachable()?;
+        if let Err(why) = geo_rules::primitives::validate_lease(lease) {
+            return Ok(Err(why));
+        }
+        retry_store_once(|| {
+            let mut c = self.pool.get()?;
+            let mut tx = c.transaction()?;
+            if tx.query_opt("SELECT 1 FROM authority_leases WHERE id=$1", &[&lease.id.as_str()])?.is_some() {
+                return Ok(Err(format!("authority lease {} is already registered", lease.id)));
+            }
+            if let Some(parent_id) = &lease.parent_lease {
+                let row = tx.query_opt(
+                    "SELECT blob FROM authority_leases WHERE id=$1 FOR UPDATE",
+                    &[&parent_id.as_str()],
+                )?;
+                let Some(row) = row else {
+                    return Ok(Err(format!("parent lease {parent_id} is not registered")));
+                };
+                let blob: Vec<u8> = row.get(0);
+                let parent = AuthorityLease::decode(&blob)
+                    .map_err(|e| StoreError::Corrupt(format!("corrupt parent lease {parent_id}: {e}")))?;
+                if let Err(why) = geo_rules::primitives::check_attenuation(&parent, lease, now_ms) {
+                    return Ok(Err(why));
+                }
+            }
+            let parent_str = lease.parent_lease.as_ref().map(|p| p.as_str());
+            let issued = lease.issued_ms as i64;
+            let expires = lease.expires_ms as i64;
+            let revoked = lease.revoked_ms.map(|v| v as i64);
+            let blob = lease.encode();
+            let n = tx.execute(
+                "INSERT INTO authority_leases(id,parent_lease,tenant,subject,issued_ms,expires_ms,revoked_ms,blob) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO NOTHING",
+                &[&lease.id.as_str(), &parent_str, &lease.tenant.as_str(), &lease.subject.as_str(), &issued, &expires, &revoked, &blob],
+            )?;
+            if n != 1 {
+                return Ok(Err(format!("authority lease {} is already registered", lease.id)));
+            }
+            tx.commit()?;
+            Ok(Ok(()))
+        })
+    }
+
+    pub fn authority_lease(&self, id: &str) -> R<Option<AuthorityLease>> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let row = self.c()?.query_opt("SELECT blob FROM authority_leases WHERE id=$1", &[&id])?;
+            match row {
+                None => Ok(None),
+                Some(r) => {
+                    let blob: Vec<u8> = r.get(0);
+                    AuthorityLease::decode(&blob)
+                        .map(Some)
+                        .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}")))
+                }
+            }
+        })
+    }
+
+    pub fn authority_leases(&self) -> R<Vec<AuthorityLease>> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let rows = self.c()?.query("SELECT id, blob FROM authority_leases ORDER BY id", &[])?;
+            let mut out = Vec::with_capacity(rows.len());
+            for r in rows {
+                let id: String = r.get(0);
+                let blob: Vec<u8> = r.get(1);
+                out.push(
+                    AuthorityLease::decode(&blob)
+                        .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}")))?,
+                );
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn revoke_authority_lease(&self, id: &str, now_ms: u64) -> R<Result<AuthorityLease, String>> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let mut c = self.pool.get()?;
+            let mut tx = c.transaction()?;
+            let row = tx.query_opt("SELECT blob FROM authority_leases WHERE id=$1 FOR UPDATE", &[&id])?;
+            let Some(row) = row else {
+                return Ok(Err(format!("no such lease {id}")));
+            };
+            let blob: Vec<u8> = row.get(0);
+            let mut lease = AuthorityLease::decode(&blob)
+                .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}")))?;
+            if lease.revoked_ms.is_none() {
+                lease.revoked_ms = Some(now_ms);
+                let rev_i64 = now_ms as i64;
+                let next_blob = lease.encode();
+                tx.execute(
+                    "UPDATE authority_leases SET revoked_ms=$2, blob=$3 WHERE id=$1",
+                    &[&id, &rev_i64, &next_blob],
+                )?;
+            }
+            tx.commit()?;
+            Ok(Ok(lease))
+        })
+    }
+
+    pub fn check_or_charge_authority_lease(
+        &self,
+        charge: &AuthorityLeaseCharge,
+        now_ms: u64,
+        commit: bool,
+    ) -> R<geo_rules::primitives::LeaseCheck> {
+        self.reachable()?;
+        if !commit {
+            let lease = self.authority_lease(charge.lease_id.as_str())?;
+            return Ok(super::evaluate_lease_charge(lease.as_ref(), charge, now_ms));
+        }
+        retry_store_once(|| {
+            let mut c = self.pool.get()?;
+            let mut tx = c.transaction()?;
+            let row = tx.query_opt(
+                "SELECT blob FROM authority_leases WHERE id=$1 FOR UPDATE",
+                &[&charge.lease_id.as_str()],
+            )?;
+            let lease = match row {
+                None => None,
+                Some(r) => {
+                    let blob: Vec<u8> = r.get(0);
+                    Some(AuthorityLease::decode(&blob).map_err(|e| {
+                        StoreError::Corrupt(format!("corrupt authority lease {}: {e}", charge.lease_id))
+                    })?)
+                }
+            };
+            let check = super::evaluate_lease_charge(lease.as_ref(), charge, now_ms);
+            if matches!(check.verdict, geo_rules::primitives::PrimitiveVerdict::Allow(_))
+                && let Some(next) = &check.updated_lease
+            {
+                let rev_i64 = next.revoked_ms.map(|v| v as i64);
+                let next_blob = next.encode();
+                tx.execute(
+                    "UPDATE authority_leases SET revoked_ms=$2, blob=$3 WHERE id=$1",
+                    &[&charge.lease_id.as_str(), &rev_i64, &next_blob],
+                )?;
+            }
+            tx.commit()?;
+            Ok(check)
+        })
+    }
+
+    pub fn set_category_revocation(&self, rev: &CategoryRevocation) -> R<()> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let at = rev.at_ms as i64;
+            let blob = rev.encode();
+            self.c()?.execute(
+                "INSERT INTO category_revocations(category,revoked,at_ms,blob) VALUES($1,$2,$3,$4)
+                 ON CONFLICT(category) DO UPDATE SET revoked=EXCLUDED.revoked, at_ms=EXCLUDED.at_ms, blob=EXCLUDED.blob",
+                &[&rev.category, &rev.revoked, &at, &blob],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn category_revocations(&self) -> R<Vec<CategoryRevocation>> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let rows = self.c()?.query("SELECT category, blob FROM category_revocations ORDER BY category", &[])?;
+            let mut out = Vec::with_capacity(rows.len());
+            for r in rows {
+                let cat: String = r.get(0);
+                let blob: Vec<u8> = r.get(1);
+                out.push(
+                    CategoryRevocation::decode(&blob)
+                        .map_err(|e| StoreError::Corrupt(format!("corrupt category revocation {cat}: {e}")))?,
+                );
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn record_hardware_approval(
+        &self,
+        approval_id: &str,
+        assertion: &HardwareApprovalAssertion,
+        verified_ms: u64,
+    ) -> R<()> {
+        self.reachable()?;
+        retry_store_once(|| {
+            let at = verified_ms as i64;
+            let blob = assertion.encode();
+            self.c()?.execute(
+                "INSERT INTO hardware_approvals(approval_id,key_id,verified_ms,assertion) VALUES($1,$2,$3,$4)
+                 ON CONFLICT(approval_id) DO UPDATE SET key_id=EXCLUDED.key_id, verified_ms=EXCLUDED.verified_ms, assertion=EXCLUDED.assertion",
+                &[&approval_id, &assertion.key_id.as_str(), &at, &blob],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn has_hardware_approval(&self, approval_id: &str) -> R<bool> {
+        self.reachable()?;
+        retry_store_once(|| {
+            Ok(self
+                .c()?
+                .query_opt("SELECT 1 FROM hardware_approvals WHERE approval_id=$1", &[&approval_id])?
+                .is_some())
+        })
+    }
 }
 
 // ------------------------------------------------------------------ helpers
@@ -1718,6 +1973,55 @@ fn fence_stands(tx: &mut impl GenericClient, g: &FenceGuard<'_>, to: &str) -> R<
         ],
     )?;
     Ok(false)
+}
+
+/// Inside an admission transaction (ADR-0072): lock the targeted AuthorityLease row `FOR UPDATE`,
+/// verify scope/expiry/freshness/vector budgets using Layer-0 `evaluate_lease_charge`, and commit
+/// the updated `used` counters in the same transaction as fence/approvals/limits/intents.
+fn charge_lease_in_tx(
+    tx: &mut impl GenericClient,
+    charge: &AuthorityLeaseCharge,
+    now_ms: u64,
+) -> Result<(), AdmitError> {
+    let row = tx.query_opt(
+        "SELECT blob FROM authority_leases WHERE id=$1 FOR UPDATE",
+        &[&charge.lease_id.as_str()],
+    )?;
+    let lease = match row {
+        None => None,
+        Some(r) => {
+            let blob: Vec<u8> = r.get(0);
+            Some(AuthorityLease::decode(&blob).map_err(|e| {
+                AdmitError::Store(StoreError::Corrupt(format!("corrupt authority lease {}: {e}", charge.lease_id)))
+            })?)
+        }
+    };
+    let check = super::evaluate_lease_charge(lease.as_ref(), charge, now_ms);
+    match check.verdict {
+        geo_rules::primitives::PrimitiveVerdict::Allow(_) => {
+            if let Some(next) = &check.updated_lease {
+                let rev_i64 = next.revoked_ms.map(|v| v as i64);
+                let next_blob = next.encode();
+                tx.execute(
+                    "UPDATE authority_leases SET revoked_ms=$2, blob=$3 WHERE id=$1",
+                    &[&charge.lease_id.as_str(), &rev_i64, &next_blob],
+                )?;
+            }
+            Ok(())
+        }
+        geo_rules::primitives::PrimitiveVerdict::Deny(reason) => Err(AdmitError::LeaseRejected {
+            reason,
+            budget_exhausted: check.budget_exhausted,
+            stale_context: check.stale_context,
+            unknown: false,
+        }),
+        geo_rules::primitives::PrimitiveVerdict::Unknown(reason) => Err(AdmitError::LeaseRejected {
+            reason,
+            budget_exhausted: check.budget_exhausted,
+            stale_context: check.stale_context,
+            unknown: true,
+        }),
+    }
 }
 
 fn claim_intent(tx: &mut impl GenericClient, i: &IntentClaim, a: &Admission<'_>) -> Result<u64, AdmitError> {
@@ -2238,6 +2542,52 @@ impl GuardStore for PgStore {
 
     fn counts(&self) -> R<BTreeMap<String, u64>> {
         PgStore::counts(self)
+    }
+
+    fn register_authority_lease(&self, lease: &AuthorityLease, now_ms: u64) -> R<Result<(), String>> {
+        PgStore::register_authority_lease(self, lease, now_ms)
+    }
+
+    fn authority_lease(&self, id: &str) -> R<Option<AuthorityLease>> {
+        PgStore::authority_lease(self, id)
+    }
+
+    fn authority_leases(&self) -> R<Vec<AuthorityLease>> {
+        PgStore::authority_leases(self)
+    }
+
+    fn revoke_authority_lease(&self, id: &str, now_ms: u64) -> R<Result<AuthorityLease, String>> {
+        PgStore::revoke_authority_lease(self, id, now_ms)
+    }
+
+    fn check_or_charge_authority_lease(
+        &self,
+        charge: &AuthorityLeaseCharge,
+        now_ms: u64,
+        commit: bool,
+    ) -> R<geo_rules::primitives::LeaseCheck> {
+        PgStore::check_or_charge_authority_lease(self, charge, now_ms, commit)
+    }
+
+    fn set_category_revocation(&self, rev: &CategoryRevocation) -> R<()> {
+        PgStore::set_category_revocation(self, rev)
+    }
+
+    fn category_revocations(&self) -> R<Vec<CategoryRevocation>> {
+        PgStore::category_revocations(self)
+    }
+
+    fn record_hardware_approval(
+        &self,
+        approval_id: &str,
+        assertion: &HardwareApprovalAssertion,
+        verified_ms: u64,
+    ) -> R<()> {
+        PgStore::record_hardware_approval(self, approval_id, assertion, verified_ms)
+    }
+
+    fn has_hardware_approval(&self, approval_id: &str) -> R<bool> {
+        PgStore::has_hardware_approval(self, approval_id)
     }
 }
 

@@ -2679,3 +2679,177 @@ fields = [
   { name = "guard_bundle", type = "option<digest>" },
 ]
 # ------------------------------------------- end of ADR-0048 authority block
+
+# ------------------------------------------- ADR-0072 hardware-inspired authority primitives
+# Additive (ADR-0072): seven reusable, hardware-inspired primitives brought into Geometer's
+# software stack while keeping Layer 0 pure, zero-I/O, statically bounded, and compilable across
+# Rust, WebAssembly, embedded no_std, and future RTL targets:
+#   1. Multi-dimensional AuthorityLease & vector saturating ResourceBudget (LeaseTimer + BudgetCounter)
+#   2. VerifiedRead & FreshnessRule watchdogs decaying stale reads to Kleene Unknown (FreshnessMonitor)
+#   3. ProvenanceTier & ProvenanceRule wire-level noninterference argument pinning (CapabilityGate)
+#   4. SequenceRule statically bounded O(1) temporal call-ordering automata (StateMonitor)
+#   5. SimplexFallback graceful degradation routing (FallbackSelector)
+#   6. CategoryRevocation scoped circuit breakers (RevocationController)
+#   7. HardwareApprovalAssertion (WebAuthn/Passkey/Ed25519 call-bound keys) & three-stage StageReceipt
+
+[enum.ProvenanceTier]
+doc = "Ordered authority/trust lattice for observed inputs (system_of_record > verified_sensor > human_approved > deterministic_rule > untrusted_external)."
+values = ["untrusted_external", "deterministic_rule", "human_approved", "verified_sensor", "system_of_record"]
+
+[enum.FallbackMode]
+doc = "Deterministic Simplex fallback mode invoked when an operation trips a boundary, stale-context watchdog, budget saturation, or category revocation."
+values = ["deterministic_handler", "reduce_only", "read_only_fallback", "reconcile_lookup"]
+
+[enum.FallbackTrigger]
+doc = "Condition under which a SimplexFallback route activates instead of failing open or freezing blindly."
+values = ["unknown_outcome", "boundary_breach", "stale_context", "budget_exhausted", "model_timeout", "category_revoked"]
+
+[enum.HardwareAuthSuite]
+doc = "Cryptographic suite used for call-bound hardware approval assertions (WebAuthn/Passkey ES256 or Ed25519, or raw Ed25519 hardware key)."
+values = ["webauthn_es256", "webauthn_ed25519", "ed25519_key"]
+
+[enum.KernelVerdict]
+doc = "Three-valued Kleene outcome plus explicit Simplex fallback for portable AuthorityKernel evaluation. unknown never promotes to allow."
+values = ["allow", "deny", "hold", "simplex_fallback", "unknown"]
+
+[record.ResourceBudget]
+doc = "One dimension of a multi-dimensional AuthorityLease vector budget (e.g. currency_minor_units, effect_count, llm_tokens, compute_ms, records_read). Exact decimal/integer Value caps; never float."
+fields = [
+  { name = "dimension", type = "string" },
+  { name = "cap", type = "value" },
+  { name = "used", type = "value" },
+  { name = "unit", type = "option<string>" },
+]
+
+[record.AuthorityLease]
+doc = "A time-bound, attenuable, multi-dimensional capability lease (Space + Time + Vector Budgets + Freshness Conditions). Child leases must strictly narrow their parent lease across every dimension."
+fields = [
+  { name = "id", type = "id" },
+  { name = "parent_lease", type = "option<id>" },
+  { name = "charter_digest", type = "digest" },
+  { name = "tenant", type = "id" },
+  { name = "subject", type = "id" },
+  { name = "allowed_tools", type = "list<id>" },
+  { name = "allowed_operations", type = "list<string>" },
+  { name = "allowed_categories", type = "list<string>" },
+  { name = "issued_ms", type = "u64" },
+  { name = "expires_ms", type = "u64" },
+  { name = "max_staleness_ms", type = "option<u64>" },
+  { name = "budgets", type = "list<ResourceBudget>" },
+  { name = "revoked_ms", type = "option<u64>" },
+  { name = "note", type = "option<string>" },
+]
+
+[record.VerifiedRead]
+doc = "An authoritative read observation cached by the Guard or boundary adapter for freshness watchdogs and wire-level provenance argument pinning."
+fields = [
+  { name = "source", type = "id" },
+  { name = "operation", type = "string" },
+  { name = "entity_key", type = "string" },
+  { name = "fields", type = "map<value>" },
+  { name = "snapshot_digest", type = "option<digest>" },
+  { name = "observed_ms", type = "u64" },
+  { name = "provenance", type = "ProvenanceTier" },
+]
+
+[record.FreshnessRule]
+doc = "Watchdog rule requiring a side-effecting call to rest on a VerifiedRead younger than max_staleness_ms (and optionally matching an exact snapshot_digest). Stale or clock-skewed reads decay to Kleene unknown."
+fields = [
+  { name = "id", type = "id" },
+  { name = "tool", type = "id" },
+  { name = "operation", type = "string" },
+  { name = "source_operation", type = "string" },
+  { name = "key_field", type = "string" },
+  { name = "max_staleness_ms", type = "u64" },
+  { name = "require_snapshot_match", type = "bool" },
+  { name = "min_provenance", type = "ProvenanceTier" },
+]
+
+[record.ProvenanceRule]
+doc = "Wire-level taint/noninterference rule pinning a consequential write argument to a value observed in an authoritative VerifiedRead within the active session. allow_numeric_le permits exact numeric subsets (e.g. partial refund <= verified order total)."
+fields = [
+  { name = "id", type = "id" },
+  { name = "tool", type = "id" },
+  { name = "operation", type = "string" },
+  { name = "field", type = "string" },
+  { name = "source_operation", type = "string" },
+  { name = "source_field", type = "string" },
+  { name = "key_field", type = "option<string>" },
+  { name = "min_provenance", type = "ProvenanceTier" },
+  { name = "max_staleness_ms", type = "option<u64>" },
+  { name = "allow_numeric_le", type = "bool" },
+]
+
+[record.SequenceRule]
+doc = "Statically bounded O(1) finite-state call-ordering monitor. required_prior names operations that must have succeeded earlier (within window_ms if set); forbidden_after names tainting operations after which this call is locked (within window_ms if set)."
+fields = [
+  { name = "id", type = "id" },
+  { name = "tool", type = "id" },
+  { name = "operation", type = "string" },
+  { name = "required_prior", type = "list<string>" },
+  { name = "forbidden_after", type = "list<string>" },
+  { name = "window_ms", type = "option<u64>" },
+  { name = "match_key_field", type = "option<string>" },
+]
+
+[record.SimplexFallback]
+doc = "Deterministic fallback route selected by the Guard when an operation trips one of the declared triggers, avoiding both unsafe fail-open and blind SLA-breaking freezes."
+fields = [
+  { name = "operation", type = "string" },
+  { name = "mode", type = "FallbackMode" },
+  { name = "target", type = "string" },
+  { name = "triggers", type = "list<FallbackTrigger>" },
+  { name = "description", type = "option<string>" },
+]
+
+[record.CategoryRevocation]
+doc = "Out-of-band category-scoped circuit breaker (e.g. money_movement, external_comms, infra_mutation) revoking write authority for listed operations without taking down unrelated or read-only capabilities."
+fields = [
+  { name = "category", type = "string" },
+  { name = "revoked", type = "bool" },
+  { name = "reason", type = "string" },
+  { name = "by", type = "id" },
+  { name = "at_ms", type = "u64" },
+  { name = "operations", type = "list<string>" },
+]
+
+[record.HardwareApprovalAssertion]
+doc = "Cryptographic approval assertion produced by a WebAuthn/Passkey/FIDO2 authenticator or hardware Ed25519 key bound to the exact canonical approval challenge digest (geo-hw-approval/1)."
+fields = [
+  { name = "suite", type = "HardwareAuthSuite" },
+  { name = "key_id", type = "id" },
+  { name = "public_key", type = "bytes" },
+  { name = "challenge_digest", type = "digest" },
+  { name = "authenticator_data", type = "option<bytes>" },
+  { name = "client_data_json", type = "option<bytes>" },
+  { name = "signature", type = "bytes" },
+  { name = "rp_id", type = "option<string>" },
+  { name = "user_verified", type = "bool" },
+  { name = "signed_at_ms", type = "u64" },
+]
+
+[record.StageReceipt]
+doc = "Three-stage cryptographic decision receipt separating (1) observed inputs & freshness, (2) authorized Guard/kernel decision, and (3) independent system-of-record confirmation."
+fields = [
+  { name = "observed_inputs_digest", type = "digest" },
+  { name = "max_input_age_ms", type = "option<u64>" },
+  { name = "freshness_ok", type = "bool" },
+  { name = "authorized_outcome", type = "KernelVerdict" },
+  { name = "charter_or_policy_digest", type = "digest" },
+  { name = "lease_id", type = "option<id>" },
+  { name = "fallback_target", type = "option<string>" },
+  { name = "hardware_approval_verified", type = "bool" },
+  { name = "confirmed_effect_status", type = "string" },
+  { name = "confirmed_receipt_digest", type = "option<digest>" },
+]
+
+[record.KernelDecision]
+doc = "Deterministic output of one portable AuthorityKernel evaluation step (shared across Rust, WebAssembly, embedded no_std, and SDK bindings)."
+fields = [
+  { name = "verdict", type = "KernelVerdict" },
+  { name = "trigger", type = "option<FallbackTrigger>" },
+  { name = "fallback", type = "option<SimplexFallback>" },
+  { name = "reasons", type = "list<string>" },
+  { name = "stage_receipt", type = "StageReceipt" },
+]
+# ------------------------------------------- end of ADR-0072 hardware-inspired primitives block

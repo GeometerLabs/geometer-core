@@ -1,0 +1,33 @@
+# guard.toml for deploy/compose, in the production profile. Copy it to ./guard/guard.toml and replace the example
+# values. It holds no secret: the provider key is read from the Docker secret, and the hashes below are of tokens you
+# issue with `geo-guard credential`. Guard listens on loopback inside the TLS front's network (see compose.yaml).
+schema = 2
+profile = "production"
+listen = "127.0.0.1:8080"
+admin_listen = "127.0.0.1:8082"
+health_listen = "127.0.0.1:8081"
+deployment = "compose"
+tenant = "default"
+tool = "payments"
+mode = "shadow"
+upstream = "payments.example.com:443"
+upstream_timeout_ms = 15000
+state = "/var/lib/geo-guard/state.db"
+bundle = "/etc/geo-guard/bundle.json"
+unlisted_tools = "deny"
+
+# Replace the all-zero hashes with the ones `geo-guard credential` prints. Nobody has a token that hashes to zeros, so
+# until you do, no one can sign in.
+[[admins]]
+id = "ops"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[agents]]
+id = "agent-1"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+tenant = "default"
+
+[upstream_headers]
+Authorization = "${file:/run/secrets/provider_key}"
+
+[upstream_tls]

@@ -58,6 +58,20 @@ impl Guard {
         approval: &str,
         approve: bool,
     ) -> Result<ApprovalRequest, (u16, String)> {
+        self.decide_as_with_hardware(approver, approval, approve, None)
+    }
+
+    /// Approve or deny a pending request as `approver`, optionally verifying a call-bound
+    /// cryptographic [`HardwareApprovalAssertion`] (WebAuthn/Passkey ES256 or Ed25519, or
+    /// hardware Ed25519 key; ADR-0072). When `[primitives.hardware_approval] required = true`,
+    /// approving without a valid hardware assertion is refused with HTTP `403`.
+    pub fn decide_as_with_hardware(
+        &self,
+        approver: &Approver,
+        approval: &str,
+        approve: bool,
+        hardware_assertion: Option<&HardwareApprovalAssertion>,
+    ) -> Result<ApprovalRequest, (u16, String)> {
         let now = (self.clock)();
         let a = match self.store.approval(approval) {
             Ok(Some(a)) => a,
@@ -71,6 +85,48 @@ impl Guard {
                 Ok(r) => r,
                 Err(why) => return Err((403, format!("{} may not decide this request: {why}", approver.id))),
             };
+
+            // ADR-0072: verify call-bound hardware approval assertion when required or provided.
+            if approve {
+                let hw_cfg = self.cfg().primitives.hardware_approval.clone();
+                if hw_cfg.as_ref().is_some_and(|c| c.required) && hardware_assertion.is_none() {
+                    return Err((
+                        403,
+                        "this Guard requires a call-bound hardware approval assertion (WebAuthn/Passkey or Ed25519 key): fetch GET /admin/approvals/{id}/challenge first".into(),
+                    ));
+                }
+                if let Some(assertion) = hardware_assertion {
+                    let expected = geo_rules::primitives::approval_challenge_digest(
+                        &a.tenant,
+                        &a.policy,
+                        &a.call,
+                        None,
+                        &a.id,
+                        a.expires_at_ms,
+                    );
+                    if let Err(why) =
+                        crate::primitives::verify_hardware_approval_crypto(assertion, &expected, hw_cfg.as_ref())
+                    {
+                        return Err((403, format!("hardware approval assertion rejected: {why}")));
+                    }
+                    if let Err(e) = self.store.record_hardware_approval(a.id.as_str(), assertion, now) {
+                        return Err((503, format!("cannot persist verified hardware approval: {e}")));
+                    }
+                    let _ = self.evidence.control(
+                        "hardware_approval_verified",
+                        json!({
+                            "approval": a.id.as_str(),
+                            "approver": approver.id.as_str(),
+                            "suite": assertion.suite.as_str(),
+                            "key_id": assertion.key_id.as_str(),
+                            "challenge_digest": expected.as_str(),
+                            "user_verified": assertion.user_verified,
+                        }),
+                        now,
+                    );
+                }
+            }
+
             if let Some(needed) = a.approvals_needed.filter(|n| *n > 1) {
                 let v = ApprovalVote { approver: approver.id.clone(), approve, role: role.clone(), at_ms: now };
                 return match self.store.vote(approval, &v, now) {

@@ -59,6 +59,7 @@ fn claim(
         approval: None,
         limits: vec![],
         intent: Some(c),
+        authority_lease: None,
         now_ms: now,
     };
     st.admit(&a).map(|ad| ad.fence.unwrap())

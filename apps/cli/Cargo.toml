@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 geo-contracts.workspace = true
+geo-rules = { path = "../../crates/geo-rules" }
 geo-charter = { path = "../../crates/geo-charter" }
 geo-host = { path = "../../crates/geo-host" }
 geo-discover = { path = "../../adapters/discovery/manifests" }
@@ -39,7 +40,6 @@ portable-pty = "0.9"
 # Prove tests write evidence directly and run the standalone verifier binary.
 geo-evidence = { path = "../../crates/geo-evidence" }
 # Assessment tests share the host's synthetic finished check (crates/geo-host/tests/support).
-geo-rules = { path = "../../crates/geo-rules" }
 geo-verify = { path = "../../crates/geo-verify" }
 # The guard-mode wrapper test builds a policy bundle and a Guard configuration.
 sha2.workspace = true

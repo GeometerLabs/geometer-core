@@ -1,0 +1,18 @@
+   Compiling ring v0.17.14
+   Compiling geo-gateway-embed v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-gateway-embed)
+   Compiling geo-rules v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-rules)
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling rustls v0.23.45
+   Compiling geo-tls v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-tls)
+   Compiling tokio-rustls v0.26.5
+   Compiling geo-models v0.2.3 (/Users/navaltharun/Work/geometer/geometer/adapters/models)
+   Compiling geo-gateway v0.2.3 (/Users/navaltharun/Work/geometer/geometer/adapters/boundaries/gateway)
+   Compiling hyper-rustls v0.27.10
+   Compiling bollard v0.21.1
+   Compiling testcontainers v0.28.0
+   Compiling geo-env v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-env)
+   Compiling geo-host v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-host)
+   Compiling geo-cli v0.2.3 (/Users/navaltharun/Work/geometer/geometer/apps/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.70s
+     Running tests/primitives_cli.rs (target/debug/deps/primitives_cli-f49472395a8c8075)

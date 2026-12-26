@@ -1,0 +1,27 @@
+# The proxy Service is what agents call. Admin is a separate ClusterIP Service so a NetworkPolicy and a person can
+# treat it differently.
+apiVersion: v1
+kind: Service
+metadata:
+  name: geo-guard
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: geo-guard
+  ports:
+    - { name: proxy, port: 8080, targetPort: proxy }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: geo-guard-admin
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: geo-guard
+  ports:
+    - { name: admin, port: 8082, targetPort: admin }

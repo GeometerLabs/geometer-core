@@ -1,0 +1,79 @@
+# The ledger writer (ADR-0052 slice 10): exactly one, with the evidence ledger on a volume of its own. It takes a
+# PostgreSQL advisory lock, drains the outbox into the ledger in id order, signs checkpoints, and serves /export and
+# /anchor on loopback (kubectl -n geo-guard port-forward deploy/geo-guard-ledger-writer 8090). strategy Recreate: the old
+# pod stops before the new one starts, because two writers must not share the volume. While it is away nothing is lost:
+# entries wait in the database. Back up this volume, and keep the anchor somewhere else.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geo-guard-ledger-writer
+  labels:
+    app.kubernetes.io/name: geo-guard-ledger-writer
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geo-guard-ledger-writer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: geo-guard-ledger-writer
+    spec:
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ledger-writer
+          image: ghcr.io/geometerlabs/geo-guard:latest
+          imagePullPolicy: IfNotPresent
+          args: ["ledger-writer", "--config", "/etc/geo-guard/guard.toml"]
+          env:
+            - name: PROVIDER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: geo-guard-secrets
+                  key: provider_key
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: geo-guard-secrets
+                  key: database_url
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - { name: config, mountPath: /etc/geo-guard, readOnly: true }
+            - { name: ledger, mountPath: /var/lib/geo-guard-ledger }
+      volumes:
+        - name: config
+          configMap:
+            name: geo-guard-config
+        - name: ledger
+          persistentVolumeClaim:
+            claimName: geo-guard-ledger
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: geo-guard-ledger
+  labels:
+    app.kubernetes.io/name: geo-guard-ledger-writer
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi

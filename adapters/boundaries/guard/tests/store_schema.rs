@@ -41,6 +41,10 @@ fn a_store_from_before_versioning_is_migrated_and_keeps_its_records() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].provider_effect.as_deref(), Some("re_1"));
     assert_eq!(rows[0].effect, None, "facts the old store never recorded stay unknown");
+    // v8 migration creates ADR-0072 durable lease, category switch, and hardware approval tables.
+    assert!(s.authority_leases().unwrap().is_empty());
+    assert!(s.category_revocations().unwrap().is_empty());
+    assert!(!s.has_hardware_approval("ap-none").unwrap());
     drop(s);
     let c = rusqlite::Connection::open(&p).unwrap();
     let v: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();

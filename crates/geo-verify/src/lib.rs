@@ -37,6 +37,7 @@
 
 pub mod assessment;
 pub mod envelope;
+pub mod primitives;
 pub mod profiles;
 
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "tenant": "glow-salon",
+  "tool": "whatsapp",
+  "name": "glow-salon-whatsapp",
+  "version": 1,
+  "reviewed_by": "builder-arjun",
+  "approval_ttl_seconds": 900,
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/{version}/{phone_number_id}/messages",
+      "operation": "send"
+    }
+  ],
+  "rules": [
+    {
+      "id": "own-number-only",
+      "kind": "argument_allowlist",
+      "operation": "send",
+      "field": "phone_number_id",
+      "match": "exact",
+      "allowed_values": [
+        "123456789012345"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "id": "messages-per-hour",
+      "kind": "count",
+      "operation": "send",
+      "scope": [],
+      "cap": "200",
+      "window_seconds": 3600
+    }
+  ],
+  "intents": [],
+  "fail_policy": []
+}

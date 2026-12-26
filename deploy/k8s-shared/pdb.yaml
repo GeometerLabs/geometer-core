@@ -1,0 +1,12 @@
+# Two replicas: a node drain may take one at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: geo-guard
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geo-guard

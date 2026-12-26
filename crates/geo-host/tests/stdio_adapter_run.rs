@@ -12,7 +12,9 @@ use std::sync::OnceLock;
 fn example_adapter() -> &'static PathBuf {
     static BIN: OnceLock<PathBuf> = OnceLock::new();
     BIN.get_or_init(|| {
-        let go_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/go");
+        let local_go = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/go");
+        let sdk_go = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../geometer-sdk/go");
+        let go_root = if local_go.join("go.mod").exists() { local_go } else { sdk_go };
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("example-go-adapter");
         let st = Process::new("go")
             .args(["build", "-o"])

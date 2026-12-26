@@ -1,0 +1,14 @@
+   Compiling ring v0.17.14
+   Compiling rustls v0.23.45
+   Compiling rustls-webpki v0.103.15
+   Compiling rcgen v0.14.10
+   Compiling geo-tls v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-tls)
+   Compiling geo-gateway v0.2.3 (/Users/navaltharun/Work/geometer/geometer/adapters/boundaries/gateway)
+   Compiling tokio-rustls v0.26.5
+   Compiling geo-guard v0.2.3 (/Users/navaltharun/Work/geometer/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.74s
+     Running tests/primitives_persistence.rs (target/debug/deps/primitives_persistence-8b0b3c6139e91c4b)
+     Running tests/store_schema.rs (target/debug/deps/store_schema-685991e313e3e669)
+   Compiling geo-guard v0.2.3 (/Users/navaltharun/Work/geometer/geometer/adapters/boundaries/guard)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running unittests src/lib.rs (target/debug/deps/geo_guard-a4ae8b6a886e036d)

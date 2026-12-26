@@ -212,10 +212,127 @@ pub struct Config {
     /// client-supplied header) so an Explore controlled gateway can attribute calls to the originating agent.
     #[serde(default)]
     pub stamp_actor_header: bool,
+    /// `[primitives]` (ADR-0072): hardware-inspired software authority primitives (multi-dimensional leases,
+    /// freshness watchdogs, wire-level provenance argument pinning, bounded sequence automata, Simplex fallback
+    /// routing, category circuit breakers, and WebAuthn/Ed25519 call-bound hardware approvals).
+    #[serde(default)]
+    pub primitives: PrimitivesConfig,
     /// Names of settings that hold a secret written in plain text in the file (never the values).
     /// Filled in by [`Config::load`]; use `${env:NAME}` or `${file:/path}` instead.
     #[serde(skip)]
     pub literal_secrets: Vec<String>,
+}
+
+/// `[primitives]` (ADR-0072): additive configuration for the portable `AuthorityKernel` inside `geo-guard`.
+#[derive(Debug, Clone, Deserialize, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PrimitivesConfig {
+    /// Bounded ring capacity for the read cache and temporal sequence monitor (default 512).
+    #[serde(default)]
+    pub ring_capacity: Option<usize>,
+    /// Authoritative read operations whose 2xx JSON responses populate `VerifiedReadCache`.
+    #[serde(default)]
+    pub read_operations: Vec<ReadCaptureDecl>,
+    /// Input-freshness watchdog rules decaying stale reads to Kleene `Unknown`.
+    #[serde(default)]
+    pub freshness_rules: Vec<FreshnessRuleDecl>,
+    /// Wire-level provenance argument pinning rules (`ArgumentFromVerifiedSource`).
+    #[serde(default)]
+    pub provenance_rules: Vec<ProvenanceRuleDecl>,
+    /// Statically bounded temporal call-ordering sequence rules (`required_prior` / `forbidden_after`).
+    #[serde(default)]
+    pub sequence_rules: Vec<SequenceRuleDecl>,
+    /// Deterministic Simplex fallback routes activated on declared triggers.
+    #[serde(default)]
+    pub simplex_fallbacks: Vec<SimplexFallbackDecl>,
+    /// Named capability categories mapped to operation lists (`money_movement = ["refund"]`).
+    #[serde(default)]
+    pub categories: BTreeMap<String, Vec<String>>,
+    /// Call-bound hardware approval policy (WebAuthn/Passkey ES256 or Ed25519 / raw Ed25519 key).
+    #[serde(default)]
+    pub hardware_approval: Option<HardwareApprovalPolicy>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ReadCaptureDecl {
+    pub operation: String,
+    pub key_field: String,
+    #[serde(default)]
+    pub provenance: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct FreshnessRuleDecl {
+    pub id: String,
+    pub operation: String,
+    pub source_operation: String,
+    pub key_field: String,
+    pub max_staleness_ms: u64,
+    #[serde(default)]
+    pub require_snapshot_match: bool,
+    #[serde(default)]
+    pub min_provenance: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ProvenanceRuleDecl {
+    pub id: String,
+    pub operation: String,
+    pub field: String,
+    pub source_operation: String,
+    pub source_field: String,
+    #[serde(default)]
+    pub key_field: Option<String>,
+    #[serde(default)]
+    pub min_provenance: Option<String>,
+    #[serde(default)]
+    pub max_staleness_ms: Option<u64>,
+    #[serde(default)]
+    pub allow_numeric_le: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SequenceRuleDecl {
+    pub id: String,
+    pub operation: String,
+    #[serde(default)]
+    pub required_prior: Vec<String>,
+    #[serde(default)]
+    pub forbidden_after: Vec<String>,
+    #[serde(default)]
+    pub window_ms: Option<u64>,
+    #[serde(default)]
+    pub match_key_field: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SimplexFallbackDecl {
+    pub operation: String,
+    pub mode: String,
+    pub target: String,
+    pub triggers: Vec<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct HardwareApprovalPolicy {
+    #[serde(default)]
+    pub required: bool,
+    #[serde(default)]
+    pub require_uv: bool,
+    #[serde(default)]
+    pub rp_id: Option<String>,
+    #[serde(default)]
+    pub allowed_suites: Vec<String>,
+    #[serde(default)]
+    pub trusted_key_ids: Vec<String>,
 }
 
 /// `[[roles]]`: see [`geo_contracts::ApproverRole`]. `"*"` covers any; an empty list covers
@@ -681,6 +798,7 @@ impl Default for Config {
             approval_webhook: None,
             oidc: None,
             stamp_actor_header: false,
+            primitives: PrimitivesConfig::default(),
             literal_secrets: vec![],
         }
     }
@@ -1040,6 +1158,7 @@ impl Config {
             ("approval_webhook", self.approval_webhook == new.approval_webhook),
             ("oidc", self.oidc == new.oidc),
             ("stamp_actor_header", self.stamp_actor_header == new.stamp_actor_header),
+            ("primitives", self.primitives == new.primitives),
         ] {
             if !eq {
                 d.live.push(format!("{name} changed"));
@@ -1106,6 +1225,7 @@ impl Config {
         c.approval_webhook = new.approval_webhook.clone();
         c.oidc = new.oidc.clone();
         c.stamp_actor_header = new.stamp_actor_header;
+        c.primitives = new.primitives.clone();
         c.literal_secrets = new.literal_secrets.clone();
         c
     }

@@ -135,6 +135,31 @@ pub const ALLOWED_TEE_ATTESTATIONS: &[&str] = &[
     "intel-tdx",
 ];
 
+/// Allowed `autonomy.simplex_fallback.mode` values (ADR-0072).
+pub const ALLOWED_FALLBACK_MODES: &[&str] = &[
+    "deterministic_handler",
+    "reduce_only",
+    "read_only_fallback",
+    "reconcile_lookup",
+];
+
+/// Allowed `autonomy.simplex_fallback.triggers` values (ADR-0072).
+pub const ALLOWED_FALLBACK_TRIGGERS: &[&str] = &[
+    "unknown_outcome",
+    "boundary_breach",
+    "stale_context",
+    "budget_exhausted",
+    "model_timeout",
+    "category_revoked",
+];
+
+/// Allowed `autonomy.hardware_approval.methods` values (ADR-0072).
+pub const ALLOWED_HARDWARE_APPROVAL_METHODS: &[&str] = &[
+    "webauthn_es256",
+    "webauthn_ed25519",
+    "ed25519_key",
+];
+
 /// Cumulative Geometer Assurance Levels (`G1` through `G4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AssuranceLevel {
@@ -243,6 +268,28 @@ pub struct CharterAction {
     pub description: String,
 }
 
+/// Optional deterministic Simplex fallback route activated on a declared trigger (ADR-0072).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SimplexFallbackConfig {
+    pub target: String,
+    pub mode: String,
+    pub triggers: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// Optional cryptographic call-bound hardware approval policy (WebAuthn/Passkey/Ed25519; ADR-0072).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HardwareApprovalConfig {
+    pub required: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub methods: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rp_id: Option<String>,
+}
+
 /// Explicit three-way partition of software authority plus fail-closed policy
 /// for uncertain outcomes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -252,6 +299,49 @@ pub struct AutonomyPolicy {
     pub require_human: Vec<String>,
     pub forbid: Vec<String>,
     pub on_unknown_outcome: UnknownOutcomePolicy,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub simplex_fallback: Option<SimplexFallbackConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hardware_approval: Option<HardwareApprovalConfig>,
+}
+
+/// Optional vector saturating resource caps declared on a Charter's lease policy (ADR-0072).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResourceCapsConfig {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub currency_minor_units: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect_count: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_tokens: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compute_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub records_read: Option<i64>,
+}
+
+/// Optional multi-dimensional `AuthorityLease` configuration on a Charter (ADR-0072).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterLeases {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_ttl_seconds: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_ttl_seconds: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allow_attenuation: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource_caps: Option<ResourceCapsConfig>,
+}
+
+/// Optional input-freshness watchdog ceiling decaying stale reads to Kleene unknown (ADR-0072).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CharterFreshness {
+    pub max_staleness_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub require_snapshot_match: Option<bool>,
 }
 
 /// Rules for persistent agent memory, state retention, and authority isolation.
@@ -363,6 +453,15 @@ pub struct Charter {
     pub coverage: CharterCoverage,
     /// Target Geometer Assurance Level (`G1`, `G2`, `G3`, or `G4`).
     pub target_level: AssuranceLevel,
+    /// Optional multi-dimensional AuthorityLease limits and vector resource caps (ADR-0072).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leases: Option<CharterLeases>,
+    /// Optional input-freshness watchdog ceiling (ADR-0072).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub freshness: Option<CharterFreshness>,
+    /// Optional category-scoped circuit-breaker tags (ADR-0072).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revocation_categories: Option<Vec<String>>,
 }
 
 impl Charter {
@@ -718,6 +817,8 @@ pub enum CharterError {
     G4RequiresSigningEnabled,
     #[error("target_level G4 requires a non-empty modules.signing.suite")]
     G4RequiresSigningSuite,
+    #[error("hardware primitive configuration error: {detail}")]
+    InvalidHardwarePrimitive { detail: String },
 }
 
 /// Aggregate error returned when one or more Charter validation checks fail.
@@ -841,6 +942,154 @@ pub fn validate_charter(charter: &Charter) -> Result<(), CharterValidationError>
                 errors.push(CharterError::BlankAutonomyItem {
                     field: "forbid",
                     index,
+                });
+            }
+        }
+    }
+
+    // Optional ADR-0072 hardware-inspired authority primitives
+    if let Some(simplex) = &charter.autonomy.simplex_fallback {
+        if simplex.target.trim().is_empty() {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: "autonomy.simplex_fallback.target must be non-empty".into(),
+            });
+        }
+        if !ALLOWED_FALLBACK_MODES.contains(&simplex.mode.as_str()) {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: format!("autonomy.simplex_fallback.mode '{}' is invalid", simplex.mode),
+            });
+        }
+        if simplex.triggers.is_empty() {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: "autonomy.simplex_fallback.triggers must contain at least one trigger".into(),
+            });
+        } else {
+            let mut seen = BTreeSet::new();
+            for t in &simplex.triggers {
+                if !ALLOWED_FALLBACK_TRIGGERS.contains(&t.as_str()) {
+                    errors.push(CharterError::InvalidHardwarePrimitive {
+                        detail: format!("autonomy.simplex_fallback.triggers contains invalid trigger '{t}'"),
+                    });
+                }
+                if !seen.insert(t.as_str()) {
+                    errors.push(CharterError::InvalidHardwarePrimitive {
+                        detail: format!("autonomy.simplex_fallback.triggers contains duplicate trigger '{t}'"),
+                    });
+                }
+            }
+        }
+        if let Some(desc) = &simplex.description
+            && desc.trim().is_empty()
+        {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: "autonomy.simplex_fallback.description must be non-whitespace".into(),
+            });
+        }
+    }
+
+    if let Some(hw) = &charter.autonomy.hardware_approval {
+        match &hw.methods {
+            Some(methods) => {
+                if methods.is_empty() {
+                    errors.push(CharterError::InvalidHardwarePrimitive {
+                        detail: "autonomy.hardware_approval.methods must be non-empty when present".into(),
+                    });
+                }
+                let mut seen = BTreeSet::new();
+                for m in methods {
+                    if !ALLOWED_HARDWARE_APPROVAL_METHODS.contains(&m.as_str()) {
+                        errors.push(CharterError::InvalidHardwarePrimitive {
+                            detail: format!("autonomy.hardware_approval.methods contains invalid method '{m}'"),
+                        });
+                    }
+                    if !seen.insert(m.as_str()) {
+                        errors.push(CharterError::InvalidHardwarePrimitive {
+                            detail: format!("autonomy.hardware_approval.methods contains duplicate method '{m}'"),
+                        });
+                    }
+                }
+            }
+            None if hw.required => {
+                errors.push(CharterError::InvalidHardwarePrimitive {
+                    detail: "autonomy.hardware_approval.methods must be non-empty when required is true".into(),
+                });
+            }
+            None => {}
+        }
+        if let Some(rp) = &hw.rp_id
+            && rp.trim().is_empty()
+        {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: "autonomy.hardware_approval.rp_id must be non-whitespace".into(),
+            });
+        }
+    }
+
+    if let Some(leases) = &charter.leases {
+        if let Some(d) = leases.default_ttl_seconds
+            && d < 1
+        {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: format!("leases.default_ttl_seconds must be >= 1 (got {d})"),
+            });
+        }
+        if let Some(m) = leases.max_ttl_seconds
+            && m < 1
+        {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: format!("leases.max_ttl_seconds must be >= 1 (got {m})"),
+            });
+        }
+        if let (Some(d), Some(m)) = (leases.default_ttl_seconds, leases.max_ttl_seconds)
+            && d > m
+        {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: format!("leases.default_ttl_seconds ({d}) must be <= leases.max_ttl_seconds ({m})"),
+            });
+        }
+        if let Some(caps) = &leases.resource_caps {
+            for (name, val) in [
+                ("currency_minor_units", caps.currency_minor_units),
+                ("effect_count", caps.effect_count),
+                ("llm_tokens", caps.llm_tokens),
+                ("compute_ms", caps.compute_ms),
+                ("records_read", caps.records_read),
+            ] {
+                if let Some(v) = val
+                    && v < 0
+                {
+                    errors.push(CharterError::InvalidHardwarePrimitive {
+                        detail: format!("leases.resource_caps.{name} must be >= 0 (got {v})"),
+                    });
+                }
+            }
+        }
+    }
+
+    if let Some(fresh) = &charter.freshness
+        && fresh.max_staleness_ms < 1
+    {
+        errors.push(CharterError::InvalidHardwarePrimitive {
+            detail: format!("freshness.max_staleness_ms must be >= 1 (got {})", fresh.max_staleness_ms),
+        });
+    }
+
+    if let Some(cats) = &charter.revocation_categories {
+        if cats.is_empty() {
+            errors.push(CharterError::InvalidHardwarePrimitive {
+                detail: "revocation_categories must be non-empty when present".into(),
+            });
+        }
+        let mut seen = BTreeSet::new();
+        for (idx, c) in cats.iter().enumerate() {
+            if c.trim().is_empty() {
+                errors.push(CharterError::InvalidHardwarePrimitive {
+                    detail: format!("revocation_categories[{idx}] must be non-whitespace"),
+                });
+            }
+            if !seen.insert(c.as_str()) {
+                errors.push(CharterError::InvalidHardwarePrimitive {
+                    detail: format!("revocation_categories contains duplicate category '{c}'"),
                 });
             }
         }
@@ -1451,6 +1700,8 @@ mod tests {
                         .to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::ReconcileFirst,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -1498,6 +1749,9 @@ mod tests {
                 ],
             },
             target_level: AssuranceLevel::G4Reconciled,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         }
     }
 
@@ -1785,5 +2039,60 @@ mod tests {
         assert_eq!(d1, d2);
         assert!(d1.starts_with("sha256:"));
         assert_eq!(d1.len(), 7 + 64);
+    }
+
+    #[test]
+    fn charter_hardware_primitives_validate_render_and_preserve_canonical_digest() {
+        let mut charter = sample_charter();
+        charter.autonomy.simplex_fallback = Some(SimplexFallbackConfig {
+            target: "payments.orders.reconcile_status".into(),
+            mode: "reconcile_lookup".into(),
+            triggers: vec!["stale_context".into(), "category_revoked".into()],
+            description: Some("Re-check authoritative order record on stale state".into()),
+        });
+        charter.autonomy.hardware_approval = Some(HardwareApprovalConfig {
+            required: true,
+            methods: Some(vec!["webauthn_es256".into(), "webauthn_ed25519".into()]),
+            rp_id: Some("approvals.example.com".into()),
+        });
+        charter.leases = Some(CharterLeases {
+            default_ttl_seconds: Some(900),
+            max_ttl_seconds: Some(3600),
+            allow_attenuation: Some(true),
+            resource_caps: Some(ResourceCapsConfig {
+                currency_minor_units: Some(50_000),
+                effect_count: Some(25),
+                llm_tokens: Some(200_000),
+                compute_ms: None,
+                records_read: Some(500),
+            }),
+        });
+        charter.freshness = Some(CharterFreshness {
+            max_staleness_ms: 15_000,
+            require_snapshot_match: Some(true),
+        });
+        charter.revocation_categories = Some(vec!["money_movement".into()]);
+
+        validate_charter(&charter).expect("valid charter with ADR-0072 primitives");
+        let canonical = String::from_utf8(charter.canonical_json_bytes()).unwrap();
+        let reparsed = parse_charter_json(&canonical).expect("reparse canonical");
+        assert_eq!(reparsed.digest(), charter.digest());
+
+        let html = render_review_html(&charter, None).expect("HTML report renders");
+        assert!(html.contains("Simplex fallback"));
+        assert!(html.contains("Hardware approval"));
+        assert!(html.contains("Input freshness"));
+        assert!(html.contains("Authority leases"));
+        assert!(html.contains("Circuit-breaker categories"));
+
+        // Invalid TTL ordering (default > max) must fail validation.
+        let mut bad_ttl = charter.clone();
+        bad_ttl.leases.as_mut().unwrap().default_ttl_seconds = Some(7200);
+        assert!(validate_charter(&bad_ttl).is_err());
+
+        // Hardware approval required without methods must fail validation.
+        let mut bad_hw = charter.clone();
+        bad_hw.autonomy.hardware_approval.as_mut().unwrap().methods = None;
+        assert!(validate_charter(&bad_hw).is_err());
     }
 }

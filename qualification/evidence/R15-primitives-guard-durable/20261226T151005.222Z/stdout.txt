@@ -1,0 +1,23 @@
+
+running 2 tests
+test leases_budgets_revocations_categories_and_hardware_approvals_survive_restart_and_rollback_atomically ... ok
+test concurrent_threads_sharing_one_store_cannot_double_spend_an_authority_lease ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 2 tests
+test a_store_written_by_a_newer_guard_is_refused_not_misread ... ok
+test a_store_from_before_versioning_is_migrated_and_keeps_its_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+test engine::unit_tests::adr0072_leases_attenuation_vector_budgets_and_category_circuit_breakers_in_guard ... ok
+test engine::unit_tests::adr0072_hardware_approval_challenge_and_webauthn_ed25519_verification_in_guard ... ok
+test engine::unit_tests::adr0072_freshness_provenance_and_simplex_fallback_in_guard ... ok
+test engine::unit_tests::adr0072_guard_restart_and_sibling_replica_enforce_persisted_leases_and_categories ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.41s
+

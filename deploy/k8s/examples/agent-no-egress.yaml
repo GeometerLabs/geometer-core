@@ -1,0 +1,29 @@
+# Example (not applied by kustomization.yaml): agent pods may reach only Guard and DNS, so a call that skips Guard
+# has nowhere to go. Put it in the namespace where your agents run and label the agent pods geo-guard/agent=true.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agents-reach-only-guard
+spec:
+  podSelector:
+    matchLabels:
+      geo-guard/agent: "true"
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: geo-guard
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: geo-guard
+      ports:
+        - { port: 8080, protocol: TCP }
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }

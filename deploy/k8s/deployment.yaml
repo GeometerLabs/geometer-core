@@ -1,0 +1,82 @@
+# One replica on SQLite. strategy Recreate: the old pod stops before the new one starts, because two pods must
+# not share the volume. An upgrade is therefore a short outage. Several replicas wait for the Postgres store.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geo-guard
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geo-guard
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: geo-guard
+    spec:
+      # Upstream timeout (15 s in the ConfigMap) + 15 s. Raise both together.
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: guard
+          image: ghcr.io/geometerlabs/geo-guard:latest
+          imagePullPolicy: IfNotPresent
+          args: ["run", "--config", "/etc/geo-guard/guard.toml"]
+          env:
+            - name: PROVIDER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: geo-guard-secrets
+                  key: provider_key
+          ports:
+            - { name: proxy, containerPort: 8080 }
+            - { name: health, containerPort: 8081 }
+            - { name: admin, containerPort: 8082 }
+          startupProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: health }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - { name: config, mountPath: /etc/geo-guard, readOnly: true }
+            - { name: tls, mountPath: /etc/geo-guard-tls, readOnly: true }
+            - { name: state, mountPath: /var/lib/geo-guard }
+      volumes:
+        - name: config
+          configMap:
+            name: geo-guard-config
+        - name: tls
+          secret:
+            secretName: geo-guard-tls
+            defaultMode: 0440
+        - name: state
+          persistentVolumeClaim:
+            claimName: geo-guard-state

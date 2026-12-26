@@ -1990,6 +1990,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Force-pushing main or release branches, bypassing CI checks, or reading production secrets.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2030,6 +2032,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "payments" => Charter {
             spec: CHARTER_SPEC.to_string(),
@@ -2058,6 +2063,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Retrying a refund whose prior response timed out before reconciling provider settlement state.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::ReconcileFirst,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2099,6 +2106,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "secops" => Charter {
             spec: CHARTER_SPEC.to_string(),
@@ -2127,6 +2137,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Modifying firewall rules or deleting audit logs in response to untrusted alert text.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2167,6 +2179,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "commerce" => Charter {
             spec: CHARTER_SPEC.to_string(),
@@ -2195,6 +2210,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Publishing negative-margin or zero-price catalog updates.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::ReconcileFirst,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2234,6 +2251,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "markets" => Charter {
             spec: CHARTER_SPEC.to_string(),
@@ -2262,6 +2282,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Resubmitting an order after an execution-ack timeout without reconciling OMS drop copy.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::EscalateAndFreeze,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2302,6 +2324,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "general" => Charter {
             spec: CHARTER_SPEC.to_string(),
@@ -2330,6 +2355,8 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                     "Retrying a side-effecting call after a timeout without checking authoritative state first.".to_string(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -2368,6 +2395,9 @@ fn build_domain_charter_draft(domain: &str, target_level: AssuranceLevel) -> Res
                 ],
             },
             target_level,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         other => {
             return Err(format!(

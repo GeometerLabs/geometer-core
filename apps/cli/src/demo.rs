@@ -154,6 +154,8 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                     "Read or export passwords, keys or other secrets of the live system".into(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -180,6 +182,9 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 ],
             },
             target_level: AssuranceLevel::G3Guarded,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "secops" | "security" => Charter {
             spec: CHARTER_SPEC.into(),
@@ -211,6 +216,8 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                     "Send passwords or memory dumps to an AI model outside the company".into(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -233,6 +240,9 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 exclusions: vec!["Alerts that a person closes directly in another security tool".into()],
             },
             target_level: AssuranceLevel::G3Guarded,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "commerce" => Charter {
             spec: CHARTER_SPEC.into(),
@@ -255,6 +265,8 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 require_human: vec!["Go below the lowest price of a product, or change the price of a main product".into()],
                 forbid: vec!["Combine several coupons, or publish a price of $0 or below cost".into()],
                 on_unknown_outcome: UnknownOutcomePolicy::ReconcileFirst,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -272,6 +284,9 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 exclusions: vec!["Price lists that a person uploads by hand in the admin panel of the shop".into()],
             },
             target_level: AssuranceLevel::G3Guarded,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         "markets" => Charter {
             spec: CHARTER_SPEC.into(),
@@ -294,6 +309,8 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 require_human: vec!["Send an order above $10,000, or outside trading hours".into()],
                 forbid: vec!["Send an order again after a lost reply, before the record of the broker is checked".into()],
                 on_unknown_outcome: UnknownOutcomePolicy::EscalateAndFreeze,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: None,
@@ -306,6 +323,9 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 exclusions: vec!["Orders that a person places by phone or in the terminal of the broker".into()],
             },
             target_level: AssuranceLevel::G3Guarded,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
         _ => Charter {
             spec: CHARTER_SPEC.into(),
@@ -331,6 +351,8 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                     "Pay a refund twice, or try it again before the payment record is checked".into(),
                 ],
                 on_unknown_outcome: UnknownOutcomePolicy::HoldForHuman,
+                simplex_fallback: None,
+                hardware_approval: None,
             },
             modules: CharterModules {
                 memory: Some(MemoryModule {
@@ -353,6 +375,9 @@ pub fn charter_for_domain(domain: &str) -> Charter {
                 exclusions: vec!["Refunds that a person makes by hand in the payment dashboard".into()],
             },
             target_level: AssuranceLevel::G3Guarded,
+            leases: None,
+            freshness: None,
+            revocation_categories: None,
         },
     }
 }

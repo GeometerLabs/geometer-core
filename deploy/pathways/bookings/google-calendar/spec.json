@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "tenant": "glow-salon",
+  "tool": "google-calendar",
+  "name": "glow-salon-calendar",
+  "version": 1,
+  "reviewed_by": "builder-arjun",
+  "approval_ttl_seconds": 900,
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/calendar/v3/calendars/{calendarId}/events",
+      "operation": "insert"
+    },
+    {
+      "method": "GET",
+      "path": "/calendar/v3/calendars/{calendarId}/events",
+      "operation": "list"
+    },
+    {
+      "method": "GET",
+      "path": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "operation": "get"
+    },
+    {
+      "method": "PATCH",
+      "path": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "operation": "patch"
+    },
+    {
+      "method": "DELETE",
+      "path": "/calendar/v3/calendars/{calendarId}/events/{eventId}",
+      "operation": "delete"
+    },
+    {
+      "method": "POST",
+      "path": "/calendar/v3/freeBusy",
+      "operation": "free_busy"
+    }
+  ],
+  "rules": [
+    {
+      "id": "own-calendar-insert",
+      "kind": "argument_allowlist",
+      "operation": "insert",
+      "field": "calendarId",
+      "match": "exact",
+      "allowed_values": [
+        "glowsalon@group.calendar.google.com"
+      ]
+    },
+    {
+      "id": "own-calendar-list",
+      "kind": "argument_allowlist",
+      "operation": "list",
+      "field": "calendarId",
+      "match": "exact",
+      "allowed_values": [
+        "glowsalon@group.calendar.google.com"
+      ]
+    },
+    {
+      "id": "own-calendar-get",
+      "kind": "argument_allowlist",
+      "operation": "get",
+      "field": "calendarId",
+      "match": "exact",
+      "allowed_values": [
+        "glowsalon@group.calendar.google.com"
+      ]
+    },
+    {
+      "id": "own-calendar-patch",
+      "kind": "argument_allowlist",
+      "operation": "patch",
+      "field": "calendarId",
+      "match": "exact",
+      "allowed_values": [
+        "glowsalon@group.calendar.google.com"
+      ]
+    },
+    {
+      "id": "own-calendar-delete",
+      "kind": "argument_allowlist",
+      "operation": "delete",
+      "field": "calendarId",
+      "match": "exact",
+      "allowed_values": [
+        "glowsalon@group.calendar.google.com"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "id": "events-created-per-hour",
+      "kind": "count",
+      "operation": "insert",
+      "scope": [],
+      "cap": "30",
+      "window_seconds": 3600
+    },
+    {
+      "id": "events-deleted-per-day",
+      "kind": "count",
+      "operation": "delete",
+      "scope": [],
+      "cap": "20",
+      "window_seconds": 86400
+    }
+  ],
+  "intents": [],
+  "fail_policy": []
+}

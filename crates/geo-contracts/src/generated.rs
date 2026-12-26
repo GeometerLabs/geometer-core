@@ -10359,6 +10359,574 @@ impl Canon for AuthorityStepDown {
     }
 }
 
+/// Ordered authority/trust lattice for observed inputs (system_of_record > verified_sensor > human_approved > deterministic_rule > untrusted_external).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ProvenanceTier {
+    UntrustedExternal,
+    DeterministicRule,
+    HumanApproved,
+    VerifiedSensor,
+    SystemOfRecord,
+}
+
+impl ProvenanceTier {
+    pub const ALL: &'static [ProvenanceTier] = &[ProvenanceTier::UntrustedExternal, ProvenanceTier::DeterministicRule, ProvenanceTier::HumanApproved, ProvenanceTier::VerifiedSensor, ProvenanceTier::SystemOfRecord];
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ProvenanceTier::UntrustedExternal => "untrusted_external",
+            ProvenanceTier::DeterministicRule => "deterministic_rule",
+            ProvenanceTier::HumanApproved => "human_approved",
+            ProvenanceTier::VerifiedSensor => "verified_sensor",
+            ProvenanceTier::SystemOfRecord => "system_of_record",
+        }
+    }
+    pub fn parse(s: &str) -> Option<ProvenanceTier> {
+        match s {
+            "untrusted_external" => Some(ProvenanceTier::UntrustedExternal),
+            "deterministic_rule" => Some(ProvenanceTier::DeterministicRule),
+            "human_approved" => Some(ProvenanceTier::HumanApproved),
+            "verified_sensor" => Some(ProvenanceTier::VerifiedSensor),
+            "system_of_record" => Some(ProvenanceTier::SystemOfRecord),
+            _ => None,
+        }
+    }
+}
+
+impl Canon for ProvenanceTier {
+    fn to_json(&self) -> Json {
+        Json::Str(self.as_str().to_owned())
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let s = enum_str(j, path)?;
+        ProvenanceTier::parse(s).ok_or_else(|| unknown_variant(path, "ProvenanceTier", s))
+    }
+}
+
+/// Deterministic Simplex fallback mode invoked when an operation trips a boundary, stale-context watchdog, budget saturation, or category revocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum FallbackMode {
+    DeterministicHandler,
+    ReduceOnly,
+    ReadOnlyFallback,
+    ReconcileLookup,
+}
+
+impl FallbackMode {
+    pub const ALL: &'static [FallbackMode] = &[FallbackMode::DeterministicHandler, FallbackMode::ReduceOnly, FallbackMode::ReadOnlyFallback, FallbackMode::ReconcileLookup];
+    pub fn as_str(self) -> &'static str {
+        match self {
+            FallbackMode::DeterministicHandler => "deterministic_handler",
+            FallbackMode::ReduceOnly => "reduce_only",
+            FallbackMode::ReadOnlyFallback => "read_only_fallback",
+            FallbackMode::ReconcileLookup => "reconcile_lookup",
+        }
+    }
+    pub fn parse(s: &str) -> Option<FallbackMode> {
+        match s {
+            "deterministic_handler" => Some(FallbackMode::DeterministicHandler),
+            "reduce_only" => Some(FallbackMode::ReduceOnly),
+            "read_only_fallback" => Some(FallbackMode::ReadOnlyFallback),
+            "reconcile_lookup" => Some(FallbackMode::ReconcileLookup),
+            _ => None,
+        }
+    }
+}
+
+impl Canon for FallbackMode {
+    fn to_json(&self) -> Json {
+        Json::Str(self.as_str().to_owned())
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let s = enum_str(j, path)?;
+        FallbackMode::parse(s).ok_or_else(|| unknown_variant(path, "FallbackMode", s))
+    }
+}
+
+/// Condition under which a SimplexFallback route activates instead of failing open or freezing blindly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum FallbackTrigger {
+    UnknownOutcome,
+    BoundaryBreach,
+    StaleContext,
+    BudgetExhausted,
+    ModelTimeout,
+    CategoryRevoked,
+}
+
+impl FallbackTrigger {
+    pub const ALL: &'static [FallbackTrigger] = &[FallbackTrigger::UnknownOutcome, FallbackTrigger::BoundaryBreach, FallbackTrigger::StaleContext, FallbackTrigger::BudgetExhausted, FallbackTrigger::ModelTimeout, FallbackTrigger::CategoryRevoked];
+    pub fn as_str(self) -> &'static str {
+        match self {
+            FallbackTrigger::UnknownOutcome => "unknown_outcome",
+            FallbackTrigger::BoundaryBreach => "boundary_breach",
+            FallbackTrigger::StaleContext => "stale_context",
+            FallbackTrigger::BudgetExhausted => "budget_exhausted",
+            FallbackTrigger::ModelTimeout => "model_timeout",
+            FallbackTrigger::CategoryRevoked => "category_revoked",
+        }
+    }
+    pub fn parse(s: &str) -> Option<FallbackTrigger> {
+        match s {
+            "unknown_outcome" => Some(FallbackTrigger::UnknownOutcome),
+            "boundary_breach" => Some(FallbackTrigger::BoundaryBreach),
+            "stale_context" => Some(FallbackTrigger::StaleContext),
+            "budget_exhausted" => Some(FallbackTrigger::BudgetExhausted),
+            "model_timeout" => Some(FallbackTrigger::ModelTimeout),
+            "category_revoked" => Some(FallbackTrigger::CategoryRevoked),
+            _ => None,
+        }
+    }
+}
+
+impl Canon for FallbackTrigger {
+    fn to_json(&self) -> Json {
+        Json::Str(self.as_str().to_owned())
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let s = enum_str(j, path)?;
+        FallbackTrigger::parse(s).ok_or_else(|| unknown_variant(path, "FallbackTrigger", s))
+    }
+}
+
+/// Cryptographic suite used for call-bound hardware approval assertions (WebAuthn/Passkey ES256 or Ed25519, or raw Ed25519 hardware key).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum HardwareAuthSuite {
+    WebauthnEs256,
+    WebauthnEd25519,
+    Ed25519Key,
+}
+
+impl HardwareAuthSuite {
+    pub const ALL: &'static [HardwareAuthSuite] = &[HardwareAuthSuite::WebauthnEs256, HardwareAuthSuite::WebauthnEd25519, HardwareAuthSuite::Ed25519Key];
+    pub fn as_str(self) -> &'static str {
+        match self {
+            HardwareAuthSuite::WebauthnEs256 => "webauthn_es256",
+            HardwareAuthSuite::WebauthnEd25519 => "webauthn_ed25519",
+            HardwareAuthSuite::Ed25519Key => "ed25519_key",
+        }
+    }
+    pub fn parse(s: &str) -> Option<HardwareAuthSuite> {
+        match s {
+            "webauthn_es256" => Some(HardwareAuthSuite::WebauthnEs256),
+            "webauthn_ed25519" => Some(HardwareAuthSuite::WebauthnEd25519),
+            "ed25519_key" => Some(HardwareAuthSuite::Ed25519Key),
+            _ => None,
+        }
+    }
+}
+
+impl Canon for HardwareAuthSuite {
+    fn to_json(&self) -> Json {
+        Json::Str(self.as_str().to_owned())
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let s = enum_str(j, path)?;
+        HardwareAuthSuite::parse(s).ok_or_else(|| unknown_variant(path, "HardwareAuthSuite", s))
+    }
+}
+
+/// Three-valued Kleene outcome plus explicit Simplex fallback for portable AuthorityKernel evaluation. unknown never promotes to allow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum KernelVerdict {
+    Allow,
+    Deny,
+    Hold,
+    SimplexFallback,
+    Unknown,
+}
+
+impl KernelVerdict {
+    pub const ALL: &'static [KernelVerdict] = &[KernelVerdict::Allow, KernelVerdict::Deny, KernelVerdict::Hold, KernelVerdict::SimplexFallback, KernelVerdict::Unknown];
+    pub fn as_str(self) -> &'static str {
+        match self {
+            KernelVerdict::Allow => "allow",
+            KernelVerdict::Deny => "deny",
+            KernelVerdict::Hold => "hold",
+            KernelVerdict::SimplexFallback => "simplex_fallback",
+            KernelVerdict::Unknown => "unknown",
+        }
+    }
+    pub fn parse(s: &str) -> Option<KernelVerdict> {
+        match s {
+            "allow" => Some(KernelVerdict::Allow),
+            "deny" => Some(KernelVerdict::Deny),
+            "hold" => Some(KernelVerdict::Hold),
+            "simplex_fallback" => Some(KernelVerdict::SimplexFallback),
+            "unknown" => Some(KernelVerdict::Unknown),
+            _ => None,
+        }
+    }
+}
+
+impl Canon for KernelVerdict {
+    fn to_json(&self) -> Json {
+        Json::Str(self.as_str().to_owned())
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let s = enum_str(j, path)?;
+        KernelVerdict::parse(s).ok_or_else(|| unknown_variant(path, "KernelVerdict", s))
+    }
+}
+
+/// One dimension of a multi-dimensional AuthorityLease vector budget (e.g. currency_minor_units, effect_count, llm_tokens, compute_ms, records_read). Exact decimal/integer Value caps; never float.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResourceBudget {
+    pub dimension: String,
+    pub cap: Value,
+    pub used: Value,
+    pub unit: Option<String>,
+}
+
+impl Canon for ResourceBudget {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "dimension", &self.dimension);
+        put(&mut m, "cap", &self.cap);
+        put(&mut m, "used", &self.used);
+        put_opt(&mut m, "unit", &self.unit);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["dimension", "cap", "used", "unit"], path)?;
+        Ok(ResourceBudget { dimension: req(m, "dimension", path)?, cap: req(m, "cap", path)?, used: req(m, "used", path)?, unit: opt(m, "unit", path)? })
+    }
+}
+
+/// A time-bound, attenuable, multi-dimensional capability lease (Space + Time + Vector Budgets + Freshness Conditions). Child leases must strictly narrow their parent lease across every dimension.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AuthorityLease {
+    pub id: Id,
+    pub parent_lease: Option<Id>,
+    pub charter_digest: Digest,
+    pub tenant: Id,
+    pub subject: Id,
+    pub allowed_tools: Vec<Id>,
+    pub allowed_operations: Vec<String>,
+    pub allowed_categories: Vec<String>,
+    pub issued_ms: u64,
+    pub expires_ms: u64,
+    pub max_staleness_ms: Option<u64>,
+    pub budgets: Vec<ResourceBudget>,
+    pub revoked_ms: Option<u64>,
+    pub note: Option<String>,
+}
+
+impl Canon for AuthorityLease {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "id", &self.id);
+        put_opt(&mut m, "parent_lease", &self.parent_lease);
+        put(&mut m, "charter_digest", &self.charter_digest);
+        put(&mut m, "tenant", &self.tenant);
+        put(&mut m, "subject", &self.subject);
+        put(&mut m, "allowed_tools", &self.allowed_tools);
+        put(&mut m, "allowed_operations", &self.allowed_operations);
+        put(&mut m, "allowed_categories", &self.allowed_categories);
+        put(&mut m, "issued_ms", &self.issued_ms);
+        put(&mut m, "expires_ms", &self.expires_ms);
+        put_opt(&mut m, "max_staleness_ms", &self.max_staleness_ms);
+        put(&mut m, "budgets", &self.budgets);
+        put_opt(&mut m, "revoked_ms", &self.revoked_ms);
+        put_opt(&mut m, "note", &self.note);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["id", "parent_lease", "charter_digest", "tenant", "subject", "allowed_tools", "allowed_operations", "allowed_categories", "issued_ms", "expires_ms", "max_staleness_ms", "budgets", "revoked_ms", "note"], path)?;
+        Ok(AuthorityLease { id: req(m, "id", path)?, parent_lease: opt(m, "parent_lease", path)?, charter_digest: req(m, "charter_digest", path)?, tenant: req(m, "tenant", path)?, subject: req(m, "subject", path)?, allowed_tools: req(m, "allowed_tools", path)?, allowed_operations: req(m, "allowed_operations", path)?, allowed_categories: req(m, "allowed_categories", path)?, issued_ms: req(m, "issued_ms", path)?, expires_ms: req(m, "expires_ms", path)?, max_staleness_ms: opt(m, "max_staleness_ms", path)?, budgets: req(m, "budgets", path)?, revoked_ms: opt(m, "revoked_ms", path)?, note: opt(m, "note", path)? })
+    }
+}
+
+/// An authoritative read observation cached by the Guard or boundary adapter for freshness watchdogs and wire-level provenance argument pinning.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VerifiedRead {
+    pub source: Id,
+    pub operation: String,
+    pub entity_key: String,
+    pub fields: BTreeMap<String, Value>,
+    pub snapshot_digest: Option<Digest>,
+    pub observed_ms: u64,
+    pub provenance: ProvenanceTier,
+}
+
+impl Canon for VerifiedRead {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "source", &self.source);
+        put(&mut m, "operation", &self.operation);
+        put(&mut m, "entity_key", &self.entity_key);
+        put(&mut m, "fields", &self.fields);
+        put_opt(&mut m, "snapshot_digest", &self.snapshot_digest);
+        put(&mut m, "observed_ms", &self.observed_ms);
+        put(&mut m, "provenance", &self.provenance);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["source", "operation", "entity_key", "fields", "snapshot_digest", "observed_ms", "provenance"], path)?;
+        Ok(VerifiedRead { source: req(m, "source", path)?, operation: req(m, "operation", path)?, entity_key: req(m, "entity_key", path)?, fields: req(m, "fields", path)?, snapshot_digest: opt(m, "snapshot_digest", path)?, observed_ms: req(m, "observed_ms", path)?, provenance: req(m, "provenance", path)? })
+    }
+}
+
+/// Watchdog rule requiring a side-effecting call to rest on a VerifiedRead younger than max_staleness_ms (and optionally matching an exact snapshot_digest). Stale or clock-skewed reads decay to Kleene unknown.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FreshnessRule {
+    pub id: Id,
+    pub tool: Id,
+    pub operation: String,
+    pub source_operation: String,
+    pub key_field: String,
+    pub max_staleness_ms: u64,
+    pub require_snapshot_match: bool,
+    pub min_provenance: ProvenanceTier,
+}
+
+impl Canon for FreshnessRule {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "id", &self.id);
+        put(&mut m, "tool", &self.tool);
+        put(&mut m, "operation", &self.operation);
+        put(&mut m, "source_operation", &self.source_operation);
+        put(&mut m, "key_field", &self.key_field);
+        put(&mut m, "max_staleness_ms", &self.max_staleness_ms);
+        put(&mut m, "require_snapshot_match", &self.require_snapshot_match);
+        put(&mut m, "min_provenance", &self.min_provenance);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["id", "tool", "operation", "source_operation", "key_field", "max_staleness_ms", "require_snapshot_match", "min_provenance"], path)?;
+        Ok(FreshnessRule { id: req(m, "id", path)?, tool: req(m, "tool", path)?, operation: req(m, "operation", path)?, source_operation: req(m, "source_operation", path)?, key_field: req(m, "key_field", path)?, max_staleness_ms: req(m, "max_staleness_ms", path)?, require_snapshot_match: req(m, "require_snapshot_match", path)?, min_provenance: req(m, "min_provenance", path)? })
+    }
+}
+
+/// Wire-level taint/noninterference rule pinning a consequential write argument to a value observed in an authoritative VerifiedRead within the active session. allow_numeric_le permits exact numeric subsets (e.g. partial refund <= verified order total).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProvenanceRule {
+    pub id: Id,
+    pub tool: Id,
+    pub operation: String,
+    pub field: String,
+    pub source_operation: String,
+    pub source_field: String,
+    pub key_field: Option<String>,
+    pub min_provenance: ProvenanceTier,
+    pub max_staleness_ms: Option<u64>,
+    pub allow_numeric_le: bool,
+}
+
+impl Canon for ProvenanceRule {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "id", &self.id);
+        put(&mut m, "tool", &self.tool);
+        put(&mut m, "operation", &self.operation);
+        put(&mut m, "field", &self.field);
+        put(&mut m, "source_operation", &self.source_operation);
+        put(&mut m, "source_field", &self.source_field);
+        put_opt(&mut m, "key_field", &self.key_field);
+        put(&mut m, "min_provenance", &self.min_provenance);
+        put_opt(&mut m, "max_staleness_ms", &self.max_staleness_ms);
+        put(&mut m, "allow_numeric_le", &self.allow_numeric_le);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["id", "tool", "operation", "field", "source_operation", "source_field", "key_field", "min_provenance", "max_staleness_ms", "allow_numeric_le"], path)?;
+        Ok(ProvenanceRule { id: req(m, "id", path)?, tool: req(m, "tool", path)?, operation: req(m, "operation", path)?, field: req(m, "field", path)?, source_operation: req(m, "source_operation", path)?, source_field: req(m, "source_field", path)?, key_field: opt(m, "key_field", path)?, min_provenance: req(m, "min_provenance", path)?, max_staleness_ms: opt(m, "max_staleness_ms", path)?, allow_numeric_le: req(m, "allow_numeric_le", path)? })
+    }
+}
+
+/// Statically bounded O(1) finite-state call-ordering monitor. required_prior names operations that must have succeeded earlier (within window_ms if set); forbidden_after names tainting operations after which this call is locked (within window_ms if set).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SequenceRule {
+    pub id: Id,
+    pub tool: Id,
+    pub operation: String,
+    pub required_prior: Vec<String>,
+    pub forbidden_after: Vec<String>,
+    pub window_ms: Option<u64>,
+    pub match_key_field: Option<String>,
+}
+
+impl Canon for SequenceRule {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "id", &self.id);
+        put(&mut m, "tool", &self.tool);
+        put(&mut m, "operation", &self.operation);
+        put(&mut m, "required_prior", &self.required_prior);
+        put(&mut m, "forbidden_after", &self.forbidden_after);
+        put_opt(&mut m, "window_ms", &self.window_ms);
+        put_opt(&mut m, "match_key_field", &self.match_key_field);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["id", "tool", "operation", "required_prior", "forbidden_after", "window_ms", "match_key_field"], path)?;
+        Ok(SequenceRule { id: req(m, "id", path)?, tool: req(m, "tool", path)?, operation: req(m, "operation", path)?, required_prior: req(m, "required_prior", path)?, forbidden_after: req(m, "forbidden_after", path)?, window_ms: opt(m, "window_ms", path)?, match_key_field: opt(m, "match_key_field", path)? })
+    }
+}
+
+/// Deterministic fallback route selected by the Guard when an operation trips one of the declared triggers, avoiding both unsafe fail-open and blind SLA-breaking freezes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SimplexFallback {
+    pub operation: String,
+    pub mode: FallbackMode,
+    pub target: String,
+    pub triggers: Vec<FallbackTrigger>,
+    pub description: Option<String>,
+}
+
+impl Canon for SimplexFallback {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "operation", &self.operation);
+        put(&mut m, "mode", &self.mode);
+        put(&mut m, "target", &self.target);
+        put(&mut m, "triggers", &self.triggers);
+        put_opt(&mut m, "description", &self.description);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["operation", "mode", "target", "triggers", "description"], path)?;
+        Ok(SimplexFallback { operation: req(m, "operation", path)?, mode: req(m, "mode", path)?, target: req(m, "target", path)?, triggers: req(m, "triggers", path)?, description: opt(m, "description", path)? })
+    }
+}
+
+/// Out-of-band category-scoped circuit breaker (e.g. money_movement, external_comms, infra_mutation) revoking write authority for listed operations without taking down unrelated or read-only capabilities.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CategoryRevocation {
+    pub category: String,
+    pub revoked: bool,
+    pub reason: String,
+    pub by: Id,
+    pub at_ms: u64,
+    pub operations: Vec<String>,
+}
+
+impl Canon for CategoryRevocation {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "category", &self.category);
+        put(&mut m, "revoked", &self.revoked);
+        put(&mut m, "reason", &self.reason);
+        put(&mut m, "by", &self.by);
+        put(&mut m, "at_ms", &self.at_ms);
+        put(&mut m, "operations", &self.operations);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["category", "revoked", "reason", "by", "at_ms", "operations"], path)?;
+        Ok(CategoryRevocation { category: req(m, "category", path)?, revoked: req(m, "revoked", path)?, reason: req(m, "reason", path)?, by: req(m, "by", path)?, at_ms: req(m, "at_ms", path)?, operations: req(m, "operations", path)? })
+    }
+}
+
+/// Cryptographic approval assertion produced by a WebAuthn/Passkey/FIDO2 authenticator or hardware Ed25519 key bound to the exact canonical approval challenge digest (geo-hw-approval/1).
+#[derive(Debug, Clone, PartialEq)]
+pub struct HardwareApprovalAssertion {
+    pub suite: HardwareAuthSuite,
+    pub key_id: Id,
+    pub public_key: Bytes,
+    pub challenge_digest: Digest,
+    pub authenticator_data: Option<Bytes>,
+    pub client_data_json: Option<Bytes>,
+    pub signature: Bytes,
+    pub rp_id: Option<String>,
+    pub user_verified: bool,
+    pub signed_at_ms: u64,
+}
+
+impl Canon for HardwareApprovalAssertion {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "suite", &self.suite);
+        put(&mut m, "key_id", &self.key_id);
+        put(&mut m, "public_key", &self.public_key);
+        put(&mut m, "challenge_digest", &self.challenge_digest);
+        put_opt(&mut m, "authenticator_data", &self.authenticator_data);
+        put_opt(&mut m, "client_data_json", &self.client_data_json);
+        put(&mut m, "signature", &self.signature);
+        put_opt(&mut m, "rp_id", &self.rp_id);
+        put(&mut m, "user_verified", &self.user_verified);
+        put(&mut m, "signed_at_ms", &self.signed_at_ms);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["suite", "key_id", "public_key", "challenge_digest", "authenticator_data", "client_data_json", "signature", "rp_id", "user_verified", "signed_at_ms"], path)?;
+        Ok(HardwareApprovalAssertion { suite: req(m, "suite", path)?, key_id: req(m, "key_id", path)?, public_key: req(m, "public_key", path)?, challenge_digest: req(m, "challenge_digest", path)?, authenticator_data: opt(m, "authenticator_data", path)?, client_data_json: opt(m, "client_data_json", path)?, signature: req(m, "signature", path)?, rp_id: opt(m, "rp_id", path)?, user_verified: req(m, "user_verified", path)?, signed_at_ms: req(m, "signed_at_ms", path)? })
+    }
+}
+
+/// Three-stage cryptographic decision receipt separating (1) observed inputs & freshness, (2) authorized Guard/kernel decision, and (3) independent system-of-record confirmation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StageReceipt {
+    pub observed_inputs_digest: Digest,
+    pub max_input_age_ms: Option<u64>,
+    pub freshness_ok: bool,
+    pub authorized_outcome: KernelVerdict,
+    pub charter_or_policy_digest: Digest,
+    pub lease_id: Option<Id>,
+    pub fallback_target: Option<String>,
+    pub hardware_approval_verified: bool,
+    pub confirmed_effect_status: String,
+    pub confirmed_receipt_digest: Option<Digest>,
+}
+
+impl Canon for StageReceipt {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "observed_inputs_digest", &self.observed_inputs_digest);
+        put_opt(&mut m, "max_input_age_ms", &self.max_input_age_ms);
+        put(&mut m, "freshness_ok", &self.freshness_ok);
+        put(&mut m, "authorized_outcome", &self.authorized_outcome);
+        put(&mut m, "charter_or_policy_digest", &self.charter_or_policy_digest);
+        put_opt(&mut m, "lease_id", &self.lease_id);
+        put_opt(&mut m, "fallback_target", &self.fallback_target);
+        put(&mut m, "hardware_approval_verified", &self.hardware_approval_verified);
+        put(&mut m, "confirmed_effect_status", &self.confirmed_effect_status);
+        put_opt(&mut m, "confirmed_receipt_digest", &self.confirmed_receipt_digest);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["observed_inputs_digest", "max_input_age_ms", "freshness_ok", "authorized_outcome", "charter_or_policy_digest", "lease_id", "fallback_target", "hardware_approval_verified", "confirmed_effect_status", "confirmed_receipt_digest"], path)?;
+        Ok(StageReceipt { observed_inputs_digest: req(m, "observed_inputs_digest", path)?, max_input_age_ms: opt(m, "max_input_age_ms", path)?, freshness_ok: req(m, "freshness_ok", path)?, authorized_outcome: req(m, "authorized_outcome", path)?, charter_or_policy_digest: req(m, "charter_or_policy_digest", path)?, lease_id: opt(m, "lease_id", path)?, fallback_target: opt(m, "fallback_target", path)?, hardware_approval_verified: req(m, "hardware_approval_verified", path)?, confirmed_effect_status: req(m, "confirmed_effect_status", path)?, confirmed_receipt_digest: opt(m, "confirmed_receipt_digest", path)? })
+    }
+}
+
+/// Deterministic output of one portable AuthorityKernel evaluation step (shared across Rust, WebAssembly, embedded no_std, and SDK bindings).
+#[derive(Debug, Clone, PartialEq)]
+pub struct KernelDecision {
+    pub verdict: KernelVerdict,
+    pub trigger: Option<FallbackTrigger>,
+    pub fallback: Option<SimplexFallback>,
+    pub reasons: Vec<String>,
+    pub stage_receipt: StageReceipt,
+}
+
+impl Canon for KernelDecision {
+    fn to_json(&self) -> Json {
+        let mut m = BTreeMap::new();
+        put(&mut m, "verdict", &self.verdict);
+        put_opt(&mut m, "trigger", &self.trigger);
+        put_opt(&mut m, "fallback", &self.fallback);
+        put(&mut m, "reasons", &self.reasons);
+        put(&mut m, "stage_receipt", &self.stage_receipt);
+        Json::Obj(m)
+    }
+    fn from_json(j: &Json, path: &str) -> Result<Self, DecodeError> {
+        let m = obj(j, path)?;
+        only_fields(m, &["verdict", "trigger", "fallback", "reasons", "stage_receipt"], path)?;
+        Ok(KernelDecision { verdict: req(m, "verdict", path)?, trigger: opt(m, "trigger", path)?, fallback: opt(m, "fallback", path)?, reasons: req(m, "reasons", path)?, stage_receipt: req(m, "stage_receipt", path)? })
+    }
+}
+
 /// Decode `bytes` as the named contract type and re-encode canonically.
 pub fn roundtrip_named(type_name: &str, bytes: &[u8]) -> Result<Vec<u8>, DecodeError> {
     match type_name {
@@ -10641,6 +11209,22 @@ pub fn roundtrip_named(type_name: &str, bytes: &[u8]) -> Result<Vec<u8>, DecodeE
         "AuthorityCeiling" => AuthorityCeiling::decode(bytes).map(|v| v.encode()),
         "AuthorityStepDownCause" => AuthorityStepDownCause::decode(bytes).map(|v| v.encode()),
         "AuthorityStepDown" => AuthorityStepDown::decode(bytes).map(|v| v.encode()),
+        "ProvenanceTier" => ProvenanceTier::decode(bytes).map(|v| v.encode()),
+        "FallbackMode" => FallbackMode::decode(bytes).map(|v| v.encode()),
+        "FallbackTrigger" => FallbackTrigger::decode(bytes).map(|v| v.encode()),
+        "HardwareAuthSuite" => HardwareAuthSuite::decode(bytes).map(|v| v.encode()),
+        "KernelVerdict" => KernelVerdict::decode(bytes).map(|v| v.encode()),
+        "ResourceBudget" => ResourceBudget::decode(bytes).map(|v| v.encode()),
+        "AuthorityLease" => AuthorityLease::decode(bytes).map(|v| v.encode()),
+        "VerifiedRead" => VerifiedRead::decode(bytes).map(|v| v.encode()),
+        "FreshnessRule" => FreshnessRule::decode(bytes).map(|v| v.encode()),
+        "ProvenanceRule" => ProvenanceRule::decode(bytes).map(|v| v.encode()),
+        "SequenceRule" => SequenceRule::decode(bytes).map(|v| v.encode()),
+        "SimplexFallback" => SimplexFallback::decode(bytes).map(|v| v.encode()),
+        "CategoryRevocation" => CategoryRevocation::decode(bytes).map(|v| v.encode()),
+        "HardwareApprovalAssertion" => HardwareApprovalAssertion::decode(bytes).map(|v| v.encode()),
+        "StageReceipt" => StageReceipt::decode(bytes).map(|v| v.encode()),
+        "KernelDecision" => KernelDecision::decode(bytes).map(|v| v.encode()),
         "Value" => Value::decode(bytes).map(|v| v.encode()),
         other => panic!("unknown contract type {other}"),
     }

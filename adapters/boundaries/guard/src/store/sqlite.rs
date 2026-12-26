@@ -129,10 +129,40 @@ ALTER TABLE approvals ADD COLUMN needed INTEGER;
 ALTER TABLE approvals ADD COLUMN votes TEXT;
 ";
 
+/// Version 8 (ADR-0072): durable multi-dimensional authority leases (with atomic vector budget
+/// usage), category-scoped circuit breakers, and verified hardware approval assertions so leases,
+/// spent budgets, revocations, paused categories, and hardware-signed approvals survive Guard
+/// restarts and serialize cleanly under concurrent calls.
+const SCHEMA_V8: &str = "
+CREATE TABLE IF NOT EXISTS authority_leases(
+    id TEXT PRIMARY KEY,
+    parent_lease TEXT,
+    tenant TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    issued_ms INTEGER NOT NULL,
+    expires_ms INTEGER NOT NULL,
+    revoked_ms INTEGER,
+    blob BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS authority_leases_tenant ON authority_leases(tenant, expires_ms);
+CREATE TABLE IF NOT EXISTS category_revocations(
+    category TEXT PRIMARY KEY,
+    revoked INTEGER NOT NULL,
+    at_ms INTEGER NOT NULL,
+    blob BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS hardware_approvals(
+    approval_id TEXT PRIMARY KEY,
+    key_id TEXT NOT NULL,
+    verified_ms INTEGER NOT NULL,
+    assertion BLOB NOT NULL
+);
+";
+
 /// The store schema this Guard writes. A store with a newer version is refused (it was written by
 /// a newer Guard whose records this one cannot read faithfully); an older one is migrated in one
 /// transaction.
-pub const SCHEMA_VERSION: i64 = 7;
+pub const SCHEMA_VERSION: i64 = 8;
 
 fn migrate(conn: &mut Connection) -> R<()> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -162,6 +192,9 @@ fn migrate(conn: &mut Connection) -> R<()> {
     }
     if v < 7 {
         tx.execute_batch(SCHEMA_V7)?;
+    }
+    if v < 8 {
+        tx.execute_batch(SCHEMA_V8)?;
     }
     if v < SCHEMA_VERSION {
         tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION}"))?;
@@ -780,6 +813,12 @@ impl SqliteStore {
                     String::from_utf8_lossy(&l.value.encode()).to_string(), String::from_utf8_lossy(&l.cap.encode()).to_string(), a.decision.id.as_str()],
             )?;
             reservations.push(rid);
+        }
+        // ADR-0072: charge the AuthorityLease vector budgets inside the same IMMEDIATE
+        // transaction so concurrent calls cannot double-spend a lease, and a failed admission
+        // (intent conflict / fence / limit) rolls back the budget charge atomically.
+        if let Some(charge) = &a.authority_lease {
+            charge_lease_in_tx(&tx, charge, a.now_ms)?;
         }
         let fence = match &a.intent {
             Some(i) => Some(claim_intent(&tx, i, a)?),
@@ -1434,6 +1473,188 @@ impl SqliteStore {
         }
         Ok(out)
     }
+
+    // ---------------------------------------------------------------- ADR-0072 durable primitives
+
+    /// Durably register a root or strictly attenuated child [`AuthorityLease`] inside an
+    /// `IMMEDIATE` transaction. Rejects duplicate lease ids (preventing budget-reset overwrites)
+    /// and validates `child ⊑ parent` against the committed parent lease row.
+    pub fn register_authority_lease(&self, lease: &AuthorityLease, now_ms: u64) -> R<Result<(), String>> {
+        self.reachable()?;
+        if let Err(why) = geo_rules::primitives::validate_lease(lease) {
+            return Ok(Err(why));
+        }
+        let mut c = self.c();
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let exists: Option<i64> = tx
+            .query_row("SELECT 1 FROM authority_leases WHERE id=?1", [lease.id.as_str()], |r| r.get(0))
+            .optional()?;
+        if exists.is_some() {
+            return Ok(Err(format!("authority lease {} is already registered", lease.id)));
+        }
+        if let Some(parent_id) = &lease.parent_lease {
+            let parent_blob: Option<Vec<u8>> = tx
+                .query_row("SELECT blob FROM authority_leases WHERE id=?1", [parent_id.as_str()], |r| r.get(0))
+                .optional()?;
+            let Some(blob) = parent_blob else {
+                return Ok(Err(format!("parent lease {parent_id} is not registered")));
+            };
+            let parent = AuthorityLease::decode(&blob)
+                .map_err(|e| StoreError::Corrupt(format!("corrupt parent lease {parent_id}: {e}")))?;
+            if let Err(why) = geo_rules::primitives::check_attenuation(&parent, lease, now_ms) {
+                return Ok(Err(why));
+            }
+        }
+        tx.execute(
+            "INSERT INTO authority_leases(id,parent_lease,tenant,subject,issued_ms,expires_ms,revoked_ms,blob) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
+            params![
+                lease.id.as_str(),
+                lease.parent_lease.as_ref().map(|p| p.as_str()),
+                lease.tenant.as_str(),
+                lease.subject.as_str(),
+                lease.issued_ms as i64,
+                lease.expires_ms as i64,
+                lease.revoked_ms.map(|v| v as i64),
+                lease.encode(),
+            ],
+        )?;
+        tx.commit()?;
+        Ok(Ok(()))
+    }
+
+    pub fn authority_lease(&self, id: &str) -> R<Option<AuthorityLease>> {
+        self.reachable()?;
+        let blob: Option<Vec<u8>> =
+            self.c().query_row("SELECT blob FROM authority_leases WHERE id=?1", [id], |r| r.get(0)).optional()?;
+        match blob {
+            None => Ok(None),
+            Some(b) => AuthorityLease::decode(&b)
+                .map(Some)
+                .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}"))),
+        }
+    }
+
+    pub fn authority_leases(&self) -> R<Vec<AuthorityLease>> {
+        self.reachable()?;
+        let c = self.c();
+        let mut st = c.prepare("SELECT id, blob FROM authority_leases ORDER BY id")?;
+        let rows = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id, blob) = row?;
+            let lease = AuthorityLease::decode(&blob)
+                .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}")))?;
+            out.push(lease);
+        }
+        Ok(out)
+    }
+
+    pub fn revoke_authority_lease(&self, id: &str, now_ms: u64) -> R<Result<AuthorityLease, String>> {
+        self.reachable()?;
+        let mut c = self.c();
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let blob: Option<Vec<u8>> =
+            tx.query_row("SELECT blob FROM authority_leases WHERE id=?1", [id], |r| r.get(0)).optional()?;
+        let Some(blob) = blob else {
+            return Ok(Err(format!("no such lease {id}")));
+        };
+        let mut lease = AuthorityLease::decode(&blob)
+            .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {id}: {e}")))?;
+        if lease.revoked_ms.is_none() {
+            lease.revoked_ms = Some(now_ms);
+            tx.execute(
+                "UPDATE authority_leases SET revoked_ms=?2, blob=?3 WHERE id=?1",
+                params![id, now_ms as i64, lease.encode()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(Ok(lease))
+    }
+
+    pub fn check_or_charge_authority_lease(
+        &self,
+        charge: &AuthorityLeaseCharge,
+        now_ms: u64,
+        commit: bool,
+    ) -> R<geo_rules::primitives::LeaseCheck> {
+        self.reachable()?;
+        if !commit {
+            let lease = self.authority_lease(charge.lease_id.as_str())?;
+            return Ok(super::evaluate_lease_charge(lease.as_ref(), charge, now_ms));
+        }
+        let mut c = self.c();
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let blob: Option<Vec<u8>> = tx
+            .query_row("SELECT blob FROM authority_leases WHERE id=?1", [charge.lease_id.as_str()], |r| r.get(0))
+            .optional()?;
+        let lease = match blob {
+            None => None,
+            Some(b) => Some(
+                AuthorityLease::decode(&b)
+                    .map_err(|e| StoreError::Corrupt(format!("corrupt authority lease {}: {e}", charge.lease_id)))?,
+            ),
+        };
+        let check = super::evaluate_lease_charge(lease.as_ref(), charge, now_ms);
+        if matches!(check.verdict, geo_rules::primitives::PrimitiveVerdict::Allow(_))
+            && let Some(next) = &check.updated_lease
+        {
+            tx.execute(
+                "UPDATE authority_leases SET revoked_ms=?2, blob=?3 WHERE id=?1",
+                params![charge.lease_id.as_str(), next.revoked_ms.map(|v| v as i64), next.encode()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(check)
+    }
+
+    pub fn set_category_revocation(&self, rev: &CategoryRevocation) -> R<()> {
+        self.reachable()?;
+        self.c().execute(
+            "INSERT INTO category_revocations(category,revoked,at_ms,blob) VALUES(?1,?2,?3,?4)
+             ON CONFLICT(category) DO UPDATE SET revoked=excluded.revoked, at_ms=excluded.at_ms, blob=excluded.blob",
+            params![rev.category, rev.revoked as i64, rev.at_ms as i64, rev.encode()],
+        )?;
+        Ok(())
+    }
+
+    pub fn category_revocations(&self) -> R<Vec<CategoryRevocation>> {
+        self.reachable()?;
+        let c = self.c();
+        let mut st = c.prepare("SELECT category, blob FROM category_revocations ORDER BY category")?;
+        let rows = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (cat, blob) = row?;
+            let rec = CategoryRevocation::decode(&blob)
+                .map_err(|e| StoreError::Corrupt(format!("corrupt category revocation {cat}: {e}")))?;
+            out.push(rec);
+        }
+        Ok(out)
+    }
+
+    pub fn record_hardware_approval(
+        &self,
+        approval_id: &str,
+        assertion: &HardwareApprovalAssertion,
+        verified_ms: u64,
+    ) -> R<()> {
+        self.reachable()?;
+        self.c().execute(
+            "INSERT INTO hardware_approvals(approval_id,key_id,verified_ms,assertion) VALUES(?1,?2,?3,?4)
+             ON CONFLICT(approval_id) DO UPDATE SET key_id=excluded.key_id, verified_ms=excluded.verified_ms, assertion=excluded.assertion",
+            params![approval_id, assertion.key_id.as_str(), verified_ms as i64, assertion.encode()],
+        )?;
+        Ok(())
+    }
+
+    pub fn has_hardware_approval(&self, approval_id: &str) -> R<bool> {
+        self.reachable()?;
+        let found: Option<i64> = self
+            .c()
+            .query_row("SELECT 1 FROM hardware_approvals WHERE approval_id=?1", [approval_id], |r| r.get(0))
+            .optional()?;
+        Ok(found.is_some())
+    }
 }
 
 /// The trait is the engine's view of the store; each method is the inherent method of the same name.
@@ -1806,6 +2027,52 @@ impl GuardStore for SqliteStore {
     fn counts(&self) -> R<BTreeMap<String, u64>> {
         SqliteStore::counts(self)
     }
+
+    fn register_authority_lease(&self, lease: &AuthorityLease, now_ms: u64) -> R<Result<(), String>> {
+        SqliteStore::register_authority_lease(self, lease, now_ms)
+    }
+
+    fn authority_lease(&self, id: &str) -> R<Option<AuthorityLease>> {
+        SqliteStore::authority_lease(self, id)
+    }
+
+    fn authority_leases(&self) -> R<Vec<AuthorityLease>> {
+        SqliteStore::authority_leases(self)
+    }
+
+    fn revoke_authority_lease(&self, id: &str, now_ms: u64) -> R<Result<AuthorityLease, String>> {
+        SqliteStore::revoke_authority_lease(self, id, now_ms)
+    }
+
+    fn check_or_charge_authority_lease(
+        &self,
+        charge: &AuthorityLeaseCharge,
+        now_ms: u64,
+        commit: bool,
+    ) -> R<geo_rules::primitives::LeaseCheck> {
+        SqliteStore::check_or_charge_authority_lease(self, charge, now_ms, commit)
+    }
+
+    fn set_category_revocation(&self, rev: &CategoryRevocation) -> R<()> {
+        SqliteStore::set_category_revocation(self, rev)
+    }
+
+    fn category_revocations(&self) -> R<Vec<CategoryRevocation>> {
+        SqliteStore::category_revocations(self)
+    }
+
+    fn record_hardware_approval(
+        &self,
+        approval_id: &str,
+        assertion: &HardwareApprovalAssertion,
+        verified_ms: u64,
+    ) -> R<()> {
+        SqliteStore::record_hardware_approval(self, approval_id, assertion, verified_ms)
+    }
+
+    fn has_hardware_approval(&self, approval_id: &str) -> R<bool> {
+        SqliteStore::has_hardware_approval(self, approval_id)
+    }
 }
 
 const CRED_COLS: &str = "id,kind,subject,issued_ms,expires_ms,revoked_ms,issued_by,note";
@@ -2044,6 +2311,49 @@ fn fence_stands(tx: &rusqlite::Transaction<'_>, g: &FenceGuard<'_>, to: &str) ->
         ],
     )?;
     Ok(false)
+}
+
+/// Inside an admission transaction (ADR-0072): atomically verify and charge an
+/// [`AuthorityLease`] so concurrent requests cannot double-spend vector budgets and any later
+/// failure in `admit` rolls back the budget debit together with approvals, limits, and intents.
+fn charge_lease_in_tx(
+    tx: &rusqlite::Transaction<'_>,
+    charge: &AuthorityLeaseCharge,
+    now_ms: u64,
+) -> Result<(), AdmitError> {
+    let blob: Option<Vec<u8>> = tx
+        .query_row("SELECT blob FROM authority_leases WHERE id=?1", [charge.lease_id.as_str()], |r| r.get(0))
+        .optional()?;
+    let lease = match blob {
+        None => None,
+        Some(b) => Some(AuthorityLease::decode(&b).map_err(|e| {
+            AdmitError::Store(StoreError::Corrupt(format!("corrupt authority lease {}: {e}", charge.lease_id)))
+        })?),
+    };
+    let check = super::evaluate_lease_charge(lease.as_ref(), charge, now_ms);
+    match check.verdict {
+        geo_rules::primitives::PrimitiveVerdict::Allow(_) => {
+            if let Some(next) = &check.updated_lease {
+                tx.execute(
+                    "UPDATE authority_leases SET revoked_ms=?2, blob=?3 WHERE id=?1",
+                    params![charge.lease_id.as_str(), next.revoked_ms.map(|v| v as i64), next.encode()],
+                )?;
+            }
+            Ok(())
+        }
+        geo_rules::primitives::PrimitiveVerdict::Deny(reason) => Err(AdmitError::LeaseRejected {
+            reason,
+            budget_exhausted: check.budget_exhausted,
+            stale_context: check.stale_context,
+            unknown: false,
+        }),
+        geo_rules::primitives::PrimitiveVerdict::Unknown(reason) => Err(AdmitError::LeaseRejected {
+            reason,
+            budget_exhausted: check.budget_exhausted,
+            stale_context: check.stale_context,
+            unknown: true,
+        }),
+    }
 }
 
 fn claim_intent(tx: &rusqlite::Transaction<'_>, i: &IntentClaim, a: &Admission<'_>) -> Result<u64, AdmitError> {

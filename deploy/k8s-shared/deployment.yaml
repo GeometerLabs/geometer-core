@@ -1,0 +1,90 @@
+# Two replicas on PostgreSQL, with a rolling update that never takes the last ready pod away (maxUnavailable 0). They
+# keep no ledger: their evidence goes to the database's outbox and the ledger writer (ledger-writer.yaml) appends it.
+# A replica has no volume of its own; /var/lib/geo-guard is scratch space for its fallback log.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geo-guard
+  labels:
+    app.kubernetes.io/name: geo-guard
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geo-guard
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: geo-guard
+    spec:
+      # Upstream timeout (15 s in the ConfigMap) + 15 s. Raise both together.
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: guard
+          image: ghcr.io/geometerlabs/geo-guard:latest
+          imagePullPolicy: IfNotPresent
+          args: ["run", "--config", "/etc/geo-guard/guard.toml"]
+          env:
+            - name: PROVIDER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: geo-guard-secrets
+                  key: provider_key
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: geo-guard-secrets
+                  key: database_url
+          ports:
+            - { name: proxy, containerPort: 8080 }
+            - { name: health, containerPort: 8081 }
+            - { name: admin, containerPort: 8082 }
+          startupProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: health }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - { name: config, mountPath: /etc/geo-guard, readOnly: true }
+            - { name: tls, mountPath: /etc/geo-guard-tls, readOnly: true }
+            - { name: state, mountPath: /var/lib/geo-guard }
+      volumes:
+        - name: config
+          configMap:
+            name: geo-guard-config
+        - name: tls
+          secret:
+            secretName: geo-guard-tls
+            defaultMode: 0440
+        - name: state
+          emptyDir: { sizeLimit: 64Mi }

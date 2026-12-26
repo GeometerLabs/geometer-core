@@ -48,9 +48,12 @@ pub fn per_call(body: &RuleBody) -> bool {
     )
 }
 
-/// An argument by its name, or by a dotted path into nested objects (`amount.value`). A name that itself
-/// holds a dot wins over the path.
-fn argument<'a>(args: &'a BTreeMap<String, Value>, path: &str) -> Option<&'a Value> {
+/// Look up an argument by flat name, or by a dotted path into nested objects (`amount.value`).
+/// An exact top-level key wins over a dotted traversal.
+///
+/// Shared across per-call rule evaluation, Layer-0 hardware-inspired primitives
+/// (`freshness`, `provenance`, `automaton`), and the `geo-guard` runtime.
+pub fn lookup_arg<'a>(args: &'a BTreeMap<String, Value>, path: &str) -> Option<&'a Value> {
     if let Some(v) = args.get(path) {
         return Some(v);
     }
@@ -63,14 +66,13 @@ fn argument<'a>(args: &'a BTreeMap<String, Value>, path: &str) -> Option<&'a Val
     Some(v)
 }
 
-/// An argument as an exact number: ints and decimals as they are, text such as "80.00" or "500" read
-/// as the decimal or integer it spells. Anything else (including exponent or float text) is not a number
-/// here, so a bound is never decided on a rounded value.
-fn exact_number(v: &Value) -> Option<Value> {
+/// Convert a portable value into an exact number (`Int` or `Dec`), reading plain numeric
+/// text such as `"80.00"` or `"500"` without passing through binary floating point.
+pub fn exact_number(v: &Value) -> Option<Value> {
     match v {
         Value::Int(_) | Value::Dec(_) => Some(v.clone()),
         Value::Str(s) if geo_contracts::value::valid_dec_text(s) => Some(Value::Dec(s.clone())),
-        Value::Str(s) if s.parse::<i128>().is_ok() => Some(Value::int(s.parse::<i128>().ok()?)),
+        Value::Str(s) if geo_contracts::value::valid_int_text(s) => Some(Value::Int(s.clone())),
         _ => None,
     }
 }
@@ -105,7 +107,7 @@ pub fn wire_number_problem(
     if t != tool || o != operation || exempt(args, unless) {
         return None;
     }
-    let raw = argument(args, field).filter(|v| !matches!(v, Value::Absent | Value::Null))?;
+    let raw = lookup_arg(args, field).filter(|v| !matches!(v, Value::Absent | Value::Null))?;
     let whole = [min, max].iter().all(|b| b.as_ref().is_none_or(|v| matches!(v, Value::Int(_))));
     let fraction = |n: &str| {
         format!(
@@ -258,7 +260,7 @@ pub fn decide_call(
             if exempt(args, unless) {
                 return CallDecision::NotApplicable("exempt by an unless condition".into());
             }
-            let Some(raw) = argument(args, field).filter(|v| !matches!(v, Value::Absent | Value::Null)) else {
+            let Some(raw) = lookup_arg(args, field).filter(|v| !matches!(v, Value::Absent | Value::Null)) else {
                 return CallDecision::Unknown(format!("no {field} in the call"));
             };
             let Some(n) = exact_number(raw) else {

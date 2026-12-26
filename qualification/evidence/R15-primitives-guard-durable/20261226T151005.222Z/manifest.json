@@ -1,0 +1,67 @@
+{
+  "producer": "geo-qual/0.2.3",
+  "case": {
+    "id": "R15-primitives-guard-durable",
+    "gate": "R15",
+    "title": "ADR-0072 Guard runtime & SQLite v8 durability: v0/v1->v8 migration and newer v9 refusal, ACID lease budget debit inside admit() with rollback on fenced admission, 12-thread concurrent zero-double-spend race, restart survival and sibling-replica enforcement of leases/budgets/category pauses, freshness/provenance/Simplex fallback routing, and persisted WebAuthn Ed25519 hardware approvals",
+    "scenarios": [
+      "Q59",
+      "Q64"
+    ],
+    "automation": [],
+    "class": "live_owned",
+    "run": "cargo test -p geo-guard --locked --test primitives_persistence --test store_schema && cargo test -p geo-guard --locked --lib adr0072_",
+    "parser": "cargo-test",
+    "inputs": [
+      "adapters/boundaries/guard",
+      "crates/geo-rules",
+      "crates/geo-contracts/src",
+      "crates/geo-evidence/src",
+      "crates/geo-verify/src"
+    ],
+    "crates": [
+      "geo-guard"
+    ],
+    "timeout_secs": 900,
+    "env": {}
+  },
+  "run_id": "20261226T151005.222Z",
+  "started_unix_ms": 1798297805222,
+  "duration_ms": 14761,
+  "exit_code": 0,
+  "timed_out": false,
+  "vcs_head": "2a56d74d1d2e24e6adbcc14fafe424202c375ec0",
+  "vcs_dirty": true,
+  "inputs_digest": "f147f14cee912aa604f193cd611826922bf47d37681ad49edc6e3dbb8fd46c59",
+  "toolchains": {
+    "docker": "",
+    "go": "go version go1.27.1 darwin/arm64",
+    "java": "The operation couldn’t be completed. Unable to locate a Java Runtime.",
+    "node": "v26.10.0",
+    "python": "Python 3.14.8",
+    "rust": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "platform": {
+    "arch": "aarch64",
+    "os": "macos",
+    "runner": "local"
+  },
+  "files": [
+    {
+      "path": "stderr.txt",
+      "sha256": "92fa76bcc47f3d36ca1a66233083b92265fc35e16eb07034018029b758281d2a",
+      "bytes": 963
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "73b89ae6626ca12482b6949696caafaf8d44d5a72712e8fd3674f084470b33a9",
+      "bytes": 1115
+    }
+  ],
+  "derived": {
+    "outcome": "pass",
+    "passed": 8,
+    "failed": 0,
+    "detail": ""
+  }
+}

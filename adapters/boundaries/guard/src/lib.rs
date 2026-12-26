@@ -13,6 +13,7 @@ pub mod licence_keys;
 pub mod notify;
 pub mod oidc;
 pub mod pins;
+pub mod primitives;
 pub mod receipt;
 pub mod reconcile;
 pub mod reload;

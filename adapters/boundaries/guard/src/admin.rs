@@ -252,6 +252,78 @@ pub fn handle_from(g: &Arc<Guard>, req: &Request, source: Option<&str>) -> Respo
             Ok(v) => json_response(200, &json!({"events": v})),
             Err(e) => err(503, e.to_string()),
         },
+        // ADR-0072: durable multi-dimensional AuthorityLeases (register / attenuate / list / revoke).
+        ("GET", "/admin/leases") => match g.store.authority_leases() {
+            Ok(leases) => json_response(200, &json!({"leases": leases.iter().map(j).collect::<Vec<_>>()})),
+            Err(e) => err(503, e.to_string()),
+        },
+        ("POST", "/admin/leases") => {
+            let raw = serde_json::to_vec(&body).unwrap_or_default();
+            let lease = match AuthorityLease::decode(&raw) {
+                Ok(l) => l,
+                Err(e) => return err(400, format!("invalid AuthorityLease JSON: {e}")),
+            };
+            match g.store.register_authority_lease(&lease, now) {
+                Ok(Ok(())) => {
+                    let _ = g.evidence.control(
+                        "authority_lease_registered",
+                        json!({"lease_id": lease.id.as_str(), "parent_lease": lease.parent_lease.as_ref().map(|p| p.as_str()), "by": admin.as_str()}),
+                        now,
+                    );
+                    json_response(200, &j(&lease))
+                }
+                Ok(Err(why)) => err(409, why),
+                Err(e) => err(503, e.to_string()),
+            }
+        }
+        ("POST", p) if p.starts_with("/admin/leases/") && p.ends_with("/revoke") => {
+            let lid = p["/admin/leases/".len()..].trim_end_matches("/revoke");
+            match g.store.revoke_authority_lease(lid, now) {
+                Ok(Ok(revoked)) => {
+                    let _ = g.evidence.control(
+                        "authority_lease_revoked",
+                        json!({"lease_id": revoked.id.as_str(), "by": admin.as_str(), "at_ms": now.to_string()}),
+                        now,
+                    );
+                    json_response(200, &j(&revoked))
+                }
+                Ok(Err(why)) => err(404, why),
+                Err(e) => err(503, e.to_string()),
+            }
+        }
+        // ADR-0072: durable category-scoped circuit breakers (partial authority revocation).
+        ("GET", "/admin/categories") => match g.store.category_revocations() {
+            Ok(cats) => json_response(200, &json!({"categories": cats.iter().map(j).collect::<Vec<_>>()})),
+            Err(e) => err(503, e.to_string()),
+        },
+        ("POST", "/admin/categories/revoke") => {
+            let Some(category) = body["category"].as_str().filter(|s| !s.trim().is_empty()) else {
+                return err(400, "category (non-empty string) is required");
+            };
+            let revoked = body["revoked"].as_bool().unwrap_or(true);
+            let reason = body["reason"].as_str().unwrap_or("operator circuit breaker").to_string();
+            let operations: Vec<String> = body["operations"]
+                .as_array()
+                .map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+                .unwrap_or_default();
+            let event = CategoryRevocation {
+                category: category.to_string(),
+                revoked,
+                reason,
+                by: admin.clone(),
+                at_ms: now,
+                operations,
+            };
+            if let Err(e) = g.store.set_category_revocation(&event) {
+                return err(503, e.to_string());
+            }
+            g.primitives
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .apply_category_revocation(event.clone());
+            let _ = g.evidence.control("category_revocation", j(&event), now);
+            json_response(200, &j(&event))
+        }
         _ => err(404, "no such route"),
     }
 }
@@ -364,11 +436,37 @@ fn approver_routes(
                 g.evidence.control("approvals_read", json!({"by": approver.map(|a| a.id.as_str().to_string())}), now);
             json_response(200, &g.reviews(approver))
         }
+        ("GET", p) if p.starts_with("/admin/approvals/") && p.ends_with("/challenge") => {
+            let aid = p["/admin/approvals/".len()..].trim_end_matches("/challenge");
+            match g.store.approval(aid) {
+                Ok(Some(a)) => {
+                    let rp_id = g
+                        .cfg()
+                        .primitives
+                        .hardware_approval
+                        .as_ref()
+                        .and_then(|c| c.rp_id.clone());
+                    json_response(200, &crate::primitives::approval_challenge_json(&a, rp_id.as_deref(), None))
+                }
+                Ok(None) => err(404, format!("no approval {aid}")),
+                Err(e) => err(503, e.to_string()),
+            }
+        }
         ("POST", p) if p.starts_with("/admin/approvals/") && (p.ends_with("/approve") || p.ends_with("/deny")) => {
             let rest = &p["/admin/approvals/".len()..];
             let (aid, verb) = rest.rsplit_once('/')?;
             let Some(ap) = approver else { return Some(no_authority()) };
-            answer(g.decide_as(ap, aid, verb == "approve"))
+            let hw_assertion = match body.get("hardware_assertion") {
+                Some(v) if !v.is_null() => {
+                    let raw = serde_json::to_vec(v).unwrap_or_default();
+                    match HardwareApprovalAssertion::decode(&raw) {
+                        Ok(a) => Some(a),
+                        Err(e) => return Some(err(400, format!("invalid hardware_assertion: {e}"))),
+                    }
+                }
+                _ => None,
+            };
+            answer(g.decide_as_with_hardware(ap, aid, verb == "approve", hw_assertion.as_ref()))
         }
         ("POST", p) if p.starts_with("/admin/approvals/") && p.ends_with("/revoke") && admin.is_none() => {
             let aid = p["/admin/approvals/".len()..].trim_end_matches("/revoke");

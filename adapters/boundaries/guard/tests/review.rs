@@ -304,6 +304,7 @@ fn a_per_agent_stop_is_also_checked_at_admission() {
         approval: None,
         limits: vec![],
         intent: None,
+        authority_lease: None,
         now_ms: g.now(),
     };
     match st.admit(&adm) {

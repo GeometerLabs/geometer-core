@@ -191,7 +191,7 @@ pub fn render_review_html(charter: &Charter, proof: Option<&ProofSummary>) -> Re
         ),
         None => "None".to_string(),
     };
-    let technical = facts(&[
+    let mut fact_rows: Vec<(&str, String)> = vec![
         ("Charter", format!("{}, version {}", code(&charter.id), code(&charter.version))),
         ("Digest of these rules", code(&eval.charter_digest)),
         ("Level", format!("{}, goal {}", escape_html(eval.achieved.label()), charter.target_level.code())),
@@ -224,9 +224,63 @@ pub fn render_review_html(charter: &Charter, proof: Option<&ProofSummary>) -> Re
                 [s.suite.clone(), profile, tee].into_iter().flatten().collect()
             }),
         ),
-        ("Test results", evidence),
-        ("Format", code(&charter.spec)),
-    ]);
+    ];
+    if let Some(simplex) = &charter.autonomy.simplex_fallback {
+        fact_rows.push((
+            "Simplex fallback",
+            format!(
+                "{} → {} on {}",
+                code(&simplex.mode),
+                code(&simplex.target),
+                escape_html(&simplex.triggers.join(", "))
+            ),
+        ));
+    }
+    if let Some(hw) = &charter.autonomy.hardware_approval {
+        let methods = hw
+            .methods
+            .as_ref()
+            .map(|m| m.join(", "))
+            .unwrap_or_else(|| "none".into());
+        fact_rows.push((
+            "Hardware approval",
+            format!(
+                "{} ({})",
+                if hw.required { "Required" } else { "Optional" },
+                escape_html(&methods)
+            ),
+        ));
+    }
+    if let Some(fresh) = &charter.freshness {
+        let snap = if fresh.require_snapshot_match == Some(true) {
+            ", snapshot digest pinned"
+        } else {
+            ""
+        };
+        fact_rows.push((
+            "Input freshness",
+            format!("max age {} ms{snap}", fresh.max_staleness_ms),
+        ));
+    }
+    if let Some(leases) = &charter.leases {
+        let mut parts = Vec::new();
+        if let Some(d) = leases.default_ttl_seconds {
+            parts.push(format!("default TTL {d}s"));
+        }
+        if let Some(m) = leases.max_ttl_seconds {
+            parts.push(format!("max TTL {m}s"));
+        }
+        if leases.allow_attenuation == Some(true) {
+            parts.push("child attenuation enabled".into());
+        }
+        fact_rows.push(("Authority leases", escape_html(&parts.join(", "))));
+    }
+    if let Some(cats) = &charter.revocation_categories {
+        fact_rows.push(("Circuit-breaker categories", escape_html(&cats.join(", "))));
+    }
+    fact_rows.push(("Test results", evidence));
+    fact_rows.push(("Format", code(&charter.spec)));
+    let technical = facts(&fact_rows);
 
     let body = format!(
         r#"<header class="lean"><div class="head">

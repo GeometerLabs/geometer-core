@@ -1,0 +1,58 @@
+# Guard with Docker Compose (alpha, for development and staging). One replica on SQLite, in the production profile.
+#
+#   1. Put guard.toml and bundle.json in ./guard (start from guard.example.toml in this folder, and see
+#      docs/user/guard.md, "Run Guard in a container"). Write the tool's key as
+#      Authorization = "${file:/run/secrets/provider_key}"; the production profile refuses a key written in the file.
+#   2. Put the key in ./secrets/provider_key (one line, mode 0600).
+#   3. docker compose up -d            (GEO_GUARD_IMAGE=geo-guard:<version> if the image has another name)
+#
+# TLS: the `tls` service (Caddy, ./Caddyfile) is the only way in. Agents use https://<host>:8443 and admins
+# https://<host>:8444. Guard shares the front's network namespace and listens on 127.0.0.1 only, so nothing reaches it
+# in plain HTTP from off the machine, and `profile = "production"` (which wants TLS on a non-loopback admin port) is
+# satisfied because the admin port is on loopback. `tls internal` makes Caddy its own CA: fine for staging, where you
+# trust that CA on the agents' machines.
+#
+# One replica: an upgrade is a short outage (the old container stops, then the new one starts on the same volume).
+services:
+  # The TLS front owns the network namespace, so restarting Guard does not take the front's ports down with it.
+  tls:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports:
+      - "8443:8443" # agents, TLS
+      - "8444:8444" # admin, TLS
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  guard:
+    image: ${GEO_GUARD_IMAGE:-geo-guard:latest}
+    restart: unless-stopped
+    network_mode: "service:tls" # listens on 127.0.0.1 in the front's namespace; no port of its own is published
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Longer than the drain (GEO_GUARD_DRAIN_MS, 1 s in the image) plus the longest call in flight.
+    stop_grace_period: 30s
+    volumes:
+      - ./guard:/etc/geo-guard:ro
+      - guard-state:/var/lib/geo-guard
+    secrets:
+      - provider_key
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/geo-guard", "health", "127.0.0.1:8081/readyz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+secrets:
+  provider_key:
+    file: ./secrets/provider_key
+
+volumes:
+  guard-state:
+  caddy-data:
+  caddy-config:

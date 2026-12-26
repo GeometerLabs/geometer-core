@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/pg_store.rs (target/debug/deps/pg_store-8968c88a19bdad3f)

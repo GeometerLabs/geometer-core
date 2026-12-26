@@ -13,6 +13,7 @@ pub mod calls;
 pub mod commitments;
 pub mod effects;
 pub mod guard;
+pub mod primitives;
 pub mod propose;
 
 use effects::{Effect, Keys, Status, entity_key};

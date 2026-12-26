@@ -303,6 +303,53 @@ pub struct OutboxRow {
     pub entry: String,
 }
 
+/// Atomic multi-dimensional AuthorityLease check and vector-budget charge executed inside
+/// [`GuardStore::admit`] (ADR-0072). Commits in the same ACID transaction as the policy fence,
+/// kill switch, approval consumption, limit reservations, and intent claim so concurrent replicas
+/// can never double-spend a lease or charge a lease for an un-admitted call.
+#[derive(Debug, Clone)]
+pub struct AuthorityLeaseCharge {
+    pub lease_id: Id,
+    pub tenant: Id,
+    pub subject: Id,
+    pub tool: Id,
+    pub operation: String,
+    pub categories: Vec<String>,
+    pub charges: BTreeMap<String, Value>,
+    pub observed_input_age_ms: Option<u64>,
+}
+
+/// Pure shared helper evaluating one [`AuthorityLeaseCharge`] against a persisted lease row
+/// using Layer-0 [`geo_rules::primitives::check_and_charge_lease`]. Reused by both SQLite and
+/// PostgreSQL transactions so neither backend duplicates lease-scope or saturating-budget math.
+pub(crate) fn evaluate_lease_charge(
+    lease: Option<&AuthorityLease>,
+    charge: &AuthorityLeaseCharge,
+    now_ms: u64,
+) -> geo_rules::primitives::LeaseCheck {
+    let Some(lease) = lease else {
+        return geo_rules::primitives::LeaseCheck {
+            verdict: geo_rules::primitives::PrimitiveVerdict::Deny(format!(
+                "unknown authority lease {}",
+                charge.lease_id
+            )),
+            budget_exhausted: false,
+            stale_context: false,
+            updated_lease: None,
+        };
+    };
+    let req = geo_rules::primitives::LeaseRequest {
+        tenant: &charge.tenant,
+        subject: &charge.subject,
+        tool: &charge.tool,
+        operation: &charge.operation,
+        categories: &charge.categories,
+        charges: &charge.charges,
+        observed_input_age_ms: charge.observed_input_age_ms,
+    };
+    geo_rules::primitives::check_and_charge_lease(lease, &req, now_ms)
+}
+
 pub struct Admission<'a> {
     /// Evidence entries written in the admission's own transaction (Postgres; SQLite appends to its file ledger).
     pub outbox: Vec<OutboxRow>,
@@ -312,6 +359,8 @@ pub struct Admission<'a> {
     pub approval: Option<ApprovalUse>,
     pub limits: Vec<LimitClaim>,
     pub intent: Option<IntentClaim>,
+    /// Optional ADR-0072 AuthorityLease vector-budget charge committed atomically with admission.
+    pub authority_lease: Option<AuthorityLeaseCharge>,
     pub now_ms: u64,
 }
 
@@ -333,6 +382,14 @@ pub enum AdmitError {
         requested: i64,
     },
     IntentConflict(String),
+    /// An AuthorityLease check or saturating vector-budget charge failed inside admission
+    /// (e.g., revoked, expired, or exhausted by a concurrent replica).
+    LeaseRejected {
+        reason: String,
+        budget_exhausted: bool,
+        stale_context: bool,
+        unknown: bool,
+    },
     Store(StoreError),
 }
 
@@ -620,4 +677,41 @@ pub trait GuardStore: Send + Sync {
     fn review_pin(&self, name: &str, accept: bool, by: &Id, now_ms: u64) -> R<Result<ToolPin, String>>;
     /// Row counts for status.
     fn counts(&self) -> R<BTreeMap<String, u64>>;
+
+    // ---------------------------------------------------------------- ADR-0072 durable primitives
+
+    /// Durably register a root or strictly attenuated child [`AuthorityLease`] inside a single
+    /// transaction. Rejects duplicate lease ids (preventing budget-counter reset attacks) and
+    /// verifies `child ⊑ parent` against the committed parent row.
+    fn register_authority_lease(&self, lease: &AuthorityLease, now_ms: u64) -> R<Result<(), String>>;
+    /// Read one persisted [`AuthorityLease`] by id.
+    fn authority_lease(&self, id: &str) -> R<Option<AuthorityLease>>;
+    /// List all persisted [`AuthorityLease`] records ordered by id.
+    fn authority_leases(&self) -> R<Vec<AuthorityLease>>;
+    /// Durably revoke an [`AuthorityLease`] at `now_ms`.
+    fn revoke_authority_lease(&self, id: &str, now_ms: u64) -> R<Result<AuthorityLease, String>>;
+    /// Check (and optionally commit when `commit == true`) an [`AuthorityLeaseCharge`] against the
+    /// durable lease row inside a write-locked transaction. Used for shadow/dry-run evaluation and
+    /// standalone atomic budget tests.
+    fn check_or_charge_authority_lease(
+        &self,
+        charge: &AuthorityLeaseCharge,
+        now_ms: u64,
+        commit: bool,
+    ) -> R<geo_rules::primitives::LeaseCheck>;
+    /// Durably persist an out-of-band [`CategoryRevocation`] circuit-breaker state so paused
+    /// categories survive restarts and apply across shared-store replicas.
+    fn set_category_revocation(&self, rev: &CategoryRevocation) -> R<()>;
+    /// Read all persisted [`CategoryRevocation`] circuit-breaker states ordered by category.
+    fn category_revocations(&self) -> R<Vec<CategoryRevocation>>;
+    /// Durably record a cryptographically verified [`HardwareApprovalAssertion`] for an approval
+    /// request so hardware-signed approvals survive Guard restarts and work across replicas.
+    fn record_hardware_approval(
+        &self,
+        approval_id: &str,
+        assertion: &HardwareApprovalAssertion,
+        verified_ms: u64,
+    ) -> R<()>;
+    /// Check whether `approval_id` carries a persisted, verified hardware approval assertion.
+    fn has_hardware_approval(&self, approval_id: &str) -> R<bool>;
 }

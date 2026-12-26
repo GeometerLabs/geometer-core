@@ -1,0 +1,12 @@
+   Compiling geo-verify v0.2.3 (/Users/navaltharun/Work/geometer/geometer/crates/geo-verify)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.82s
+     Running unittests src/lib.rs (target/debug/deps/geo_verify-2dde2ec99837a363)
+     Running unittests src/main.rs (target/debug/deps/geo_verify-84eb7f1e6dd1da3e)
+     Running tests/assessment.rs (target/debug/deps/assessment-44211a0a18f281c3)
+     Running tests/assessment_pq.rs (target/debug/deps/assessment_pq-1f46c1aed2c8240a)
+     Running tests/cli.rs (target/debug/deps/cli-1856e2f2141a1851)
+     Running tests/envelope.rs (target/debug/deps/envelope-a8e9b36694828448)
+     Running tests/primitives.rs (target/debug/deps/primitives-496b7648223b6a91)
+     Running tests/profiles.rs (target/debug/deps/profiles-5fe2ef411cd1c6b3)
+     Running tests/suites.rs (target/debug/deps/suites-53c3caf5e83b1424)
+   Doc-tests geo_verify
