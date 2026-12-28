@@ -805,10 +805,10 @@ node bundle/geometer.ts home rollback                                           
 ```
 
 - The pin is checked on the server: a file whose sha256 is not the one in `bundle/home.json` is refused, and nothing is changed.
-- A build whose `firebase.json` rules (headers, redirects, cache) differ from what the bundle's Caddy settings were written for is refused too: update `pagesSites` in
+- A build whose `hosting.json` rules (headers, redirects, cache) differ from what the bundle's Caddy settings were written for is refused too: update `pagesSites` in
   `bundle/generate/compose.ts` and `HOME_RULES_SHA` in `bundle/lib/home.ts` first, in a reviewed commit.
 - No build tool, npm or git runs on the server: it only reads the one file.
-- Check on production: `https://streetlist.in/` answers 200 with the new build's text; `/shops`, `/partners`, `/privacy`, `/examples/glow-salon` answer 200; a made-up address
+- Check on production: `https://streetlist.in/` answers 200 with the new build's text; `/helpers`, `/helpers/bookings`, `/your-place`, `/operators`, `/privacy`, `/examples/glow-salon` answer 200; `/shops` and `/partners` lead to `/your-place` and `/operators`; a made-up address
   shows the friendly 404; a shop page and `/@handle` still open (the door).
 
 ### 9.8 The record and the tag
