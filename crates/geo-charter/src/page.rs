@@ -7,7 +7,7 @@
 
 use crate::bench::{
     BenchReport, CandidateEvaluation, CandidateKind, CandidateStatus, format_cost_per_confirmed,
-    format_signed_usd, format_usd,
+    format_execution_config_summary, format_signed_usd, format_usd,
 };
 use crate::{AssuranceLevel, Charter, CharterValidationError, ProofSummary, UnknownOutcomePolicy, escape_html, evaluate_level};
 
@@ -40,19 +40,19 @@ pub(crate) fn count(n: usize, word: &str) -> String {
 }
 
 /// A list of sentences, or one sentence when there are none.
-fn list(items: &[String], none: &str) -> String {
+pub(crate) fn list(items: &[String], none: &str) -> String {
     if items.is_empty() {
         return format!("<p class=\"quiet\">{none}</p>");
     }
     format!("<ul>{}</ul>", items.iter().map(|item| format!("<li>{}</li>", escape_html(item))).collect::<String>())
 }
 
-fn code(value: &str) -> String {
+pub(crate) fn code(value: &str) -> String {
     format!("<code>{}</code>", escape_html(value))
 }
 
 /// Names and values for the technical team. The values are HTML, so the caller escapes them.
-fn facts(rows: &[(&str, String)]) -> String {
+pub(crate) fn facts(rows: &[(&str, String)]) -> String {
     let rows: String = rows.iter().map(|(name, value)| format!("<div><dt>{name}</dt><dd>{value}</dd></div>")).collect();
     format!("<section class=\"in\"><h2>For your technical team</h2><dl class=\"facts\">{rows}</dl></section>")
 }
@@ -84,7 +84,7 @@ pub(crate) fn fault_names(faults: &[String]) -> String {
 }
 
 /// A page around the parts of a report.
-fn document(title: &str, body: &str, more_css: &str) -> String {
+pub(crate) fn document(title: &str, body: &str, more_css: &str) -> String {
     format!(
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{}</title>\n<style>{STYLE}{more_css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n",
         escape_html(title)
@@ -105,7 +105,7 @@ const LEVELS: [(AssuranceLevel, &str, &str); 4] = [
 ];
 
 /// Who answers for the rules, and where a request for approval arrives. Any name fits here, because the names stand beside their labels.
-fn responsible(charter: &Charter) -> String {
+pub(crate) fn responsible(charter: &Charter) -> String {
     let owner = &charter.owner;
     format!(
         "<dl class=\"who\"><div><dt>Responsible for these rules</dt><dd>{}<br>{}</dd></div><div><dt>Where approvals are requested</dt><dd>{}</dd></div></dl>",
@@ -464,6 +464,18 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
     }
     if let Some(at) = &report.evaluated_at {
         tech_rows.push(("Evaluated at", code(at)));
+    }
+    if let Some(spec_sha) = &report.spec_sha256 {
+        tech_rows.push(("Spec SHA-256", code(spec_sha)));
+    }
+    if let Some(dataset_sha) = &report.dataset_sha256 {
+        tech_rows.push(("Dataset SHA-256", code(dataset_sha)));
+    }
+    if let Some(cfg) = &report.execution_config {
+        tech_rows.push((
+            "Execution config",
+            escape_html(&format_execution_config_summary(cfg)),
+        ));
     }
     if report.fidelity_groups.len() > 1 {
         let groups_summary = report

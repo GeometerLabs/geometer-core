@@ -15,13 +15,13 @@ use anyhow::{Context, Result};
 use clap::Subcommand;
 use geo_charter::{
     BENCH_REPORT_SCHEMA, BenchError, BenchReport, CasesSource, Charter, CharterParseError,
-    ImproveError, ProofSummary, ReviewBundleError, compare_bench_reports, current_utc_iso8601,
-    evaluate_bench_with_sources, evaluate_level, export_review_bundle, format_bench_text,
-    format_import_receipt_text, format_level_text, format_withdrawal_receipt_text,
-    import_incident_to_regression, load_bench_cases_file, load_bench_report_file,
-    load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
-    read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
-    withdraw_and_purge,
+    ImproveError, ProofSummary, ReviewBundleError, compare_bench_reports, compute_cases_digest,
+    compute_spec_digest, current_utc_iso8601, evaluate_bench_in_dir, evaluate_level,
+    export_review_bundle, format_bench_text, format_import_receipt_text, format_level_text,
+    format_withdrawal_receipt_text, import_incident_to_regression, load_bench_cases_file,
+    load_bench_report_file, load_bench_spec_file, load_incident_file, load_or_evaluate_bench,
+    load_permission_file, read_charter_file_unchecked, render_bench_html, render_review_html,
+    validate_charter, withdraw_and_purge,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -295,6 +295,8 @@ pub(crate) fn run_bench_with_options(
 
     let mut spec = load_bench_spec_file(candidates_path)
         .with_context(|| format!("failed to load bench spec '{}'", candidates_path.display()))?;
+    let mut cli_cases_digest: Option<String> = None;
+    let mut cli_cases_abs: Option<PathBuf> = None;
     if let Some(cp) = cases_path {
         let abs_cases = if cp.is_absolute() {
             cp.to_path_buf()
@@ -303,9 +305,11 @@ pub(crate) fn run_bench_with_options(
                 .context("failed to determine current directory")?
                 .join(cp)
         };
-        load_bench_cases_file("cli-cases", &abs_cases)
+        let loaded_cases = load_bench_cases_file("cli-cases", &abs_cases)
             .with_context(|| format!("failed to load cases file '{}'", cp.display()))?;
+        cli_cases_digest = Some(compute_cases_digest(&loaded_cases));
         let abs_str = abs_cases.to_string_lossy().into_owned();
+        cli_cases_abs = Some(abs_cases);
         for cand in &mut spec.candidates {
             if !cand.uses_live_driver() {
                 continue;
@@ -347,8 +351,15 @@ pub(crate) fn run_bench_with_options(
         return Ok(0);
     }
 
-    let (resolved_spec, source_overrides) = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
-    let mut report = match evaluate_bench_with_sources(&charter, &resolved_spec, &source_overrides) {
+    let original_spec_digest = compute_spec_digest(&spec);
+    let resolved = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
+    let mut report = match evaluate_bench_in_dir(
+        &charter,
+        &resolved.spec,
+        &resolved.source_overrides,
+        Some(&driver_opts.spec_dir),
+        cli_cases_abs.as_deref(),
+    ) {
         Ok(report) => report,
         Err(BenchError::InvalidCharter(err)) => {
             print_validation_errors(&err);
@@ -356,6 +367,9 @@ pub(crate) fn run_bench_with_options(
         }
         Err(err) => return Err(err.into()),
     };
+    report.spec_sha256 = Some(original_spec_digest);
+    report.dataset_sha256 = resolved.dataset_sha256.or(cli_cases_digest);
+    report.execution_config = Some(resolved.execution_config);
 
     if let Some(prev) = &baseline_report {
         let cmp = compare_bench_reports(prev, &report);
@@ -577,11 +591,21 @@ fn explain_bench_report_next_steps(
     next_steps
 }
 
-/// Execute `geo explain <PATH> [--json]`: plain-English explanation and
-/// actionable next step for a saved `BenchReport` JSON, a `Charter` YAML/JSON
-/// file, or a project folder (100% offline).
-pub(crate) fn run_explain(path: &Path, home_dir: &Path, json: bool) -> Result<i32> {
+/// Execute `geo explain <PATH> [--out <HTML>] [--charter <CHARTER>] [--json]`:
+/// plain-English explanation and actionable next step for a saved `BenchReport`
+/// JSON, a `Charter` YAML/JSON file, or a project folder (100% offline).
+pub(crate) fn run_explain(
+    path: &Path,
+    home_dir: &Path,
+    out_path: Option<&Path>,
+    charter_path: Option<&Path>,
+    json: bool,
+) -> Result<i32> {
     if path.is_dir() {
+        if out_path.is_some() {
+            eprintln!("INVALID INPUT: `--out` is only supported when explaining a saved BenchReport JSON file.");
+            return Ok(1);
+        }
         return crate::onboarding::run_project_doctor(path, home_dir, false, json);
     }
     let raw = fs::read_to_string(path)
@@ -595,12 +619,64 @@ pub(crate) fn run_explain(path: &Path, home_dir: &Path, json: bool) -> Result<i3
             .with_context(|| format!("failed to parse bench report '{}'", path.display()))?;
         let next_steps = explain_bench_report_next_steps(&report, &value);
 
+        if let Some(html_path) = out_path {
+            let resolved_charter_path = match charter_path {
+                Some(p) => p.to_path_buf(),
+                None => {
+                    let parent = path
+                        .parent()
+                        .filter(|p| !p.as_os_str().is_empty())
+                        .unwrap_or_else(|| Path::new("."));
+                    ["geometer.charter.yaml", "geometer.charter.yml", "geometer.charter.json"]
+                        .iter()
+                        .map(|name| parent.join(name))
+                        .find(|candidate| candidate.is_file())
+                        .unwrap_or_else(|| parent.join("geometer.charter.yaml"))
+                }
+            };
+            if !resolved_charter_path.is_file() {
+                eprintln!(
+                    "INVALID INPUT: `--out` requires a Charter file to render the HTML decision sheet (pass `--charter <FILE>` or place `geometer.charter.yaml` beside '{}').",
+                    path.display()
+                );
+                return Ok(1);
+            }
+            let charter = match read_charter(&resolved_charter_path)? {
+                LoadedCharter::Parsed(c) => c,
+                LoadedCharter::SchemaInvalid { format, message } => {
+                    print_schema_error(format, &message);
+                    return Ok(1);
+                }
+            };
+            if let Err(err) = validate_charter(&charter) {
+                print_validation_errors(&err);
+                return Ok(1);
+            }
+            if charter.id.trim() != report.charter_id.trim() {
+                eprintln!(
+                    "INVALID INPUT: charter id '{}' in '{}' does not match bench report charter_id '{}'",
+                    charter.id,
+                    resolved_charter_path.display(),
+                    report.charter_id
+                );
+                return Ok(1);
+            }
+            let html = render_bench_html(&charter, &report);
+            write_text_file(html_path, &html, "decision sheet")?;
+            if json {
+                eprintln!("Saved the comparison to {}", html_path.display());
+            }
+        }
+
         if json {
             let out = serde_json::json!({
                 "kind": "bench_report",
                 "path": path.display().to_string(),
                 "charter_id": report.charter_id,
                 "run_id": report.run_id,
+                "spec_sha256": report.spec_sha256,
+                "dataset_sha256": report.dataset_sha256,
+                "execution_config": report.execution_config,
                 "recommended_candidate_id": report.recommended_candidate_id,
                 "recommendation_note": report.recommendation_note,
                 "honesty_warnings": report.honesty_warnings,
@@ -613,6 +689,12 @@ pub(crate) fn run_explain(path: &Path, home_dir: &Path, json: bool) -> Result<i3
             println!("\nNext steps");
             for step in &next_steps {
                 println!("  - {step}");
+            }
+            if let Some(html_path) = out_path {
+                println!(
+                    "\nSaved the comparison to {}. Open it in a browser, or print it.",
+                    html_path.display()
+                );
             }
         }
         return Ok(0);
@@ -1265,6 +1347,6 @@ source_receipt_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         let dir = tempfile::tempdir().unwrap();
         let rp = dir.path().join("bench-report.json");
         fs::write(&rp, serde_json::to_string_pretty(&raw_report).unwrap()).unwrap();
-        assert_eq!(run_explain(&rp, dir.path(), true).unwrap(), 0);
+        assert_eq!(run_explain(&rp, dir.path(), None, None, true).unwrap(), 0);
     }
 }

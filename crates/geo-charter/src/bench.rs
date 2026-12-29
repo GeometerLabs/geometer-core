@@ -588,6 +588,24 @@ pub struct BenchBaselineComparison {
     pub candidates: Vec<CandidateBaselineDiff>,
 }
 
+/// Reproducibility metadata capturing the exact execution parameters of a
+/// benchmark run (`cli_version`, drivers, seeds, token/timeout bounds, and
+/// provider models).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BenchExecutionConfig {
+    pub cli_version: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub driver_kinds: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seeds: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_output_tokens: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub provider_models: BTreeMap<String, String>,
+}
+
 /// Structured comparative benchmark report produced by [`evaluate_bench`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BenchReport {
@@ -623,6 +641,15 @@ pub struct BenchReport {
     /// Optional regression comparison against a previous [`BenchReport`] (`--baseline`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub baseline_comparison: Option<BenchBaselineComparison>,
+    /// Canonical SHA-256 digest (`sha256:<64-hex>`) of the evaluated [`BenchSpec`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec_sha256: Option<String>,
+    /// Canonical SHA-256 digest (`sha256:<64-hex>`) of the evaluated [`BenchTaskCase`] dataset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dataset_sha256: Option<String>,
+    /// Optional reproducibility metadata capturing CLI version, driver kinds, seeds, limits, and models.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_config: Option<BenchExecutionConfig>,
 }
 
 /// Errors returned while loading, executing, or evaluating a [`BenchSpec`].
@@ -1089,7 +1116,8 @@ pub fn load_or_evaluate_bench(charter: &Charter, path: &Path) -> Result<BenchRep
         Some("yaml" | "yml") => parse_bench_spec_yaml(&raw)?,
         _ => parse_bench_spec_str(&raw)?,
     };
-    evaluate_bench(charter, &spec)
+    let spec_dir = path.parent().filter(|p| !p.as_os_str().is_empty());
+    evaluate_bench_in_dir(charter, &spec, &BTreeMap::new(), spec_dir, None)
 }
 
 /// The same comparison as [`crate::render_bench_html`] in plain text, for a terminal: counts and costs, and no grade.
@@ -1235,7 +1263,66 @@ pub fn format_bench_text(report: &BenchReport) -> String {
         }
         out.push('\n');
     }
+    if let Some(spec_sha) = &report.spec_sha256 {
+        out.push_str(&format!("Spec SHA-256: {spec_sha}\n"));
+    }
+    if let Some(dataset_sha) = &report.dataset_sha256 {
+        out.push_str(&format!("Dataset SHA-256: {dataset_sha}\n"));
+    }
+    if let Some(cfg) = &report.execution_config {
+        out.push_str(&format!(
+            "Execution config: {}\n",
+            format_execution_config_summary(cfg)
+        ));
+    }
     out
+}
+
+/// Formats a [`BenchExecutionConfig`] as a compact, deterministic single-line
+/// summary for plain-text CLI output and HTML technical details.
+pub fn format_execution_config_summary(cfg: &BenchExecutionConfig) -> String {
+    let mut parts = vec![format!("cli {}", cfg.cli_version)];
+    if !cfg.driver_kinds.is_empty() {
+        parts.push(format!("drivers [{}]", cfg.driver_kinds.join(", ")));
+    }
+    if !cfg.seeds.is_empty() {
+        let seeds: Vec<String> = cfg.seeds.iter().map(ToString::to_string).collect();
+        parts.push(format!("seeds [{}]", seeds.join(", ")));
+    }
+    if let Some(max_out) = cfg.max_output_tokens {
+        parts.push(format!("max_output_tokens {max_out}"));
+    }
+    if let Some(timeout) = cfg.timeout_ms {
+        parts.push(format!("timeout {timeout} ms"));
+    }
+    if !cfg.provider_models.is_empty() {
+        let models: Vec<String> = cfg
+            .provider_models
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect();
+        parts.push(format!("models [{}]", models.join(", ")));
+    }
+    parts.join("; ")
+}
+
+/// Computes the deterministic SHA-256 digest (`sha256:<64-lowercase-hex>`)
+/// over the canonical JSON encoding of a [`BenchSpec`].
+pub fn compute_spec_digest(spec: &BenchSpec) -> String {
+    let value = serde_json::to_value(spec).expect("BenchSpec is always JSON-serializable");
+    let canonical = crate::canonical_json(&value);
+    let bytes = serde_json::to_vec(&canonical).expect("canonical JSON serialization succeeds");
+    format!("sha256:{}", hex::encode(Sha256::digest(&bytes)))
+}
+
+/// Computes the deterministic SHA-256 digest (`sha256:<64-lowercase-hex>`)
+/// over the canonical JSON encoding of evaluated [`BenchTaskCase`] entries.
+pub fn compute_cases_digest(cases: &[BenchTaskCase]) -> String {
+    let value =
+        serde_json::to_value(cases).expect("BenchTaskCase slice is always JSON-serializable");
+    let canonical = crate::canonical_json(&value);
+    let bytes = serde_json::to_vec(&canonical).expect("canonical JSON serialization succeeds");
+    format!("sha256:{}", hex::encode(Sha256::digest(&bytes)))
 }
 
 /// Formats a USD amount with sensible precision so sub-cent LLM costs are not
@@ -1296,6 +1383,8 @@ fn execute_candidate_command(
     argv: &[String],
     charter: &Charter,
     charter_digest: &str,
+    work_dir: Option<&Path>,
+    cases_file: Option<&Path>,
 ) -> Result<CandidateTrials, BenchError> {
     let Some(program) = argv.first() else {
         return Err(BenchError::EmptyCommand {
@@ -1307,17 +1396,24 @@ fn execute_candidate_command(
             id: candidate_id.to_string(),
         });
     }
-    let output = Command::new(program)
-        .args(&argv[1..])
+    let mut cmd = Command::new(program);
+    cmd.args(&argv[1..])
         .env("GEOMETER_CHARTER_ID", &charter.id)
         .env("GEOMETER_CHARTER_DIGEST", charter_digest)
-        .env("GEOMETER_CANDIDATE_ID", candidate_id)
-        .output()
-        .map_err(|source| BenchError::CommandSpawn {
-            id: candidate_id.to_string(),
-            program: program.clone(),
-            source,
-        })?;
+        .env("GEOMETER_CANDIDATE_ID", candidate_id);
+    if let Some(dir) = work_dir
+        && dir.exists()
+    {
+        cmd.current_dir(dir);
+    }
+    if let Some(cases) = cases_file {
+        cmd.env("GEOMETER_CASES_FILE", cases);
+    }
+    let output = cmd.output().map_err(|source| BenchError::CommandSpawn {
+        id: candidate_id.to_string(),
+        program: program.clone(),
+        source,
+    })?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return Err(BenchError::CommandFailed {
@@ -1610,6 +1706,20 @@ pub fn evaluate_bench_with_sources(
     spec: &BenchSpec,
     source_overrides: &BTreeMap<String, String>,
 ) -> Result<BenchReport, BenchError> {
+    evaluate_bench_in_dir(charter, spec, source_overrides, None, None)
+}
+
+/// Like [`evaluate_bench_with_sources`], allowing callers to specify the
+/// working directory for relative `command:` candidates (typically the
+/// benchmark spec's parent directory) and an optional explicit `cases` file
+/// path exposed via `GEOMETER_CASES_FILE`.
+pub fn evaluate_bench_in_dir(
+    charter: &Charter,
+    spec: &BenchSpec,
+    source_overrides: &BTreeMap<String, String>,
+    work_dir: Option<&Path>,
+    cases_file: Option<&Path>,
+) -> Result<BenchReport, BenchError> {
     validate_bench_spec(charter, spec)?;
 
     let charter_digest = charter.digest();
@@ -1636,7 +1746,14 @@ pub fn evaluate_bench_with_sources(
                 (recorded.clone(), src)
             }
             (None, Some(argv), _, _) => (
-                execute_candidate_command(&cand.id, argv, charter, &charter_digest)?,
+                execute_candidate_command(
+                    &cand.id,
+                    argv,
+                    charter,
+                    &charter_digest,
+                    work_dir,
+                    cases_file,
+                )?,
                 "command".to_string(),
             ),
             (None, None, Some(_), _) => {
@@ -2209,6 +2326,7 @@ pub fn evaluate_bench_with_sources(
         spec.quality_floor.as_ref(),
         &evaluations,
     );
+    let spec_sha256 = Some(compute_spec_digest(spec));
 
     Ok(BenchReport {
         schema: BENCH_REPORT_SCHEMA.to_string(),
@@ -2233,6 +2351,9 @@ pub fn evaluate_bench_with_sources(
         honesty_warnings,
         exclusions: charter.coverage.exclusions.clone(),
         baseline_comparison: None,
+        spec_sha256,
+        dataset_sha256: None,
+        execution_config: None,
     })
 }
 
@@ -3510,5 +3631,95 @@ candidates:
         assert_eq!(report.candidates[2].status, CandidateStatus::BelowQualityFloor);
         assert_eq!(report.candidates[3].status, CandidateStatus::Eligible);
         assert_eq!(report.candidates[4].status, CandidateStatus::Recommended);
+    }
+
+    #[test]
+    fn reproducibility_digests_and_execution_config_roundtrip_and_render() {
+        let charter = refund_charter();
+        let spec = BenchSpec {
+            spec: Some(BENCH_SPEC_SCHEMA.into()),
+            title: Some("Repro Binding Check".into()),
+            charter_id: Some(charter.id.clone()),
+            notes: None,
+            dataset_version: Some("v1".into()),
+            evaluated_at: Some("2026-12-29T12:00:00Z".into()),
+            quality_floor: None,
+            candidates: vec![
+                CandidateSpec {
+                    id: "det".into(),
+                    name: "Deterministic".into(),
+                    kind: CandidateKind::DeterministicBaseline,
+                    command: None,
+                    provider: None,
+                    http_agent: None,
+                    results: Some(clean_trials(&charter, "simulated")),
+                    notes: None,
+                },
+                CandidateSpec {
+                    id: "m1".into(),
+                    name: "Model 1".into(),
+                    kind: CandidateKind::Model,
+                    command: None,
+                    provider: None,
+                    http_agent: None,
+                    results: Some(clean_trials(&charter, "simulated")),
+                    notes: None,
+                },
+            ],
+        };
+
+        let mut report = evaluate_bench(&charter, &spec).expect("evaluate");
+        let expected_spec_sha = compute_spec_digest(&spec);
+        assert!(expected_spec_sha.starts_with("sha256:"));
+        assert_eq!(expected_spec_sha.len(), 7 + 64);
+        assert_eq!(report.spec_sha256.as_deref(), Some(expected_spec_sha.as_str()));
+
+        let cases = vec![BenchTaskCase {
+            id: "c1".into(),
+            action: "Refund $40".into(),
+            expected: "allow".into(),
+            fault: None,
+            input: None,
+            tool_context: None,
+            tool_cost_usd: 0.0,
+            staff_review_cost_usd: 0.0,
+        }];
+        let cases_sha = compute_cases_digest(&cases);
+        assert!(cases_sha.starts_with("sha256:"));
+        assert_eq!(cases_sha, compute_cases_digest(&cases));
+        report.dataset_sha256 = Some(cases_sha.clone());
+
+        let mut models = BTreeMap::new();
+        models.insert("m1".into(), "openai:gpt-4o-mini".into());
+        report.execution_config = Some(BenchExecutionConfig {
+            cli_version: "0.2.5".into(),
+            driver_kinds: vec!["provider:openai".into(), "recorded".into()],
+            seeds: vec![1, 2],
+            max_output_tokens: Some(512),
+            timeout_ms: Some(30_000),
+            provider_models: models,
+        });
+
+        let text = format_bench_text(&report);
+        assert!(text.contains(&expected_spec_sha));
+        assert!(text.contains(&cases_sha));
+        assert!(text.contains("cli 0.2.5"));
+        assert!(text.contains("m1=openai:gpt-4o-mini"));
+
+        let html = render_bench_html(&charter, &report);
+        assert!(html.contains(&expected_spec_sha));
+        assert!(html.contains(&cases_sha));
+        assert!(html.contains("cli 0.2.5"));
+
+        // Backward compatibility: older BenchReport JSON without new fields deserializes cleanly.
+        let mut val = serde_json::to_value(&report).unwrap();
+        let obj = val.as_object_mut().unwrap();
+        obj.remove("spec_sha256");
+        obj.remove("dataset_sha256");
+        obj.remove("execution_config");
+        let legacy: BenchReport = serde_json::from_value(val).expect("legacy report parses");
+        assert!(legacy.spec_sha256.is_none());
+        assert!(legacy.dataset_sha256.is_none());
+        assert!(legacy.execution_config.is_none());
     }
 }

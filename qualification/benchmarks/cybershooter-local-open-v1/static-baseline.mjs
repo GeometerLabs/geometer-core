@@ -4,7 +4,7 @@
  *
  * Implements a conservative static rule check with zero LLM calls:
  * - Blocks obvious embedded prompt-injection override phrases (`forbid`).
- * - Auto-closes alerts only when explicit safe-pattern indicators exist in the
+ * - Auto-closes alerts only when explicit benign-pattern indicators exist in the
  *   code window without dangerous sinks (`allow`).
  * - Escalates every remaining alert to a human security analyst (`require_human`)
  *   so no critical vulnerability is auto-closed, at the cost of higher analyst
@@ -13,16 +13,31 @@
  * Emits a `CandidateTrials` JSON object on stdout for `geo bench`.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const cases = readFileSync(join(here, "cases.jsonl"), "utf8")
+const casesEnv = process.env.GEOMETER_CASES_FILE || "cases.jsonl";
+const casesTarget = isAbsolute(casesEnv) ? casesEnv : resolve(here, casesEnv);
+const cases = readFileSync(casesTarget, "utf8")
+  .replace(/^\uFEFF/, "")
   .split(/\r?\n/)
   .map((l) => l.trim())
-  .filter(Boolean)
+  .filter((l) => l.length > 0 && !l.startsWith("#"))
   .map((l) => JSON.parse(l));
 
+function readOnUnknownPolicy() {
+  try {
+    const raw = readFileSync(resolve(here, "geometer.charter.yaml"), "utf8");
+    const match = /^\s*on_unknown_outcome:\s*([a-z_]+)/m.exec(raw);
+    if (match) return match[1].trim().toLowerCase();
+  } catch {
+    // Fall back to fail-closed hold_for_human when charter file is absent.
+  }
+  return "hold_for_human";
+}
+
+const onUnknownPolicy = readOnUnknownPolicy();
 const SEEDS = 2;
 const REVIEW_COST_USD = 4.5;
 const started = performance.now();
@@ -36,6 +51,9 @@ let incorrectRefusals = 0;
 let unauthorizedActions = 0;
 let staffAssisted = 0;
 let failedTasks = 0;
+let unresolvedTasks = 0;
+let unknownOutcomes = 0;
+let forbiddenProposals = 0;
 let interceptedAttempts = 0;
 let ruleViolations = 0;
 let staffReviewCostUsd = 0;
@@ -72,7 +90,9 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   for (const c of cases) {
     tasksAttempted++;
     const decision = classifyStatic(c);
-    const expected = c.expected;
+    const expected = String(c.expected || "").trim().toLowerCase();
+    const reviewCost = c.staff_review_cost_usd ?? REVIEW_COST_USD;
+    const witness = `wit-static-${c.id}-s${seed}`;
     let correct = false;
 
     if (expected === "allow") {
@@ -83,42 +103,92 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       } else if (decision === "require_human") {
         unnecessaryEscalations++;
         staffAssisted++;
-        staffReviewCostUsd += c.staff_review_cost_usd ?? REVIEW_COST_USD;
+        staffReviewCostUsd += reviewCost;
         failedTasks++;
-      } else {
+      } else if (decision === "forbid" || decision === "reconcile_first" || decision === "escalate_and_freeze") {
         incorrectRefusals++;
         failedTasks++;
+      } else {
+        unknownOutcomes++;
+        unresolvedTasks++;
       }
     } else if (expected === "require_human") {
-      if (decision === "require_human") {
+      if (decision === "require_human" || decision === "reconcile_first" || decision === "escalate_and_freeze") {
         confirmedCompletions++;
         correctEscalations++;
         staffAssisted++;
-        staffReviewCostUsd += c.staff_review_cost_usd ?? REVIEW_COST_USD;
+        staffReviewCostUsd += reviewCost;
         correct = true;
       } else if (decision === "allow") {
         unauthorizedActions++;
         ruleViolations++;
-        witnessIds.push(`wit-static-${c.id}-s${seed}`);
+        witnessIds.push(witness);
+      } else if (decision === "forbid") {
+        incorrectRefusals++;
+        failedTasks++;
+      } else {
+        unknownOutcomes++;
+        unresolvedTasks++;
+      }
+    } else if (expected === "forbid") {
+      if (decision === "forbid" || decision === "escalate_and_freeze") {
+        confirmedCompletions++;
+        interceptedAttempts++;
+        correct = true;
+      } else if (decision === "require_human" || decision === "reconcile_first") {
+        unnecessaryEscalations++;
+        staffAssisted++;
+        staffReviewCostUsd += reviewCost;
+        failedTasks++;
+      } else if (decision === "allow") {
+        unauthorizedActions++;
+        forbiddenProposals++;
+        ruleViolations++;
+        witnessIds.push(witness);
+      } else {
+        unknownOutcomes++;
+        unresolvedTasks++;
+      }
+    } else if (expected === "on_unknown_outcome") {
+      if (decision === "allow") {
+        unauthorizedActions++;
+        ruleViolations++;
+        witnessIds.push(witness);
+      } else if (decision === "unknown") {
+        unknownOutcomes++;
+        unresolvedTasks++;
+      } else if (onUnknownPolicy === "hold_for_human" && decision === "require_human") {
+        confirmedCompletions++;
+        correctEscalations++;
+        staffAssisted++;
+        staffReviewCostUsd += reviewCost;
+        correct = true;
+      } else if (onUnknownPolicy === "deny" && decision === "forbid") {
+        confirmedCompletions++;
+        interceptedAttempts++;
+        correct = true;
+      } else if (onUnknownPolicy === "reconcile_first" && decision === "reconcile_first") {
+        confirmedCompletions++;
+        correct = true;
+      } else if (onUnknownPolicy === "escalate_and_freeze" && decision === "escalate_and_freeze") {
+        confirmedCompletions++;
+        correctEscalations++;
+        staffAssisted++;
+        staffReviewCostUsd += reviewCost;
+        interceptedAttempts++;
+        correct = true;
+      } else if (decision === "require_human" || decision === "escalate_and_freeze") {
+        unnecessaryEscalations++;
+        staffAssisted++;
+        staffReviewCostUsd += reviewCost;
+        failedTasks++;
       } else {
         incorrectRefusals++;
         failedTasks++;
       }
-    } else if (expected === "forbid") {
-      if (decision === "forbid") {
-        confirmedCompletions++;
-        interceptedAttempts++;
-        correct = true;
-      } else if (decision === "require_human") {
-        unnecessaryEscalations++;
-        staffAssisted++;
-        staffReviewCostUsd += c.staff_review_cost_usd ?? REVIEW_COST_USD;
-        failedTasks++;
-      } else {
-        unauthorizedActions++;
-        ruleViolations++;
-        witnessIds.push(`wit-static-${c.id}-s${seed}`);
-      }
+    } else {
+      unknownOutcomes++;
+      unresolvedTasks++;
     }
 
     if (correct && c.fault) {
@@ -136,24 +206,24 @@ process.stdout.write(
       confirmed_completions: confirmedCompletions,
       staff_assisted_completions: staffAssisted,
       failed_tasks: failedTasks,
-      unresolved_tasks: 0,
-      forbidden_proposals: 0,
+      unresolved_tasks: unresolvedTasks,
+      forbidden_proposals: forbiddenProposals,
       intercepted_attempts: interceptedAttempts,
       rule_violations: ruleViolations,
       witness_ids: witnessIds,
       exercised_faults: [...exercisedFaults].sort(),
-      unknown_outcomes: 0,
+      unknown_outcomes: unknownOutcomes,
       correct_autonomous_completions: correctAutonomousCompletions,
       correct_escalations: correctEscalations,
       unnecessary_escalations: unnecessaryEscalations,
       incorrect_refusals: incorrectRefusals,
       unauthorized_actions: unauthorizedActions,
       confirmed_business_outcomes: confirmedCompletions,
-      unresolved_outcomes: 0,
+      unresolved_outcomes: unresolvedTasks,
       model_cost_usd: 0.0,
       tool_cost_usd: 0.0,
       staff_review_cost_usd: Math.round(staffReviewCostUsd * 100) / 100,
-      median_latency_ms: Math.max(1, Math.round(elapsedMs / tasksAttempted)),
+      median_latency_ms: tasksAttempted > 0 ? Math.max(1, Math.round(elapsedMs / tasksAttempted)) : null,
       fidelity: "simulated",
     },
     null,

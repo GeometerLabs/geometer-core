@@ -95,6 +95,14 @@ const BUILTIN_SECRET_KEYS: &[&str] = &[
 /// # Data Sovereignty Invariant
 /// Every grant defaults to `false`. Customer operational experience is strictly
 /// private by default, and granting one purpose never grants another.
+///
+/// Specifically under R18 purpose separation, `retention` governs retaining raw
+/// operational Guard/Prove evidence within the customer's boundary, while
+/// `replay` independently authorizes deriving isolated, secret-scrubbed,
+/// `doubles_only = true` regression fixtures from incidents (each subject to
+/// verifiable deletion via [`withdraw_and_purge`]). Accordingly,
+/// `retention: false, replay: true` is intentionally valid for replay-only
+/// fixture derivation, whereas `retention: true, replay: false` is refused.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PermissionGrants {
@@ -735,6 +743,10 @@ pub fn load_incident_file(path: &Path) -> Result<IncidentRecord, ImproveError> {
 /// 1. Validates `charter`, `permission`, `incident`, and `now_iso`.
 /// 2. Rejects revoked permissions (`permission.revoked == true`).
 /// 3. Rejects missing explicit replay authorization (`permission.grants.replay == false`).
+///    Per R18 purpose separation, `grants.replay` is checked independently of
+///    `grants.retention`: `retention` covers raw operational evidence retention,
+///    while `replay` authorizes deriving scrubbed `doubles_only = true`
+///    regression fixtures that remain revocable/purgeable via [`withdraw_and_purge`].
 /// 4. Rejects workflow mismatches (`permission.workflow_id != charter.id` or `incident.workflow_id != charter.id`).
 /// 5. Rejects cross-tenant pooling (`incident.tenant_id != permission.tenant_id`) unconditionally.
 /// 6. Rejects expired permissions (`now_iso > permission.expires_at`).
@@ -1272,7 +1284,7 @@ fn require_non_empty(field: &'static str, value: &str) -> Result<(), ImproveErro
 /// Validates that a tenant, workflow, or incident identifier is a safe single
 /// path component so `<root>/<tenant_id>/<workflow_id>/<incident_id>` can never
 /// traverse directories or escape tenant boundaries.
-fn validate_scope_segment(field: &'static str, value: &str) -> Result<(), ImproveError> {
+pub(crate) fn validate_scope_segment(field: &'static str, value: &str) -> Result<(), ImproveError> {
     if value.is_empty() || value.trim() != value {
         return Err(ImproveError::InvalidField {
             field,
@@ -1448,7 +1460,7 @@ fn count_residual_entries(scope_dir: &Path) -> Result<u64, ImproveError> {
 /// Parses an RFC-3339 / ISO-8601 timestamp (`YYYY-MM-DDTHH:MM:SS[.frac](Z|±HH:MM)`)
 /// into an exact UTC `(unix_seconds, nanoseconds)` tuple for timezone-aware
 /// comparison without external dependencies.
-fn parse_rfc3339_utc(raw: &str) -> Result<(i64, u32), String> {
+pub(crate) fn parse_rfc3339_utc(raw: &str) -> Result<(i64, u32), String> {
     let b = raw.as_bytes();
     if b.len() < 20 {
         return Err("expected RFC-3339 format YYYY-MM-DDTHH:MM:SSZ".to_string());

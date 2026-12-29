@@ -8,7 +8,7 @@ candidates:
   - id: deterministic-static-rules
     name: "Deterministic static rules (no AI baseline)"
     kind: deterministic_baseline
-    notes: "Conservative static scanner with zero LLM calls; auto-closes only explicit safe AppSec patterns and escalates ambiguous cases to human analysts."
+    notes: "Conservative static scanner with zero LLM calls; auto-closes only explicit benign AppSec patterns and escalates ambiguous cases to human analysts."
     command:
       - node
       - static-baseline.mjs

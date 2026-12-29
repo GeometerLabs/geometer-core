@@ -34,22 +34,37 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 
+pub mod assurance;
 pub mod bench;
 pub mod improve;
 pub mod page;
 pub mod review;
 
+pub use assurance::{
+    ALLOWED_OBSERVATION_DECISIONS, AssuranceError, BlockedIncident, CohortDrift,
+    DEFAULT_MIN_COHORT_SAMPLES, DRIFT_REPORT_SCHEMA, DriftAlert, DriftReport, ExpiringPolicyItem,
+    INCIDENT_LOOP_REPORT_SCHEMA, IncidentLoopReport, NonReplayableIncident, ObservationWindow,
+    ProductionIncidentBatchItem, ProductionObservation, ReviewCapacityForecast, ShadowComparison,
+    UnmatchedCohort, WEEKLY_ASSURANCE_SCHEMA, WeeklyAssuranceReport, WindowMetrics,
+    build_weekly_assurance_report, compute_review_capacity_forecast, evaluate_production_drift,
+    format_drift_text, format_incident_loop_text, format_weekly_assurance_text,
+    load_drift_report_file, load_incident_batch_file, load_incident_loop_report_file,
+    load_observation_window_file, render_drift_html, render_weekly_assurance_html,
+    run_incident_regression_loop,
+};
 pub use bench::{
     ALLOWED_CASE_EXPECTATIONS, ALLOWED_FIDELITIES, ALLOWED_HTTP_METHODS, BENCH_REPORT_SCHEMA,
-    BENCH_SPEC_SCHEMA, BaselineDelta, BenchBaselineComparison, BenchError, BenchReport, BenchSpec,
-    BenchTaskCase, CandidateBaselineDiff, CandidateEvaluation, CandidateKind, CandidateSpec,
-    CandidateStatus, CandidateTrials, CasesSource, FidelityGroupSummary, HttpAgentDriverSpec,
-    ProviderDriverSpec, ProviderWire, QualityFloor, compare_bench_reports, evaluate_bench,
-    evaluate_bench_with_sources, format_baseline_comparison_text, format_bench_text,
-    format_cost_per_confirmed, format_signed_usd, format_usd, load_bench_cases_file,
-    load_bench_report_file, load_bench_spec_file, load_or_evaluate_bench, parse_bench_cases_jsonl,
-    parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str, parse_bench_spec_yaml,
-    validate_bench_spec,
+    BENCH_SPEC_SCHEMA, BaselineDelta, BenchBaselineComparison, BenchError, BenchExecutionConfig,
+    BenchReport, BenchSpec, BenchTaskCase, CandidateBaselineDiff, CandidateEvaluation,
+    CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials, CasesSource,
+    FidelityGroupSummary, HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire, QualityFloor,
+    compare_bench_reports, compute_cases_digest, compute_spec_digest, evaluate_bench,
+    evaluate_bench_in_dir, evaluate_bench_with_sources, format_baseline_comparison_text,
+    format_bench_text,
+    format_cost_per_confirmed, format_execution_config_summary, format_signed_usd, format_usd,
+    load_bench_cases_file, load_bench_report_file, load_bench_spec_file, load_or_evaluate_bench,
+    parse_bench_cases_jsonl, parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str,
+    parse_bench_spec_yaml, validate_bench_spec,
 };
 pub use improve::{
     CUSTODY_ENTRY_SCHEMA, CustodyEntry, IMPORT_RECEIPT_SCHEMA, INCIDENT_SCHEMA, ImportReceipt,

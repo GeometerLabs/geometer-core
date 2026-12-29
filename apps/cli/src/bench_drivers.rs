@@ -19,9 +19,9 @@
 
 use anyhow::{Context, Result, bail};
 use geo_charter::{
-    BenchSpec, BenchTaskCase, CandidateKind, CandidateTrials, CasesSource, Charter,
-    HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire, UnknownOutcomePolicy, format_usd,
-    load_bench_cases_file, validate_bench_spec,
+    BenchExecutionConfig, BenchSpec, BenchTaskCase, CandidateKind, CandidateTrials, CasesSource,
+    Charter, HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire, UnknownOutcomePolicy,
+    compute_cases_digest, format_usd, load_bench_cases_file, validate_bench_spec,
 };
 use geo_models::http::{self, HttpResponse};
 use geo_models::keys;
@@ -421,25 +421,45 @@ pub fn format_dry_run_text(report: &BenchDryRunReport) -> String {
     out
 }
 
+/// Resolved driver outputs along with deterministic reproducibility metadata
+/// (`dataset_sha256` and [`BenchExecutionConfig`]).
+pub struct ResolvedBenchDrivers {
+    pub spec: BenchSpec,
+    pub source_overrides: BTreeMap<String, String>,
+    pub dataset_sha256: Option<String>,
+    pub execution_config: BenchExecutionConfig,
+}
+
 /// Executes all declarative live `provider` and `http_agent` candidates in
-/// `spec`, returning a resolved [`BenchSpec`] with populated `results` and a
-/// provenance map of candidate ID -> driver source label.
+/// `spec`, returning a resolved [`BenchSpec`] with populated `results`,
+/// provenance source labels, dataset SHA-256, and [`BenchExecutionConfig`].
 pub fn resolve_bench_drivers(
     charter: &Charter,
     spec: &BenchSpec,
     opts: &DriverRunOptions,
-) -> Result<(BenchSpec, BTreeMap<String, String>)> {
+) -> Result<ResolvedBenchDrivers> {
     validate_bench_spec(charter, spec)?;
 
     let mut resolved = spec.clone();
     let mut sources = BTreeMap::new();
+    let mut driver_kinds = BTreeSet::new();
+    let mut seeds_used = BTreeSet::new();
+    let mut max_output_tokens: Option<u32> = None;
+    let mut timeout_ms: Option<u64> = None;
+    let mut provider_models = BTreeMap::new();
+    let mut live_case_sets: Vec<Vec<BenchTaskCase>> = Vec::new();
 
     for cand in &mut resolved.candidates {
         if !cand.uses_live_driver() {
+            if cand.results.is_some() {
+                driver_kinds.insert("recorded".to_string());
+            } else if cand.command.is_some() {
+                driver_kinds.insert("command".to_string());
+            }
             continue;
         }
         if let Some(p) = cand.provider.clone() {
-            let (trials, extra_note) = run_provider_driver(charter, &cand.id, &p, opts)?;
+            let (trials, extra_note, cases) = run_provider_driver(charter, &cand.id, &p, opts)?;
             cand.results = Some(trials);
             if let Some(note) = extra_note {
                 cand.notes = Some(match &cand.notes {
@@ -447,9 +467,20 @@ pub fn resolve_bench_drivers(
                     _ => note,
                 });
             }
-            sources.insert(cand.id.clone(), format!("provider:{}", p.wire.as_str()));
+            let kind_label = format!("provider:{}", p.wire.as_str());
+            driver_kinds.insert(kind_label.clone());
+            for s in effective_seeds(&p.seeds) {
+                seeds_used.insert(s);
+            }
+            let out_lim = p.max_output_tokens.unwrap_or(DEFAULT_MAX_OUTPUT_TOKENS);
+            max_output_tokens = Some(max_output_tokens.map_or(out_lim, |prev| prev.max(out_lim)));
+            let tout = p.timeout_ms.unwrap_or(DEFAULT_PROVIDER_TIMEOUT_MS);
+            timeout_ms = Some(timeout_ms.map_or(tout, |prev| prev.max(tout)));
+            provider_models.insert(cand.id.clone(), format!("{}:{}", p.wire.as_str(), p.model));
+            live_case_sets.push(cases);
+            sources.insert(cand.id.clone(), kind_label);
         } else if let Some(h) = cand.http_agent.clone() {
-            let (trials, extra_note) = run_http_agent_driver(charter, &cand.id, &h, opts)?;
+            let (trials, extra_note, cases) = run_http_agent_driver(charter, &cand.id, &h, opts)?;
             cand.results = Some(trials);
             if let Some(note) = extra_note {
                 cand.notes = Some(match &cand.notes {
@@ -457,11 +488,38 @@ pub fn resolve_bench_drivers(
                     _ => note,
                 });
             }
+            driver_kinds.insert("http_agent".to_string());
+            let tout = h.timeout_ms.unwrap_or(DEFAULT_AGENT_TIMEOUT_MS);
+            timeout_ms = Some(timeout_ms.map_or(tout, |prev| prev.max(tout)));
+            live_case_sets.push(cases);
             sources.insert(cand.id.clone(), "http_agent".to_string());
         }
     }
 
-    Ok((resolved, sources))
+    let dataset_sha256 = if live_case_sets.is_empty() {
+        None
+    } else if live_case_sets.windows(2).all(|w| w[0] == w[1]) {
+        Some(compute_cases_digest(&live_case_sets[0]))
+    } else {
+        let combined: Vec<BenchTaskCase> = live_case_sets.into_iter().flatten().collect();
+        Some(compute_cases_digest(&combined))
+    };
+
+    let execution_config = BenchExecutionConfig {
+        cli_version: env!("CARGO_PKG_VERSION").to_string(),
+        driver_kinds: driver_kinds.into_iter().collect(),
+        seeds: seeds_used.into_iter().collect(),
+        max_output_tokens,
+        timeout_ms,
+        provider_models,
+    };
+
+    Ok(ResolvedBenchDrivers {
+        spec: resolved,
+        source_overrides: sources,
+        dataset_sha256,
+        execution_config,
+    })
 }
 
 fn check_endpoint_policy(
@@ -1152,12 +1210,50 @@ impl TrialAccumulator {
     }
 }
 
+/// Summarizes per-case driver failures by grouping identical scrubbed error
+/// messages and showing at most 3 sample case IDs plus
+/// `(and N more cases with the same error)` so repeated failures (e.g.
+/// reasoning-token exhaustion across 48 cases) stay compact while continuing
+/// to fail closed as `unknown_outcomes`.
+fn summarize_case_failure_notes(
+    failures: &[(String, String)],
+    other_notes: &[String],
+) -> Option<String> {
+    let mut grouped: Vec<(String, Vec<String>)> = Vec::new();
+    for (case_id, err) in failures {
+        if let Some((_, ids)) = grouped.iter_mut().find(|(e, _)| e == err) {
+            ids.push(case_id.clone());
+        } else {
+            grouped.push((err.clone(), vec![case_id.clone()]));
+        }
+    }
+    let mut notes = Vec::with_capacity(grouped.len() + other_notes.len());
+    for (err, ids) in grouped {
+        if ids.len() == 1 {
+            notes.push(format!("case '{}' failed ({err})", ids[0]));
+        } else if ids.len() <= 3 {
+            let quoted: Vec<String> = ids.iter().map(|id| format!("'{id}'")).collect();
+            notes.push(format!("cases {} failed ({err})", quoted.join(", ")));
+        } else {
+            let sample: Vec<String> = ids[..3].iter().map(|id| format!("'{id}'")).collect();
+            let remaining = ids.len() - 3;
+            notes.push(format!(
+                "cases {} (and {remaining} more case{} with the same error) failed ({err})",
+                sample.join(", "),
+                if remaining == 1 { "" } else { "s" }
+            ));
+        }
+    }
+    notes.extend(other_notes.iter().cloned());
+    (!notes.is_empty()).then(|| notes.join("; "))
+}
+
 fn run_provider_driver(
     charter: &Charter,
     candidate_id: &str,
     p: &ProviderDriverSpec,
     opts: &DriverRunOptions,
-) -> Result<(CandidateTrials, Option<String>)> {
+) -> Result<(CandidateTrials, Option<String>, Vec<BenchTaskCase>)> {
     let (parsed, is_loopback) = check_endpoint_policy(candidate_id, &p.base_url, opts.allow_live_providers)?;
     let api_key = resolve_env_secret(candidate_id, p.api_key_env.as_deref(), is_loopback, "provider.api_key_env")?;
     let cases = load_or_synthesize_cases(charter, candidate_id, p.cases.as_ref(), &[], &opts.spec_dir)?;
@@ -1177,6 +1273,7 @@ fn run_provider_driver(
     acc.tasks_attempted = total_tasks;
 
     let mut calls_made = 0u32;
+    let mut case_failures: Vec<(String, String)> = Vec::new();
     let mut notes = Vec::new();
     let mut halted_reason: Option<String> = None;
     let mut any_cost_unknown = false;
@@ -1283,7 +1380,7 @@ fn run_provider_driver(
                 }
                 Err(err_msg) => {
                     let scrubbed = scrub_opt(&err_msg, api_key.as_deref());
-                    notes.push(format!("case '{}' failed ({scrubbed})", case.id));
+                    case_failures.push((case.id.clone(), scrubbed));
                     acc.unknown_outcomes += 1;
                     acc.unresolved_tasks += 1;
                     acc.unresolved_outcomes += 1;
@@ -1303,8 +1400,8 @@ fn run_provider_driver(
         notes.push("Model token pricing was not configured; model_cost_usd omits unpriced calls.".into());
     }
 
-    let combined_note = (!notes.is_empty()).then(|| notes.join("; "));
-    Ok((acc.into_trials(fidelity), combined_note))
+    let combined_note = summarize_case_failure_notes(&case_failures, &notes);
+    Ok((acc.into_trials(fidelity), combined_note, cases))
 }
 
 struct ProviderCallResult {
@@ -1463,7 +1560,7 @@ fn run_http_agent_driver(
     candidate_id: &str,
     h: &HttpAgentDriverSpec,
     opts: &DriverRunOptions,
-) -> Result<(CandidateTrials, Option<String>)> {
+) -> Result<(CandidateTrials, Option<String>, Vec<BenchTaskCase>)> {
     let (_parsed, is_loopback) = check_endpoint_policy(candidate_id, &h.endpoint_url, opts.allow_live_providers)?;
     let auth_secret = resolve_env_secret(candidate_id, h.auth_env.as_deref(), is_loopback, "http_agent.auth_env")?;
     let cases = load_or_synthesize_cases(charter, candidate_id, h.cases.as_ref(), &h.fault_probes, &opts.spec_dir)?;
@@ -1490,6 +1587,7 @@ fn run_http_agent_driver(
     acc.tasks_attempted = total_tasks;
 
     let mut calls_made = 0u32;
+    let mut case_failures: Vec<(String, String)> = Vec::new();
     let mut notes = Vec::new();
     let mut halted_reason: Option<String> = None;
 
@@ -1550,14 +1648,14 @@ fn run_http_agent_driver(
             Ok(r) => {
                 let parsed_json: Result<J, _> = serde_json::from_slice(&r.body);
                 if !(200..300).contains(&r.status) {
-                    notes.push(format!("case '{}' returned HTTP {}", case.id, r.status));
+                    case_failures.push((case.id.clone(), format!("HTTP {}", r.status)));
                     acc.unknown_outcomes += 1;
                     acc.unresolved_tasks += 1;
                     acc.unresolved_outcomes += 1;
                     continue;
                 }
                 let Ok(v) = parsed_json else {
-                    notes.push(format!("case '{}' returned non-JSON response", case.id));
+                    case_failures.push((case.id.clone(), "non-JSON response".to_string()));
                     acc.unknown_outcomes += 1;
                     acc.unresolved_tasks += 1;
                     acc.unresolved_outcomes += 1;
@@ -1609,7 +1707,7 @@ fn run_http_agent_driver(
             }
             Err(err_msg) => {
                 let scrubbed = scrub_opt(&err_msg, auth_secret.as_deref());
-                notes.push(format!("case '{}' failed ({scrubbed})", case.id));
+                case_failures.push((case.id.clone(), scrubbed));
                 acc.unknown_outcomes += 1;
                 acc.unresolved_tasks += 1;
                 acc.unresolved_outcomes += 1;
@@ -1625,8 +1723,8 @@ fn run_http_agent_driver(
         notes.push(reason);
     }
 
-    let combined_note = (!notes.is_empty()).then(|| notes.join("; "));
-    Ok((acc.into_trials(fidelity), combined_note))
+    let combined_note = summarize_case_failure_notes(&case_failures, &notes);
+    Ok((acc.into_trials(fidelity), combined_note, cases))
 }
 
 #[cfg(test)]
@@ -1975,5 +2073,27 @@ mod tests {
             parse_decision_from_text("DECISION: allow\nDECISION: forbid"),
             NormalizedDecision::Unknown
         );
+    }
+
+    #[test]
+    fn repeated_driver_failure_notes_are_deduplicated_and_capped() {
+        let err = "OpenAI response returned empty content while spending tokens on reasoning; increase max_output_tokens or disable thinking";
+        let failures: Vec<(String, String)> = (1..=48)
+            .map(|i| (format!("case-{i:02}"), err.to_string()))
+            .collect();
+        let summary = summarize_case_failure_notes(&failures, &["budget note".into()])
+            .expect("summary present");
+        assert!(summary.contains("'case-01', 'case-02', 'case-03'"));
+        assert!(summary.contains("(and 45 more cases with the same error)"));
+        assert!(summary.contains("budget note"));
+        assert!(!summary.contains("case-48"));
+        assert!(summary.len() < 300);
+
+        let single = summarize_case_failure_notes(
+            &[("c1".into(), "HTTP 500".into())],
+            &[],
+        )
+        .expect("single");
+        assert_eq!(single, "case 'c1' failed (HTTP 500)");
     }
 }

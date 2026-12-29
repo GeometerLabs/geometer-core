@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -128,4 +129,67 @@ test("bin/geo.js verify-pack dispatches cleanly to the bundled geo-verify binary
   assert.equal(res.status, 2);
   assert.equal(res.stdout, "");
   assert.match(res.stderr, /GEO_VERIFY_BINARY_PATH does not exist/);
+});
+
+test("sync-versions.mjs --check fails loudly on stale staged notices or host binaries", () => {
+  const tmpRoot = mkdtempSync(resolve(tmpdir(), "geo-sync-versions-test-"));
+  const syncScript = resolve(pkgRoot, "scripts/sync-versions.mjs");
+  const version = "0.2.5";
+  const platforms = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"];
+  const hostPlat = `${process.platform}-${process.arch}`;
+
+  try {
+    writeFileSync(
+      resolve(tmpRoot, "package.json"),
+      JSON.stringify(
+        {
+          name: "@geometer/cli",
+          version,
+          optionalDependencies: Object.fromEntries(platforms.map((p) => [`@geometer/cli-${p}`, version])),
+        },
+        null,
+        2,
+      ),
+    );
+    for (const p of platforms) {
+      const dir = resolve(tmpRoot, "platforms", p);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        resolve(dir, "package.json"),
+        JSON.stringify({ name: `@geometer/cli-${p}`, version }, null, 2),
+      );
+    }
+
+    // 1. Clean unstaged tree passes.
+    let res = spawnSync(process.execPath, [syncScript, "--check", "--root", tmpRoot], { encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr);
+
+    // 2. Stale 0.2.4 THIRD_PARTY_NOTICES.txt fails loudly.
+    const hostDir = resolve(tmpRoot, "platforms", hostPlat);
+    writeFileSync(resolve(hostDir, "THIRD_PARTY_NOTICES.txt"), "Geometer 0.2.4: third-party notices\n");
+    res = spawnSync(process.execPath, [syncScript, "--check", "--root", tmpRoot], { encoding: "utf8" });
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /THIRD_PARTY_NOTICES\.txt is for version 0\.2\.4, expected 0\.2\.5/);
+
+    // 3. Matching notice + stale 0.2.4 host binary fails loudly.
+    writeFileSync(resolve(hostDir, "THIRD_PARTY_NOTICES.txt"), "Geometer 0.2.5: third-party notices\n");
+    if (platforms.includes(hostPlat)) {
+      const binDir = resolve(hostDir, "bin");
+      mkdirSync(binDir, { recursive: true });
+      const fakeGeo = resolve(binDir, "geo");
+      writeFileSync(fakeGeo, "#!/bin/sh\necho 'geo 0.2.4'\n");
+      chmodSync(fakeGeo, 0o755);
+      res = spawnSync(process.execPath, [syncScript, "--check", "--root", tmpRoot], { encoding: "utf8" });
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /reports version 0\.2\.4, expected 0\.2\.5/);
+
+      // 4. Matching host binary + matching notice passes.
+      writeFileSync(fakeGeo, "#!/bin/sh\necho 'geo 0.2.5'\n");
+      chmodSync(fakeGeo, 0o755);
+      res = spawnSync(process.execPath, [syncScript, "--check", "--root", tmpRoot], { encoding: "utf8" });
+      assert.equal(res.status, 0, res.stderr);
+    }
+  } finally {
+    rmSync(tmpRoot, { recursive: true, force: true });
+  }
 });

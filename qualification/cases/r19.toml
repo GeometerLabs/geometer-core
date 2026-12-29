@@ -7,8 +7,11 @@
 # judged against the commitments, and a departure carries its investigation, a rebuild from the
 # recorded answers and an isolated case that R9 keeps. The models here are scripted stand-ins
 # (labelled as such) and, not required, a local qwen3:8b. These are the repository's own tests:
-# implementer-written, not independent evidence. R19b (production drift) and R19c (production
-# incident-to-regression) are not built.
+# implementer-written, not independent evidence. R19b (matched-cohort production drift &
+# operation-paired shadow comparison) and R19c (production incident-to-regression loop with
+# explicit non-replayable denominator and single-tenant SHA-256 custody) are implemented and
+# locally verified in Layer-0 geo-charter::assurance and geo assurance CLI (`R19-assurance-cli`);
+# live production deployment and independent held-out qualification remain open.
 
 [[case]]
 id = "R19-commitments-authority"
@@ -55,3 +58,15 @@ inputs = ["crates/geo-host", "crates/geo-env", "crates/geo-replay", "adapters/bo
 crates = ["geo-host"]
 env = { GEO_STABILITY_MODEL = "ollama:qwen3:8b" }
 timeout_secs = 2400
+
+[[case]]
+id = "R19-assurance-cli"
+gate = "R19"
+title = "R19b matched-cohort production drift & operation-paired shadow comparison, R19c production incident-to-regression loop with explicit non-replayable denominator and single-tenant SHA-256 custody, review capacity forecasting, weekly continuous assurance HTML synthesis, and schedule generation in pure Layer-0 geo-charter::assurance and geo assurance CLI (offline, fixture-backed)"
+class = "contract_vectors"
+run = "cargo test -p geo-charter --locked --lib -- assurance:: && cargo test -p geo-cli --locked --test assurance_cli"
+parser = "cargo-test"
+inputs = ["crates/geo-charter/src/assurance.rs", "crates/geo-charter/src/improve.rs", "crates/geo-charter/src/bench.rs", "apps/cli/src/assurance.rs", "apps/cli/tests/assurance_cli.rs"]
+crates = ["geo-charter", "geo-cli"]
+env = { CARGO_INCREMENTAL = "0" }
+timeout_secs = 1800

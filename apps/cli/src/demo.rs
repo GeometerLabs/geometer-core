@@ -1254,9 +1254,20 @@ pub fn run_live_models_bench(
             baseline_candidate_for(charter, &play)
         }
     };
+    let evaluated_cases: Vec<BenchTaskCase> = match &loaded_cases {
+        Some(cases) => cases.clone(),
+        None => probes
+            .iter()
+            .enumerate()
+            .map(|(i, p)| p.to_bench_case(i))
+            .collect(),
+    };
+    let mut driver_kinds = BTreeSet::new();
+    driver_kinds.insert("deterministic_baseline".to_string());
+    let mut provider_models = std::collections::BTreeMap::new();
     let mut candidates = vec![baseline_cand];
     for spec in model_specs {
-        let (cand, _entry) = run_live_model_benchmark(
+        let (cand, entry) = run_live_model_benchmark(
             charter,
             spec,
             Some(home),
@@ -1266,6 +1277,11 @@ pub fn run_live_models_bench(
             &probes,
         )
         .map_err(|e| anyhow::anyhow!("benchmarking '{spec}' failed: {e}"))?;
+        driver_kinds.insert(format!("model:{}", entry.provider));
+        provider_models.insert(
+            cand.id.clone(),
+            format!("{}:{}", entry.provider, entry.model),
+        );
         candidates.push(cand);
     }
     let bench_spec = BenchSpec {
@@ -1280,6 +1296,15 @@ pub fn run_live_models_bench(
     };
     let mut report = evaluate_bench(charter, &bench_spec)
         .map_err(|e| anyhow::anyhow!("bench evaluation failed: {e}"))?;
+    report.dataset_sha256 = Some(geo_charter::compute_cases_digest(&evaluated_cases));
+    report.execution_config = Some(geo_charter::BenchExecutionConfig {
+        cli_version: env!("CARGO_PKG_VERSION").to_string(),
+        driver_kinds: driver_kinds.into_iter().collect(),
+        seeds: vec![1],
+        max_output_tokens: Some(LIVE_MODEL_MAX_OUTPUT_TOKENS),
+        timeout_ms: Some(45_000),
+        provider_models,
+    });
 
     if let Some(prev) = &baseline_report {
         let cmp = compare_bench_reports(prev, &report);

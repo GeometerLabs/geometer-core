@@ -1,25 +1,40 @@
 #!/usr/bin/env node
 /**
- * Synchronizes or verifies version parity across `@geometer/cli` and all 4
- * platform packages under `packages/cli/platforms/*`.
+ * Synchronizes or verifies version parity across `@geometer/cli`, all 4
+ * platform packages under `packages/cli/platforms/<platform>`, and any staged
+ * binaries or third-party notices present inside `packages/cli/platforms/<platform>`.
  *
  * Usage:
- *   node scripts/sync-versions.mjs --check         # fail if any version mismatches
- *   node scripts/sync-versions.mjs 0.2.1           # bump wrapper + optionalDependencies + all platforms
+ *   node scripts/sync-versions.mjs --check         # fail if any version or staged artifact mismatches
+ *   node scripts/sync-versions.mjs 0.2.5           # bump wrapper + optionalDependencies + all platforms
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLATFORMS = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"];
-const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const defaultPkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+let pkgRoot = defaultPkgRoot;
+let positionalArg;
+for (let i = 2; i < process.argv.length; i += 1) {
+  const token = process.argv[i];
+  if (token === "--root" && process.argv[i + 1]) {
+    pkgRoot = resolve(process.argv[++i]);
+  } else if (!positionalArg) {
+    positionalArg = token;
+  }
+}
+
 const rootPkgPath = resolve(pkgRoot, "package.json");
 const rootPkg = JSON.parse(readFileSync(rootPkgPath, "utf8"));
 
-const arg = process.argv[2];
+const arg = positionalArg;
 const checkOnly = !arg || arg === "--check";
 const targetVersion = checkOnly ? rootPkg.version : arg.replace(/^v/, "");
+const hostPlatform = `${process.platform}-${process.arch}`;
 
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(targetVersion)) {
   console.error(`Invalid semver version: "${targetVersion}"`);
@@ -45,7 +60,8 @@ if (!checkOnly) {
 
 for (const plat of PLATFORMS) {
   const pkgName = `@geometer/cli-${plat}`;
-  const platPath = resolve(pkgRoot, "platforms", plat, "package.json");
+  const platDir = resolve(pkgRoot, "platforms", plat);
+  const platPath = resolve(platDir, "package.json");
   const platPkg = JSON.parse(readFileSync(platPath, "utf8"));
 
   if (checkOnly) {
@@ -56,6 +72,55 @@ for (const plat of PLATFORMS) {
     }
     if (platPkg.version !== expectedPlatVersion) {
       errors.push(`platforms/${plat}/package.json version is ${platPkg.version}, expected ${expectedPlatVersion}`);
+    }
+
+    // Verify any staged THIRD_PARTY_NOTICES.txt and platform binaries match the declared version.
+    const noticesPath = resolve(platDir, "THIRD_PARTY_NOTICES.txt");
+    const hasNotices = existsSync(noticesPath);
+    const geoBinPath = resolve(platDir, "bin", "geo");
+    const verifyBinPath = resolve(platDir, "bin", "geo-verify");
+    const hasGeoBin = existsSync(geoBinPath);
+    const hasVerifyBin = existsSync(verifyBinPath);
+
+    if (hasNotices) {
+      const firstLine = readFileSync(noticesPath, "utf8").split(/\r?\n/, 1)[0]?.trim() || "";
+      const match = /^Geometer\s+([^\s:]+):\s*third-party notices$/.exec(firstLine);
+      if (!match) {
+        errors.push(
+          `platforms/${plat}/THIRD_PARTY_NOTICES.txt has unexpected header "${firstLine}", expected "Geometer ${expectedPlatVersion}: third-party notices"`,
+        );
+      } else if (match[1] !== expectedPlatVersion) {
+        errors.push(
+          `platforms/${plat}/THIRD_PARTY_NOTICES.txt is for version ${match[1]}, expected ${expectedPlatVersion} (remove stale staged notices or re-stage)`,
+        );
+      }
+    }
+
+    if ((hasGeoBin || hasVerifyBin) && !hasNotices) {
+      errors.push(
+        `platforms/${plat}/bin/ has staged binary without THIRD_PARTY_NOTICES.txt; re-stage binaries and notices for ${expectedPlatVersion}`,
+      );
+    }
+
+    if (hasGeoBin && plat === hostPlatform) {
+      const probe = spawnSync(geoBinPath, ["--version"], { encoding: "utf8" });
+      if (probe.error || probe.status !== 0) {
+        errors.push(
+          `platforms/${plat}/bin/geo --version failed (${probe.error ? probe.error.message : `exit ${probe.status}`})`,
+        );
+      } else {
+        const out = (probe.stdout || "").trim();
+        const verMatch = /^geo\s+([^\s]+)/.exec(out);
+        if (!verMatch) {
+          errors.push(
+            `platforms/${plat}/bin/geo --version produced unexpected output "${out}", expected "geo ${expectedPlatVersion}"`,
+          );
+        } else if (verMatch[1] !== expectedPlatVersion) {
+          errors.push(
+            `platforms/${plat}/bin/geo reports version ${verMatch[1]}, expected ${expectedPlatVersion} (remove stale staged binary or rebuild)`,
+          );
+        }
+      }
     }
   } else {
     rootPkg.optionalDependencies[pkgName] = targetVersion;

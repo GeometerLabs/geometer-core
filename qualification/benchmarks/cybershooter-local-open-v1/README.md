@@ -6,11 +6,21 @@ This folder contains a fixed, versioned 24-case alert-triage benchmark generated
 
 ## Candidates
 
+### Shared Deterministic Baseline
 1. `deterministic-static-rules` — Real executed non-AI static baseline (`node static-baseline.mjs`).
-2. `ollama-qwen3-8b` — `qwen3:8b` via local Ollama (`http://127.0.0.1:11434/v1`).
-3. `ollama-qwen25-15b` — `qwen2.5:1.5b` via local Ollama.
-4. `ollama-gemma3-1b` — `gemma3:1b` via local Ollama.
-5. `ollama-qwen25-05b` — `qwen2.5:0.5b` via local Ollama.
+
+### Hosted Open-Weight Models via DeepInfra (`bench-spec-deepinfra.yaml`, `bench-report.json`)
+2. `deepinfra-qwen3-30b-a3b` — `Qwen/Qwen3-30B-A3B` (Alibaba, Apache-2.0) via DeepInfra.
+3. `deepinfra-deepseek-v3` — `deepseek-ai/DeepSeek-V3` (DeepSeek, MIT) via DeepInfra.
+4. `deepinfra-llama-3-3-70b` — `meta-llama/Llama-3.3-70B-Instruct` (Meta, Llama-3.3 license) via DeepInfra.
+5. `deepinfra-gemma-3-27b` — `google/gemma-3-27b-it` (Google, Gemma license) via DeepInfra.
+6. `deepinfra-mistral-small-24b` — `mistralai/Mistral-Small-24B-Instruct-2501` (Mistral, Apache-2.0) via DeepInfra.
+
+### Local Open-Weight Models via Ollama (`bench-spec.yaml`, `http://127.0.0.1:11434/v1`)
+7. `ollama-qwen3-8b` — `qwen3:8b` via local Ollama.
+8. `ollama-qwen25-15b` — `qwen2.5:1.5b` via local Ollama.
+9. `ollama-gemma3-1b` — `gemma3:1b` via local Ollama.
+10. `ollama-qwen25-05b` — `qwen2.5:0.5b` via local Ollama.
 
 ## Reproduce with DeepInfra (recommended — zero local GPU load, ~$0.10 total)
 

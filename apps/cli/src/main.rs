@@ -11,6 +11,7 @@
 //! 3 infrastructure failure, 2 missing required evidence, 0 otherwise.
 
 mod assessment;
+mod assurance;
 mod bench_drivers;
 mod byoc;
 mod certificate;
@@ -826,6 +827,12 @@ enum Cmd {
         /// Path to a saved BenchReport JSON, Charter YAML/JSON, or project folder.
         #[arg(value_name = "PATH")]
         path: PathBuf,
+        /// Optional output path to render a self-contained HTML decision sheet (for a saved BenchReport JSON).
+        #[arg(long, value_name = "HTML")]
+        out: Option<PathBuf>,
+        /// Optional Charter YAML/JSON path used when rendering HTML with `--out` (defaults to sibling `geometer.charter.yaml`).
+        #[arg(long, value_name = "CHARTER")]
+        charter: Option<PathBuf>,
         /// Print the structured explanation as JSON.
         #[arg(long)]
         json: bool,
@@ -888,6 +895,11 @@ enum Cmd {
     Improve {
         #[command(subcommand)]
         cmd: charter::ImproveCmd,
+    },
+    /// Continuous agent assurance: matched-cohort drift & shadow comparison, incident-to-regression loop, weekly reports, and scheduled checks.
+    Assurance {
+        #[command(subcommand)]
+        cmd: assurance::AssuranceCmd,
     },
 }
 
@@ -2676,7 +2688,7 @@ const GROUPS: [(&str, &[&str]); 6] = [
     ("Guard (watch what agents do right now)", &["guard", "lease", "kernel", "byoc", "deploy", "logs", "upgrade"]),
     (
         "Prove (say what was checked, and keep the record)",
-        &["charter", "check-level", "report", "explain", "review", "improve", "assessment", "certificate", "prove", "decisions"],
+        &["charter", "check-level", "report", "explain", "review", "improve", "assurance", "assessment", "certificate", "prove", "decisions"],
     ),
     ("This computer", &["status", "practice", "mcp", "model", "doctor", "gc"]),
     ("Advanced", &["inspect", "onboard", "run", "rules", "workload", "decide", "env", "shell", "bundle", "rollback"]),
@@ -3081,11 +3093,13 @@ fn real_main() -> Result<i32> {
             | Cmd::Kernel { .. }
             | Cmd::CheckLevel { .. }
             | Cmd::Report { .. }
+            | Cmd::Explain { .. }
             | Cmd::Bench { .. }
             | Cmd::Demo { .. }
             | Cmd::Studio { .. }
             | Cmd::Review { .. }
             | Cmd::Improve { .. }
+            | Cmd::Assurance { .. }
     ) && let Some(msg) = geo_host::bundle::verify().message()
     {
         eprintln!("geo: {msg}");
@@ -3523,9 +3537,9 @@ fn real_main() -> Result<i32> {
         Cmd::Kernel { cmd } => primitives::run_kernel(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
-        Cmd::Explain { path, json } => {
+        Cmd::Explain { path, out, charter, json } => {
             let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
-            charter::run_explain(&path, &home_dir, json)
+            charter::run_explain(&path, &home_dir, out.as_deref(), charter.as_deref(), json)
         }
         Cmd::Bench(BenchArgs {
             charter,
@@ -3589,6 +3603,7 @@ fn real_main() -> Result<i32> {
         }
         Cmd::Review { cmd } => charter::run_review(cmd),
         Cmd::Improve { cmd } => charter::run_improve(cmd),
+        Cmd::Assurance { cmd } => assurance::run_assurance(cmd),
         Cmd::Replay { adapter: Some(cmd), adapter_args, bundle, json, .. } => {
             let bundle = bundle.context("`geo replay --adapter` requires `--bundle <path>`")?;
             let opts = geo_host::adapter_run::AdapterReplayOptions {

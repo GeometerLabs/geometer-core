@@ -11,7 +11,8 @@
  * leaves out a missing file without a word, so staging stops without them.
  */
 
-import { chmodSync, copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,8 +57,28 @@ const sourceDir = resolve(
   binDir || "../../target/release",
 );
 const targetPlatformDir = resolve(pkgRoot, "platforms", platform);
-const targetBinDir = resolve(targetPlatformDir, "bin");
-mkdirSync(targetBinDir, { recursive: true });
+const targetPkg = JSON.parse(readFileSync(resolve(targetPlatformDir, "package.json"), "utf8"));
+const expectedVersion = targetPkg.version;
+const hostPlatform = `${process.platform}-${process.arch}`;
+
+// Validate notices and host binary version BEFORE copying so stale binaries/notices never get staged.
+for (const name of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
+  const src = resolve(notices || "", name);
+  if (!notices || !existsSync(src)) {
+    console.error(`Missing ${name}. Make the licence files with: tools/release/notices.sh DIR <version>, then name DIR with --notices`);
+    process.exit(1);
+  }
+}
+const noticesFirstLine = readFileSync(resolve(notices, "THIRD_PARTY_NOTICES.txt"), "utf8")
+  .split(/\r?\n/, 1)[0]
+  ?.trim() || "";
+const noticesVerMatch = /^Geometer\s+([^\s:]+):\s*third-party notices$/.exec(noticesFirstLine);
+if (!noticesVerMatch || noticesVerMatch[1] !== expectedVersion) {
+  console.error(
+    `Refusing to stage mismatched THIRD_PARTY_NOTICES.txt: header is "${noticesFirstLine}", expected "Geometer ${expectedVersion}: third-party notices".`,
+  );
+  process.exit(1);
+}
 
 for (const name of ["geo", "geo-verify"]) {
   const src = resolve(sourceDir, name);
@@ -66,6 +87,26 @@ for (const name of ["geo", "geo-verify"]) {
     console.error("Build it first with: cargo build --release -p geo-cli -p geo-verify");
     process.exit(1);
   }
+}
+
+if (platform === hostPlatform) {
+  const srcGeo = resolve(sourceDir, "geo");
+  const probe = spawnSync(srcGeo, ["--version"], { encoding: "utf8" });
+  const out = (probe.stdout || "").trim();
+  const verMatch = /^geo\s+([^\s]+)/.exec(out);
+  if (probe.error || probe.status !== 0 || !verMatch || verMatch[1] !== expectedVersion) {
+    console.error(
+      `Refusing to stage mismatched ${srcGeo}: \`geo --version\` returned "${out}" (exit ${probe.status}), expected "geo ${expectedVersion}".`,
+    );
+    process.exit(1);
+  }
+}
+
+const targetBinDir = resolve(targetPlatformDir, "bin");
+mkdirSync(targetBinDir, { recursive: true });
+
+for (const name of ["geo", "geo-verify"]) {
+  const src = resolve(sourceDir, name);
   const dest = resolve(targetBinDir, name);
   copyFileSync(src, dest);
   chmodSync(dest, 0o755);
@@ -74,11 +115,7 @@ for (const name of ["geo", "geo-verify"]) {
 }
 
 for (const name of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
-  const src = resolve(notices || "", name);
-  if (!notices || !existsSync(src)) {
-    console.error(`Missing ${name}. Make the licence files with: tools/release/notices.sh DIR <version>, then name DIR with --notices`);
-    process.exit(1);
-  }
+  const src = resolve(notices, name);
   copyFileSync(src, resolve(targetPlatformDir, name));
 }
 // The wrapper package holds only our own code.
