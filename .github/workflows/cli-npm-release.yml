@@ -119,7 +119,10 @@ jobs:
           pattern: cli-bin-*
           path: downloaded-bins
       - name: Licences of the open-source parts in the programs
-        run: tools/release/notices.sh "${RUNNER_TEMP}/notices" "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}"
+        shell: bash
+        run: |
+          VER="${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}"
+          tools/release/notices.sh "${RUNNER_TEMP}/notices" "${VER#v}"
       - name: Determine release version & stage all 4 platform packages
         id: ver
         shell: bash
