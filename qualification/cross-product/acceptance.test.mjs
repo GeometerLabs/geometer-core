@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Geometer Cross-Product Acceptance Test Suite (15 End-to-End Journeys)
+ * Geometer Cross-Product Acceptance Test Suite (16 End-to-End Journeys)
  *
  * Tests the real boundaries between repositories using compiled binaries and
  * real HTTP servers — catching schema, privacy, accounting, receipt, and
@@ -3062,6 +3062,267 @@ test("15. CLI Bench & Assurance -> Live Workspace -> MCP -> Security Invariants 
   } finally {
     await ws1.stop();
     if (ws2) await ws2.stop();
+  }
+});
+
+// ============================================================================
+// Journey 16: Live Guard Runtime Enforcement (4-State) + Private Benchmark Equivalence + Pinned CLI
+// ============================================================================
+test("16. Governance -> Live Guard Runtime Enforcement (4-state + reconcile), Private Benchmark Equivalence, & Pinned CLI Schedule", async () => {
+  const dir = mkdtempSync(join(TMP_ROOT, "j16-enforce-"));
+
+  // 16a. Private-only cybersecurity benchmark never recommends hosted DeepInfra API as verified private
+  const packsMod = await import(
+    pathToFileURL(join(PUBLIC_WEB, "src/data/bench-packs.ts")).href
+  );
+  const engineMod = await import(
+    pathToFileURL(join(PUBLIC_WEB, "src/data/bench-engine.ts")).href
+  );
+  const secPack = packsMod.BENCH_PACKS.find((p) => p.id === "cybersecurity");
+  assert.ok(secPack, "expected cybersecurity pack");
+  const privEval = engineMod.evaluateBenchPack(secPack, {
+    ...defaultPackConstraints(secPack),
+    privateOnly: true,
+  });
+  assert.equal(
+    privEval.recommended,
+    null,
+    "privateOnly cybersecurity pack must not recommend hosted DeepInfra measurement as verified private",
+  );
+  assert.equal(privEval.eligibleForLocalEvalCount, 2);
+  const privGemma = privEval.candidates.find(
+    (c) => (c.id ?? c.record?.id) === "deepinfra-gemma-3-27b",
+  );
+  assert.equal(privGemma?.status, "eligible_for_local_eval");
+  assert.equal(privGemma?.privateVerificationPending, true);
+
+  // 16b. Pinned CLI version in `geo assurance schedule --format github-actions`
+  const charterPath = join(dir, "geometer.charter.yaml");
+  const specPath = join(dir, "bench-spec.yaml");
+  writeFileSync(
+    charterPath,
+    readFileSync(
+      join(
+        GEOMETER_REPO,
+        "qualification/benchmarks/cybershooter-local-open-v1/geometer.charter.yaml",
+      ),
+      "utf8",
+    ),
+  );
+  writeFileSync(specPath, "spec: geometer.bench-spec/1\ncandidates: []\n");
+  const schedOut = execFileSync(
+    GEO_BIN,
+    [
+      "assurance",
+      "schedule",
+      "--charter",
+      charterPath,
+      "--candidates",
+      specPath,
+      "--cadence",
+      "weekly",
+      "--format",
+      "github-actions",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.ok(
+    schedOut.includes("npm install -g @geometer/cli@0.2.5"),
+    "generated GitHub Actions workflow must pin @geometer/cli@0.2.5",
+  );
+
+  // 16c. Live geo-workspace <-> mock geo-guard runtime enforcement lifecycle + reconcile
+  let guardDown = false;
+  const guardCalls = [];
+  const revokedLeases = new Set();
+  const mockGuard = await startHttpMock((req, res, bodyText) => {
+    const url = req.url ?? "";
+    guardCalls.push({ method: req.method, url, body: bodyText });
+    res.setHeader("Content-Type", "application/json");
+    if (guardDown && url !== "/healthz") {
+      res.statusCode = 503;
+      res.end(JSON.stringify({ error: "guard temporarily unavailable" }));
+      return;
+    }
+    if (req.method === "GET" && (url === "/admin/status" || url === "/healthz")) {
+      res.end(JSON.stringify({ status: "ok", mode: "enforce", generation: "3" }));
+      return;
+    }
+    if (req.method === "POST" && url === "/admin/agents/agt-secops-j16/stop") {
+      const payload = JSON.parse(bodyText || "{}");
+      res.end(JSON.stringify({ agent: "agt-secops-j16", stopped: Boolean(payload.on) }));
+      return;
+    }
+    if (req.method === "GET" && url === "/admin/directory") {
+      res.end(
+        JSON.stringify({
+          agents: [{ id: "agt-secops-j16" }],
+          credentials: [{ id: "cred-j16-1", subject: "agt-secops-j16", kind: "agent" }],
+        }),
+      );
+      return;
+    }
+    if (req.method === "POST" && url === "/admin/credentials/cred-j16-1/revoke") {
+      res.end(JSON.stringify({ credential: "cred-j16-1", revoked: true }));
+      return;
+    }
+    if (req.method === "POST" && url === "/admin/leases/del-j16-1/revoke") {
+      revokedLeases.add("del-j16-1");
+      res.end(JSON.stringify({ id: "del-j16-1", revoked_ms: "1767000000000" }));
+      return;
+    }
+    if (req.method === "GET" && url === "/admin/leases") {
+      res.end(
+        JSON.stringify({
+          leases: [...revokedLeases].map((id) => ({
+            id,
+            revoked: true,
+            revoked_ms: "1767000000000",
+          })),
+        }),
+      );
+      return;
+    }
+    res.statusCode = 404;
+    res.end(JSON.stringify({ error: "not_found", url }));
+  });
+
+  const usersPath = join(dir, "users.json");
+  writeFileSync(
+    usersPath,
+    JSON.stringify({
+      users: [
+        {
+          subject: "admin@j16.test",
+          display_name: "J16 Admin",
+          email: "admin@j16.test",
+          role: "admin",
+          secret: "admin-secret-j16",
+        },
+      ],
+    }),
+  );
+  const ws = await startWorkspace([
+    "--guard-url",
+    mockGuard.url,
+    "--guard-token",
+    "guard-admin-j16",
+    "--users-file",
+    usersPath,
+    "--data-dir",
+    join(dir, "ws-data"),
+  ]);
+
+  try {
+    const loginHdr = await loginWorkspace(ws.baseUrl, "admin-secret-j16");
+    const adminHdr = { ...loginHdr, "Content-Type": "application/json" };
+
+    // Register agent
+    const reg = await fetch(`${ws.baseUrl}/api/v1/agents`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({
+        id: "agt-secops-j16",
+        name: "SecOps J16 Agent",
+        project_id: "proj-j16",
+        owner: "admin@j16.test",
+        environment: "production",
+        model_provider: "DeepInfra",
+        model_version: "google/gemma-3-27b-it",
+        charter_id: "secops.alert-triage",
+        policy_version: "1.0.0",
+        status: "active",
+      }),
+    });
+    assert.equal(reg.status, 200);
+
+    // Pause agent -> hits real POST /admin/agents/agt-secops-j16/stop -> independently_confirmed
+    const pauseRes = await fetch(`${ws.baseUrl}/api/v1/agents/agt-secops-j16/status`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({ status: "paused", reason: "J16 runtime pause test" }),
+    });
+    assert.equal(pauseRes.status, 200);
+    const pauseBody = await pauseRes.json();
+    assert.equal(pauseBody.enforcement?.state, "independently_confirmed");
+    assert.ok(
+      guardCalls.some(
+        (c) => c.method === "POST" && c.url === "/admin/agents/agt-secops-j16/stop",
+      ),
+      "pausing agent in Workspace must invoke Guard POST /admin/agents/{id}/stop",
+    );
+
+    // Re-activate agent -> hits POST /admin/agents/agt-secops-j16/stop with on=false
+    const actRes = await fetch(`${ws.baseUrl}/api/v1/agents/agt-secops-j16/status`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({ status: "active", reason: "resume after pause check" }),
+    });
+    assert.equal(actRes.status, 200);
+    const actBody = await actRes.json();
+    assert.equal(actBody.enforcement?.state, "independently_confirmed");
+
+    // Create & revoke delegation -> hits real POST /admin/leases/del-j16-1/revoke + GET /admin/leases
+    const delCreate = await fetch(`${ws.baseUrl}/api/v1/delegations`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({
+        id: "del-j16-1",
+        parent_agent_id: "agt-secops-j16",
+        child_agent_id: "agt-sub-j16",
+        allowed_actions: ["alert.triage"],
+        max_per_action_usd: 5,
+        max_depth: 2,
+        expires_at: "2027-01-31T00:00:00Z",
+      }),
+    });
+    assert.equal(delCreate.status, 201);
+    const delRev = await fetch(`${ws.baseUrl}/api/v1/delegations/del-j16-1/revoke`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({ reason: "revoke lease test" }),
+    });
+    assert.equal(delRev.status, 200);
+    const delRevBody = await delRev.json();
+    assert.equal(delRevBody.enforcement?.state, "independently_confirmed");
+    assert.ok(
+      guardCalls.some(
+        (c) => c.method === "POST" && c.url === "/admin/leases/del-j16-1/revoke",
+      ),
+      "revoking delegation must invoke Guard POST /admin/leases/{id}/revoke",
+    );
+
+    // Guard outage -> retire agent records enforcement_pending -> Guard recovers -> reconcile confirms!
+    guardDown = true;
+    const retRes = await fetch(`${ws.baseUrl}/api/v1/agents/agt-secops-j16/status`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({ status: "retired", reason: "retire during outage" }),
+    });
+    assert.equal(retRes.status, 200);
+    const retBody = await retRes.json();
+    assert.equal(retBody.enforcement?.state, "enforcement_pending");
+    const enfId = retBody.enforcement.id;
+
+    guardDown = false;
+    const recRes = await fetch(`${ws.baseUrl}/api/v1/enforcement/${enfId}/reconcile`, {
+      method: "POST",
+      headers: adminHdr,
+      body: JSON.stringify({}),
+    });
+    const recText = await recRes.text();
+    assert.equal(recRes.status, 200, `reconcile failed: ${recText}`);
+    const recBody = JSON.parse(recText);
+    assert.equal(recBody.enforcement?.state, "independently_confirmed");
+    assert.ok(
+      guardCalls.some(
+        (c) => c.method === "POST" && c.url === "/admin/credentials/cred-j16-1/revoke",
+      ),
+      "retiring agent reconcile must revoke Guard agent credentials",
+    );
+  } finally {
+    await ws.stop();
+    await mockGuard.close();
   }
 });
 

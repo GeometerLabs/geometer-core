@@ -698,7 +698,10 @@ fn p0_2_p0_3_schedule_prevents_newline_and_shell_injection_and_installs_cli() {
         "must never double-quote interpolated paths: {gha}"
     );
     assert!(gha.contains("uses: actions/setup-node@v4"));
-    assert!(gha.contains("npm install -g @geometer/cli"));
+    assert!(gha.contains(&format!(
+        "npm install -g @geometer/cli@{}",
+        env!("CARGO_PKG_VERSION")
+    )));
 
     // 3. Cron template also flattens comment newlines and single-quotes paths.
     let cron_out = Command::new(geo_bin())
