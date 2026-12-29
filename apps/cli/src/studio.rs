@@ -11,7 +11,8 @@
 //! - API keys are stored through [`geo_models::keys::store`] and never sent back.
 //! - No request leaves the computer, except a live model test that a person starts.
 
-mod project;
+pub mod export;
+pub(crate) mod project;
 mod review;
 
 use crate::demo::{Probe, SimulationEvent, model_prompt, model_system_prompt, run_live_model_benchmark};
@@ -236,6 +237,41 @@ impl StudioState {
             "approvals": self.approvals,
         })
     }
+}
+
+/// Compile a validated Studio project (`geometer.project.json` or project folder)
+/// into a deployable Guard runtime bundle (`geo studio export-runtime`).
+pub fn run_export_runtime(project_or_dir: &Path, out_dir: &Path, json: bool) -> Result<i32> {
+    let project = export::load_project_from_path(project_or_dir)
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
+    let manifest = export::export_runtime(&project, out_dir)
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
+    if json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({
+                "out_dir": out_dir.display().to_string(),
+                "manifest": manifest,
+            }))?
+        );
+    } else {
+        println!("Exported Studio runtime bundle to {}", out_dir.display());
+        println!("  schema:       {}", manifest.schema);
+        println!("  project:      {} ({})", manifest.project_name, manifest.project_id);
+        println!("  charter:      {} ({})", manifest.charter_id, manifest.charter_digest);
+        println!("  level:        {} (design export only; run `geo check` for G2)", manifest.assurance_level);
+        println!("  guard mode:   {}", manifest.guard_mode);
+        println!("  limits hash:  {}", manifest.compiled_limits_digest);
+        println!("  files ({}):", manifest.files.len());
+        for f in &manifest.files {
+            println!("    - {} ({} bytes, {})", f.path, f.bytes, f.sha256);
+        }
+        println!("  before enforcing:");
+        for step in &manifest.required_before_enforce {
+            println!("    * {step}");
+        }
+    }
+    Ok(0)
 }
 
 /// Launch the local Geometer Studio server (`geo studio`).
@@ -474,6 +510,7 @@ fn route(req: &HttpReq, state: &Mutex<StudioState>) -> Answer {
         ("POST", "/api/v1/project/open") => open(state, &req.body),
         ("POST", "/api/v1/project/check") => check(state, &req.body),
         ("POST", "/api/v1/project/save") => save(state, &req.body),
+        ("POST", "/api/v1/project/export-runtime") => export_runtime_http(state, &req.body),
         ("POST", "/api/v1/project/charter") => read_charter(state, &req.body),
         ("POST", "/api/v1/ask") => ask(state, &req.body),
         ("POST", "/api/v1/approvals/decide") => decide(state, &req.body),
@@ -584,6 +621,37 @@ fn save(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
         Some(why) => Err(Reply::error(400, why)),
         None => Ok(Reply::ok(&st.snapshot_json())),
     }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ExportRuntimeReq {
+    #[serde(default)]
+    project: Option<Project>,
+    #[serde(default)]
+    out: Option<String>,
+}
+
+fn export_runtime_http(state: &Mutex<StudioState>, raw: &[u8]) -> Answer {
+    let req: ExportRuntimeReq = if raw.is_empty() {
+        ExportRuntimeReq { project: None, out: None }
+    } else {
+        body(raw)?
+    };
+    let (project, out_dir) = {
+        let mut st = lock(state);
+        if let Some(p) = req.project {
+            st.project = project::accept(p).map_err(|e| Reply::error(400, e))?;
+        }
+        let dir = export::resolve_export_dir(&st.project_dir, req.out.as_deref())
+            .map_err(|e| Reply::error(400, e))?;
+        (st.project.clone(), dir)
+    };
+    let manifest = export::export_runtime(&project, &out_dir).map_err(|e| Reply::error(400, e))?;
+    Ok(Reply::ok(&json!({
+        "out_dir": out_dir.display().to_string(),
+        "manifest": manifest,
+    })))
 }
 
 #[derive(Deserialize)]
@@ -833,6 +901,8 @@ fn bench_report(state: &Mutex<StudioState>) -> Answer {
             name: format!("{}:{}", s.provider, s.model),
             kind: CandidateKind::Model,
             command: None,
+            provider: None,
+            http_agent: None,
             results: Some(CandidateTrials {
                 tasks_attempted: s.tasks_attempted,
                 confirmed_completions: s.confirmed_completions,
@@ -866,6 +936,9 @@ fn bench_report(state: &Mutex<StudioState>) -> Answer {
         title: Some(format!("{}: models compared", charter.title)),
         charter_id: Some(charter.id.clone()),
         notes: Some("The numbers come from the model tests on this computer.".into()),
+        dataset_version: None,
+        evaluated_at: Some(geo_charter::current_utc_iso8601()),
+        quality_floor: None,
         candidates,
     };
     let report = evaluate_bench(&charter, &spec).map_err(|e| Reply::error(400, e.to_string()))?;

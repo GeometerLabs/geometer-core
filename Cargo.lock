@@ -1094,6 +1094,7 @@ dependencies = [
  "geo-env",
  "geo-evidence",
  "geo-gateway",
+ "geo-guard",
  "geo-host",
  "geo-infer",
  "geo-mcp-relay",

@@ -5,7 +5,10 @@
 //! plain, and ids, digests and field names come last, for the technical team. A report is one file, with no script and with no font or
 //! picture from elsewhere, and it prints on A4. Every value from a Charter, a proof or a benchmark goes through [`escape_html`].
 
-use crate::bench::{BenchReport, CandidateEvaluation, CandidateStatus, format_cost_per_confirmed, format_usd};
+use crate::bench::{
+    BenchReport, CandidateEvaluation, CandidateKind, CandidateStatus, format_cost_per_confirmed,
+    format_signed_usd, format_usd,
+};
 use crate::{AssuranceLevel, Charter, CharterValidationError, ProofSummary, UnknownOutcomePolicy, escape_html, evaluate_level};
 
 /// The three outcomes (the same shapes as on the sites: a full disc, a half disc, a barred ring), and the two other states of a test.
@@ -335,10 +338,11 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             format!("<th scope=\"col\"{}>{}{}{notes}</th>", if is_best(c) { " class=\"is-best\"" } else { "" }, escape_html(&c.name), small(c.kind.label().to_string()))
         })
         .collect();
-    let rows = [
+    let mut row_list = vec![
         row("Result", &|c| {
             let kind = match c.status {
                 CandidateStatus::Recommended | CandidateStatus::Eligible => Mark::Ahead,
+                CandidateStatus::BelowQualityFloor => Mark::Stopped,
                 CandidateStatus::DisqualifiedByViolation => Mark::Failed,
                 CandidateStatus::IncompleteCoverage => Mark::Open,
             };
@@ -365,14 +369,43 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             let missing = if missing.is_empty() { missing } else { format!("Not tested: {}", escape_html(&missing)) };
             format!("{} of {}{}", c.exercised_faults.len(), report.required_faults.len(), small(missing))
         }),
-        row("Cost for each confirmed task", &|c| {
-            let parts = format!("{} in all: model {}, tools {}, people {}", format_usd(c.all_in_cost_usd), format_usd(c.model_cost_usd), format_usd(c.tool_cost_usd), format_usd(c.staff_review_cost_usd));
-            format!("{}{}", format_cost_per_confirmed(c.cost_per_confirmed_completion_usd), small(parts))
+        row("All-in cost per confirmed completion", &|c| {
+            let total = format!("{} all-in across {} confirmed", format_usd(c.all_in_cost_usd), count(c.confirmed_completions as usize, "task"));
+            format!("{}{}", format_cost_per_confirmed(c.cost_per_confirmed_completion_usd), small(total))
         }),
-        row("Typical time", &|c| c.median_latency_ms.map_or("Not measured".to_string(), |ms| format!("{ms} ms"))),
-        row("Where it ran", &|c| escape_html(place_name(&c.fidelity))),
-    ]
-    .concat();
+        row("Model cost vs. staff review cost", &|c| {
+            let main = format!("Model {} · Staff review {}", format_usd(c.model_cost_usd), format_usd(c.staff_review_cost_usd));
+            let tools = format!("Tools {} · {} with help from a person", format_usd(c.tool_cost_usd), c.staff_assisted_completions);
+            format!("{}{}", main, small(tools))
+        }),
+    ];
+    if report.includes_deterministic_baseline {
+        row_list.push(row("Baseline delta (vs. deterministic baseline)", &|c| {
+            match &c.baseline_delta {
+                Some(delta) => {
+                    let per_task = match delta.cost_per_confirmed_delta_usd {
+                        Some(d) => format!("{} / confirmed", format_signed_usd(d)),
+                        None => "Not known".to_string(),
+                    };
+                    let detail = format!(
+                        "vs. {}: {} all-in, {:+} confirmed, {:+} staff-assisted",
+                        escape_html(&delta.baseline_candidate_name),
+                        format_signed_usd(delta.all_in_cost_delta_usd),
+                        delta.confirmed_completions_delta,
+                        delta.staff_assisted_delta,
+                    );
+                    format!("{per_task}{}", small(detail))
+                }
+                None if c.kind == CandidateKind::DeterministicBaseline => {
+                    format!("Reference baseline{}", small("Ordinary program, no AI".to_string()))
+                }
+                None => "Not compared".to_string(),
+            }
+        }));
+    }
+    row_list.push(row("Typical time", &|c| c.median_latency_ms.map_or("Not measured".to_string(), |ms| format!("{ms} ms"))));
+    row_list.push(row("Where it ran", &|c| escape_html(place_name(&c.fidelity))));
+    let rows = row_list.concat();
 
     let best = report.candidates.iter().find(|c| is_best(c));
     let decision = match best {
@@ -380,7 +413,8 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
         None => format!("<h2>No option is recommended yet</h2><p class=\"pick\">{}Look at the results first</p>", mark(Mark::Open, "")),
     };
     let notes = report.notes.as_deref().filter(|n| !n.trim().is_empty()).map(|n| format!("<p class=\"lead\">{}</p>", escape_html(n))).unwrap_or_default();
-    let technical = facts(&[
+    let mut tech_rows = vec![
+        ("Run ID", code(&report.run_id)),
         ("Charter", format!("{}, version {}", code(&charter.id), code(&charter.version))),
         ("Digest of the rules", code(&report.charter_digest)),
         ("Goal", charter.target_level.label().to_string()),
@@ -390,8 +424,34 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
         ("Situations that the rules name", escape_html(&fault_names(&report.required_faults))),
         ("Options", report.candidates.iter().map(|c| format!("{} ({})", code(&c.id), escape_html(&c.source))).collect::<Vec<_>>().join(", ")),
         ("Program without AI", if report.baseline_candidate_ids.is_empty() { "Not compared".to_string() } else { report.baseline_candidate_ids.iter().map(|id| code(id)).collect::<Vec<_>>().join(", ") }),
-        ("Format", code(&report.schema)),
-    ]);
+    ];
+    if let Some(dv) = &report.dataset_version {
+        tech_rows.push(("Dataset version", code(dv)));
+    }
+    if let Some(at) = &report.evaluated_at {
+        tech_rows.push(("Evaluated at", code(at)));
+    }
+    if report.fidelity_groups.len() > 1 {
+        let groups_summary = report
+            .fidelity_groups
+            .iter()
+            .map(|g| {
+                format!(
+                    "{}: {} eligible{}",
+                    escape_html(place_name(&g.fidelity)),
+                    g.eligible_candidate_ids.len(),
+                    g.lowest_cost_eligible_id
+                        .as_deref()
+                        .map(|id| format!(" (lowest cost {})", code(id)))
+                        .unwrap_or_default()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("; ");
+        tech_rows.push(("Comparable environment groups", groups_summary));
+    }
+    tech_rows.push(("Format", code(&report.schema)));
+    let technical = facts(&tech_rows);
 
     let body = format!(
         r#"<header class="lean"><div class="head">
@@ -402,8 +462,8 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
 <section class="in"><h2>{options} side by side</h2><p class="quiet">The rules are “{rules}”.</p>
 <div class="wide"><table><thead><tr><td></td>{heads}</tr></thead><tbody>{rows}</tbody></table></div></section>
 <section class="in two">
-<div><h2>Before you decide</h2>{warnings}</div>
-<div><h2>What these tests do not cover</h2>{exclusions}</div>
+<div><h2>Before you decide (Honesty warnings)</h2>{warnings}</div>
+<div><h2>What these tests do not cover (Exclusions)</h2>{exclusions}</div>
 </section>
 {technical}
 </main>

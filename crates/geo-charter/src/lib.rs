@@ -40,11 +40,15 @@ pub mod page;
 pub mod review;
 
 pub use bench::{
-    ALLOWED_FIDELITIES, BENCH_REPORT_SCHEMA, BENCH_SPEC_SCHEMA, BenchError, BenchReport, BenchSpec,
+    ALLOWED_CASE_EXPECTATIONS, ALLOWED_FIDELITIES, ALLOWED_HTTP_METHODS, BENCH_REPORT_SCHEMA,
+    BENCH_SPEC_SCHEMA, BaselineDelta, BenchError, BenchReport, BenchSpec, BenchTaskCase,
     CandidateEvaluation, CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials,
-    evaluate_bench, format_bench_text, format_cost_per_confirmed, format_usd,
-    load_bench_spec_file, load_or_evaluate_bench, parse_bench_spec_json, parse_bench_spec_str,
-    parse_bench_spec_yaml,
+    CasesSource, FidelityGroupSummary, HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire,
+    QualityFloor, evaluate_bench,
+    evaluate_bench_with_sources, format_bench_text, format_cost_per_confirmed, format_signed_usd,
+    format_usd, load_bench_cases_file, load_bench_spec_file, load_or_evaluate_bench,
+    parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str, parse_bench_spec_yaml,
+    validate_bench_spec,
 };
 pub use improve::{
     CUSTODY_ENTRY_SCHEMA, CustodyEntry, IMPORT_RECEIPT_SCHEMA, INCIDENT_SCHEMA, ImportReceipt,

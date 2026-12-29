@@ -11,6 +11,8 @@
 //! 3 infrastructure failure, 2 missing required evidence, 0 otherwise.
 
 mod assessment;
+mod bench_drivers;
+mod byoc;
 mod certificate;
 mod charter;
 mod demo;
@@ -19,6 +21,7 @@ mod mcp;
 mod mcp_record;
 mod mcp_try;
 mod mcp_wrap;
+mod onboarding;
 mod own_command;
 mod primitives;
 mod status;
@@ -626,9 +629,11 @@ enum Cmd {
     Status {
         #[arg(default_value = ".")]
         path: PathBuf,
-        /// Print the trust summary as JSON.
+        /// Print the summary as JSON.
         #[arg(long)]
         json: bool,
+        #[command(flatten)]
+        byoc: byoc::StatusByocFlags,
     },
     /// Internals: the worker that runs a recorded check, and what the qualification scripts use to watch one.
     #[command(hide = true)]
@@ -726,24 +731,31 @@ enum Cmd {
         #[arg(long)]
         dry_run: bool,
     },
-    /// Check what Geometer needs and repair what can be repaired without risk to your files.
-    Doctor {
-        /// Print only what is not fine.
-        #[arg(long)]
-        quiet: bool,
-        /// Report only; change nothing.
-        #[arg(long, conflicts_with = "fix")]
-        no_fix: bool,
-        /// Also set Docker up when it is missing or stopped: shows the exact commands and asks before running them.
-        #[arg(long)]
-        fix: bool,
-        #[arg(long)]
-        json: bool,
-    },
-    /// Go back to the records from before the last upgrade.
+    /// Check what Geometer needs, or run a plain-language project check with `--path`.
+    Doctor(onboarding::DoctorArgs),
+    /// Translate a plain-English description into a reviewable starter project, Charter, benchmark, and shadow Guard config.
+    Init(onboarding::InitArgs),
+    /// Go back to the records from before the last upgrade, or roll back a BYOC release snapshot.
     ///
-    /// Used by the installer's --rollback. The newer records are set aside, not deleted.
-    Rollback,
+    /// Without BYOC options, used by the installer's --rollback (newer host records are set aside,
+    /// not deleted). With `--dir`, `--host`, `--to`, `--dry-run`, or `--byoc`, restores a verified
+    /// single-VM BYOC release snapshot atomically and verifies Guard health.
+    Rollback(byoc::RollbackArgs),
+    /// Validate local config, snapshot the active release, and deploy a single-VM BYOC stack.
+    ///
+    /// Checks guard.toml, limits.json, and .env (refusing leaked secrets), compiles Guard limits
+    /// pre-flight, snapshots the current release into .geometer-byoc/releases/, and deploys via
+    /// local Docker Compose or an SSH-reached customer Linux VM. Nothing leaves your network.
+    Deploy(byoc::DeployArgs),
+    /// Read bounded logs from a customer-owned single-VM BYOC Compose stack or remote VM.
+    Logs(byoc::LogsArgs),
+    /// Snapshot the active BYOC release, update pinned Guard image version, apply, and auto-revert on health failure.
+    Upgrade(byoc::UpgradeArgs),
+    /// Manage customer-owned single-VM BYOC deployments (deploy, status, logs, upgrade, rollback).
+    Byoc {
+        #[command(subcommand)]
+        cmd: byoc::ByocCmd,
+    },
     /// Release tooling: the adapter bundle that ships with Geometer.
     Bundle {
         #[command(subcommand)]
@@ -759,7 +771,7 @@ enum Cmd {
         #[command(subcommand)]
         cmd: charter::CharterCmd,
     },
-    /// Validate and attenuate multi-dimensional authority leases (ADR-0072).
+    /// Validate and attenuate multi-dimensional authority leases.
     ///
     /// A lease bounds an agent across space (tools, operations, categories), time
     /// (issued_ms..expires_ms), optional freshness ceiling, and saturating vector
@@ -816,29 +828,7 @@ enum Cmd {
     /// `gemini:...`, `gpt:...`, `bedrock:...`, `vertex:...`, `ollama:...`) to run
     /// a live test of the models, beside the rules alone without AI. Each run also keeps its
     /// counts on this computer (`model-benchmarks.jsonl`), and `geo studio` shows them.
-    Bench {
-        /// Path to the charter YAML or JSON file (geometer.charter/1).
-        #[arg(value_name = "CHARTER")]
-        charter: PathBuf,
-        /// The file with the results of the options (JSON or YAML).
-        #[arg(long, value_name = "SPEC")]
-        candidates: Option<PathBuf>,
-        /// A model to test, for example ollama:llama3.2. You can repeat this option.
-        #[arg(long = "model", value_name = "MODEL_SPEC")]
-        models: Vec<String>,
-        /// Allow the models of a provider for this run. The test questions go to that provider.
-        #[arg(long)]
-        allow_hosted_model: bool,
-        /// The most that one call may cost, in millionths of a US dollar (500000 = $0.50).
-        #[arg(long, default_value_t = 500_000)]
-        max_cost_usd_micros: u64,
-        /// Also save the comparison as one HTML page, to open in a browser or to print.
-        #[arg(long, value_name = "HTML")]
-        out: Option<PathBuf>,
-        /// Print the comparison as JSON.
-        #[arg(long)]
-        json: bool,
-    },
+    Bench(BenchArgs),
     /// See how rules for AI work, on a simulated system. It needs no key and no AI model.
     Demo {
         /// What the AI works on: devfactory (software), secops (security alerts), payments
@@ -852,10 +842,14 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Draw a system that uses AI in Geometer Studio, and test its rules.
+    /// Draw a system that uses AI in Geometer Studio, test its rules, or export a Guard runtime bundle.
     ///
-    /// Opens a page in your browser, served from this computer only (127.0.0.1).
+    /// Opens a page in your browser, served from this computer only (127.0.0.1), or run
+    /// `geo studio export-runtime <project-or-dir> --out <dir>` to compile a Studio project.
+    #[command(args_conflicts_with_subcommands = true)]
     Studio {
+        #[command(subcommand)]
+        cmd: Option<StudioCmd>,
         /// Project folder for geometer.project.json and geometer.charter.yaml (default: current directory).
         #[arg(default_value = ".")]
         path: PathBuf,
@@ -893,6 +887,53 @@ fn parse_program(s: &str) -> Result<(String, PathBuf), String> {
         .filter(|(n, f)| !n.is_empty() && !f.is_empty())
         .map(|(n, f)| (n.to_string(), PathBuf::from(f)))
         .ok_or_else(|| "expected NAME=FILE".to_string())
+}
+
+#[derive(clap::Args)]
+struct BenchArgs {
+    /// Path to the charter YAML or JSON file (geometer.charter/1).
+    #[arg(value_name = "CHARTER")]
+    charter: PathBuf,
+    /// The file with the results or declarative live driver specs of the options (JSON or YAML).
+    #[arg(long, value_name = "SPEC")]
+    candidates: Option<PathBuf>,
+    /// A model to test, for example ollama:llama3.2. You can repeat this option.
+    #[arg(long = "model", value_name = "MODEL_SPEC")]
+    models: Vec<String>,
+    /// Allow the models of a provider for this run. The test questions go to that provider.
+    #[arg(long)]
+    allow_hosted_model: bool,
+    /// Allow live calls to non-loopback provider or HTTP-agent endpoints declared in --candidates.
+    #[arg(long)]
+    allow_live_providers: bool,
+    /// Estimate planned calls and token costs deterministically without making network calls.
+    #[arg(long)]
+    dry_run: bool,
+    /// The most that one call may cost, in millionths of a US dollar (500000 = $0.50).
+    #[arg(long, default_value_t = 500_000)]
+    max_cost_usd_micros: u64,
+    /// Also save the comparison as one HTML page, to open in a browser or to print.
+    #[arg(long, value_name = "HTML")]
+    out: Option<PathBuf>,
+    /// Print the comparison as JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Subcommand)]
+enum StudioCmd {
+    /// Compile a Studio project into a deployable Guard runtime bundle (charter, guard.toml, limits.json, fault suite, and manifest).
+    ExportRuntime {
+        /// Path to geometer.project.json or a project directory.
+        #[arg(value_name = "PROJECT_OR_DIR")]
+        project: PathBuf,
+        /// Output directory for the compiled runtime bundle.
+        #[arg(long, value_name = "DIR")]
+        out: PathBuf,
+        /// Print the generated manifest as JSON.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -2612,12 +2653,12 @@ const EVERYDAY: [&str; 8] = ["studio", "check", "status", "practice", "replay", 
 /// `geo help --all` groups every command. Each (visible) command is in exactly one group; names and flags are
 /// what they always were.
 const GROUPS: [(&str, &[&str]); 6] = [
-    ("Design (draw a system and its rules)", &["studio", "demo"]),
+    ("Design (draw a system and its rules)", &["studio", "demo", "init"]),
     (
         "Explore (find problems in your agent)",
         &["check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade", "bench"],
     ),
-    ("Guard (watch what agents do right now)", &["guard"]),
+    ("Guard (watch what agents do right now)", &["guard", "lease", "kernel", "byoc", "deploy", "logs", "upgrade"]),
     (
         "Prove (say what was checked, and keep the record)",
         &["charter", "check-level", "report", "review", "improve", "assessment", "certificate", "prove", "decisions"],
@@ -3011,10 +3052,15 @@ fn real_main() -> Result<i32> {
     // bundle and nothing is checked.)
     if !matches!(
         cmd,
-        Cmd::Rollback
+        Cmd::Rollback { .. }
+            | Cmd::Deploy { .. }
+            | Cmd::Logs { .. }
+            | Cmd::Upgrade { .. }
+            | Cmd::Byoc { .. }
             | Cmd::Bundle { .. }
             | Cmd::App { cmd: AppCmd::Worker { .. } }
-            | Cmd::Doctor { .. }
+            | Cmd::Doctor(..)
+            | Cmd::Init(..)
             | Cmd::Charter { .. }
             | Cmd::Lease { .. }
             | Cmd::Kernel { .. }
@@ -3462,7 +3508,17 @@ fn real_main() -> Result<i32> {
         Cmd::Kernel { cmd } => primitives::run_kernel(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
-        Cmd::Bench { charter, candidates, models, allow_hosted_model, max_cost_usd_micros, out, json } => {
+        Cmd::Bench(BenchArgs {
+            charter,
+            candidates,
+            models,
+            allow_hosted_model,
+            allow_live_providers,
+            dry_run,
+            max_cost_usd_micros,
+            out,
+            json,
+        }) => {
             let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
             if !models.is_empty() {
                 let loaded = geo_charter::read_charter_file_unchecked(&charter)
@@ -3472,13 +3528,21 @@ fn real_main() -> Result<i32> {
                     &loaded,
                     &models,
                     &home_dir,
-                    allow_hosted_model,
+                    allow_hosted_model || allow_live_providers,
                     max_cost_usd_micros,
                     out.as_deref(),
                     json,
                 )
             } else if let Some(spec_path) = candidates {
-                charter::run_bench(&charter, &spec_path, out.as_deref(), json, Some(&home_dir))
+                charter::run_bench_with_options(
+                    &charter,
+                    &spec_path,
+                    out.as_deref(),
+                    json,
+                    Some(&home_dir),
+                    allow_live_providers || allow_hosted_model,
+                    dry_run,
+                )
             } else {
                 anyhow::bail!(
                     "pass either `--candidates <SPEC>` or one or more `--model <SPEC>` flags (for example `--model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model`)"
@@ -3489,7 +3553,10 @@ fn real_main() -> Result<i32> {
             let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
             demo::run_demo(&pack, out.as_deref(), &home_dir, json)
         }
-        Cmd::Studio { path, charter, port, no_open } => {
+        Cmd::Studio { cmd: Some(StudioCmd::ExportRuntime { project, out, json }), .. } => {
+            studio::run_export_runtime(&project, &out, json)
+        }
+        Cmd::Studio { cmd: None, path, charter, port, no_open } => {
             let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
             let project_dir = path.canonicalize().unwrap_or(path);
             studio::run_studio(project_dir, home_dir, charter, port, no_open)
@@ -4652,40 +4719,56 @@ fn real_main() -> Result<i32> {
                 }
             }
         }
-        Cmd::Doctor { quiet, no_fix, fix, json } => {
-            let dir = cli.home.clone().unwrap_or_else(Home::default_dir);
-            let r = geo_host::doctor::run(&dir, !no_fix);
-            if json {
-                println!("{}", serde_json::to_string_pretty(&r)?);
+        Cmd::Doctor(a) => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            if let Some(project_dir) = a.path.as_deref() {
+                onboarding::run_project_doctor(project_dir, &home_dir, a.quiet, a.json)
             } else {
-                let mut shown = r.clone();
-                if quiet {
-                    shown.items.retain(|i| i.outcome != geo_host::doctor::Outcome::Ok);
+                let r = geo_host::doctor::run(&home_dir, !a.no_fix);
+                if a.json {
+                    println!("{}", serde_json::to_string_pretty(&r)?);
+                } else {
+                    let mut shown = r.clone();
+                    if a.quiet {
+                        shown.items.retain(|i| i.outcome != geo_host::doctor::Outcome::Ok);
+                    }
+                    print!("{}", geo_host::doctor::render(&shown));
                 }
-                print!("{}", geo_host::doctor::render(&shown));
-            }
-            // --fix: the Docker plan, in a terminal. Elsewhere the report above already says what to do.
-            if fix && !r.healthy() && docker_offer::interactive(json) {
-                let f = geo_host::docker_setup::facts();
-                if !f.ready && f.problem.as_deref().is_some_and(geo_host::docker::is_missing_or_stopped) {
-                    println!();
-                    if let Err(e) = docker_offer::settle(&f, json) {
-                        println!("{e:#}");
+                // --fix: the Docker plan, in a terminal. Elsewhere the report above already says what to do.
+                if a.fix && !r.healthy() && docker_offer::interactive(a.json) {
+                    let f = geo_host::docker_setup::facts();
+                    if !f.ready && f.problem.as_deref().is_some_and(geo_host::docker::is_missing_or_stopped) {
+                        println!();
+                        if let Err(e) = docker_offer::settle(&f, a.json) {
+                            println!("{e:#}");
+                        }
                     }
                 }
+                Ok(if r.healthy() { 0 } else { 1 })
             }
-            Ok(if r.healthy() { 0 } else { 1 })
         }
-        Cmd::Rollback => {
-            let dir = cli.home.clone().unwrap_or_else(Home::default_dir);
-            let r = geo_host::home::rollback(&dir)?;
-            println!(
-                "Your records are back to what they were before the upgrade (format {}). Anything recorded since is kept in {}, not deleted.",
-                r.format,
-                r.set_aside.display()
-            );
-            Ok(0)
+        Cmd::Init(a) => onboarding::run_init(a),
+        Cmd::Rollback(a) => {
+            if a.byoc || a.to.is_some() || a.dir.is_some() || a.host.is_some() || a.dry_run || a.json {
+                let target_dir = a.dir.unwrap_or_else(|| PathBuf::from("."));
+                byoc::run_rollback(a.to.as_deref(), &target_dir, a.host.as_deref(), a.dry_run, a.json)
+            } else {
+                let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+                let r = geo_host::home::rollback(&home_dir)?;
+                println!(
+                    "Your records are back to what they were before the upgrade (format {}). Anything recorded since is kept in {}, not deleted.",
+                    r.format,
+                    r.set_aside.display()
+                );
+                Ok(0)
+            }
         }
+        Cmd::Deploy(a) => {
+            byoc::run_deploy(&a.dir, a.host.as_deref(), a.from_studio.as_deref(), a.dry_run, a.json)
+        }
+        Cmd::Logs(a) => byoc::run_logs(a.service.as_deref(), &a.dir, a.host.as_deref(), a.tail),
+        Cmd::Upgrade(a) => byoc::run_upgrade(&a.version, &a.dir, a.host.as_deref(), a.dry_run, a.json),
+        Cmd::Byoc { cmd } => byoc::run_byoc(cmd),
         Cmd::Bundle { cmd: BundleCmd::Emit { dir, images, programs } } => {
             let m = geo_host::bundle::emit_with(&dir, images.as_deref(), &programs)?;
             println!("{}", serde_json::to_string_pretty(&m)?);
@@ -4707,7 +4790,14 @@ fn real_main() -> Result<i32> {
             }
             Ok(0)
         }
-        Cmd::Status { path, json } => status::run(&cli.home, &path, json),
+        Cmd::Status { path, json, byoc } => {
+            if byoc.byoc || byoc.dir.is_some() || byoc.host.is_some() {
+                let target_dir = byoc.dir.unwrap_or(path);
+                byoc::run_status(&target_dir, byoc.host.as_deref(), json)
+            } else {
+                status::run(&cli.home, &path, json)
+            }
+        }
         Cmd::Gc { dry_run } => {
             let h = home(&cli.home)?;
             if !dry_run {

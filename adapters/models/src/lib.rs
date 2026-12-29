@@ -57,6 +57,7 @@
 //! errors, bounded requests and responses, and per-call provenance.
 
 pub mod consent;
+pub mod http;
 pub mod keys;
 pub mod ledger;
 mod openai;

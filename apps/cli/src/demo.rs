@@ -648,6 +648,8 @@ pub fn run_live_model_benchmark(
         name: format!("{}:{}", provider.backend(), provider.model()),
         kind: CandidateKind::Model,
         command: None,
+        provider: None,
+        http_agent: None,
         results: Some(CandidateTrials {
             tasks_attempted: probes.len() as u64,
             confirmed_completions: confirmed,
@@ -742,6 +744,8 @@ pub fn baseline_candidate_for(charter: &Charter, play: &PlayModeResult) -> Candi
         name: "The rules alone, without AI".into(),
         kind: CandidateKind::DeterministicBaseline,
         command: None,
+        provider: None,
+        http_agent: None,
         results: Some(CandidateTrials {
             tasks_attempted: play.attempted,
             confirmed_completions: play.attempted,
@@ -879,6 +883,9 @@ pub fn run_live_models_bench(
         title: Some(format!("{}: AI models compared", charter.title)),
         charter_id: Some(charter.id.clone()),
         notes: Some("Geometer also keeps these results on this computer (model-benchmarks.jsonl).".into()),
+        dataset_version: None,
+        evaluated_at: Some(geo_charter::current_utc_iso8601()),
+        quality_floor: None,
         candidates,
     };
     let report = evaluate_bench(charter, &bench_spec)

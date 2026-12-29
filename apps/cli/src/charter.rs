@@ -8,16 +8,18 @@
 //! fixtures and withdrawal receipts as the standalone `geo-charter` binary. All commands run
 //! completely offline without touching `$GEO_HOME` or any runtime container.
 
+use crate::bench_drivers::{
+    DriverRunOptions, estimate_bench_drivers, format_dry_run_text, resolve_bench_drivers,
+};
 use anyhow::{Context, Result};
 use clap::Subcommand;
 use geo_charter::{
     BenchError, Charter, CharterParseError, ImproveError, ProofSummary, ReviewBundleError,
-    current_utc_iso8601, evaluate_bench, evaluate_level, export_review_bundle, format_bench_text,
-    format_import_receipt_text, format_level_text, format_withdrawal_receipt_text,
-    import_incident_to_regression,
-    load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
-    read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
-    withdraw_and_purge,
+    current_utc_iso8601, evaluate_bench_with_sources, evaluate_level, export_review_bundle,
+    format_bench_text, format_import_receipt_text, format_level_text,
+    format_withdrawal_receipt_text, import_incident_to_regression, load_bench_spec_file,
+    load_incident_file, load_or_evaluate_bench, load_permission_file, read_charter_file_unchecked,
+    render_bench_html, render_review_html, validate_charter, withdraw_and_purge,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -241,12 +243,29 @@ pub(crate) fn run_report(file: &Path, proof_path: Option<&Path>, out: &Path) -> 
 /// Compares 2–N candidates against a validated charter using exact counts and
 /// all-in cost per confirmed completion, without synthetic grades, and records
 /// each evaluated candidate into the Automatic Model Performance Ledger.
+#[cfg(test)]
 pub(crate) fn run_bench(
     charter_path: &Path,
     candidates_path: &Path,
     out_path: Option<&Path>,
     json: bool,
     ledger_home: Option<&Path>,
+) -> Result<i32> {
+    run_bench_with_options(charter_path, candidates_path, out_path, json, ledger_home, false, false)
+}
+
+/// Extended `geo bench` execution supporting declarative live `provider` /
+/// `http_agent` drivers, explicit `--allow-live-providers`, and deterministic
+/// `--dry-run` cost estimation without network calls.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_bench_with_options(
+    charter_path: &Path,
+    candidates_path: &Path,
+    out_path: Option<&Path>,
+    json: bool,
+    ledger_home: Option<&Path>,
+    allow_live_providers: bool,
+    dry_run: bool,
 ) -> Result<i32> {
     let charter = match read_charter(charter_path)? {
         LoadedCharter::Parsed(c) => c,
@@ -262,7 +281,29 @@ pub(crate) fn run_bench(
 
     let spec = load_bench_spec_file(candidates_path)
         .with_context(|| format!("failed to load bench spec '{}'", candidates_path.display()))?;
-    let report = match evaluate_bench(&charter, &spec) {
+    let spec_dir = candidates_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf();
+    let driver_opts = DriverRunOptions {
+        allow_live_providers,
+        spec_dir,
+        home_dir: ledger_home.map(Path::to_path_buf),
+    };
+
+    if dry_run {
+        let estimate = estimate_bench_drivers(&charter, &spec, &driver_opts)?;
+        if json {
+            println!("{}", serde_json::to_string_pretty(&estimate)?);
+        } else {
+            print!("{}", format_dry_run_text(&estimate));
+        }
+        return Ok(0);
+    }
+
+    let (resolved_spec, source_overrides) = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
+    let report = match evaluate_bench_with_sources(&charter, &resolved_spec, &source_overrides) {
         Ok(report) => report,
         Err(BenchError::InvalidCharter(err)) => {
             print_validation_errors(&err);

@@ -20,6 +20,7 @@ geo-env = { path = "../../crates/geo-env" }
 geo-infer = { path = "../../adapters/discovery/infer" }
 geo-mcp-relay = { path = "../../crates/geo-mcp-relay" }
 geo-models = { path = "../../adapters/models" }
+geo-guard = { path = "../../adapters/boundaries/guard" }
 anyhow.workspace = true
 toml.workspace = true
 clap.workspace = true
