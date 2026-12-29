@@ -41,12 +41,13 @@ pub mod review;
 
 pub use bench::{
     ALLOWED_CASE_EXPECTATIONS, ALLOWED_FIDELITIES, ALLOWED_HTTP_METHODS, BENCH_REPORT_SCHEMA,
-    BENCH_SPEC_SCHEMA, BaselineDelta, BenchError, BenchReport, BenchSpec, BenchTaskCase,
-    CandidateEvaluation, CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials,
-    CasesSource, FidelityGroupSummary, HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire,
-    QualityFloor, evaluate_bench,
-    evaluate_bench_with_sources, format_bench_text, format_cost_per_confirmed, format_signed_usd,
-    format_usd, load_bench_cases_file, load_bench_spec_file, load_or_evaluate_bench,
+    BENCH_SPEC_SCHEMA, BaselineDelta, BenchBaselineComparison, BenchError, BenchReport, BenchSpec,
+    BenchTaskCase, CandidateBaselineDiff, CandidateEvaluation, CandidateKind, CandidateSpec,
+    CandidateStatus, CandidateTrials, CasesSource, FidelityGroupSummary, HttpAgentDriverSpec,
+    ProviderDriverSpec, ProviderWire, QualityFloor, compare_bench_reports, evaluate_bench,
+    evaluate_bench_with_sources, format_baseline_comparison_text, format_bench_text,
+    format_cost_per_confirmed, format_signed_usd, format_usd, load_bench_cases_file,
+    load_bench_report_file, load_bench_spec_file, load_or_evaluate_bench, parse_bench_cases_jsonl,
     parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str, parse_bench_spec_yaml,
     validate_bench_spec,
 };

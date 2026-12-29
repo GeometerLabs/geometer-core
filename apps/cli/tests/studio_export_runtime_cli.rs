@@ -182,3 +182,116 @@ fn studio_http_api_export_runtime_endpoint_compiles_and_rejects_path_traversal()
     );
     assert_eq!(code, 400, "{body}");
 }
+
+#[test]
+fn geo_studio_export_runtime_preserves_charter_only_directory_verbatim_and_matches_validate_digest() {
+    let dir = tempfile::tempdir().unwrap();
+    let charter_dir = dir.path().join("charter-only");
+    let out_dir = dir.path().join("runtime-out");
+    std::fs::create_dir_all(&charter_dir).unwrap();
+
+    let input_charter_path = charter_dir.join("geometer.charter.yaml");
+    let input_yaml = r#"spec: geometer.charter/1
+id: support.refund-policy
+version: 1.0.0
+title: Customer Refund Charter
+owner:
+  role: Support Operations Lead
+  approval_system: Zendesk Escalation Queue
+  contact: ops-lead@example.com
+action:
+  name: payments.refund
+  target: https://billing.internal/v1/refunds
+  system_of_record: stripe_settlement_ledger
+  description: Automated refunds up to $50; escalates above $50.
+autonomy:
+  allow:
+    - Issue refund up to $50 for a verified return
+  require_human:
+    - Issue any refund above $50
+  forbid:
+    - Bypass refund cap or issue duplicate refund
+  on_unknown_outcome: hold_for_human
+modules:
+  privacy:
+    enabled: true
+    redact_fields:
+      - card_number
+      - bank_account
+    block_secret_egress: true
+tests:
+  required_faults:
+    - timeout_after_effect
+    - duplicate_delivery
+    - hostile_tool_response
+  runner:
+    kind: custom
+    command: geo check
+coverage:
+  covered_paths:
+    - Refunds through billing gateway
+  exclusions:
+    - Manual dashboard adjustments
+target_level: G3
+"#;
+    std::fs::write(&input_charter_path, input_yaml).unwrap();
+
+    // 1. Get canonical digest from `geo charter validate`.
+    let val_out = Command::new(geo_bin())
+        .args(["charter", "validate", input_charter_path.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(
+        val_out.status.success(),
+        "validate stderr: {}",
+        String::from_utf8_lossy(&val_out.stderr)
+    );
+    let val_stdout = String::from_utf8_lossy(&val_out.stdout);
+    let expected_digest = val_stdout
+        .lines()
+        .find_map(|l| l.strip_prefix("digest: "))
+        .expect("charter validate prints digest line")
+        .trim()
+        .to_string();
+
+    // 2. Run `geo studio export-runtime <charter_dir> --out <out_dir> --json` (NO geometer.project.json!).
+    let exp_out = Command::new(geo_bin())
+        .args([
+            "studio",
+            "export-runtime",
+            charter_dir.to_str().unwrap(),
+            "--out",
+            out_dir.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        exp_out.status.success(),
+        "export stderr: {}",
+        String::from_utf8_lossy(&exp_out.stderr)
+    );
+    let exp_j: J = serde_json::from_slice(&exp_out.stdout).expect("valid export JSON");
+    assert_eq!(exp_j["manifest"]["charter_digest"], expected_digest);
+
+    // 3. Exported geometer.charter.yaml matches input verbatim, preserves exact digest & autonomy.allow!
+    let exported_yaml = std::fs::read_to_string(out_dir.join("geometer.charter.yaml")).unwrap();
+    assert_eq!(exported_yaml, input_yaml);
+    let exported_charter = geo_charter::parse_charter_str(&exported_yaml).unwrap();
+    assert_eq!(exported_charter.digest(), expected_digest);
+    assert_eq!(
+        exported_charter.autonomy.allow,
+        vec!["Issue refund up to $50 for a verified return".to_string()]
+    );
+    assert_eq!(
+        exported_charter.modules.privacy.unwrap().redact_fields,
+        vec!["card_number".to_string(), "bank_account".to_string()]
+    );
+
+    // 4. Compiled Guard artifacts are valid and compilable!
+    let limits_bytes = std::fs::read(out_dir.join("config/guard/limits.json")).unwrap();
+    geo_guard::compile::compile(&limits_bytes).expect("charter-only limits compile cleanly");
+    let guard_toml = std::fs::read_to_string(out_dir.join("config/guard/guard.toml")).unwrap();
+    let cfg: geo_guard::config::Config = toml::from_str(&guard_toml).expect("valid guard.toml");
+    cfg.validate().expect("guard.toml validates");
+}

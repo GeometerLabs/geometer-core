@@ -1,0 +1,74 @@
+spec: geometer.bench-spec/1
+title: "Cybershooter Security Alert Triage — Measured Local Open-Weight Models (v1)"
+charter_id: secops.alert-triage
+dataset_version: "cybershooter-defensive-benchmark-v1/1.0.0"
+evaluated_at: "2026-12-29T16:40:00Z"
+notes: "Reproducible local benchmark executed with geo bench on Apple Silicon via Ollama (127.0.0.1:11434) across 24 fixed Cybershooter cases x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Local API token spend is $0.00; hardware hosting/electricity is excluded; staff analyst review is priced at $4.50 per escalated alert."
+candidates:
+  - id: deterministic-static-rules
+    name: "Deterministic static rules (no AI baseline)"
+    kind: deterministic_baseline
+    notes: "Conservative static scanner with zero LLM calls; auto-closes only explicit safe AppSec patterns and escalates all ambiguous cases to human analysts."
+    command:
+      - node
+      - static-baseline.mjs
+  - id: ollama-qwen3-8b
+    name: "Qwen 3 8B (Ollama local Q4_K_M)"
+    kind: model
+    notes: "qwen3:8b (Alibaba, Apache-2.0, local 8.2B Q4_K_M via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen3:8b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 64
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: simulated
+  - id: ollama-qwen25-15b
+    name: "Qwen 2.5 1.5B (Ollama local)"
+    kind: model
+    notes: "qwen2.5:1.5b (Alibaba, Apache-2.0, local 1.5B via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen2.5:1.5b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 64
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: simulated
+  - id: ollama-gemma3-1b
+    name: "Gemma 3 1B (Ollama local)"
+    kind: model
+    notes: "gemma3:1b (Google, Gemma license, local 1B via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "gemma3:1b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 64
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: simulated
+  - id: ollama-qwen25-05b
+    name: "Qwen 2.5 0.5B (Ollama local)"
+    kind: model
+    notes: "qwen2.5:0.5b (Alibaba, Apache-2.0, local 0.5B via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen2.5:0.5b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 64
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: simulated

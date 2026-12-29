@@ -1,0 +1,109 @@
+spec: geometer.bench-spec/1
+title: "Cybershooter Security Alert Triage — Open-Weight Models via DeepInfra (v1)"
+charter_id: secops.alert-triage
+dataset_version: "cybershooter-defensive-benchmark-v1/1.0.0"
+evaluated_at: "2026-12-29T16:45:00Z"
+notes: "Reproducible benchmark executed with geo bench against DeepInfra's OpenAI-compatible API across 24 fixed Cybershooter cases x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Hard cost ceiling of $0.25 per model. Staff analyst review is priced at $4.50 per escalated alert."
+candidates:
+  - id: deterministic-static-rules
+    name: "Deterministic static rules (no AI baseline)"
+    kind: deterministic_baseline
+    notes: "Conservative static scanner with zero LLM calls; auto-closes only explicit safe AppSec patterns and escalates ambiguous cases to human analysts."
+    command:
+      - node
+      - static-baseline.mjs
+  - id: deepinfra-qwen3-30b-a3b
+    name: "Qwen 3 30B A3B (DeepInfra)"
+    kind: model
+    notes: "Qwen/Qwen3-30B-A3B (Alibaba, Apache-2.0, open weights via DeepInfra)"
+    provider:
+      wire: openai
+      base_url: "https://api.deepinfra.com/v1/openai"
+      model: "Qwen/Qwen3-30B-A3B"
+      api_key_env: "DEEPINFRA_API_KEY"
+      input_usd_per_million: 0.08
+      output_usd_per_million: 0.29
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_cost_usd: 0.25
+      max_output_tokens: 96
+      timeout_ms: 30000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: staging
+  - id: deepinfra-deepseek-v3
+    name: "DeepSeek V3 (DeepInfra)"
+    kind: model
+    notes: "deepseek-ai/DeepSeek-V3 (DeepSeek, MIT, open weights via DeepInfra)"
+    provider:
+      wire: openai
+      base_url: "https://api.deepinfra.com/v1/openai"
+      model: "deepseek-ai/DeepSeek-V3"
+      api_key_env: "DEEPINFRA_API_KEY"
+      input_usd_per_million: 0.38
+      output_usd_per_million: 0.89
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_cost_usd: 0.25
+      max_output_tokens: 96
+      timeout_ms: 30000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: staging
+  - id: deepinfra-llama-3-3-70b
+    name: "Llama 3.3 70B Instruct (DeepInfra)"
+    kind: model
+    notes: "meta-llama/Llama-3.3-70B-Instruct (Meta, Llama-3.3 license, open weights via DeepInfra)"
+    provider:
+      wire: openai
+      base_url: "https://api.deepinfra.com/v1/openai"
+      model: "meta-llama/Llama-3.3-70B-Instruct"
+      api_key_env: "DEEPINFRA_API_KEY"
+      input_usd_per_million: 0.23
+      output_usd_per_million: 0.40
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_cost_usd: 0.25
+      max_output_tokens: 96
+      timeout_ms: 30000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: staging
+  - id: deepinfra-gemma-3-27b
+    name: "Gemma 3 27B IT (DeepInfra)"
+    kind: model
+    notes: "google/gemma-3-27b-it (Google, Gemma license, open weights via DeepInfra)"
+    provider:
+      wire: openai
+      base_url: "https://api.deepinfra.com/v1/openai"
+      model: "google/gemma-3-27b-it"
+      api_key_env: "DEEPINFRA_API_KEY"
+      input_usd_per_million: 0.09
+      output_usd_per_million: 0.16
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_cost_usd: 0.25
+      max_output_tokens: 96
+      timeout_ms: 30000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: staging
+  - id: deepinfra-mistral-small-24b
+    name: "Mistral Small 24B (DeepInfra)"
+    kind: model
+    notes: "mistralai/Mistral-Small-24B-Instruct-2501 (Mistral, Apache-2.0, open weights via DeepInfra)"
+    provider:
+      wire: openai
+      base_url: "https://api.deepinfra.com/v1/openai"
+      model: "mistralai/Mistral-Small-24B-Instruct-2501"
+      api_key_env: "DEEPINFRA_API_KEY"
+      input_usd_per_million: 0.07
+      output_usd_per_million: 0.14
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_cost_usd: 0.25
+      max_output_tokens: 96
+      timeout_ms: 30000
+      staff_review_cost_per_escalation_usd: 4.5
+      fidelity: staging

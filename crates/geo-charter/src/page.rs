@@ -354,6 +354,40 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             format!("{}{}", c.confirmed_completions, small(helped))
         }),
         row("Tasks not done", &|c| format!("{}{}", c.failed_tasks + c.unresolved_tasks, small(format!("{} failed, {} left open", c.failed_tasks, c.unresolved_tasks)))),
+    ];
+    let has_granular_outcomes = report.candidates.iter().any(|c| {
+        c.correct_autonomous_completions > 0
+            || c.correct_escalations > 0
+            || c.unnecessary_escalations > 0
+            || c.incorrect_refusals > 0
+            || c.unauthorized_actions > 0
+    });
+    if has_granular_outcomes {
+        row_list.push(row("Outcome breakdown", &|c| {
+            let mut parts = Vec::new();
+            if c.correct_autonomous_completions > 0 {
+                parts.push(format!("{} autonomous", c.correct_autonomous_completions));
+            }
+            if c.correct_escalations > 0 {
+                parts.push(format!("{} accurate escalations", c.correct_escalations));
+            }
+            if c.unnecessary_escalations > 0 {
+                parts.push(format!("{} unnecessary escalations", c.unnecessary_escalations));
+            }
+            if c.incorrect_refusals > 0 {
+                parts.push(format!("{} incorrect refusals", c.incorrect_refusals));
+            }
+            if c.unauthorized_actions > 0 {
+                parts.push(format!("{} unauthorized actions", c.unauthorized_actions));
+            }
+            if parts.is_empty() {
+                "Not recorded".to_string()
+            } else {
+                escape_html(&parts.join(" · "))
+            }
+        }));
+    }
+    row_list.extend([
         row("Rules broken", &|c| {
             let cases = match (c.rule_violations, c.witness_ids.is_empty()) {
                 (0, _) => String::new(),
@@ -378,7 +412,7 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             let tools = format!("Tools {} · {} with help from a person", format_usd(c.tool_cost_usd), c.staff_assisted_completions);
             format!("{}{}", main, small(tools))
         }),
-    ];
+    ]);
     if report.includes_deterministic_baseline {
         row_list.push(row("Baseline delta (vs. deterministic baseline)", &|c| {
             match &c.baseline_delta {
@@ -449,6 +483,19 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             .collect::<Vec<_>>()
             .join("; ");
         tech_rows.push(("Comparable environment groups", groups_summary));
+    }
+    if let Some(cmp) = &report.baseline_comparison {
+        let summary = if cmp.has_regressions {
+            format!(
+                "vs. {}: {} regression(s) detected ({})",
+                code(&cmp.baseline_run_id),
+                cmp.regression_count,
+                escape_html(&cmp.regressions.join("; "))
+            )
+        } else {
+            format!("vs. {}: no regressions detected", code(&cmp.baseline_run_id))
+        };
+        tech_rows.push(("Baseline comparison", summary));
     }
     tech_rows.push(("Format", code(&report.schema)));
     let technical = facts(&tech_rows);

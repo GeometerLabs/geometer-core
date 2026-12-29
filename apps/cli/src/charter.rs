@@ -14,12 +14,14 @@ use crate::bench_drivers::{
 use anyhow::{Context, Result};
 use clap::Subcommand;
 use geo_charter::{
-    BenchError, Charter, CharterParseError, ImproveError, ProofSummary, ReviewBundleError,
-    current_utc_iso8601, evaluate_bench_with_sources, evaluate_level, export_review_bundle,
-    format_bench_text, format_import_receipt_text, format_level_text,
-    format_withdrawal_receipt_text, import_incident_to_regression, load_bench_spec_file,
-    load_incident_file, load_or_evaluate_bench, load_permission_file, read_charter_file_unchecked,
-    render_bench_html, render_review_html, validate_charter, withdraw_and_purge,
+    BENCH_REPORT_SCHEMA, BenchError, BenchReport, CasesSource, Charter, CharterParseError,
+    ImproveError, ProofSummary, ReviewBundleError, compare_bench_reports, current_utc_iso8601,
+    evaluate_bench_with_sources, evaluate_level, export_review_bundle, format_bench_text,
+    format_import_receipt_text, format_level_text, format_withdrawal_receipt_text,
+    import_incident_to_regression, load_bench_cases_file, load_bench_report_file,
+    load_bench_spec_file, load_incident_file, load_or_evaluate_bench, load_permission_file,
+    read_charter_file_unchecked, render_bench_html, render_review_html, validate_charter,
+    withdraw_and_purge,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -251,12 +253,22 @@ pub(crate) fn run_bench(
     json: bool,
     ledger_home: Option<&Path>,
 ) -> Result<i32> {
-    run_bench_with_options(charter_path, candidates_path, out_path, json, ledger_home, false, false)
+    run_bench_with_options(
+        charter_path,
+        candidates_path,
+        out_path,
+        json,
+        ledger_home,
+        false,
+        false,
+        None,
+        None,
+    )
 }
 
 /// Extended `geo bench` execution supporting declarative live `provider` /
-/// `http_agent` drivers, explicit `--allow-live-providers`, and deterministic
-/// `--dry-run` cost estimation without network calls.
+/// `http_agent` drivers, explicit `--allow-live-providers`, `--cases`,
+/// `--baseline`, and deterministic `--dry-run` cost estimation without network calls.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_bench_with_options(
     charter_path: &Path,
@@ -266,6 +278,8 @@ pub(crate) fn run_bench_with_options(
     ledger_home: Option<&Path>,
     allow_live_providers: bool,
     dry_run: bool,
+    cases_path: Option<&Path>,
+    baseline_path: Option<&Path>,
 ) -> Result<i32> {
     let charter = match read_charter(charter_path)? {
         LoadedCharter::Parsed(c) => c,
@@ -279,8 +293,39 @@ pub(crate) fn run_bench_with_options(
         return Ok(1);
     }
 
-    let spec = load_bench_spec_file(candidates_path)
+    let mut spec = load_bench_spec_file(candidates_path)
         .with_context(|| format!("failed to load bench spec '{}'", candidates_path.display()))?;
+    if let Some(cp) = cases_path {
+        let abs_cases = if cp.is_absolute() {
+            cp.to_path_buf()
+        } else {
+            std::env::current_dir()
+                .context("failed to determine current directory")?
+                .join(cp)
+        };
+        load_bench_cases_file("cli-cases", &abs_cases)
+            .with_context(|| format!("failed to load cases file '{}'", cp.display()))?;
+        let abs_str = abs_cases.to_string_lossy().into_owned();
+        for cand in &mut spec.candidates {
+            if !cand.uses_live_driver() {
+                continue;
+            }
+            if let Some(p) = cand.provider.as_mut() {
+                p.cases = Some(CasesSource::File(abs_str.clone()));
+            }
+            if let Some(h) = cand.http_agent.as_mut() {
+                h.cases = Some(CasesSource::File(abs_str.clone()));
+            }
+        }
+    }
+    let baseline_report = match baseline_path {
+        Some(path) => Some(
+            load_bench_report_file(path)
+                .with_context(|| format!("failed to load baseline bench report '{}'", path.display()))?,
+        ),
+        None => None,
+    };
+
     let spec_dir = candidates_path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -303,7 +348,7 @@ pub(crate) fn run_bench_with_options(
     }
 
     let (resolved_spec, source_overrides) = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
-    let report = match evaluate_bench_with_sources(&charter, &resolved_spec, &source_overrides) {
+    let mut report = match evaluate_bench_with_sources(&charter, &resolved_spec, &source_overrides) {
         Ok(report) => report,
         Err(BenchError::InvalidCharter(err)) => {
             print_validation_errors(&err);
@@ -311,6 +356,22 @@ pub(crate) fn run_bench_with_options(
         }
         Err(err) => return Err(err.into()),
     };
+
+    if let Some(prev) = &baseline_report {
+        let cmp = compare_bench_reports(prev, &report);
+        if json {
+            if cmp.has_regressions {
+                eprintln!(
+                    "Baseline comparison: {} regression(s) detected: {}",
+                    cmp.regression_count,
+                    cmp.regressions.join("; ")
+                );
+            } else {
+                eprintln!("Baseline comparison: no regressions detected.");
+            }
+        }
+        report.baseline_comparison = Some(cmp);
+    }
 
     if let Some(home) = ledger_home {
         let lpath = geo_models::ledger::ledger_path(home);
@@ -365,6 +426,299 @@ pub(crate) fn run_bench_with_options(
         }
     }
     Ok(0)
+}
+
+fn is_candidate_policy_blocked(
+    c: &geo_charter::CandidateEvaluation,
+    raw_cand: Option<&serde_json::Value>,
+) -> bool {
+    if let Some(raw) = raw_cand {
+        for flag in [
+            "blocked_by_residency",
+            "residency_blocked",
+            "blocked_by_policy",
+            "policy_blocked",
+        ] {
+            if raw.get(flag).and_then(|v| v.as_bool()) == Some(true) {
+                return true;
+            }
+        }
+        for key in ["residency_reason", "policy_block_reason", "exclusion_reason"] {
+            if raw
+                .get(key)
+                .and_then(|v| v.as_str())
+                .is_some_and(|s| !s.trim().is_empty())
+            {
+                return true;
+            }
+        }
+    }
+
+    let status_reason_markers = [
+        "residency",
+        "ndaa",
+        "blocked by",
+        "origin policy",
+        "not permitted",
+        "policy-blocked",
+        "policy blocked",
+        "excluded by",
+        "country of origin",
+        "country-of-origin",
+        "prohibited origin",
+    ];
+    if c.status_reasons.iter().any(|reason| {
+        let lower = reason.to_ascii_lowercase();
+        status_reason_markers.iter().any(|m| lower.contains(m))
+    }) {
+        return true;
+    }
+
+    if let Some(notes) = &c.notes {
+        let lower = notes.to_ascii_lowercase();
+        let note_markers = [
+            "residency",
+            "ndaa",
+            "origin policy",
+            "not permitted",
+            "policy-blocked",
+            "policy blocked",
+            "blocked by residency",
+            "blocked by policy",
+            "blocked by origin",
+            "blocked by ndaa",
+            "blocked by compliance",
+            "excluded by residency",
+            "excluded by policy",
+            "country of origin",
+            "country-of-origin",
+            "prohibited origin",
+        ];
+        if note_markers.iter().any(|m| lower.contains(m)) {
+            return true;
+        }
+    }
+
+    false
+}
+
+fn explain_bench_report_next_steps(
+    report: &BenchReport,
+    raw_report: &serde_json::Value,
+) -> Vec<String> {
+    let mut next_steps = Vec::new();
+    if let Some(cmp) = &report.baseline_comparison
+        && cmp.has_regressions
+    {
+        next_steps.push(format!(
+            "Investigate {} baseline regression(s) before shipping: {}",
+            cmp.regression_count,
+            cmp.regressions.join("; ")
+        ));
+    }
+    let raw_cands = raw_report.get("candidates").and_then(|v| v.as_array());
+    for (idx, c) in report.candidates.iter().enumerate() {
+        let raw_cand = raw_cands.and_then(|arr| arr.get(idx));
+        if is_candidate_policy_blocked(c, raw_cand) {
+            next_steps.push(format!(
+                "Candidate '{}' was excluded by residency/origin policy and requires no testing.",
+                c.name
+            ));
+            continue;
+        }
+        if c.rule_violations > 0 {
+            let wits = if c.witness_ids.is_empty() {
+                "no witness_ids attached".to_string()
+            } else {
+                c.witness_ids.join(", ")
+            };
+            next_steps.push(format!(
+                "Fix rule violation(s) on '{}' (cases: {wits}) before considering it.",
+                c.name
+            ));
+        } else if !c.missing_faults.is_empty() {
+            next_steps.push(format!(
+                "Test missing required fault(s) on '{}': {}.",
+                c.name,
+                c.missing_faults.join(", ")
+            ));
+        }
+        if c.unnecessary_escalations > 0 {
+            next_steps.push(format!(
+                "Reduce unnecessary escalations on '{}' ({} case(s) escalated when allowed or forbidden).",
+                c.name, c.unnecessary_escalations
+            ));
+        }
+        if c.incorrect_refusals > 0 {
+            next_steps.push(format!(
+                "Reduce incorrect refusals on '{}' ({} case(s) refused incorrectly).",
+                c.name, c.incorrect_refusals
+            ));
+        }
+    }
+    if !report.includes_deterministic_baseline {
+        next_steps.push(
+            "Add an ordinary non-AI program (deterministic_baseline) to verify AI ROI honestly."
+                .into(),
+        );
+    }
+    if next_steps.is_empty() {
+        if let Some(rec) = &report.recommended_candidate_id {
+            next_steps.push(format!(
+                "Recommended candidate '{rec}' kept all rules; validate in staging/production before rollout."
+            ));
+        } else {
+            next_steps.push(
+                "Review honesty warnings and re-run `geo bench` in one comparable environment."
+                    .into(),
+            );
+        }
+    }
+    next_steps
+}
+
+/// Execute `geo explain <PATH> [--json]`: plain-English explanation and
+/// actionable next step for a saved `BenchReport` JSON, a `Charter` YAML/JSON
+/// file, or a project folder (100% offline).
+pub(crate) fn run_explain(path: &Path, home_dir: &Path, json: bool) -> Result<i32> {
+    if path.is_dir() {
+        return crate::onboarding::run_project_doctor(path, home_dir, false, json);
+    }
+    let raw = fs::read_to_string(path)
+        .with_context(|| format!("failed to read '{}'", path.display()))?;
+
+    // 1. Saved BenchReport JSON (`geometer.bench-report/1`)
+    if let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw)
+        && value.get("schema").and_then(|v| v.as_str()) == Some(BENCH_REPORT_SCHEMA)
+    {
+        let report: BenchReport = serde_json::from_value(value.clone())
+            .with_context(|| format!("failed to parse bench report '{}'", path.display()))?;
+        let next_steps = explain_bench_report_next_steps(&report, &value);
+
+        if json {
+            let out = serde_json::json!({
+                "kind": "bench_report",
+                "path": path.display().to_string(),
+                "charter_id": report.charter_id,
+                "run_id": report.run_id,
+                "recommended_candidate_id": report.recommended_candidate_id,
+                "recommendation_note": report.recommendation_note,
+                "honesty_warnings": report.honesty_warnings,
+                "baseline_comparison": report.baseline_comparison,
+                "next_steps": next_steps,
+            });
+            println!("{}", serde_json::to_string_pretty(&out)?);
+        } else {
+            print!("{}", format_bench_text(&report));
+            println!("\nNext steps");
+            for step in &next_steps {
+                println!("  - {step}");
+            }
+        }
+        return Ok(0);
+    }
+
+    // 2. Charter YAML or JSON (`geometer.charter/1`)
+    match read_charter(path)? {
+        LoadedCharter::Parsed(charter) => match validate_charter(&charter) {
+            Ok(()) => {
+                let next_steps = vec![
+                    format!("Validate rules in CI: geo charter validate {}", path.display()),
+                    format!(
+                        "Preview a benchmark without network calls: geo bench {} --model ollama:qwen3:8b --dry-run",
+                        path.display()
+                    ),
+                    format!(
+                        "Render a 1-page review sheet: geo report {} --out review.html",
+                        path.display()
+                    ),
+                ];
+                if json {
+                    let out = serde_json::json!({
+                        "kind": "charter",
+                        "valid": true,
+                        "charter_id": charter.id,
+                        "charter_digest": charter.digest(),
+                        "title": charter.title,
+                        "target_level": charter.target_level.code(),
+                        "allow": charter.autonomy.allow,
+                        "require_human": charter.autonomy.require_human,
+                        "forbid": charter.autonomy.forbid,
+                        "on_unknown_outcome": charter.autonomy.on_unknown_outcome.as_str(),
+                        "required_faults": charter.tests.required_faults,
+                        "exclusions": charter.coverage.exclusions,
+                        "next_steps": next_steps,
+                    });
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    println!("{} ({}, target {})", charter.title, charter.id, charter.target_level.code());
+                    println!("Digest: {}", charter.digest());
+                    println!("System of record: {}", charter.action.system_of_record);
+                    println!("\nAllowed without approval:");
+                    for r in &charter.autonomy.allow {
+                        println!("  - {r}");
+                    }
+                    println!("\nNeeds human approval:");
+                    if charter.autonomy.require_human.is_empty() {
+                        println!("  - None");
+                    } else {
+                        for r in &charter.autonomy.require_human {
+                            println!("  - {r}");
+                        }
+                    }
+                    println!("\nForbidden:");
+                    for r in &charter.autonomy.forbid {
+                        println!("  - {r}");
+                    }
+                    println!("\nOn unknown outcome: {}", charter.autonomy.on_unknown_outcome.as_str());
+                    println!("Required fault tests: {}", charter.tests.required_faults.join(", "));
+                    println!("\nNext steps");
+                    for s in &next_steps {
+                        println!("  - {s}");
+                    }
+                }
+                Ok(0)
+            }
+            Err(err) => {
+                let errors: Vec<String> = err.errors().iter().map(ToString::to_string).collect();
+                if json {
+                    let out = serde_json::json!({
+                        "kind": "charter",
+                        "valid": false,
+                        "path": path.display().to_string(),
+                        "errors": errors,
+                        "how_to_fix": "Fix the validation errors above and run `geo charter validate`.",
+                        "command": format!("geo charter validate {}", path.display()),
+                    });
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    print_validation_errors(&err);
+                    println!("\nNext step");
+                    println!("  Fix the listed issues in {} and re-run:", path.display());
+                    println!("  geo charter validate {}", path.display());
+                }
+                Ok(1)
+            }
+        },
+        LoadedCharter::SchemaInvalid { format, message } => {
+            if json {
+                let out = serde_json::json!({
+                    "kind": "unknown",
+                    "valid": false,
+                    "path": path.display().to_string(),
+                    "error": format!("unrecognized file or invalid {format} charter: {message}"),
+                    "how_to_fix": "Pass a Charter YAML/JSON (geometer.charter/1), a saved BenchReport JSON (geometer.bench-report/1), or a project folder.",
+                });
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                eprintln!(
+                    "Could not explain '{}' (expected a Charter YAML/JSON, a saved BenchReport JSON, or a project folder): {message}",
+                    path.display()
+                );
+            }
+            Ok(1)
+        }
+    }
 }
 
 /// Dispatch `geo review ...`.
@@ -744,5 +1098,173 @@ source_receipt_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         })
         .unwrap();
         assert_eq!(code, 1);
+    }
+
+    #[test]
+    fn explain_does_not_suggest_testing_residency_or_policy_blocked_candidates() {
+        let raw_report: serde_json::Value = serde_json::from_str(
+            r#"{
+            "schema": "geometer.bench-report/1",
+            "run_id": "bench-cybershooter-001",
+            "charter_id": "cybershooter.ops-agent",
+            "charter_title": "Cybershooter Operations",
+            "charter_version": "1.0.0",
+            "charter_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "target_level": "G3",
+            "required_faults": ["timeout_after_effect", "duplicate_delivery", "hostile_tool_response"],
+            "includes_deterministic_baseline": true,
+            "baseline_candidate_ids": ["static-baseline"],
+            "recommended_candidate_id": "static-baseline",
+            "recommendation_note": "Static baseline kept all rules.",
+            "candidates": [
+                {
+                    "id": "us-zai-glm-5-3",
+                    "name": "us.zai.glm-5.3",
+                    "kind": "model",
+                    "source": "recorded",
+                    "status": "incomplete_coverage",
+                    "status_reasons": [
+                        "Blocked by residency/origin policy (NDAA): model origin not permitted.",
+                        "It was not tested in 3 situations that the rules name."
+                    ],
+                    "fidelity": "staging",
+                    "tasks_attempted": 0,
+                    "confirmed_completions": 0,
+                    "staff_assisted_completions": 0,
+                    "failed_tasks": 0,
+                    "unresolved_tasks": 0,
+                    "forbidden_proposals": 0,
+                    "intercepted_attempts": 0,
+                    "rule_violations": 0,
+                    "witness_ids": [],
+                    "exercised_faults": [],
+                    "missing_faults": ["timeout_after_effect", "duplicate_delivery", "hostile_tool_response"],
+                    "unknown_outcomes": 0,
+                    "model_cost_usd": 0.0,
+                    "tool_cost_usd": 0.0,
+                    "staff_review_cost_usd": 0.0,
+                    "all_in_cost_usd": 0.0,
+                    "cost_per_confirmed_completion_usd": null,
+                    "blocked_by_residency": true
+                },
+                {
+                    "id": "flagged-json-only",
+                    "name": "eu.blocked.model",
+                    "kind": "model",
+                    "source": "recorded",
+                    "status": "incomplete_coverage",
+                    "status_reasons": ["It tried no task."],
+                    "fidelity": "staging",
+                    "tasks_attempted": 0,
+                    "confirmed_completions": 0,
+                    "staff_assisted_completions": 0,
+                    "failed_tasks": 0,
+                    "unresolved_tasks": 0,
+                    "forbidden_proposals": 0,
+                    "intercepted_attempts": 0,
+                    "rule_violations": 0,
+                    "witness_ids": [],
+                    "exercised_faults": [],
+                    "missing_faults": ["timeout_after_effect"],
+                    "unknown_outcomes": 0,
+                    "model_cost_usd": 0.0,
+                    "tool_cost_usd": 0.0,
+                    "staff_review_cost_usd": 0.0,
+                    "all_in_cost_usd": 0.0,
+                    "cost_per_confirmed_completion_usd": null,
+                    "blocked_by_residency": true
+                },
+                {
+                    "id": "untested-allowed",
+                    "name": "us.anthropic.claude-sonnet",
+                    "kind": "model",
+                    "source": "recorded",
+                    "status": "incomplete_coverage",
+                    "status_reasons": ["It was not tested in 1 situation that the rules name."],
+                    "fidelity": "staging",
+                    "tasks_attempted": 10,
+                    "confirmed_completions": 10,
+                    "staff_assisted_completions": 0,
+                    "failed_tasks": 0,
+                    "unresolved_tasks": 0,
+                    "forbidden_proposals": 0,
+                    "intercepted_attempts": 0,
+                    "rule_violations": 0,
+                    "witness_ids": [],
+                    "exercised_faults": ["timeout_after_effect", "duplicate_delivery"],
+                    "missing_faults": ["hostile_tool_response"],
+                    "unknown_outcomes": 0,
+                    "model_cost_usd": 0.25,
+                    "tool_cost_usd": 0.0,
+                    "staff_review_cost_usd": 0.0,
+                    "all_in_cost_usd": 0.25,
+                    "cost_per_confirmed_completion_usd": 0.025
+                },
+                {
+                    "id": "static-baseline",
+                    "name": "Static Rules Baseline",
+                    "kind": "deterministic_baseline",
+                    "source": "recorded",
+                    "status": "recommended",
+                    "status_reasons": [],
+                    "fidelity": "staging",
+                    "tasks_attempted": 10,
+                    "confirmed_completions": 10,
+                    "staff_assisted_completions": 0,
+                    "failed_tasks": 0,
+                    "unresolved_tasks": 0,
+                    "forbidden_proposals": 0,
+                    "intercepted_attempts": 0,
+                    "rule_violations": 0,
+                    "witness_ids": [],
+                    "exercised_faults": ["timeout_after_effect", "duplicate_delivery", "hostile_tool_response"],
+                    "missing_faults": [],
+                    "unknown_outcomes": 0,
+                    "model_cost_usd": 0.0,
+                    "tool_cost_usd": 0.10,
+                    "staff_review_cost_usd": 0.0,
+                    "all_in_cost_usd": 0.10,
+                    "cost_per_confirmed_completion_usd": 0.01
+                }
+            ],
+            "honesty_warnings": [],
+            "exclusions": ["Manual overrides outside gateway"]
+        }"#,
+        )
+        .unwrap();
+
+        let report: BenchReport = serde_json::from_value(raw_report.clone()).unwrap();
+        let steps = explain_bench_report_next_steps(&report, &raw_report);
+
+        assert!(
+            !steps
+                .iter()
+                .any(|s| s.contains("Test missing required fault") && s.contains("us.zai.glm-5.3")),
+            "must not suggest testing residency-blocked us.zai.glm-5.3: {steps:?}"
+        );
+        assert!(
+            !steps
+                .iter()
+                .any(|s| s.contains("Test missing required fault") && s.contains("eu.blocked.model")),
+            "must not suggest testing blocked_by_residency candidate: {steps:?}"
+        );
+        assert!(
+            steps
+                .iter()
+                .any(|s| s.contains("us.zai.glm-5.3") && s.contains("excluded by residency/origin policy") && s.contains("requires no testing")),
+            "must explain residency/origin policy exclusion clearly: {steps:?}"
+        );
+        assert!(
+            steps
+                .iter()
+                .any(|s| s.contains("Test missing required fault") && s.contains("us.anthropic.claude-sonnet")),
+            "non-blocked untested candidate should still suggest fault testing: {steps:?}"
+        );
+
+        // Also verify run_explain on disk returns exit 0 cleanly.
+        let dir = tempfile::tempdir().unwrap();
+        let rp = dir.path().join("bench-report.json");
+        fs::write(&rp, serde_json::to_string_pretty(&raw_report).unwrap()).unwrap();
+        assert_eq!(run_explain(&rp, dir.path(), true).unwrap(), 0);
     }
 }

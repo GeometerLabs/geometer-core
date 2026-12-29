@@ -469,3 +469,289 @@ candidates:
         .unwrap();
     assert_eq!(cheap["status"], "below_quality_floor", "{cheap}");
 }
+
+#[test]
+fn geo_doctor_flags_missing_cases_and_plain_http_remote_endpoints_offline_and_geo_explain_works() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = tempfile::tempdir().expect("home");
+    let project = dir.path().join("proj");
+
+    let init = Command::new(geo_bin())
+        .args([
+            "--home",
+            home.path().to_str().unwrap(),
+            "init",
+            "--goal",
+            "customer support agent handling refunds up to 50 without approval",
+            "--out",
+            project.to_str().unwrap(),
+        ])
+        .output()
+        .expect("geo init");
+    assert!(init.status.success());
+
+    let charter = geo_charter::parse_charter_str(
+        &fs::read_to_string(project.join("geometer.charter.yaml")).unwrap(),
+    )
+    .unwrap();
+
+    // 1. Missing cases file referenced by bench-spec.yaml MUST fail doctor offline with clear remediation!
+    fs::write(
+        project.join("bench-spec.yaml"),
+        format!(
+            r#"spec: geometer.bench-spec/1
+charter_id: {}
+candidates:
+  - id: model-a
+    name: Model A
+    kind: model
+    provider:
+      wire: openai
+      base_url: http://127.0.0.1:11434/v1
+      model: qwen3:8b
+      cases: cases/does-not-exist.jsonl
+  - id: model-b
+    name: Model B
+    kind: model
+    provider:
+      wire: openai
+      base_url: http://127.0.0.1:11434/v1
+      model: llama3.2
+"#,
+            charter.id
+        ),
+    )
+    .unwrap();
+
+    let missing_cases = Command::new(geo_bin())
+        .args([
+            "--home",
+            home.path().to_str().unwrap(),
+            "doctor",
+            "--path",
+            project.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("doctor missing cases");
+    assert_eq!(missing_cases.status.code(), Some(1));
+    let mc: Value = serde_json::from_slice(&missing_cases.stdout).unwrap();
+    let model_check = mc["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "models")
+        .unwrap();
+    assert_eq!(model_check["status"], "fail");
+    assert!(
+        model_check["summary"]
+            .as_str()
+            .unwrap()
+            .contains("missing cases file"),
+        "{model_check}"
+    );
+    assert!(
+        model_check["how_to_fix"]
+            .as_str()
+            .unwrap()
+            .contains("--cases"),
+        "{model_check}"
+    );
+
+    // 2. Non-loopback plain http:// endpoint in bench-spec.yaml MUST fail doctor offline!
+    fs::write(
+        project.join("bench-spec.yaml"),
+        format!(
+            r#"spec: geometer.bench-spec/1
+charter_id: {}
+candidates:
+  - id: insecure-remote
+    name: Insecure Remote Agent
+    kind: agent
+    http_agent:
+      endpoint_url: http://api.remote.example/eval
+  - id: local-ok
+    name: Local Model
+    kind: model
+    provider:
+      wire: openai
+      base_url: http://127.0.0.1:11434/v1
+      model: qwen3:8b
+"#,
+            charter.id
+        ),
+    )
+    .unwrap();
+
+    let bad_ep = Command::new(geo_bin())
+        .args([
+            "--home",
+            home.path().to_str().unwrap(),
+            "doctor",
+            "--path",
+            project.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("doctor insecure endpoint");
+    assert_eq!(bad_ep.status.code(), Some(1));
+    let be: Value = serde_json::from_slice(&bad_ep.stdout).unwrap();
+    let ep_check = be["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "models")
+        .unwrap();
+    assert_eq!(ep_check["status"], "fail");
+    assert!(
+        ep_check["summary"].as_str().unwrap().contains("plain http://"),
+        "{ep_check}"
+    );
+
+    // 3. `geo explain <charter.yaml>` explains a valid Charter cleanly in text and JSON.
+    let exp_charter = Command::new(geo_bin())
+        .args([
+            "--home",
+            home.path().to_str().unwrap(),
+            "explain",
+            project.join("geometer.charter.yaml").to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("geo explain charter");
+    assert!(exp_charter.status.success());
+    let ec: Value = serde_json::from_slice(&exp_charter.stdout).unwrap();
+    assert_eq!(ec["kind"], "charter");
+    assert_eq!(ec["valid"], true);
+    assert_eq!(ec["charter_id"], charter.id);
+}
+
+#[test]
+fn geo_doctor_path_scopes_backups_and_benchmarks_to_project_and_ignores_unrelated_global_host() {
+    use std::time::{Duration, SystemTime};
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let fake_global_home = dir.path().join("global-geometer-host");
+    let fresh_proj = dir.path().join("fresh-project");
+
+    // 1. Seed fake global host home with a 90-day-old backup AND unrelated benchmark ledger entries!
+    fs::create_dir_all(fake_global_home.join("backups")).unwrap();
+    let stale_backup = fake_global_home.join("backups/stale-host-snapshot.tar.gz");
+    {
+        let f = fs::File::create(&stale_backup).unwrap();
+        let ninety_days_ago = SystemTime::now() - Duration::from_secs(90 * 86_400);
+        f.set_modified(ninety_days_ago).unwrap();
+    }
+
+    // Initialize a fresh project in fresh_proj.
+    let init = Command::new(geo_bin())
+        .env("GEO_HOME", fake_global_home.to_str().unwrap())
+        .args([
+            "init",
+            "--goal",
+            "customer support agent handling refunds up to 50 without approval",
+            "--out",
+            fresh_proj.to_str().unwrap(),
+        ])
+        .output()
+        .expect("geo init");
+    assert!(init.status.success(), "stderr: {}", String::from_utf8_lossy(&init.stderr));
+
+    let charter = geo_charter::parse_charter_str(
+        &fs::read_to_string(fresh_proj.join("geometer.charter.yaml")).unwrap(),
+    )
+    .unwrap();
+
+    // Seed global $GEO_HOME/model-benchmarks.jsonl with an unrelated run sharing charter_id.
+    let global_ledger_entry = serde_json::json!({
+        "id": "bench-global-001",
+        "recorded_at": "2026-10-01T00:00:00Z",
+        "provider": "openai",
+        "model": "gpt-global",
+        "identity": "openai:gpt-global",
+        "charter_id": charter.id,
+        "run_kind": "bench_live",
+        "fidelity": "simulated",
+        "tasks_attempted": 4,
+        "confirmed_completions": 4,
+        "staff_assisted": 1,
+        "guard_blocked": 1,
+        "rule_violations": 0,
+        "unknown_outcomes": 0,
+        "witness_ids": [],
+        "prompt_tokens": 100,
+        "output_tokens": 50,
+        "wall_ms": 120,
+        "cost_usd_micros": 100,
+        "cost_unknown": false,
+        "outcome_kind": "completed"
+    });
+    fs::write(
+        fake_global_home.join("model-benchmarks.jsonl"),
+        format!("{global_ledger_entry}\n"),
+    )
+    .unwrap();
+
+    // 2. Run `geo doctor --path <fresh_proj> --json` using GEO_HOME (no --home flag).
+    let doc_out = Command::new(geo_bin())
+        .env("GEO_HOME", fake_global_home.to_str().unwrap())
+        .args(["doctor", "--path", fresh_proj.to_str().unwrap(), "--json"])
+        .output()
+        .expect("geo doctor --path");
+    assert!(
+        doc_out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&doc_out.stderr)
+    );
+    let doc_j: Value = serde_json::from_slice(&doc_out.stdout).expect("valid doctor JSON");
+    let checks = doc_j["checks"].as_array().unwrap();
+
+    let backup = checks.iter().find(|c| c["id"] == "backup_restore").unwrap();
+    let backup_summary = backup["summary"].as_str().unwrap();
+    assert_eq!(backup["status"], "warn");
+    assert!(
+        !backup_summary.contains("host record backup") && !backup_summary.contains("90 days old"),
+        "must NOT leak stale global host backup into fresh project doctor: {backup_summary}"
+    );
+    assert!(
+        backup_summary.contains("No project-local release snapshot"),
+        "expected clean project-local missing backup summary: {backup_summary}"
+    );
+
+    let faults = checks.iter().find(|c| c["id"] == "fault_scenarios").unwrap();
+    let faults_summary = faults["summary"].as_str().unwrap();
+    assert!(
+        !faults_summary.contains("benchmark"),
+        "must NOT pull unrelated global $GEO_HOME/model-benchmarks.jsonl into fresh project: {faults_summary}"
+    );
+
+    // 3. Create project-local backup and project-local benchmark record inside fresh_proj -> detected cleanly!
+    fs::create_dir_all(fresh_proj.join("backups")).unwrap();
+    fs::write(fresh_proj.join("backups/guard-state.bak"), b"snapshot").unwrap();
+    fs::create_dir_all(fresh_proj.join("benchmarks")).unwrap();
+    fs::write(
+        fresh_proj.join("benchmarks/model-benchmarks.jsonl"),
+        format!("{global_ledger_entry}\n"),
+    )
+    .unwrap();
+
+    let doc_local = Command::new(geo_bin())
+        .env("GEO_HOME", fake_global_home.to_str().unwrap())
+        .args(["doctor", "--path", fresh_proj.to_str().unwrap(), "--json"])
+        .output()
+        .expect("geo doctor --path with local artifacts");
+    assert!(doc_local.status.success());
+    let local_j: Value = serde_json::from_slice(&doc_local.stdout).unwrap();
+    let local_checks = local_j["checks"].as_array().unwrap();
+    let local_backup = local_checks.iter().find(|c| c["id"] == "backup_restore").unwrap();
+    assert_eq!(local_backup["status"], "pass", "{local_backup}");
+    assert!(local_backup["summary"].as_str().unwrap().contains("local backups/"));
+    let local_faults = local_checks.iter().find(|c| c["id"] == "fault_scenarios").unwrap();
+    assert!(
+        local_faults["summary"]
+            .as_str()
+            .unwrap()
+            .contains("1 project-local benchmark run(s)"),
+        "{local_faults}"
+    );
+}

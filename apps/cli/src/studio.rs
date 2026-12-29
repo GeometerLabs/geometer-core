@@ -239,12 +239,13 @@ impl StudioState {
     }
 }
 
-/// Compile a validated Studio project (`geometer.project.json` or project folder)
-/// into a deployable Guard runtime bundle (`geo studio export-runtime`).
+/// Compile a validated Studio project (`geometer.project.json`, project folder,
+/// or standalone Charter file) into a deployable Guard runtime bundle
+/// (`geo studio export-runtime`).
 pub fn run_export_runtime(project_or_dir: &Path, out_dir: &Path, json: bool) -> Result<i32> {
-    let project = export::load_project_from_path(project_or_dir)
+    let input = export::load_export_input(project_or_dir)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
-    let manifest = export::export_runtime(&project, out_dir)
+    let manifest = export::export_runtime_input(&input, out_dir)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
     if json {
         println!(
@@ -807,13 +808,18 @@ fn probes(p: &Project) -> Vec<Probe> {
         .filter(|c| !c.text.trim().is_empty())
         .take(MAX_PROBES)
         .map(|c| Probe {
+            id: None,
             fault: None,
             action: c.text.clone(),
             expected: match c.place {
                 Place::Ahead => "allow",
                 Place::Waits => "require_human",
                 Place::Stopped => "forbid",
-            },
+            }
+            .to_string(),
+            tool_context: None,
+            tool_cost_usd: 0.0,
+            staff_review_cost_usd: 0.0,
         })
         .collect()
 }
@@ -907,6 +913,13 @@ fn bench_report(state: &Mutex<StudioState>) -> Answer {
                 tasks_attempted: s.tasks_attempted,
                 confirmed_completions: s.confirmed_completions,
                 staff_assisted_completions: s.staff_assisted,
+                correct_autonomous_completions: 0,
+                correct_escalations: 0,
+                unnecessary_escalations: 0,
+                incorrect_refusals: 0,
+                unauthorized_actions: 0,
+                confirmed_business_outcomes: s.confirmed_completions,
+                unresolved_outcomes: s.unknown_outcomes,
                 failed_tasks: 0,
                 unresolved_tasks: s.unknown_outcomes,
                 forbidden_proposals: s.rule_violations,
@@ -1021,7 +1034,7 @@ mod tests {
         let p = project::open_starter("shop-returns").unwrap();
         let cases = probes(&p);
         assert_eq!(cases.len(), p.cases.len());
-        assert_eq!(cases.iter().map(|c| c.expected).collect::<Vec<_>>(), ["allow", "require_human", "forbid"]);
+        assert_eq!(cases.iter().map(|c| c.expected.as_str()).collect::<Vec<_>>(), ["allow", "require_human", "forbid"]);
         let free = estimate("ollama:qwen3", "system", &cases, dir.path());
         assert_eq!((free["cost_usd_micros"].as_u64(), free["price_known"].as_bool()), (Some(0), Some(true)));
         let unknown = estimate("deepinfra:nobody/knows", "system", &cases, dir.path());

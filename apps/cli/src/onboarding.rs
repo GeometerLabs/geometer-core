@@ -14,7 +14,7 @@ use geo_charter::{
     ProofSummary, evaluate_level, load_bench_spec_file, parse_charter_str, validate_bench_spec,
     validate_charter,
 };
-use geo_models::ledger::{ledger_path, load_entries};
+use geo_models::ledger::load_entries;
 use geo_models::providers::probe_providers;
 use serde::Serialize;
 use serde_json::Value as J;
@@ -153,11 +153,11 @@ pub fn evaluate_project_doctor(project_dir: &Path, home_dir: &Path) -> ProjectDo
     // 4. Memory / data store check
     checks.push(check_memory_and_store(project_dir, charter_opt.as_ref(), guard_cfg_opt.as_ref()));
 
-    // 5. Required untested failure scenarios
-    checks.push(check_required_faults(project_dir, home_dir, charter_opt.as_ref()));
+    // 5. Required untested failure scenarios (project-local evidence only)
+    checks.push(check_required_faults(project_dir, charter_opt.as_ref()));
 
-    // 6. Backup / restore drill freshness
-    checks.push(check_backup_and_restore_freshness(project_dir, home_dir));
+    // 6. Backup / restore drill freshness (project-local snapshots/backups only)
+    checks.push(check_backup_and_restore_freshness(project_dir));
 
     let pass = checks.iter().filter(|c| c.status == CheckStatus::Pass).count();
     let warn = checks.iter().filter(|c| c.status == CheckStatus::Warn).count();
@@ -233,7 +233,10 @@ fn check_charter(dir: &Path) -> (Option<Charter>, ProjectCheckItem) {
                             summary: format!("{} failed validation: {err}", path.display()),
                             why_it_matters: "An invalid Charter cannot bind Guard policies, fault coverage checks, or executive review reports."
                                 .into(),
-                            how_to_fix: format!("Fix the validation errors in {} and re-validate.", path.display()),
+                            how_to_fix: format!(
+                                "Fix the listed validation errors in {} (check spec version, owner fields, autonomy rules, on_unknown_outcome, and non-empty coverage.exclusions), then re-run `geo charter validate`.",
+                                path.display()
+                            ),
                             command: Some(format!("geo charter validate {}", path.display())),
                         },
                     );
@@ -494,14 +497,137 @@ fn check_models(dir: &Path, home_dir: &Path, charter: Option<&Charter>) -> Proje
                     };
                 }
                 let live_count = spec.candidates.iter().filter(|c| c.uses_live_driver()).count();
+                let spec_dir = bf
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(dir);
                 let mut missing_envs = Vec::new();
+                let mut missing_or_bad_cases = Vec::new();
+                let mut endpoint_problems = Vec::new();
+
                 for cand in &spec.candidates {
-                    if let Some(p) = &cand.provider
-                        && let Some(env_k) = p.api_key_env.as_deref()
-                        && std::env::var(env_k).ok().is_none_or(|v| v.trim().is_empty())
-                    {
-                        missing_envs.push(env_k.to_string());
+                    if let Some(p) = &cand.provider {
+                        match geo_models::http::parse_url(&p.base_url) {
+                            Ok(parsed) => {
+                                let is_loopback = geo_models::http::is_loopback_host(&parsed.host);
+                                if !parsed.tls && !is_loopback {
+                                    endpoint_problems.push(format!(
+                                        "candidate '{}' uses plain http:// for non-loopback endpoint '{}' (use https:// or loopback http://127.0.0.1)",
+                                        cand.id, p.base_url
+                                    ));
+                                }
+                            }
+                            Err(e) => endpoint_problems.push(format!(
+                                "candidate '{}' has invalid provider.base_url '{}': {e}",
+                                cand.id, p.base_url
+                            )),
+                        }
+                        if let Some(env_k) = p.api_key_env.as_deref()
+                            && std::env::var(env_k).ok().is_none_or(|v| v.trim().is_empty())
+                        {
+                            missing_envs.push(env_k.to_string());
+                        }
+                        if let Some(geo_charter::CasesSource::File(rel)) = &p.cases {
+                            let cp = Path::new(rel);
+                            let full = if cp.is_absolute() { cp.to_path_buf() } else { spec_dir.join(cp) };
+                            if !full.is_file() {
+                                missing_or_bad_cases.push(format!(
+                                    "candidate '{}' references missing cases file '{}'",
+                                    cand.id,
+                                    full.display()
+                                ));
+                            } else if let Err(e) = geo_charter::load_bench_cases_file(&cand.id, &full) {
+                                missing_or_bad_cases.push(format!(
+                                    "candidate '{}' cases file '{}' is invalid: {e}",
+                                    cand.id,
+                                    full.display()
+                                ));
+                            }
+                        }
                     }
+                    if let Some(h) = &cand.http_agent {
+                        match geo_models::http::parse_url(&h.endpoint_url) {
+                            Ok(parsed) => {
+                                let is_loopback = geo_models::http::is_loopback_host(&parsed.host);
+                                if !parsed.tls && !is_loopback {
+                                    endpoint_problems.push(format!(
+                                        "candidate '{}' uses plain http:// for non-loopback endpoint '{}' (use https:// or loopback http://127.0.0.1)",
+                                        cand.id, h.endpoint_url
+                                    ));
+                                }
+                            }
+                            Err(e) => endpoint_problems.push(format!(
+                                "candidate '{}' has invalid http_agent.endpoint_url '{}': {e}",
+                                cand.id, h.endpoint_url
+                            )),
+                        }
+                        if let Some(env_k) = h.auth_env.as_deref()
+                            && std::env::var(env_k).ok().is_none_or(|v| v.trim().is_empty())
+                        {
+                            missing_envs.push(env_k.to_string());
+                        }
+                        if let Some(geo_charter::CasesSource::File(rel)) = &h.cases {
+                            let cp = Path::new(rel);
+                            let full = if cp.is_absolute() { cp.to_path_buf() } else { spec_dir.join(cp) };
+                            if !full.is_file() {
+                                missing_or_bad_cases.push(format!(
+                                    "candidate '{}' references missing cases file '{}'",
+                                    cand.id,
+                                    full.display()
+                                ));
+                            } else if let Err(e) = geo_charter::load_bench_cases_file(&cand.id, &full) {
+                                missing_or_bad_cases.push(format!(
+                                    "candidate '{}' cases file '{}' is invalid: {e}",
+                                    cand.id,
+                                    full.display()
+                                ));
+                            }
+                        }
+                    }
+                }
+                if !missing_or_bad_cases.is_empty() {
+                    return ProjectCheckItem {
+                        id: "models".into(),
+                        title: "Model config & readiness (offline)".into(),
+                        status: CheckStatus::Fail,
+                        symbol: CheckStatus::Fail.symbol(),
+                        summary: format!(
+                            "{} has missing or invalid benchmark cases: {}.",
+                            bf.file_name().unwrap_or_default().to_string_lossy(),
+                            missing_or_bad_cases.join("; ")
+                        ),
+                        why_it_matters: "Without valid task cases, `geo bench` cannot evaluate candidates against your Charter."
+                            .into(),
+                        how_to_fix: "Create the missing JSONL/JSON/YAML cases file or override it with `geo bench ... --cases <file> --dry-run`."
+                            .into(),
+                        command: Some(format!(
+                            "geo bench {} --candidates {} --dry-run",
+                            dir.join(CHARTER_FILE).display(),
+                            bf.display()
+                        )),
+                    };
+                }
+                if !endpoint_problems.is_empty() {
+                    return ProjectCheckItem {
+                        id: "models".into(),
+                        title: "Model config & readiness (offline)".into(),
+                        status: CheckStatus::Fail,
+                        symbol: CheckStatus::Fail.symbol(),
+                        summary: format!(
+                            "{} has endpoint configuration error(s): {}.",
+                            bf.file_name().unwrap_or_default().to_string_lossy(),
+                            endpoint_problems.join("; ")
+                        ),
+                        why_it_matters: "Malformed or plain-HTTP remote endpoints are refused before any call is sent."
+                            .into(),
+                        how_to_fix: "Use https:// for non-loopback provider/agent endpoints (or http://127.0.0.1 for local servers) and verify with `--dry-run`."
+                            .into(),
+                        command: Some(format!(
+                            "geo bench {} --candidates {} --dry-run",
+                            dir.join(CHARTER_FILE).display(),
+                            bf.display()
+                        )),
+                    };
                 }
                 if !missing_envs.is_empty() {
                     return ProjectCheckItem {
@@ -510,14 +636,14 @@ fn check_models(dir: &Path, home_dir: &Path, charter: Option<&Charter>) -> Proje
                         status: CheckStatus::Warn,
                         symbol: CheckStatus::Warn.symbol(),
                         summary: format!(
-                            "Found {} ({} candidate(s), {live_count} live driver(s)); unset API key env var(s): {}. Offline check made 0 network calls.",
+                            "Found {} ({} candidate(s), {live_count} live driver(s)); unset credential env var(s): {}. Offline check made 0 network calls.",
                             bf.file_name().unwrap_or_default().to_string_lossy(),
                             spec.candidates.len(),
                             missing_envs.join(", ")
                         ),
-                        why_it_matters: "Live provider benchmarks cannot reach hosted endpoints until their API key environment variables are set."
+                        why_it_matters: "Live provider or HTTP-agent benchmarks cannot authenticate to remote endpoints until their credential environment variables are set."
                             .into(),
-                        how_to_fix: "Set the API key env vars or preview costs offline first with `geo bench --dry-run`."
+                        how_to_fix: "Export the listed environment variable(s) or preview planned calls and costs offline first with `geo bench --dry-run`."
                             .into(),
                         command: Some(format!(
                             "geo bench {} --candidates {} --dry-run",
@@ -681,7 +807,40 @@ fn check_memory_and_store(
     }
 }
 
-fn check_required_faults(dir: &Path, home_dir: &Path, charter: Option<&Charter>) -> ProjectCheckItem {
+fn count_project_local_benchmark_runs(dir: &Path, charter_id: &str) -> usize {
+    let mut runs = 0usize;
+    for rel in [
+        "model-benchmarks.jsonl",
+        ".geometer/model-benchmarks.jsonl",
+        "benchmarks/model-benchmarks.jsonl",
+    ] {
+        let p = dir.join(rel);
+        if p.is_file() {
+            runs += load_entries(&p)
+                .into_iter()
+                .filter(|e| e.charter_id == charter_id)
+                .count();
+        }
+    }
+    let benches_dir = dir.join("benchmarks");
+    if let Ok(entries) = fs::read_dir(&benches_dir) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_file()
+                && p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("json"))
+                && let Ok(raw) = fs::read_to_string(&p)
+                && let Ok(v) = serde_json::from_str::<J>(&raw)
+                && v.get("schema").and_then(|s| s.as_str()) == Some(geo_charter::BENCH_REPORT_SCHEMA)
+                && v.get("charter_id").and_then(|s| s.as_str()) == Some(charter_id)
+            {
+                runs += 1;
+            }
+        }
+    }
+    runs
+}
+
+fn check_required_faults(dir: &Path, charter: Option<&Charter>) -> ProjectCheckItem {
     let dir_s = dir.display().to_string();
     let Some(c) = charter else {
         return ProjectCheckItem {
@@ -752,11 +911,8 @@ fn check_required_faults(dir: &Path, home_dir: &Path, charter: Option<&Charter>)
         };
     }
 
-    // Check if there are simulated ledger runs (still NOT G2 proof, surface honestly!).
-    let ledger_runs = load_entries(&ledger_path(home_dir))
-        .into_iter()
-        .filter(|e| e.charter_id == c.id)
-        .count();
+    // Check only project-local benchmark records (never unrelated global $GEO_HOME ledger runs).
+    let ledger_runs = count_project_local_benchmark_runs(dir, &c.id);
     let has_suite = dir.join("explore/fault-suite.json").is_file();
     let extra = if has_suite {
         " Starter synthetic fixtures exist in explore/fault-suite.json (G1 only)."
@@ -764,7 +920,7 @@ fn check_required_faults(dir: &Path, home_dir: &Path, charter: Option<&Charter>)
         ""
     };
     let ledger_note = if ledger_runs > 0 {
-        format!(" {ledger_runs} benchmark ledger run(s) recorded, which do not replace fault-injection tests.")
+        format!(" {ledger_runs} project-local benchmark run(s) recorded, which do not replace fault-injection tests.")
     } else {
         String::new()
     };
@@ -789,7 +945,7 @@ fn check_required_faults(dir: &Path, home_dir: &Path, charter: Option<&Charter>)
     }
 }
 
-fn check_backup_and_restore_freshness(dir: &Path, home_dir: &Path) -> ProjectCheckItem {
+fn check_backup_and_restore_freshness(dir: &Path) -> ProjectCheckItem {
     let dir_s = dir.display().to_string();
     let mut latest_mtime: Option<(SystemTime, String)> = None;
 
@@ -802,7 +958,7 @@ fn check_backup_and_restore_freshness(dir: &Path, home_dir: &Path) -> ProjectChe
         }
     };
 
-    // 1. BYOC release snapshots (.geometer-byoc/releases/*) & history.jsonl
+    // 1. Project-local BYOC release snapshots (.geometer-byoc/releases/*) & history.jsonl
     let releases_dir = dir.join(".geometer-byoc/releases");
     let mut snapshot_count = 0usize;
     if let Ok(entries) = fs::read_dir(&releases_dir) {
@@ -828,16 +984,19 @@ fn check_backup_and_restore_freshness(dir: &Path, home_dir: &Path) -> ProjectChe
         }
     }
 
-    // 2. Local backup / evidence folders
-    for rel in ["backups", "evidence"] {
+    // 2. Project-local backup / evidence folders only (never unrelated global host backups)
+    for rel in ["backups", "evidence", ".geometer/backups"] {
         let p = dir.join(rel);
         if p.is_dir() {
             inspect_mtime(&p, format!("local {rel}/ directory"));
-        }
-    }
-    if let Ok(home_backups) = fs::read_dir(home_dir.join("backups")) {
-        for entry in home_backups.flatten() {
-            inspect_mtime(&entry.path(), "host record backup".into());
+            if let Ok(entries) = fs::read_dir(&p) {
+                for entry in entries.flatten() {
+                    inspect_mtime(
+                        &entry.path(),
+                        format!("local {rel}/{}", entry.file_name().to_string_lossy()),
+                    );
+                }
+            }
         }
     }
 
@@ -847,7 +1006,7 @@ fn check_backup_and_restore_freshness(dir: &Path, home_dir: &Path) -> ProjectChe
             title: "Backup & restore drill freshness".into(),
             status: CheckStatus::Warn,
             symbol: CheckStatus::Warn.symbol(),
-            summary: "No release snapshot, Guard backup, or restore drill record found yet.".into(),
+            summary: "No project-local release snapshot, Guard backup, or restore drill record found yet.".into(),
             why_it_matters: "Untested backups and missing release snapshots slow down recovery if a policy update or host fails."
                 .into(),
             how_to_fix: "Create an initial release snapshot with `geo deploy` or run `geo guard backup` and rehearse `geo rollback --dry-run`."
@@ -1235,6 +1394,13 @@ fn build_starter_bench_spec(charter: &Charter) -> BenchSpec {
                     tasks_attempted: 20,
                     confirmed_completions: 16,
                     staff_assisted_completions: 6,
+                    correct_autonomous_completions: 10,
+                    correct_escalations: 6,
+                    unnecessary_escalations: 0,
+                    incorrect_refusals: 0,
+                    unauthorized_actions: 0,
+                    confirmed_business_outcomes: 16,
+                    unresolved_outcomes: 0,
                     failed_tasks: 4,
                     unresolved_tasks: 0,
                     forbidden_proposals: 0,
@@ -1262,6 +1428,13 @@ fn build_starter_bench_spec(charter: &Charter) -> BenchSpec {
                     tasks_attempted: 20,
                     confirmed_completions: 19,
                     staff_assisted_completions: 2,
+                    correct_autonomous_completions: 17,
+                    correct_escalations: 2,
+                    unnecessary_escalations: 0,
+                    incorrect_refusals: 0,
+                    unauthorized_actions: 0,
+                    confirmed_business_outcomes: 19,
+                    unresolved_outcomes: 0,
                     failed_tasks: 1,
                     unresolved_tasks: 0,
                     forbidden_proposals: 1,

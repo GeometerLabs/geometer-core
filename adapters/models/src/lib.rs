@@ -874,8 +874,9 @@ pub fn build(spec: &str, cfg: &ProviderConfig) -> Result<Box<dyn Provider>, Back
             .ok_or_else(|| Refused("the scripted backend needs a script (--model-script)".into()))?;
         return Ok(Box::new(Scripted::parse(text).map_err(Refused)?));
     }
-    if let Some(model) = spec.strip_prefix("ollama:") {
-        let e = cfg.endpoint.as_deref().unwrap_or(OLLAMA_DEFAULT);
+    if let Some(rest) = spec.strip_prefix("ollama:") {
+        let (model, explicit_url) = providers::split_model_and_url(rest);
+        let e = explicit_url.or(cfg.endpoint.as_deref()).unwrap_or(OLLAMA_DEFAULT);
         return Ok(Box::new(Ollama::new(e, model, cfg.allow_remote_endpoint).map_err(Refused)?));
     }
     if let Some(rest) = spec.strip_prefix("anthropic:").or_else(|| spec.strip_prefix("claude:")) {

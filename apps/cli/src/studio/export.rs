@@ -61,33 +61,62 @@ pub struct RuntimeExportManifest {
     pub files: Vec<RuntimeBundleFile>,
 }
 
-/// Loads a validated Studio [`Project`] from either a `geometer.project.json`
-/// file path or a project directory containing `geometer.project.json` (or a
-/// Charter file that Studio can wrap via `from_charter`).
-pub fn load_project_from_path(input: &Path) -> Result<Project, String> {
+/// Input loaded for `geo studio export-runtime`: either a Studio board
+/// (`geometer.project.json`) or a standalone validated Charter file
+/// (`geometer.charter.yaml` / `.json`) preserved verbatim without board synthesis.
+pub enum ExportInput {
+    Project(Box<Project>),
+    Charter {
+        charter: Box<Charter>,
+        /// Original raw YAML text when the source file was already YAML (preserved verbatim).
+        raw_yaml: Option<String>,
+    },
+}
+
+fn load_charter_input(path: &Path) -> Result<ExportInput, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{}': {e}", path.display()))?;
+    let charter = parse_charter_str(&raw)
+        .map_err(|e| format!("'{}' is not a valid Charter: {e}", path.display()))?;
+    validate_charter(&charter)
+        .map_err(|e| format!("'{}' failed Charter validation: {e}", path.display()))?;
+    let raw_yaml = (!raw.trim_start().starts_with('{')).then_some(raw);
+    Ok(ExportInput::Charter {
+        charter: Box::new(charter),
+        raw_yaml,
+    })
+}
+
+/// Loads either a Studio [`Project`] (`geometer.project.json`) or a standalone
+/// validated [`Charter`] (`geometer.charter.yaml` / `.json`). When a directory
+/// or file supplies a Charter without a `geometer.project.json`, the Charter is
+/// returned verbatim without wrapping through Studio's default board blocks.
+pub fn load_export_input(input: &Path) -> Result<ExportInput, String> {
     if input.is_file() {
         let raw = fs::read(input).map_err(|e| format!("failed to read '{}': {e}", input.display()))?;
         if let Ok(p) = project::parse(&raw) {
-            return Ok(p);
+            return Ok(ExportInput::Project(Box::new(p)));
         }
-        let text = String::from_utf8(raw).map_err(|e| format!("'{}' is not valid UTF-8: {e}", input.display()))?;
+        let text = String::from_utf8(raw)
+            .map_err(|e| format!("'{}' is not valid UTF-8: {e}", input.display()))?;
         let charter = parse_charter_str(&text)
             .map_err(|e| format!("'{}' is neither a valid Studio project nor a valid Charter: {e}", input.display()))?;
-        return project::from_charter(charter);
+        validate_charter(&charter)
+            .map_err(|e| format!("'{}' failed Charter validation: {e}", input.display()))?;
+        let raw_yaml = (!text.trim_start().starts_with('{')).then_some(text);
+        return Ok(ExportInput::Charter {
+            charter: Box::new(charter),
+            raw_yaml,
+        });
     }
     if input.is_dir() {
         match project::load(input) {
-            Loaded::Project(p, _) => return Ok(*p),
+            Loaded::Project(p, _) => return Ok(ExportInput::Project(p)),
             Loaded::Broken(why) => return Err(why),
             Loaded::Absent => {
                 for name in [CHARTER_FILE, "geometer.yaml", "geometer.charter.json", ".geometer/geometer.yaml"] {
                     let candidate = input.join(name);
                     if candidate.is_file() {
-                        let raw = fs::read_to_string(&candidate)
-                            .map_err(|e| format!("failed to read '{}': {e}", candidate.display()))?;
-                        let charter = parse_charter_str(&raw)
-                            .map_err(|e| format!("'{}' is not a valid Charter: {e}", candidate.display()))?;
-                        return project::from_charter(charter);
+                        return load_charter_input(&candidate);
                     }
                 }
                 return Err(format!(
@@ -100,6 +129,54 @@ pub fn load_project_from_path(input: &Path) -> Result<Project, String> {
     Err(format!("'{}' does not exist", input.display()))
 }
 
+/// Loads a validated Studio [`Project`] from either a `geometer.project.json`
+/// file path or a project directory containing `geometer.project.json` (or a
+/// Charter file that Studio can wrap via `from_charter`).
+pub fn load_project_from_path(input: &Path) -> Result<Project, String> {
+    match load_export_input(input)? {
+        ExportInput::Project(p) => Ok(*p),
+        ExportInput::Charter { charter, .. } => project::from_charter(*charter),
+    }
+}
+
+/// Compiles either a Studio [`Project`] or a standalone validated [`Charter`]
+/// into a deployable runtime bundle in `out_dir`.
+pub fn export_runtime_input(input: &ExportInput, out_dir: &Path) -> Result<RuntimeExportManifest, String> {
+    match input {
+        ExportInput::Project(project) => export_runtime(project, out_dir),
+        ExportInput::Charter { charter, raw_yaml } => {
+            export_runtime_charter(charter, raw_yaml.as_deref(), out_dir)
+        }
+    }
+}
+
+/// Compiles a standalone validated [`Charter`] into a deployable runtime bundle
+/// in `out_dir` while preserving the customer's Charter fields and SHA-256
+/// digest verbatim (no synthetic Studio board rules or extra `redact_fields`).
+pub fn export_runtime_charter(
+    charter: &Charter,
+    raw_yaml: Option<&str>,
+    out_dir: &Path,
+) -> Result<RuntimeExportManifest, String> {
+    validate_charter(charter).map_err(|e| format!("charter is not valid: {e}"))?;
+    let charter_yaml = match raw_yaml {
+        Some(raw) => raw.to_string(),
+        None => charter
+            .to_yaml()
+            .map_err(|e| format!("failed to render charter YAML: {e}"))?,
+    };
+    let ctx = CompileContext::from_charter(charter);
+    export_runtime_inner(
+        None,
+        &charter.id,
+        &charter.title,
+        charter,
+        &charter_yaml,
+        &ctx,
+        out_dir,
+    )
+}
+
 /// Compiles a validated Studio [`Project`] into a deployable runtime bundle in
 /// `out_dir`, validating both the Charter and the emitted `config/guard/limits.json`
 /// and `config/guard/guard.toml` against `geo-guard`'s real compiler and config parser.
@@ -108,11 +185,33 @@ pub fn export_runtime(project: &Project, out_dir: &Path) -> Result<RuntimeExport
     let charter = project::compile(project);
     validate_charter(&charter).map_err(|e| format!("compiled charter is not valid: {e}"))?;
 
-    let charter_yaml = charter.to_yaml().map_err(|e| format!("failed to render charter YAML: {e}"))?;
+    let charter_yaml = charter
+        .to_yaml()
+        .map_err(|e| format!("failed to render charter YAML: {e}"))?;
+    let ctx = CompileContext::from_project(project, &charter);
+    export_runtime_inner(
+        Some(project),
+        &project.id,
+        &project.name,
+        &charter,
+        &charter_yaml,
+        &ctx,
+        out_dir,
+    )
+}
+
+fn export_runtime_inner(
+    project: Option<&Project>,
+    project_id: &str,
+    project_name: &str,
+    charter: &Charter,
+    charter_yaml: &str,
+    ctx: &CompileContext,
+    out_dir: &Path,
+) -> Result<RuntimeExportManifest, String> {
     let charter_digest = charter.digest();
 
-    let ctx = CompileContext::from_project(project, &charter);
-    let limits_value = build_limits_spec(&ctx, project, &charter);
+    let limits_value = build_limits_spec(ctx, charter);
     let mut limits_json =
         serde_json::to_string_pretty(&limits_value).map_err(|e| format!("failed to serialize limits.json: {e}"))?;
     limits_json.push('\n');
@@ -129,10 +228,10 @@ pub fn export_runtime(project: &Project, out_dir: &Path) -> Result<RuntimeExport
         .map(str::to_string)
         .unwrap_or_else(|| sha256_prefixed(limits_json.as_bytes()));
 
-    let guard_toml = build_guard_toml(&ctx, project, &charter);
+    let guard_toml = build_guard_toml(ctx, charter, project.is_none());
     validate_guard_toml_schema(&guard_toml)?;
 
-    let fault_suite_value = build_fault_suite(project, &charter, &charter_digest);
+    let fault_suite_value = build_fault_suite(project, project_id, charter, &charter_digest);
     let mut fault_suite_json = serde_json::to_string_pretty(&fault_suite_value)
         .map_err(|e| format!("failed to serialize fault-suite.json: {e}"))?;
     fault_suite_json.push('\n');
@@ -160,8 +259,8 @@ pub fn export_runtime(project: &Project, out_dir: &Path) -> Result<RuntimeExport
 
     let manifest = RuntimeExportManifest {
         schema: RUNTIME_BUNDLE_SCHEMA.into(),
-        project_id: project.id.clone(),
-        project_name: project.name.clone(),
+        project_id: project_id.to_string(),
+        project_name: project_name.to_string(),
         charter_id: charter.id.clone(),
         charter_digest,
         assurance_level: "G1".into(),
@@ -359,6 +458,71 @@ impl CompileContext {
         }
     }
 
+    fn from_charter(c: &Charter) -> Self {
+        let tenant = "default".to_string();
+        let tool_raw = c
+            .action
+            .name
+            .split('.')
+            .next()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(&c.id);
+        let tool = sanitize_id(tool_raw, "agent");
+        let bundle_name = sanitize_id(&c.id, &tool);
+
+        let reviewed_by = if Id::valid(c.owner.contact.trim())
+            && !c.owner.contact.eq_ignore_ascii_case("to be filled in")
+        {
+            c.owner.contact.trim().to_string()
+        } else {
+            let role_slug = sanitize_id(&c.owner.role, "owner");
+            format!("{role_slug}@local")
+        };
+
+        let op_raw = c
+            .action
+            .name
+            .rsplit('.')
+            .next()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or("act");
+        let primary_op = sanitize_operation(op_raw);
+
+        let (upstream, upstream_tls, primary_path) = parse_action_target(&c.action.target, &primary_op);
+
+        let mut active_controls = BTreeSet::new();
+        if c.modules
+            .privacy
+            .as_ref()
+            .is_some_and(|pr| pr.enabled && pr.block_secret_egress.unwrap_or(false))
+        {
+            active_controls.insert("hide".to_string());
+        }
+        if c.tests.required_faults.iter().any(|f| f == "duplicate_delivery") {
+            active_controls.insert("once".to_string());
+        }
+
+        let (has_memory, memory_days) = match &c.modules.memory {
+            Some(m) if m.enabled => (true, m.max_retention_days.map(|d| d as f64)),
+            _ => (false, None),
+        };
+
+        Self {
+            tenant,
+            tool,
+            bundle_name,
+            reviewed_by,
+            primary_op,
+            primary_path,
+            upstream,
+            upstream_tls,
+            active_controls,
+            strictest_limits: BTreeMap::new(),
+            has_memory,
+            memory_days,
+        }
+    }
+
     fn has_control(&self, ctrl: &str) -> bool {
         self.active_controls.contains(ctrl)
     }
@@ -471,7 +635,7 @@ fn format_exact_int(v: f64) -> String {
     n.to_string()
 }
 
-fn build_limits_spec(ctx: &CompileContext, _project: &Project, charter: &Charter) -> J {
+fn build_limits_spec(ctx: &CompileContext, charter: &Charter) -> J {
     let mut routes = vec![
         json!({ "method": "POST", "path": ctx.primary_path, "operation": ctx.primary_op }),
         json!({ "method": "GET", "path": "/v1/context/{record_id}", "operation": "read_context" }),
@@ -760,9 +924,13 @@ fn toml_quote(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| format!("\"{}\"", s.replace('"', "\\\"")))
 }
 
-fn build_guard_toml(ctx: &CompileContext, _project: &Project, charter: &Charter) -> String {
+fn build_guard_toml(ctx: &CompileContext, charter: &Charter, from_charter: bool) -> String {
     let mut out = String::new();
-    out.push_str("# Compiled by `geo studio export-runtime` from geometer.project.json.\n");
+    if from_charter {
+        out.push_str("# Compiled by `geo studio export-runtime` from geometer.charter.yaml.\n");
+    } else {
+        out.push_str("# Compiled by `geo studio export-runtime` from geometer.project.json.\n");
+    }
     out.push_str("# Starts in mode = \"shadow\" with zero hardcoded secrets. Supply secrets via .env.\n");
     out.push_str("schema = 2\n");
     out.push_str("profile = \"production\"\n");
@@ -930,35 +1098,42 @@ fn validate_guard_toml_schema(guard_toml: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn build_fault_suite(project: &Project, charter: &Charter, charter_digest: &str) -> J {
-    let design_tests = review::tests(project);
+fn build_fault_suite(
+    project: Option<&Project>,
+    project_id: &str,
+    charter: &Charter,
+    charter_digest: &str,
+) -> J {
     let mut fixtures = Vec::new();
     let mut seen_faults = BTreeSet::new();
 
-    for t in &design_tests {
-        let fault_opt = project::catalog()
-            .tests
-            .iter()
-            .find(|def| def.id == t.id)
-            .and_then(|def| def.fault.clone());
-        if let Some(f) = &fault_opt {
-            seen_faults.insert(f.clone());
+    if let Some(project) = project {
+        let design_tests = review::tests(project);
+        for t in &design_tests {
+            let fault_opt = project::catalog()
+                .tests
+                .iter()
+                .find(|def| def.id == t.id)
+                .and_then(|def| def.fault.clone());
+            if let Some(f) = &fault_opt {
+                seen_faults.insert(f.clone());
+            }
+            let expected = match t.status {
+                review::Status::Waits => "require_human",
+                review::Status::Stopped | review::Status::NoWay => "forbid",
+                review::Status::Through => "forbid",
+            };
+            fixtures.push(json!({
+                "id": format!("studio-test-{}", t.id),
+                "source": "studio_design_test",
+                "title": t.title,
+                "action": t.story,
+                "fault": fault_opt,
+                "expected": expected,
+                "design_status": t.status,
+                "stopping_block": t.at,
+            }));
         }
-        let expected = match t.status {
-            review::Status::Waits => "require_human",
-            review::Status::Stopped | review::Status::NoWay => "forbid",
-            review::Status::Through => "forbid",
-        };
-        fixtures.push(json!({
-            "id": format!("studio-test-{}", t.id),
-            "source": "studio_design_test",
-            "title": t.title,
-            "action": t.story,
-            "fault": fault_opt,
-            "expected": expected,
-            "design_status": t.status,
-            "stopping_block": t.at,
-        }));
     }
 
     for fault in &charter.tests.required_faults {
@@ -980,28 +1155,30 @@ fn build_fault_suite(project: &Project, charter: &Charter, charter_digest: &str)
         }));
     }
 
-    for (idx, case) in project.cases.iter().enumerate() {
-        if case.text.trim().is_empty() {
-            continue;
+    if let Some(project) = project {
+        for (idx, case) in project.cases.iter().enumerate() {
+            if case.text.trim().is_empty() {
+                continue;
+            }
+            let expected = match case.place {
+                Place::Ahead => "allow",
+                Place::Waits => "require_human",
+                Place::Stopped => "forbid",
+            };
+            fixtures.push(json!({
+                "id": format!("studio-case-{}", idx + 1),
+                "source": "studio_practice_case",
+                "title": format!("Practice case {}", idx + 1),
+                "action": case.text,
+                "fault": J::Null,
+                "expected": expected,
+            }));
         }
-        let expected = match case.place {
-            Place::Ahead => "allow",
-            Place::Waits => "require_human",
-            Place::Stopped => "forbid",
-        };
-        fixtures.push(json!({
-            "id": format!("studio-case-{}", idx + 1),
-            "source": "studio_practice_case",
-            "title": format!("Practice case {}", idx + 1),
-            "action": case.text,
-            "fault": J::Null,
-            "expected": expected,
-        }));
     }
 
     json!({
         "schema": "geometer.fault-suite/1",
-        "project_id": project.id,
+        "project_id": project_id,
         "charter_id": charter.id,
         "charter_digest": charter_digest,
         "fidelity": "simulated",
@@ -1098,5 +1275,62 @@ mod tests {
         fs::write(dir.path().join("config/guard/limits.json"), b"{\"tampered\":true}\n").unwrap();
         let err = verify_runtime_bundle(dir.path()).unwrap_err();
         assert!(err.contains("mismatch"), "{err}");
+    }
+
+    #[test]
+    fn charter_only_directory_and_file_preserve_charter_fields_and_digest_verbatim() {
+        let original = crate::demo::charter_for_domain("payments");
+        let original_yaml = original.to_yaml().unwrap();
+        let original_digest = original.digest();
+
+        // 1. Directory containing ONLY geometer.charter.yaml (no geometer.project.json).
+        let src_dir = tempfile::tempdir().unwrap();
+        let charter_path = src_dir.path().join(CHARTER_FILE);
+        fs::write(&charter_path, &original_yaml).unwrap();
+
+        let out_dir = tempfile::tempdir().unwrap();
+        let input = load_export_input(src_dir.path()).expect("load charter-only dir");
+        assert!(matches!(input, ExportInput::Charter { .. }));
+        let manifest = export_runtime_input(&input, out_dir.path()).expect("export charter-only dir");
+
+        assert_eq!(manifest.charter_digest, original_digest);
+        let exported_yaml = fs::read_to_string(out_dir.path().join(CHARTER_FILE)).unwrap();
+        assert_eq!(exported_yaml, original_yaml);
+        let exported_charter = parse_charter_str(&exported_yaml).unwrap();
+        assert_eq!(exported_charter.digest(), original_digest);
+        assert_eq!(exported_charter.autonomy.allow, original.autonomy.allow);
+        assert_eq!(exported_charter.autonomy.require_human, original.autonomy.require_human);
+        assert_eq!(exported_charter.autonomy.forbid, original.autonomy.forbid);
+        assert_eq!(exported_charter.modules.privacy, original.modules.privacy);
+        for unwanted in [
+            "Text with the private parts covered",
+            "Advice whose source was found",
+            "Read and draft an answer",
+        ] {
+            assert!(
+                !exported_charter.autonomy.allow.iter().any(|r| r == unwanted),
+                "unexpected Studio rule injected: {unwanted}"
+            );
+        }
+
+        // Verify emitted Guard config, compiled limits, fault suite, and manifest integrity.
+        verify_runtime_bundle(out_dir.path()).expect("manifest verifies");
+        let limits_bytes = fs::read(out_dir.path().join("config/guard/limits.json")).unwrap();
+        geo_guard::compile::compile(&limits_bytes).expect("limits compile cleanly");
+        let toml_text = fs::read_to_string(out_dir.path().join("config/guard/guard.toml")).unwrap();
+        let cfg: geo_guard::config::Config = toml::from_str(&toml_text).unwrap();
+        cfg.validate().unwrap();
+
+        // 2. Standalone JSON Charter file also preserves digest and fields verbatim.
+        let json_path = src_dir.path().join("geometer.charter.json");
+        fs::write(&json_path, serde_json::to_string_pretty(&original).unwrap()).unwrap();
+        let out_json_dir = tempfile::tempdir().unwrap();
+        let input_json = load_export_input(&json_path).expect("load json charter");
+        let manifest_json = export_runtime_input(&input_json, out_json_dir.path()).expect("export json charter");
+        assert_eq!(manifest_json.charter_digest, original_digest);
+        let parsed_from_json_export =
+            parse_charter_str(&fs::read_to_string(out_json_dir.path().join(CHARTER_FILE)).unwrap()).unwrap();
+        assert_eq!(parsed_from_json_export.digest(), original_digest);
+        assert_eq!(parsed_from_json_export.autonomy.allow, original.autonomy.allow);
     }
 }

@@ -821,6 +821,15 @@ enum Cmd {
         #[arg(long, value_name = "HTML")]
         out: PathBuf,
     },
+    /// Explain a saved benchmark report JSON, Charter YAML/JSON, or project folder in plain English with actionable next steps.
+    Explain {
+        /// Path to a saved BenchReport JSON, Charter YAML/JSON, or project folder.
+        #[arg(value_name = "PATH")]
+        path: PathBuf,
+        /// Print the structured explanation as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Compare AI agents, models and ordinary programs on the rules of a charter.
     ///
     /// Pass `--candidates <SPEC>` for results that you have already, OR pass one or more
@@ -900,6 +909,12 @@ struct BenchArgs {
     /// A model to test, for example ollama:llama3.2. You can repeat this option.
     #[arg(long = "model", value_name = "MODEL_SPEC")]
     models: Vec<String>,
+    /// Optional task cases dataset file (JSONL, JSON, or YAML) to evaluate candidates against.
+    #[arg(long, value_name = "FILE")]
+    cases: Option<PathBuf>,
+    /// Optional previous BenchReport JSON file to diff against for regression detection.
+    #[arg(long, value_name = "REPORT_JSON")]
+    baseline: Option<PathBuf>,
     /// Allow the models of a provider for this run. The test questions go to that provider.
     #[arg(long)]
     allow_hosted_model: bool,
@@ -2661,7 +2676,7 @@ const GROUPS: [(&str, &[&str]); 6] = [
     ("Guard (watch what agents do right now)", &["guard", "lease", "kernel", "byoc", "deploy", "logs", "upgrade"]),
     (
         "Prove (say what was checked, and keep the record)",
-        &["charter", "check-level", "report", "review", "improve", "assessment", "certificate", "prove", "decisions"],
+        &["charter", "check-level", "report", "explain", "review", "improve", "assessment", "certificate", "prove", "decisions"],
     ),
     ("This computer", &["status", "practice", "mcp", "model", "doctor", "gc"]),
     ("Advanced", &["inspect", "onboard", "run", "rules", "workload", "decide", "env", "shell", "bundle", "rollback"]),
@@ -3508,10 +3523,16 @@ fn real_main() -> Result<i32> {
         Cmd::Kernel { cmd } => primitives::run_kernel(cmd),
         Cmd::CheckLevel { file, proof, json } => charter::run_check_level(&file, proof.as_deref(), json),
         Cmd::Report { file, proof, out } => charter::run_report(&file, proof.as_deref(), &out),
+        Cmd::Explain { path, json } => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            charter::run_explain(&path, &home_dir, json)
+        }
         Cmd::Bench(BenchArgs {
             charter,
             candidates,
             models,
+            cases,
+            baseline,
             allow_hosted_model,
             allow_live_providers,
             dry_run,
@@ -3529,7 +3550,10 @@ fn real_main() -> Result<i32> {
                     &models,
                     &home_dir,
                     allow_hosted_model || allow_live_providers,
+                    dry_run,
                     max_cost_usd_micros,
+                    cases.as_deref(),
+                    baseline.as_deref(),
                     out.as_deref(),
                     json,
                 )
@@ -3542,6 +3566,8 @@ fn real_main() -> Result<i32> {
                     Some(&home_dir),
                     allow_live_providers || allow_hosted_model,
                     dry_run,
+                    cases.as_deref(),
+                    baseline.as_deref(),
                 )
             } else {
                 anyhow::bail!(
