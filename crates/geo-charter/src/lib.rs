@@ -57,14 +57,14 @@ pub use bench::{
     BENCH_SPEC_SCHEMA, BaselineDelta, BenchBaselineComparison, BenchError, BenchExecutionConfig,
     BenchReport, BenchSpec, BenchTaskCase, CandidateBaselineDiff, CandidateEvaluation,
     CandidateKind, CandidateSpec, CandidateStatus, CandidateTrials, CasesSource,
-    FidelityGroupSummary, HttpAgentDriverSpec, ProviderDriverSpec, ProviderWire, QualityFloor,
-    compare_bench_reports, compute_cases_digest, compute_spec_digest, evaluate_bench,
-    evaluate_bench_in_dir, evaluate_bench_with_sources, format_baseline_comparison_text,
-    format_bench_text,
-    format_cost_per_confirmed, format_execution_config_summary, format_signed_usd, format_usd,
-    load_bench_cases_file, load_bench_report_file, load_bench_spec_file, load_or_evaluate_bench,
-    parse_bench_cases_jsonl, parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str,
-    parse_bench_spec_yaml, validate_bench_spec,
+    FidelityGroupSummary, HttpAgentDriverSpec, NO_BASELINE_NOTE, ProviderDriverSpec, ProviderWire,
+    QualityFloor, SAVINGS_UNAVAILABLE_NOTE, compare_bench_reports, compute_cases_digest,
+    compute_spec_digest, evaluate_bench, evaluate_bench_in_dir, evaluate_bench_with_sources,
+    format_baseline_comparison_text, format_bench_text, format_cost_per_confirmed,
+    format_execution_config_summary, format_signed_usd, format_usd, load_bench_cases_file,
+    load_bench_report_file, load_bench_spec_file, load_or_evaluate_bench, parse_bench_cases_jsonl,
+    parse_bench_cases_str, parse_bench_spec_json, parse_bench_spec_str, parse_bench_spec_yaml,
+    validate_bench_spec,
 };
 pub use improve::{
     CUSTODY_ENTRY_SCHEMA, CustodyEntry, IMPORT_RECEIPT_SCHEMA, INCIDENT_SCHEMA, ImportReceipt,
@@ -76,7 +76,7 @@ pub use improve::{
     parse_permission_json, parse_permission_str, parse_permission_yaml, verify_custody_chain,
     withdraw_and_purge,
 };
-pub use page::{message_page, render_bench_html, render_review_html};
+pub use page::{message_page, render_bench_html, render_demo_review_html, render_review_html};
 pub use review::{
     BundleFileEntry, REVIEW_BUNDLE_SCHEMA, ReviewBundleError, ReviewBundleManifest,
     ReviewBundleVerifyError, export_review_bundle, verify_review_bundle,

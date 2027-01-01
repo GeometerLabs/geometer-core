@@ -51,7 +51,11 @@ fn geo_demo_and_model_providers_and_stats_run_offline() {
         .unwrap();
     assert!(demo.status.success(), "stderr: {}", String::from_utf8_lossy(&demo.stderr));
     let v: serde_json::Value = serde_json::from_slice(&demo.stdout).unwrap();
+    assert_eq!(v["mode"], "guided_illustration");
     assert_eq!(v["charter_id"], "devfactory.release-guard");
+    assert_eq!(v["verified_level"], "G1 — Declared");
+    assert_eq!(v["achieved_level"], "G1 — Declared");
+    assert_eq!(v["play_mode"]["proof"]["guard_enforced"], false);
     assert!(out_dir.join("geometer.charter.yaml").exists());
     assert!(out_dir.join("geometer-demo-report.html").exists());
 
@@ -67,15 +71,155 @@ fn geo_demo_and_model_providers_and_stats_run_offline() {
         assert!(ids.contains(&needed), "missing provider {needed} in {ids:?}");
     }
 
-    // 3. Automatic performance ledger stats populated by geo demo
+    // 3. Guided walkthrough MUST NOT pollute model-benchmarks.jsonl
+    assert!(
+        !dir.path().join("model-benchmarks.jsonl").exists(),
+        "geo demo must not write to model-benchmarks.jsonl"
+    );
     let stats = Command::new(geo_bin())
         .args(["--home", dir.path().to_str().unwrap(), "model", "stats", "--json"])
         .output()
         .unwrap();
     assert!(stats.status.success(), "stderr: {}", String::from_utf8_lossy(&stats.stderr));
     let sv: serde_json::Value = serde_json::from_slice(&stats.stdout).unwrap();
-    assert_eq!(sv.as_array().unwrap().len(), 1);
-    assert_eq!(sv[0]["charter_id"], "devfactory.release-guard");
+    assert!(sv.as_array().unwrap().is_empty(), "expected empty ledger after geo demo, got: {sv}");
+}
+
+#[test]
+fn geo_demo_all_five_packs_are_honest_guided_illustrations_matching_check_level() {
+    for (pack, expected_charter_id) in [
+        ("devfactory", "devfactory.release-guard"),
+        ("secops", "secops.alert-triage"),
+        ("payments", "payments.refund-agent"),
+        ("commerce", "commerce.margin-guard"),
+        ("markets", "markets.order-guard"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let out_dir = dir.path().join(format!("demo-{pack}"));
+        std::fs::create_dir_all(&home).unwrap();
+
+        let demo_json = Command::new(geo_bin())
+            .args([
+                "--home",
+                home.to_str().unwrap(),
+                "demo",
+                "--pack",
+                pack,
+                "--out",
+                out_dir.to_str().unwrap(),
+                "--json",
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            demo_json.status.success(),
+            "pack {pack} failed: {}",
+            String::from_utf8_lossy(&demo_json.stderr)
+        );
+        let v: Value = serde_json::from_slice(&demo_json.stdout).unwrap();
+        assert_eq!(v["mode"], "guided_illustration", "pack {pack}: {v}");
+        assert_eq!(v["charter_id"], expected_charter_id, "pack {pack}");
+        assert_eq!(v["verified_level"], "G1 — Declared", "pack {pack}");
+        assert_eq!(v["achieved_level"], "G1 — Declared", "pack {pack}");
+        assert_eq!(v["target_level"], "G3", "pack {pack}");
+
+        // Every exercised_fault MUST have a matching event in play_mode.events, and stale_state must NOT be fabricated.
+        let events = v["play_mode"]["events"].as_array().unwrap();
+        let event_faults: std::collections::BTreeSet<&str> = events
+            .iter()
+            .filter_map(|ev| ev["fault_id"].as_str())
+            .collect();
+        let exercised: Vec<&str> = v["play_mode"]["exercised_faults"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f.as_str())
+            .collect();
+        let proof_exercised: Vec<&str> = v["play_mode"]["proof"]["exercised_faults"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f.as_str())
+            .collect();
+        assert_eq!(exercised, proof_exercised, "pack {pack}");
+        assert!(!exercised.is_empty(), "pack {pack}");
+        assert!(
+            !exercised.contains(&"stale_state"),
+            "pack {pack}: stale_state must not be fabricated without an event: {exercised:?}"
+        );
+        for fault in &exercised {
+            assert!(
+                event_faults.contains(fault),
+                "pack {pack}: exercised_fault '{fault}' has no matching event in {event_faults:?}"
+            );
+        }
+
+        // Play-mode proof MUST NOT claim live Guard enforcement or signing.
+        let proof = &v["play_mode"]["proof"];
+        assert_eq!(proof["guard_enforced"], false, "pack {pack}");
+        assert!(proof["guard_mode"].is_null(), "pack {pack}: {proof}");
+        assert!(proof["guard_policy_digest"].is_null(), "pack {pack}: {proof}");
+        assert_eq!(proof["modules_enforced"], false, "pack {pack}");
+        assert!(proof["signature_suite"].is_null(), "pack {pack}: {proof}");
+
+        // Achieved level MUST match `geo check-level` on the exported geometer.charter.yaml.
+        let charter_path = out_dir.join("geometer.charter.yaml");
+        let check_level = Command::new(geo_bin())
+            .args(["check-level", charter_path.to_str().unwrap(), "--json"])
+            .output()
+            .unwrap();
+        assert!(
+            check_level.status.success(),
+            "pack {pack} check-level failed: {}",
+            String::from_utf8_lossy(&check_level.stderr)
+        );
+        let cl: Value = serde_json::from_slice(&check_level.stdout).unwrap();
+        assert_eq!(cl["achieved"], "G1", "pack {pack}: {cl}");
+        assert_eq!(v["achieved_level"], "G1 — Declared", "pack {pack}");
+        assert_eq!(v["verified_level"], "G1 — Declared", "pack {pack}");
+
+        // HTML demo report MUST clearly label itself as a guided illustration (not G3 / live enforcement)
+        // and leave stale_state visibly untested.
+        let html = std::fs::read_to_string(out_dir.join("geometer-demo-report.html")).unwrap();
+        assert!(html.contains("Guided illustration"), "pack {pack} HTML missing guided illustration label");
+        assert!(
+            html.contains("not live production enforcement or earned G3"),
+            "pack {pack} HTML missing non-enforcement disclaimer"
+        );
+        assert!(html.contains("G1 — Declared"), "pack {pack} HTML missing G1 — Declared");
+        assert!(html.contains("Not tested yet"), "pack {pack} HTML should show stale_state untested");
+        assert!(!html.contains("G3 — Guarded"), "pack {pack} HTML must never claim G3 — Guarded");
+
+        // Terminal output MUST also clearly label guided illustration and not pollute model-benchmarks.jsonl.
+        let demo_text = Command::new(geo_bin())
+            .args([
+                "--home",
+                home.to_str().unwrap(),
+                "demo",
+                "--pack",
+                pack,
+                "--out",
+                out_dir.to_str().unwrap(),
+            ])
+            .output()
+            .unwrap();
+        assert!(demo_text.status.success(), "pack {pack} text demo failed");
+        let stdout_txt = String::from_utf8_lossy(&demo_text.stdout);
+        assert!(
+            stdout_txt.contains("Guided illustration"),
+            "pack {pack} terminal output missing guided illustration notice:\n{stdout_txt}"
+        );
+        assert!(
+            stdout_txt.contains("G1 — Declared"),
+            "pack {pack} terminal output missing G1 — Declared:\n{stdout_txt}"
+        );
+
+        assert!(
+            !home.join("model-benchmarks.jsonl").exists(),
+            "pack {pack}: geo demo must not create or pollute model-benchmarks.jsonl"
+        );
+    }
 }
 
 /// A request as the Studio page itself sends it.

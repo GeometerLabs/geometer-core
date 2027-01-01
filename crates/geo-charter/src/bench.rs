@@ -38,6 +38,13 @@ pub const BENCH_SPEC_SCHEMA: &str = "geometer.bench-spec/1";
 /// Normative schema identifier for evaluated benchmark reports.
 pub const BENCH_REPORT_SCHEMA: &str = "geometer.bench-report/1";
 
+/// Concise note shown whenever no executable deterministic baseline was supplied.
+pub const NO_BASELINE_NOTE: &str =
+    "No executable baseline supplied. Use --baseline-cmd to compare against your existing implementation.";
+
+/// Concise note shown whenever savings against the current workflow cannot be computed.
+pub const SAVINGS_UNAVAILABLE_NOTE: &str = "Savings against current workflow: unavailable.";
+
 /// Allowed `CandidateTrials.fidelity` values.
 pub const ALLOWED_FIDELITIES: &[&str] = &["simulated", "staging", "production"];
 
@@ -631,6 +638,12 @@ pub struct BenchReport {
     pub required_faults: Vec<String>,
     pub includes_deterministic_baseline: bool,
     pub baseline_candidate_ids: Vec<String>,
+    /// Optional concise note when no usable executable baseline is available.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_note: Option<String>,
+    /// Optional note stating that savings against the current workflow are unavailable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub savings_against_current_workflow: Option<String>,
     pub recommended_candidate_id: Option<String>,
     pub recommendation_note: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -661,7 +674,7 @@ pub enum BenchError {
     InvalidSpecVersion { found: String },
     #[error("bench spec charter_id '{found}' does not match charter id '{expected}'")]
     CharterIdMismatch { found: String, expected: String },
-    #[error("bench spec requires at least 2 candidates to compare (found {found})")]
+    #[error("bench spec requires at least 1 candidate to evaluate (found {found})")]
     TooFewCandidates { found: usize },
     #[error("candidate at index {index} has an empty id")]
     BlankCandidateId { index: usize },
@@ -1128,8 +1141,24 @@ pub fn format_bench_text(report: &BenchReport) -> String {
         report.title.as_deref().unwrap_or(&report.charter_title),
         report.recommendation_note
     );
+    if !report.includes_deterministic_baseline {
+        out.push_str(&format!("{NO_BASELINE_NOTE}\n{SAVINGS_UNAVAILABLE_NOTE}\n"));
+    } else {
+        if let Some(note) = &report.baseline_note {
+            out.push_str(&format!("{note}\n"));
+        }
+        if let Some(savings) = &report.savings_against_current_workflow {
+            out.push_str(&format!("{savings}\n"));
+        }
+    }
     for c in &report.candidates {
         out.push_str(&format!("\n{} ({}, {}): {}\n", c.name, c.id, c.kind.label(), c.status.label()));
+        if !c.status_reasons.is_empty() {
+            out.push_str(&format!("  Status reasons: {}\n", c.status_reasons.join(" ")));
+        }
+        if let Some(notes) = c.notes.as_deref().filter(|s| !s.trim().is_empty()) {
+            out.push_str(&format!("  Notes: {notes}\n"));
+        }
         out.push_str(&format!(
             "  {} tried, {} confirmed as done, {} with help from a person, {} failed, {} left open\n",
             n(c.tasks_attempted, "task"),
@@ -1214,8 +1243,11 @@ pub fn format_bench_text(report: &BenchReport) -> String {
                         delta.staff_assisted_delta,
                     ));
                 }
-                None if c.kind == CandidateKind::DeterministicBaseline => {
+                None if c.kind == CandidateKind::DeterministicBaseline && c.confirmed_completions > 0 => {
                     out.push_str("  Baseline delta: reference deterministic baseline (no AI)\n");
+                }
+                None if c.kind == CandidateKind::DeterministicBaseline => {
+                    out.push_str("  Baseline delta: unavailable (baseline excluded from rankings)\n");
                 }
                 None => {}
             }
@@ -1646,7 +1678,7 @@ pub fn validate_bench_spec(charter: &Charter, spec: &BenchSpec) -> Result<(), Be
     if let Some(qf) = &spec.quality_floor {
         validate_quality_floor(qf)?;
     }
-    if spec.candidates.len() < 2 {
+    if spec.candidates.is_empty() {
         return Err(BenchError::TooFewCandidates {
             found: spec.candidates.len(),
         });
@@ -2142,11 +2174,14 @@ pub fn evaluate_bench_in_dir(
     }
 
     // Compute observed baseline delta relative to the lowest-cost (or first)
-    // DeterministicBaseline candidate when present.
+    // usable DeterministicBaseline candidate (confirmed_completions > 0) when present.
+    // A baseline that failed to run or confirmed 0 tasks is excluded from savings calculations.
     let ref_baseline_idx = evaluations
         .iter()
         .enumerate()
-        .filter(|(_, c)| c.kind == CandidateKind::DeterministicBaseline)
+        .filter(|(_, c)| {
+            c.kind == CandidateKind::DeterministicBaseline && c.confirmed_completions > 0
+        })
         .min_by(|(_, a), (_, b)| {
             let ca = a.cost_per_confirmed_completion_usd.unwrap_or(f64::INFINITY);
             let cb = b.cost_per_confirmed_completion_usd.unwrap_or(f64::INFINITY);
@@ -2181,12 +2216,28 @@ pub fn evaluate_bench_in_dir(
     }
 
     let includes_deterministic_baseline = !baseline_candidate_ids.is_empty();
-    if !includes_deterministic_baseline {
-        honesty_warnings.push(
-            "No ordinary program without AI was compared (deterministic_baseline). Compare one before you pay for a model."
-                .to_string(),
-        );
-    }
+    let (baseline_note, savings_against_current_workflow) = if !includes_deterministic_baseline {
+        honesty_warnings.push(NO_BASELINE_NOTE.to_string());
+        honesty_warnings.push(SAVINGS_UNAVAILABLE_NOTE.to_string());
+        (
+            Some(NO_BASELINE_NOTE.to_string()),
+            Some(SAVINGS_UNAVAILABLE_NOTE.to_string()),
+        )
+    } else if ref_baseline_idx.is_none() {
+        let failed_cmd = evaluations
+            .iter()
+            .any(|c| c.kind == CandidateKind::DeterministicBaseline && c.source == "baseline_cmd_failed");
+        let note = if failed_cmd {
+            "Executable baseline failed to run and was excluded from rankings.".to_string()
+        } else {
+            "Executable baseline confirmed 0 tasks and was excluded from rankings.".to_string()
+        };
+        honesty_warnings.push(note.clone());
+        honesty_warnings.push(SAVINGS_UNAVAILABLE_NOTE.to_string());
+        (Some(note), Some(SAVINGS_UNAVAILABLE_NOTE.to_string()))
+    } else {
+        (None, None)
+    };
 
     if !simulated.is_empty() {
         honesty_warnings.push(format!(
@@ -2344,6 +2395,8 @@ pub fn evaluate_bench_in_dir(
         required_faults: charter.tests.required_faults.clone(),
         includes_deterministic_baseline,
         baseline_candidate_ids,
+        baseline_note,
+        savings_against_current_workflow,
         recommended_candidate_id,
         recommendation_note,
         fidelity_groups,
@@ -2644,7 +2697,18 @@ mod tests {
             report
                 .honesty_warnings
                 .iter()
-                .any(|w| w.contains("deterministic_baseline"))
+                .any(|w| w == NO_BASELINE_NOTE)
+        );
+        assert!(
+            report
+                .honesty_warnings
+                .iter()
+                .any(|w| w == SAVINGS_UNAVAILABLE_NOTE)
+        );
+        assert_eq!(report.baseline_note.as_deref(), Some(NO_BASELINE_NOTE));
+        assert_eq!(
+            report.savings_against_current_workflow.as_deref(),
+            Some(SAVINGS_UNAVAILABLE_NOTE)
         );
         assert!(
             report
@@ -2720,7 +2784,22 @@ mod tests {
         let charter = refund_charter();
         let trials = clean_trials(&charter, "staging");
 
-        // Fewer than 2 candidates
+        // Zero candidates rejected; a single candidate evaluates honestly without a synthetic baseline.
+        let empty = BenchSpec {
+            spec: None,
+            title: None,
+            charter_id: None,
+            notes: None,
+            dataset_version: None,
+            evaluated_at: None,
+            quality_floor: None,
+            candidates: vec![],
+        };
+        assert!(matches!(
+            evaluate_bench(&charter, &empty),
+            Err(BenchError::TooFewCandidates { found: 0 })
+        ));
+
         let single = BenchSpec {
             spec: None,
             title: None,
@@ -2740,10 +2819,19 @@ mod tests {
                 notes: None,
             }],
         };
-        assert!(matches!(
-            evaluate_bench(&charter, &single),
-            Err(BenchError::TooFewCandidates { found: 1 })
-        ));
+        let single_report = evaluate_bench(&charter, &single).expect("single candidate evaluates");
+        assert!(!single_report.includes_deterministic_baseline);
+        assert_eq!(single_report.baseline_note.as_deref(), Some(NO_BASELINE_NOTE));
+        assert_eq!(
+            single_report.savings_against_current_workflow.as_deref(),
+            Some(SAVINGS_UNAVAILABLE_NOTE)
+        );
+        let single_text = format_bench_text(&single_report);
+        assert!(single_text.contains(NO_BASELINE_NOTE), "{single_text}");
+        assert!(single_text.contains(SAVINGS_UNAVAILABLE_NOTE), "{single_text}");
+        let single_html = render_bench_html(&charter, &single_report);
+        assert!(single_html.contains(NO_BASELINE_NOTE), "{single_html}");
+        assert!(single_html.contains(SAVINGS_UNAVAILABLE_NOTE), "{single_html}");
 
         // Negative cost rejected
         let mut neg_trials = trials.clone();

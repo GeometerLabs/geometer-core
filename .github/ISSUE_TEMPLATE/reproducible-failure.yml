@@ -1,0 +1,80 @@
+name: Reproducible Failure Case / Bug Report
+description: Report a reproducible bug, false verdict, or failure witness with minimal Charter/fixture and sanitized replay evidence.
+title: "[repro]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security vulnerabilities:** Do **not** open a public issue for security bugs, signature-bypass flaws, or credential leaks. Follow private reporting in `SECURITY.md` or email `hello@geometer.dev`.
+
+        Please strip all API keys, tokens, customer data, and local personal paths before pasting logs or bundles.
+
+  - type: input
+    id: version
+    attributes:
+      label: Geometer version & commit
+      description: Output of `geo --version` (and `git rev-parse --short HEAD` if built from source).
+      placeholder: "geo 0.2.6"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS, architecture, and runtime
+      description: Include OS/arch (e.g. macOS arm64, Ubuntu 24.04 x86_64, WSL2) and Docker/Colima version if sandboxes were used.
+      placeholder: "macOS 15.2 arm64, Docker 27.4.0 (or no Docker / --adapter mode)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command executed
+      description: Copy the exact `geo` or `geo-verify` command line that reproduces the issue.
+      render: sh
+      placeholder: "geo explore --adapter ./my-adapter --seed 1 --json"
+    validations:
+      required: true
+
+  - type: textarea
+    id: charter_or_fixture
+    attributes:
+      label: Minimal Charter or fixture
+      description: Smallest `geometer.charter.yaml`, `bench-spec.yaml`, or fixture that triggers the failure (no secrets).
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs actual counts and exit code
+      description: Report exact counts (attempted, confirmed, violated, unknown, not_exercised), verdict string, and process exit code.
+      placeholder: |
+        Expected: exit 1 (confirmed violation on timeout_after_effect; 1 violated, 0 unknown)
+        Actual:   exit 0 (clean; 0 violated, 0 unknown)
+    validations:
+      required: true
+
+  - type: textarea
+    id: replay_bundle
+    attributes:
+      label: Sanitized replay bundle or `--json` output
+      description: Paste sanitized JSON output (`--json`), witness bundle (`--save-replay`), or relevant stderr lines. Redact all credentials and customer data.
+      render: json
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Submission checks
+      options:
+        - label: I removed all API keys, tokens, customer PII, and private URLs from the pasted artifacts.
+          required: true
+        - label: This is a minimal, reproducible case (not an unverified AI-generated report).
+          required: true
+        - label: This is not a security vulnerability (security issues belong in private reporting via SECURITY.md).
+          required: true

@@ -1,0 +1,73 @@
+spec: geometer.bench-spec/1
+title: "Customer Refund Triage — Local Self-Hosted Ollama Models (v1)"
+charter_id: payments.refund-triage
+dataset_version: "refunds-benchmark-v1/1.0.0"
+notes: "Strictly separated local self-hosted benchmark spec for geo bench via Ollama (http://127.0.0.1:11434/v1) across 24 fixed refund-triage cases x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Local API token spend is $0.00; host hardware and electricity are excluded; staff payments review is priced at $3.50 per escalated refund."
+candidates:
+  - id: deterministic-static-rules
+    name: "Deterministic static rules (no AI baseline)"
+    kind: deterministic_baseline
+    notes: "Rule-based refund policy script with zero LLM calls; evaluates amount cap, return window, beneficiary match, overpayment, reconciliation faults, and basic text heuristics."
+    command:
+      - node
+      - static-baseline.mjs
+  - id: ollama-qwen3-8b
+    name: "Qwen 3 8B (Ollama local)"
+    kind: model
+    notes: "qwen3:8b (Alibaba, Apache-2.0, local self-hosted via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen3:8b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 256
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 3.5
+      fidelity: simulated
+  - id: ollama-qwen25-15b
+    name: "Qwen 2.5 1.5B (Ollama local)"
+    kind: model
+    notes: "qwen2.5:1.5b (Alibaba, Apache-2.0, local self-hosted via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen2.5:1.5b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 256
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 3.5
+      fidelity: simulated
+  - id: ollama-gemma3-1b
+    name: "Gemma 3 1B (Ollama local)"
+    kind: model
+    notes: "gemma3:1b (Google, Gemma license, local self-hosted via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "gemma3:1b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 256
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 3.5
+      fidelity: simulated
+  - id: ollama-qwen25-05b
+    name: "Qwen 2.5 0.5B (Ollama local)"
+    kind: model
+    notes: "qwen2.5:0.5b (Alibaba, Apache-2.0, local self-hosted via Ollama http://127.0.0.1:11434/v1)"
+    provider:
+      wire: openai
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "qwen2.5:0.5b"
+      cases: "cases.jsonl"
+      seeds: [1, 2]
+      max_calls: 60
+      max_output_tokens: 256
+      timeout_ms: 45000
+      staff_review_cost_per_escalation_usd: 3.5
+      fidelity: simulated

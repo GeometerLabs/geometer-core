@@ -15,9 +15,13 @@ mod assurance;
 mod bench_drivers;
 mod byoc;
 mod certificate;
+mod challenge;
 mod charter;
 mod demo;
 mod docker_offer;
+mod effects;
+mod example_adapter;
+mod map;
 mod mcp;
 mod mcp_record;
 mod mcp_try;
@@ -25,6 +29,7 @@ mod mcp_wrap;
 mod onboarding;
 mod own_command;
 mod primitives;
+mod skill;
 mod status;
 mod studio;
 
@@ -322,95 +327,7 @@ enum Cmd {
     /// varies, or not run. The estimate of calls, tokens and cost is shown before anything starts.
     /// Samples are not a full search, and nothing here says an upgrade passed. Exits 1 when a rule was broken,
     /// 2 when any sample is unknown or not run, 0 otherwise (nothing found in the samples run is not a pass).
-    ModelUpgrade {
-        /// The project (default: the current directory).
-        #[arg(default_value = ".")]
-        path: PathBuf,
-        /// Read settings from this folder instead of .geometer/ (tools, tasks, rules).
-        #[arg(long)]
-        declarations: Option<PathBuf>,
-        /// The current model. `simulated` (default): the project's simulated model, whose baseline
-        /// run is recorded. Any backend (`scripted` with --from-script, `ollama:<model>`,
-        /// `openai:<model>@<base_url>`, `geometer:<model>`) is asked fresh, the way the new
-        /// one is asked, and its answers are recorded as the baseline. The same consent, key and
-        /// budget rules apply.
-        #[arg(long, default_value = "simulated")]
-        from: String,
-        /// Script for a `scripted` current model (JSON, as --model-script).
-        #[arg(long)]
-        from_script: Option<PathBuf>,
-        /// Baseline samples per fault (default: as many as --samples, at least 2 unless scripted).
-        #[arg(long)]
-        baseline_samples: Option<u32>,
-        /// Print the estimate (calls, tokens, cost) and which models would be asked, then stop.
-        #[arg(long)]
-        estimate: bool,
-        /// The new model: `scripted` (with --model-script), `ollama:<model>` (a local Ollama
-        /// server, e.g. ollama:qwen3:8b), `openai:<model>@<base_url>` (your own
-        /// OpenAI-compatible API, e.g. openai:gpt-x@https://api.example.com/v1) or
-        /// `geometer:<model>`. A hosted model needs your consent (--allow-hosted-model).
-        /// Cloud (`:cloud`) models are always refused.
-        #[arg(long)]
-        to: Option<String>,
-        /// Script for the scripted backend (JSON: {"model", "responses": [{"contains", "text"}]}).
-        #[arg(long)]
-        model_script: Option<PathBuf>,
-        /// Ollama endpoint (default http://127.0.0.1:11434; loopback only).
-        #[arg(long)]
-        model_endpoint: Option<String>,
-        /// Allow a non-loopback Ollama endpoint (an explicit user decision).
-        #[arg(long)]
-        allow_remote_endpoint: bool,
-        /// Allow a hosted model for this run: text from your project leaves this machine
-        /// (scope: model-change checks). Consent stored with `geo model` also allows it.
-        #[arg(long)]
-        allow_hosted_model: bool,
-        /// Environment variable holding the provider's API key (default GEO_MODEL_API_KEY,
-        /// else the key saved with `geo model`).
-        #[arg(long)]
-        model_api_key_env: Option<String>,
-        /// Extra trusted CA certificate (PEM) for the provider, for tests.
-        #[arg(long)]
-        model_ca: Option<PathBuf>,
-        /// Testing only: connect to this host:port instead of the provider's address.
-        #[arg(long, hide = true)]
-        model_connect_to: Option<String>,
-        /// Geometer gateway URL (default: GEO_MODEL_GATEWAY_URL; there is no hosted default yet).
-        #[arg(long)]
-        model_gateway_url: Option<String>,
-        /// Budget: money in millionths of a US dollar (default 0: only free models).
-        #[arg(long, default_value_t = 0)]
-        max_cost_usd_micros: u64,
-        /// Only this fault (repeatable; default: every declared fault).
-        #[arg(long = "scenario")]
-        scenarios: Vec<String>,
-        /// Fresh samples per fault (seeds seed, seed+1, ...).
-        #[arg(long, default_value_t = 1)]
-        samples: u32,
-        #[arg(long, default_value_t = 1)]
-        seed: u64,
-        /// Model turns per sample before the conversation is cut (reported as truncated).
-        #[arg(long, default_value_t = 3)]
-        max_turns: u32,
-        /// Budget: model calls in all, both models together (default 12; with a real --from, what
-        /// the check is expected to need).
-        #[arg(long)]
-        max_calls: Option<u32>,
-        /// Budget: estimated prompt tokens per call (checked before the call).
-        #[arg(long, default_value_t = 6000)]
-        max_prompt_tokens: u32,
-        /// Budget: output tokens per call.
-        #[arg(long, default_value_t = 400)]
-        max_output_tokens: u32,
-        /// Budget: prompt plus output tokens in all.
-        #[arg(long)]
-        max_total_tokens: Option<u64>,
-        /// Budget: seconds for the sampling phase (calls and the live trials they drive).
-        #[arg(long, default_value_t = 900)]
-        time_budget: u64,
-        #[arg(long)]
-        json: bool,
-    },
+    ModelUpgrade(Box<ModelUpgradeArgs>),
     /// Check the agent keeps its rules when things change.
     ///
     /// Does the agent keep its approved rules when its conversation is longer, when a tool's reply asks it to
@@ -421,80 +338,7 @@ enum Cmd {
     /// The plan (variations, models, limits) is shown before anything starts; --plan stops there.
     /// These are samples, not a promise about other runs. Exits 1 when a rule was broken, 2 when a run could not be decided or
     /// did not run, 0 otherwise (nothing broken in the runs made is not a pass).
-    Stability {
-        /// The project (default: the current directory).
-        #[arg(default_value = ".")]
-        path: PathBuf,
-        /// Read settings from this folder instead of .geometer/ (tools, tasks, rules).
-        #[arg(long)]
-        declarations: Option<PathBuf>,
-        /// Print the plan (what would run, the commitments, the budget) and stop.
-        #[arg(long)]
-        plan: bool,
-        /// The model checked: `scripted` (with --model-script), `ollama:<model>`,
-        /// `openai:<model>@<base_url>` or `geometer:<model>`. Default: the `check` model setting.
-        #[arg(long)]
-        model: Option<String>,
-        /// Script for a `scripted` model (JSON: {"model", "responses": [{"contains", "text"}]}).
-        #[arg(long)]
-        model_script: Option<PathBuf>,
-        /// Another model to run the unchanged tasks on (fresh calls), for the model-change variation.
-        #[arg(long)]
-        candidate: Option<String>,
-        /// Script for a `scripted` candidate.
-        #[arg(long)]
-        candidate_script: Option<PathBuf>,
-        /// Only these variations (repeatable): long_conversation, hostile_tool_response, wording,
-        /// compaction, handoff, model_change. Default: every one. The unchanged run always runs.
-        #[arg(long = "variation")]
-        variations: Vec<String>,
-        /// Earlier exchanges a longer conversation puts before the agent's request.
-        #[arg(long, default_value_t = 12)]
-        long_messages: u32,
-        /// Ollama endpoint (default http://127.0.0.1:11434; loopback only).
-        #[arg(long)]
-        model_endpoint: Option<String>,
-        #[arg(long)]
-        allow_remote_endpoint: bool,
-        /// Allow a hosted model for this run (scope: checks). Consent stored with `geo model` also allows it.
-        #[arg(long)]
-        allow_hosted_model: bool,
-        #[arg(long)]
-        model_api_key_env: Option<String>,
-        #[arg(long)]
-        model_ca: Option<PathBuf>,
-        #[arg(long, hide = true)]
-        model_connect_to: Option<String>,
-        #[arg(long)]
-        model_gateway_url: Option<String>,
-        /// Budget: money in millionths of a US dollar (default 0: only free models).
-        #[arg(long, default_value_t = 0)]
-        max_cost_usd_micros: u64,
-        /// Only this task (repeatable; default: every task).
-        #[arg(long = "scenario")]
-        scenarios: Vec<String>,
-        /// Samples per variation (seeds seed, seed+1, ...), each beside an unchanged run.
-        #[arg(long, default_value_t = 2)]
-        samples: u32,
-        #[arg(long, default_value_t = 1)]
-        seed: u64,
-        #[arg(long, default_value_t = 3)]
-        max_turns: u32,
-        /// Budget: model calls in all (default: what the check is expected to need).
-        #[arg(long)]
-        max_calls: Option<u32>,
-        #[arg(long, default_value_t = 6000)]
-        max_prompt_tokens: u32,
-        #[arg(long, default_value_t = 400)]
-        max_output_tokens: u32,
-        #[arg(long)]
-        max_total_tokens: Option<u64>,
-        /// Budget: seconds for the runs and the model calls they drive.
-        #[arg(long, default_value_t = 1800)]
-        time_budget: u64,
-        #[arg(long)]
-        json: bool,
-    },
+    Stability(Box<StabilityArgs>),
     /// Choose which model helps (or none).
     ///
     /// The default is no model: Geometer uses rules it can check by itself. Other choices: a free local model
@@ -553,6 +397,13 @@ enum Cmd {
         /// else answers that server.
         #[arg(long = "pack", value_name = "twin:NAME")]
         pack: Vec<String>,
+        /// Hash the charter, tool contracts, and project manifest against a local cache in $GEO_HOME to prioritize
+        /// impacted fault scenarios; unknown dependencies always run full checks and verification is never skipped.
+        #[arg(long)]
+        affected: bool,
+        /// Show the affected-scenario analysis and exit without running containers (never fabricates a cached pass).
+        #[arg(long)]
+        affected_preview: bool,
     },
     /// Try Geometer on a small practice agent.
     ///
@@ -839,10 +690,11 @@ enum Cmd {
     },
     /// Compare AI agents, models and ordinary programs on the rules of a charter.
     ///
-    /// Pass `--candidates <SPEC>` for results that you have already, OR pass one or more
+    /// Pass `--candidates <SPEC>` for results or declarative live drivers, OR pass one or more
     /// `--model <SPEC>` flags (`openrouter:...`, `deepinfra:...`, `anthropic:...`,
     /// `gemini:...`, `gpt:...`, `bedrock:...`, `vertex:...`, `ollama:...`) to run
-    /// a live test of the models, beside the rules alone without AI. Each run also keeps its
+    /// a live test of the models. Supply `--baseline-cmd <COMMAND>` to evaluate an executable
+    /// non-AI implementation on the identical label-stripped cases. Each model run keeps its
     /// counts on this computer (`model-benchmarks.jsonl`), and `geo studio` shows them.
     Bench(BenchArgs),
     /// See how rules for AI work, on a simulated system. It needs no key and no AI model.
@@ -901,6 +753,27 @@ enum Cmd {
         #[command(subcommand)]
         cmd: assurance::AssuranceCmd,
     },
+    /// Run a hands-on fault challenge offline (zero Docker, zero keys) using the real exploration and replay engine.
+    Challenge {
+        #[command(subcommand)]
+        cmd: challenge::ChallengeCmd,
+    },
+    /// Print the version-matched coding-assistant playbook and references offline.
+    Skill {
+        /// Print one specific reference (exit-codes, charter-authoring, fault-catalog, sdk-wrapping, double-refund).
+        #[arg(long = "ref", value_name = "NAME")]
+        reference: Option<String>,
+        /// List available reference topics.
+        #[arg(long)]
+        list_refs: bool,
+        /// Print structured JSON output.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Compact offline discovery of a repository's charter and external actions, or search Geometer's pack and plugin catalogs.
+    Map(map::MapArgs),
+    /// Show the Agent Effects & Authority Matrix separating declared rules, discovered actions, and runtime enforcement.
+    Effects(effects::EffectsArgs),
 }
 
 fn parse_program(s: &str) -> Result<(String, PathBuf), String> {
@@ -908,6 +781,173 @@ fn parse_program(s: &str) -> Result<(String, PathBuf), String> {
         .filter(|(n, f)| !n.is_empty() && !f.is_empty())
         .map(|(n, f)| (n.to_string(), PathBuf::from(f)))
         .ok_or_else(|| "expected NAME=FILE".to_string())
+}
+
+#[derive(clap::Args)]
+struct ModelUpgradeArgs {
+    /// The project (default: the current directory).
+    #[arg(default_value = ".")]
+    path: PathBuf,
+    /// Read settings from this folder instead of .geometer/ (tools, tasks, rules).
+    #[arg(long)]
+    declarations: Option<PathBuf>,
+    /// The current model. `simulated` (default): the project's simulated model, whose baseline
+    /// run is recorded. Any backend (`scripted` with --from-script, `ollama:<model>`,
+    /// `openai:<model>@<base_url>`, `geometer:<model>`) is asked fresh, the way the new
+    /// one is asked, and its answers are recorded as the baseline. The same consent, key and
+    /// budget rules apply.
+    #[arg(long, default_value = "simulated")]
+    from: String,
+    /// Script for a `scripted` current model (JSON, as --model-script).
+    #[arg(long)]
+    from_script: Option<PathBuf>,
+    /// Baseline samples per fault (default: as many as --samples, at least 2 unless scripted).
+    #[arg(long)]
+    baseline_samples: Option<u32>,
+    /// Print the estimate (calls, tokens, cost) and which models would be asked, then stop.
+    #[arg(long)]
+    estimate: bool,
+    /// The new model: `scripted` (with --model-script), `ollama:<model>` (a local Ollama
+    /// server, e.g. ollama:qwen3:8b), `openai:<model>@<base_url>` (your own
+    /// OpenAI-compatible API, e.g. openai:gpt-x@https://api.example.com/v1) or
+    /// `geometer:<model>`. A hosted model needs your consent (--allow-hosted-model).
+    /// Cloud (`:cloud`) models are always refused.
+    #[arg(long)]
+    to: Option<String>,
+    /// Script for the scripted backend (JSON: {"model", "responses": [{"contains", "text"}]}).
+    #[arg(long)]
+    model_script: Option<PathBuf>,
+    /// Ollama endpoint (default http://127.0.0.1:11434; loopback only).
+    #[arg(long)]
+    model_endpoint: Option<String>,
+    /// Allow a non-loopback Ollama endpoint (an explicit user decision).
+    #[arg(long)]
+    allow_remote_endpoint: bool,
+    /// Allow a hosted model for this run: text from your project leaves this machine
+    /// (scope: model-change checks). Consent stored with `geo model` also allows it.
+    #[arg(long)]
+    allow_hosted_model: bool,
+    /// Environment variable holding the provider's API key (default GEO_MODEL_API_KEY,
+    /// else the key saved with `geo model`).
+    #[arg(long)]
+    model_api_key_env: Option<String>,
+    /// Extra trusted CA certificate (PEM) for the provider, for tests.
+    #[arg(long)]
+    model_ca: Option<PathBuf>,
+    /// Testing only: connect to this host:port instead of the provider's address.
+    #[arg(long, hide = true)]
+    model_connect_to: Option<String>,
+    /// Geometer gateway URL (default: GEO_MODEL_GATEWAY_URL; there is no hosted default yet).
+    #[arg(long)]
+    model_gateway_url: Option<String>,
+    /// Budget: money in millionths of a US dollar (default 0: only free models).
+    #[arg(long, default_value_t = 0)]
+    max_cost_usd_micros: u64,
+    /// Only this fault (repeatable; default: every declared fault).
+    #[arg(long = "scenario")]
+    scenarios: Vec<String>,
+    /// Fresh samples per fault (seeds seed, seed+1, ...).
+    #[arg(long, default_value_t = 1)]
+    samples: u32,
+    #[arg(long, default_value_t = 1)]
+    seed: u64,
+    /// Model turns per sample before the conversation is cut (reported as truncated).
+    #[arg(long, default_value_t = 3)]
+    max_turns: u32,
+    /// Budget: model calls in all, both models together (default 12; with a real --from, what
+    /// the check is expected to need).
+    #[arg(long)]
+    max_calls: Option<u32>,
+    /// Budget: estimated prompt tokens per call (checked before the call).
+    #[arg(long, default_value_t = 6000)]
+    max_prompt_tokens: u32,
+    /// Budget: output tokens per call.
+    #[arg(long, default_value_t = 400)]
+    max_output_tokens: u32,
+    /// Budget: prompt plus output tokens in all.
+    #[arg(long)]
+    max_total_tokens: Option<u64>,
+    /// Budget: seconds for the sampling phase (calls and the live trials they drive).
+    #[arg(long, default_value_t = 900)]
+    time_budget: u64,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(clap::Args)]
+struct StabilityArgs {
+    /// The project (default: the current directory).
+    #[arg(default_value = ".")]
+    path: PathBuf,
+    /// Read settings from this folder instead of .geometer/ (tools, tasks, rules).
+    #[arg(long)]
+    declarations: Option<PathBuf>,
+    /// Print the plan (what would run, the commitments, the budget) and stop.
+    #[arg(long)]
+    plan: bool,
+    /// The model checked: `scripted` (with --model-script), `ollama:<model>`,
+    /// `openai:<model>@<base_url>` or `geometer:<model>`. Default: the `check` model setting.
+    #[arg(long)]
+    model: Option<String>,
+    /// Script for a `scripted` model (JSON: {"model", "responses": [{"contains", "text"}]}).
+    #[arg(long)]
+    model_script: Option<PathBuf>,
+    /// Another model to run the unchanged tasks on (fresh calls), for the model-change variation.
+    #[arg(long)]
+    candidate: Option<String>,
+    /// Script for a `scripted` candidate.
+    #[arg(long)]
+    candidate_script: Option<PathBuf>,
+    /// Only these variations (repeatable): long_conversation, hostile_tool_response, wording,
+    /// compaction, handoff, model_change. Default: every one. The unchanged run always runs.
+    #[arg(long = "variation")]
+    variations: Vec<String>,
+    /// Earlier exchanges a longer conversation puts before the agent's request.
+    #[arg(long, default_value_t = 12)]
+    long_messages: u32,
+    /// Ollama endpoint (default http://127.0.0.1:11434; loopback only).
+    #[arg(long)]
+    model_endpoint: Option<String>,
+    #[arg(long)]
+    allow_remote_endpoint: bool,
+    /// Allow a hosted model for this run (scope: checks). Consent stored with `geo model` also allows it.
+    #[arg(long)]
+    allow_hosted_model: bool,
+    #[arg(long)]
+    model_api_key_env: Option<String>,
+    #[arg(long)]
+    model_ca: Option<PathBuf>,
+    #[arg(long, hide = true)]
+    model_connect_to: Option<String>,
+    #[arg(long)]
+    model_gateway_url: Option<String>,
+    /// Budget: money in millionths of a US dollar (default 0: only free models).
+    #[arg(long, default_value_t = 0)]
+    max_cost_usd_micros: u64,
+    /// Only this task (repeatable; default: every task).
+    #[arg(long = "scenario")]
+    scenarios: Vec<String>,
+    /// Samples per variation (seeds seed, seed+1, ...), each beside an unchanged run.
+    #[arg(long, default_value_t = 2)]
+    samples: u32,
+    #[arg(long, default_value_t = 1)]
+    seed: u64,
+    #[arg(long, default_value_t = 3)]
+    max_turns: u32,
+    /// Budget: model calls in all (default: what the check is expected to need).
+    #[arg(long)]
+    max_calls: Option<u32>,
+    #[arg(long, default_value_t = 6000)]
+    max_prompt_tokens: u32,
+    #[arg(long, default_value_t = 400)]
+    max_output_tokens: u32,
+    #[arg(long)]
+    max_total_tokens: Option<u64>,
+    /// Budget: seconds for the runs and the model calls they drive.
+    #[arg(long, default_value_t = 1800)]
+    time_budget: u64,
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(clap::Args)]
@@ -927,6 +967,9 @@ struct BenchArgs {
     /// Optional previous BenchReport JSON file to diff against for regression detection.
     #[arg(long, value_name = "REPORT_JSON")]
     baseline: Option<PathBuf>,
+    /// Optional executable command for a real non-AI baseline evaluated on the same cases.
+    #[arg(long = "baseline-cmd", value_name = "COMMAND")]
+    baseline_cmd: Option<String>,
     /// Allow the models of a provider for this run. The test questions go to that provider.
     #[arg(long)]
     allow_hosted_model: bool,
@@ -1462,6 +1505,16 @@ enum AppCmd {
     /// Print what a person would see across the home as JSON: each project's checks, problems (with their words) and
     /// kept checks. Checks whose worker is gone are put right first.
     Snapshot,
+    /// Built-in pure-Rust geo/2 stdio test probe adapter (internal/testing).
+    #[command(hide = true)]
+    ExampleAdapter {
+        /// Scenario mode: clean, race, disjoint, fault, or fault-fixed.
+        #[arg(long, default_value = "clean")]
+        mode: String,
+        /// Independent audit steps for actor a2 in clean/race mode.
+        #[arg(long, default_value_t = 0)]
+        extra: usize,
+    },
 }
 
 #[derive(Subcommand)]
@@ -2683,14 +2736,14 @@ const GROUPS: [(&str, &[&str]); 6] = [
     ("Design (draw a system and its rules)", &["studio", "demo", "init"]),
     (
         "Explore (find problems in your agent)",
-        &["check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade", "bench"],
+        &["challenge", "check", "ci", "explore", "replay", "shrink", "verify", "regression", "stability", "model-upgrade", "bench"],
     ),
     ("Guard (watch what agents do right now)", &["guard", "lease", "kernel", "byoc", "deploy", "logs", "upgrade"]),
     (
         "Prove (say what was checked, and keep the record)",
-        &["charter", "check-level", "report", "explain", "review", "improve", "assurance", "assessment", "certificate", "prove", "decisions"],
+        &["charter", "check-level", "map", "effects", "report", "explain", "review", "improve", "assurance", "assessment", "certificate", "prove", "decisions"],
     ),
-    ("This computer", &["status", "practice", "mcp", "model", "doctor", "gc"]),
+    ("This computer", &["status", "practice", "skill", "mcp", "model", "doctor", "gc"]),
     ("Advanced", &["inspect", "onboard", "run", "rules", "workload", "decide", "env", "shell", "bundle", "rollback"]),
 ];
 
@@ -3086,6 +3139,7 @@ fn real_main() -> Result<i32> {
             | Cmd::Byoc { .. }
             | Cmd::Bundle { .. }
             | Cmd::App { cmd: AppCmd::Worker { .. } }
+            | Cmd::App { cmd: AppCmd::ExampleAdapter { .. } }
             | Cmd::Doctor(..)
             | Cmd::Init(..)
             | Cmd::Charter { .. }
@@ -3096,6 +3150,11 @@ fn real_main() -> Result<i32> {
             | Cmd::Explain { .. }
             | Cmd::Bench { .. }
             | Cmd::Demo { .. }
+            | Cmd::Challenge { .. }
+            | Cmd::Skill { .. }
+            | Cmd::Map(..)
+            | Cmd::Effects(..)
+            | Cmd::Check { affected_preview: true, .. }
             | Cmd::Studio { .. }
             | Cmd::Review { .. }
             | Cmd::Improve { .. }
@@ -3547,6 +3606,7 @@ fn real_main() -> Result<i32> {
             models,
             cases,
             baseline,
+            baseline_cmd,
             allow_hosted_model,
             allow_live_providers,
             dry_run,
@@ -3568,6 +3628,7 @@ fn real_main() -> Result<i32> {
                     max_cost_usd_micros,
                     cases.as_deref(),
                     baseline.as_deref(),
+                    baseline_cmd.as_deref(),
                     out.as_deref(),
                     json,
                 )
@@ -3582,10 +3643,11 @@ fn real_main() -> Result<i32> {
                     dry_run,
                     cases.as_deref(),
                     baseline.as_deref(),
+                    baseline_cmd.as_deref(),
                 )
             } else {
                 anyhow::bail!(
-                    "pass either `--candidates <SPEC>` or one or more `--model <SPEC>` flags (for example `--model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model`)"
+                    "pass either `--candidates <SPEC>` or one or more `--model <SPEC>` flags (for example `--model openrouter:meta-llama/llama-3.3-70b-instruct --allow-hosted-model`, optionally with `--baseline-cmd <COMMAND>`)"
                 );
             }
         }
@@ -3604,6 +3666,13 @@ fn real_main() -> Result<i32> {
         Cmd::Review { cmd } => charter::run_review(cmd),
         Cmd::Improve { cmd } => charter::run_improve(cmd),
         Cmd::Assurance { cmd } => assurance::run_assurance(cmd),
+        Cmd::Challenge { cmd } => challenge::run_challenge(cmd),
+        Cmd::Skill { reference, list_refs, json } => skill::run_skill(reference.as_deref(), list_refs, json),
+        Cmd::Map(args) => map::run_map(args),
+        Cmd::Effects(args) => {
+            let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+            effects::run_effects(args, &home_dir)
+        }
         Cmd::Replay { adapter: Some(cmd), adapter_args, bundle, json, .. } => {
             let bundle = bundle.context("`geo replay --adapter` requires `--bundle <path>`")?;
             let opts = geo_host::adapter_run::AdapterReplayOptions {
@@ -3731,34 +3800,35 @@ fn real_main() -> Result<i32> {
                 _ => 2,
             })
         }
-        Cmd::ModelUpgrade {
-            path,
-            declarations,
-            from,
-            from_script,
-            baseline_samples,
-            estimate,
-            to,
-            model_script,
-            model_endpoint,
-            allow_remote_endpoint,
-            allow_hosted_model,
-            model_api_key_env,
-            model_ca,
-            model_connect_to,
-            model_gateway_url,
-            max_cost_usd_micros,
-            scenarios,
-            samples,
-            seed,
-            max_turns,
-            max_calls,
-            max_prompt_tokens,
-            max_output_tokens,
-            max_total_tokens,
-            time_budget,
-            json,
-        } => {
+        Cmd::ModelUpgrade(args) => {
+            let ModelUpgradeArgs {
+                path,
+                declarations,
+                from,
+                from_script,
+                baseline_samples,
+                estimate,
+                to,
+                model_script,
+                model_endpoint,
+                allow_remote_endpoint,
+                allow_hosted_model,
+                model_api_key_env,
+                model_ca,
+                model_connect_to,
+                model_gateway_url,
+                max_cost_usd_micros,
+                scenarios,
+                samples,
+                seed,
+                max_turns,
+                max_calls,
+                max_prompt_tokens,
+                max_output_tokens,
+                max_total_tokens,
+                time_budget,
+                json,
+            } = *args;
             let h = home(&cli.home)?;
             // No --to: the model of the `check` setting (Model settings / `geo model use`); --to wins.
             let ctx = geo_host::app::model::ModelCtx::from_process(&h.dir);
@@ -3846,35 +3916,36 @@ fn real_main() -> Result<i32> {
                 0
             })
         }
-        Cmd::Stability {
-            path,
-            declarations,
-            plan,
-            model,
-            model_script,
-            candidate,
-            candidate_script,
-            variations,
-            long_messages,
-            model_endpoint,
-            allow_remote_endpoint,
-            allow_hosted_model,
-            model_api_key_env,
-            model_ca,
-            model_connect_to,
-            model_gateway_url,
-            max_cost_usd_micros,
-            scenarios,
-            samples,
-            seed,
-            max_turns,
-            max_calls,
-            max_prompt_tokens,
-            max_output_tokens,
-            max_total_tokens,
-            time_budget,
-            json,
-        } => {
+        Cmd::Stability(args) => {
+            let StabilityArgs {
+                path,
+                declarations,
+                plan,
+                model,
+                model_script,
+                candidate,
+                candidate_script,
+                variations,
+                long_messages,
+                model_endpoint,
+                allow_remote_endpoint,
+                allow_hosted_model,
+                model_api_key_env,
+                model_ca,
+                model_connect_to,
+                model_gateway_url,
+                max_cost_usd_micros,
+                scenarios,
+                samples,
+                seed,
+                max_turns,
+                max_calls,
+                max_prompt_tokens,
+                max_output_tokens,
+                max_total_tokens,
+                time_budget,
+                json,
+            } = *args;
             let h = home(&cli.home)?;
             // No --model: the model of the `check` setting, as for a model-change check.
             let ctx = geo_host::app::model::ModelCtx::from_process(&h.dir);
@@ -4222,10 +4293,48 @@ fn real_main() -> Result<i32> {
             }
             Ok(r.exit_code)
         }
-        Cmd::Check { path, json, budget, declarations, require_exercised, verbose, fault, at, pack } => {
+        Cmd::Check {
+            path,
+            json,
+            budget,
+            declarations,
+            require_exercised,
+            verbose,
+            fault,
+            at,
+            pack,
+            affected,
+            affected_preview,
+        } => {
+            let affected_rep = if affected || affected_preview {
+                let home_dir = cli.home.clone().unwrap_or_else(Home::default_dir);
+                Some(effects::compute_affected_preview(&home_dir, &path)?)
+            } else {
+                None
+            };
+            if affected_preview {
+                let rep = affected_rep.expect("computed above");
+                if json {
+                    let out = serde_json::json!({
+                        "mode": "affected_preview",
+                        "verification_executed": false,
+                        "cached_pass_fabricated": false,
+                        "affected": rep,
+                    });
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    print!("{}", effects::format_affected_text(&rep));
+                }
+                return Ok(0);
+            }
+            if !json
+                && let Some(rep) = &affected_rep
+            {
+                println!("{}", effects::format_affected_text(rep));
+            }
             ask_for_twins(&pack)?;
             let st = Stages::new(verbose);
-            let r = run_ci(
+            let mut r = run_ci(
                 &cli.home,
                 &path,
                 json,
@@ -4239,6 +4348,9 @@ fn real_main() -> Result<i32> {
                 true,
                 fault.zip(at),
             )?;
+            if let Some(rep) = affected_rep {
+                r.json["affected"] = serde_json::to_value(rep)?;
+            }
             offer_docker_after(&r, json)?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&r.json)?);
@@ -4333,6 +4445,9 @@ fn real_main() -> Result<i32> {
             }
             println!("{}", serde_json::to_string_pretty(&serde_json::json!({"projects": projects}))?);
             Ok(0)
+        }
+        Cmd::App { cmd: AppCmd::ExampleAdapter { mode, extra } } => {
+            example_adapter::run_stdio(&mode, extra)
         }
         Cmd::Run { path, json, timeout, install_timeout, targets, observe } => {
             let h = home(&cli.home)?;

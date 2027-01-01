@@ -6,8 +6,9 @@
 //! picture from elsewhere, and it prints on A4. Every value from a Charter, a proof or a benchmark goes through [`escape_html`].
 
 use crate::bench::{
-    BenchReport, CandidateEvaluation, CandidateKind, CandidateStatus, format_cost_per_confirmed,
-    format_execution_config_summary, format_signed_usd, format_usd,
+    BenchReport, CandidateEvaluation, CandidateKind, CandidateStatus, NO_BASELINE_NOTE,
+    SAVINGS_UNAVAILABLE_NOTE, format_cost_per_confirmed, format_execution_config_summary,
+    format_signed_usd, format_usd,
 };
 use crate::{AssuranceLevel, Charter, CharterValidationError, ProofSummary, UnknownOutcomePolicy, escape_html, evaluate_level};
 
@@ -318,6 +319,155 @@ pub fn render_review_html(charter: &Charter, proof: Option<&ProofSummary>) -> Re
     Ok(document(&charter.title, &body, ""))
 }
 
+/// Guided-walkthrough HTML report for `geo demo`.
+///
+/// Always evaluates earned assurance honestly (`G1 — Declared`, matching
+/// `evaluate_level(charter, None)` and `geo check-level`), clearly labels the
+/// page as a guided illustration (not live production enforcement or earned G3),
+/// and displays only faults actually backed by recorded walkthrough events so
+/// unexercised faults (such as `stale_state`) stay visibly untested.
+pub fn render_demo_review_html(
+    charter: &Charter,
+    play_proof: &ProofSummary,
+) -> Result<String, CharterValidationError> {
+    let verified = evaluate_level(charter, None)?;
+    let walkthrough = evaluate_level(charter, Some(play_proof))?;
+
+    let levels: String = LEVELS
+        .iter()
+        .map(|(level, name, text)| {
+            let mk = if *level <= verified.achieved {
+                mark(Mark::Ahead, "Reached")
+            } else {
+                mark(Mark::Open, "Not reached yet")
+            };
+            let goal = if *level == charter.target_level {
+                "<em>The goal</em>"
+            } else {
+                ""
+            };
+            format!("<li>{mk}<div><p><b>{name}</b>{goal}</p><span>{text}</span></div></li>")
+        })
+        .collect();
+
+    let autonomy = &charter.autonomy;
+    let height = |rules: &[String]| rules.iter().map(|rule| rule.chars().count().div_ceil(36) * 3 + 2).sum::<usize>();
+    let (edge, shape) = if [&autonomy.allow, &autonomy.require_human, &autonomy.forbid]
+        .into_iter()
+        .any(|rules| height(rules) > 28)
+    {
+        ("", "places tall")
+    } else {
+        ("lean", "places")
+    };
+    let places: String = [
+        ("p-ahead", Mark::Ahead, "Goes ahead", &autonomy.allow, "The AI does nothing on its own."),
+        ("p-waits", Mark::Waits, "Needs approval", &autonomy.require_human, "No action waits for a person."),
+        ("p-stopped", Mark::Stopped, "Blocked", &autonomy.forbid, "No action is blocked."),
+    ]
+    .iter()
+    .map(|(class, kind, name, rules, none)| {
+        format!("<div class=\"{class}\"><div><h3>{}{name}</h3>{}</div></div>", mark(*kind, ""), list(rules, none))
+    })
+    .collect();
+    let record = escape_html(&charter.action.system_of_record);
+    let unknown = match charter.autonomy.on_unknown_outcome {
+        UnknownOutcomePolicy::HoldForHuman => "it stops and asks a person".to_string(),
+        UnknownOutcomePolicy::Deny => "the action counts as refused, and it does not try again".to_string(),
+        UnknownOutcomePolicy::ReconcileFirst => format!("it looks in your own record ({record}) before it tries again"),
+        UnknownOutcomePolicy::EscalateAndFreeze => "all its work stops, and it calls a person".to_string(),
+    };
+
+    let result = |kind, says: &str, name: &str| {
+        format!("<li>{}<div>{}<span>{says}</span></div></li>", mark(kind, ""), escape_html(name))
+    };
+    let tested: String = charter
+        .tests
+        .required_faults
+        .iter()
+        .map(|fault| match walkthrough.exercised_faults.contains(fault) {
+            true => result(Mark::Ahead, "Illustrated in walkthrough (simulated)", fault_name(fault)),
+            false => result(Mark::Open, "Not tested yet", fault_name(fault)),
+        })
+        .collect();
+
+    let mut demo_warnings = vec![
+        "Guided illustration only — not live production enforcement or earned G3 assurance.".to_string(),
+        format!(
+            "Verified assurance level for this starter charter is {} (matching `geo check-level`). Run `geo check` and enforce Guard to earn G2–G3.",
+            verified.achieved.label()
+        ),
+    ];
+    for w in &walkthrough.honesty_warnings {
+        if !demo_warnings.contains(w) {
+            demo_warnings.push(w.clone());
+        }
+    }
+
+    let next = match (verified.achieved.next(), verified.missing_for_next.is_empty()) {
+        (Some(level), false) => format!(
+            "<section class=\"in\"><h2>What comes next</h2><p class=\"lead\">These steps lead to the level “{}”.</p><ol class=\"next\">{}</ol></section>",
+            LEVELS.iter().find(|(id, ..)| *id == level).map_or("", |(_, name, _)| name),
+            verified
+                .missing_for_next
+                .iter()
+                .map(|step| format!("<li>{}</li>", escape_html(step)))
+                .collect::<String>()
+        ),
+        _ => String::new(),
+    };
+
+    let evidence = format!(
+        "Guided illustration only ({} simulated walkthrough events; Guard is off, mode not set; no live enforcement or earned G2/G3 proof).",
+        play_proof.explore_runs
+    );
+    let fact_rows: Vec<(&str, String)> = vec![
+        ("Mode", "Guided illustration (not live production enforcement or earned G3)".to_string()),
+        ("Charter", format!("{}, version {}", code(&charter.id), code(&charter.version))),
+        ("Digest of these rules", code(&verified.charter_digest)),
+        ("Verified level", format!("{}, goal {}", escape_html(verified.achieved.label()), charter.target_level.code())),
+        ("Action", format!("{} at {}", code(&charter.action.name), code(&charter.action.target))),
+        ("System of record", code(&charter.action.system_of_record)),
+        ("If a result is unknown", code(charter.autonomy.on_unknown_outcome.as_str())),
+        ("Walkthrough details", escape_html(&evidence)),
+        ("Format", code(&charter.spec)),
+    ];
+    let technical = facts(&fact_rows);
+
+    let title = format!("{} — Guided illustration", charter.title);
+    let body = format!(
+        r#"<header class="lean"><div class="head">
+<div class="say"><div><p class="quiet"><strong>Guided illustration</strong> — not live production enforcement or earned G3 assurance</p><h1>{heading}</h1><p class="lead">{description}</p>{responsible}</div></div>
+<div class="far"><div><h2>How far these rules are checked</h2><ul class="levels">{levels}</ul></div></div>
+</div></header>
+<main>
+<section class="in"><h2>What the AI may do</h2></section>
+<div class="{edge}"><div class="{shape}">{places}</div></div>
+<div class="in tight"><p class="unknown">If the AI does not know whether an action worked, {unknown}.</p></div>
+<section class="in two">
+<div><h2>What this guided illustration showed</h2><p class="quiet">{illustrated_count} of {named} illustrated (simulated)</p><ul class="tested">{tested}</ul></div>
+<div><h2>What this page does not show</h2>{warnings}</div>
+</section>
+<section class="in two">
+<div><h2>What these rules cover</h2>{covered}</div>
+<div><h2>What they do not cover</h2>{exclusions}</div>
+</section>
+{next}
+{technical}
+</main>
+<footer>Guided illustration only. This walkthrough is not live production enforcement or earned G3 assurance, gives no grade, and an unknown result never counts as a pass.</footer>"#,
+        heading = escape_html(&charter.title),
+        description = escape_html(&charter.action.description),
+        responsible = responsible(charter),
+        illustrated_count = walkthrough.exercised_faults.len(),
+        named = count(charter.tests.required_faults.len(), "situation"),
+        warnings = list(&demo_warnings, "The walkthrough leaves no open point."),
+        covered = list(&charter.coverage.covered_paths, "Nothing is named."),
+        exclusions = list(&charter.coverage.exclusions, "Nothing is named."),
+    );
+    Ok(document(&title, &body, ""))
+}
+
 /// The options side by side: which one does the work, keeps the rules and costs the least.
 pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
     let title = report.title.as_deref().filter(|t| !t.trim().is_empty()).unwrap_or(&charter.title);
@@ -413,7 +563,14 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
             format!("{}{}", main, small(tools))
         }),
     ]);
-    if report.includes_deterministic_baseline {
+    let has_usable_baseline = report.candidates.iter().any(|c| c.baseline_delta.is_some())
+        || (report.includes_deterministic_baseline
+            && report.savings_against_current_workflow.is_none()
+            && report
+                .candidates
+                .iter()
+                .any(|c| c.kind == CandidateKind::DeterministicBaseline && c.confirmed_completions > 0));
+    if has_usable_baseline {
         row_list.push(row("Baseline delta (vs. deterministic baseline)", &|c| {
             match &c.baseline_delta {
                 Some(delta) => {
@@ -457,8 +614,13 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
         ("If a result is unknown", code(charter.autonomy.on_unknown_outcome.as_str())),
         ("Situations that the rules name", escape_html(&fault_names(&report.required_faults))),
         ("Options", report.candidates.iter().map(|c| format!("{} ({})", code(&c.id), escape_html(&c.source))).collect::<Vec<_>>().join(", ")),
-        ("Program without AI", if report.baseline_candidate_ids.is_empty() { "Not compared".to_string() } else { report.baseline_candidate_ids.iter().map(|id| code(id)).collect::<Vec<_>>().join(", ") }),
+        ("Program without AI", if report.baseline_candidate_ids.is_empty() { escape_html(NO_BASELINE_NOTE) } else { report.baseline_candidate_ids.iter().map(|id| code(id)).collect::<Vec<_>>().join(", ") }),
     ];
+    if !report.includes_deterministic_baseline {
+        tech_rows.push(("Savings against current workflow", escape_html(SAVINGS_UNAVAILABLE_NOTE)));
+    } else if let Some(savings) = &report.savings_against_current_workflow {
+        tech_rows.push(("Savings against current workflow", escape_html(savings)));
+    }
     if let Some(dv) = &report.dataset_version {
         tech_rows.push(("Dataset version", code(dv)));
     }
@@ -512,13 +674,30 @@ pub fn render_bench_html(charter: &Charter, report: &BenchReport) -> String {
     tech_rows.push(("Format", code(&report.schema)));
     let technical = facts(&tech_rows);
 
+    let baseline_banner = if !report.includes_deterministic_baseline {
+        format!(
+            "<p class=\"quiet\">{} {}</p>",
+            escape_html(NO_BASELINE_NOTE),
+            escape_html(SAVINGS_UNAVAILABLE_NOTE)
+        )
+    } else if let Some(savings) = &report.savings_against_current_workflow {
+        let note = report.baseline_note.as_deref().unwrap_or("");
+        if note.is_empty() {
+            format!("<p class=\"quiet\">{}</p>", escape_html(savings))
+        } else {
+            format!("<p class=\"quiet\">{} {}</p>", escape_html(note), escape_html(savings))
+        }
+    } else {
+        String::new()
+    };
+
     let body = format!(
         r#"<header class="lean"><div class="head">
 <div class="say"><div><h1>{title}</h1><p class="lead">Which option does the work, keeps your rules, and costs the least?</p>{notes}{responsible}</div></div>
 <div class="far"><div>{decision}<p>{note}</p></div></div>
 </div></header>
 <main>
-<section class="in"><h2>{options} side by side</h2><p class="quiet">The rules are “{rules}”.</p>
+<section class="in"><h2>{options} side by side</h2><p class="quiet">The rules are “{rules}”.</p>{baseline_banner}
 <div class="wide"><table><thead><tr><td></td>{heads}</tr></thead><tbody>{rows}</tbody></table></div></section>
 <section class="in two">
 <div><h2>Before you decide (Honesty warnings)</h2>{warnings}</div>

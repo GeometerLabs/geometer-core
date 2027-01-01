@@ -9,19 +9,20 @@
 //! completely offline without touching `$GEO_HOME` or any runtime container.
 
 use crate::bench_drivers::{
-    DriverRunOptions, estimate_bench_drivers, format_dry_run_text, resolve_bench_drivers,
+    DriverRunOptions, estimate_baseline_cmd_candidate, estimate_bench_drivers, format_dry_run_text,
+    resolve_bench_drivers, resolve_spec_cases_for_baseline, run_baseline_cmd_driver,
 };
 use anyhow::{Context, Result};
 use clap::Subcommand;
 use geo_charter::{
     BENCH_REPORT_SCHEMA, BenchError, BenchReport, CasesSource, Charter, CharterParseError,
-    ImproveError, ProofSummary, ReviewBundleError, compare_bench_reports, compute_cases_digest,
-    compute_spec_digest, current_utc_iso8601, evaluate_bench_in_dir, evaluate_level,
-    export_review_bundle, format_bench_text, format_import_receipt_text, format_level_text,
-    format_withdrawal_receipt_text, import_incident_to_regression, load_bench_cases_file,
-    load_bench_report_file, load_bench_spec_file, load_incident_file, load_or_evaluate_bench,
-    load_permission_file, read_charter_file_unchecked, render_bench_html, render_review_html,
-    validate_charter, withdraw_and_purge,
+    ImproveError, NO_BASELINE_NOTE, ProofSummary, ReviewBundleError, compare_bench_reports,
+    compute_cases_digest, compute_spec_digest, current_utc_iso8601, evaluate_bench_in_dir,
+    evaluate_level, export_review_bundle, format_bench_text, format_import_receipt_text,
+    format_level_text, format_withdrawal_receipt_text, import_incident_to_regression,
+    load_bench_cases_file, load_bench_report_file, load_bench_spec_file, load_incident_file,
+    load_or_evaluate_bench, load_permission_file, read_charter_file_unchecked, render_bench_html,
+    render_review_html, validate_charter, withdraw_and_purge,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -263,12 +264,13 @@ pub(crate) fn run_bench(
         false,
         None,
         None,
+        None,
     )
 }
 
 /// Extended `geo bench` execution supporting declarative live `provider` /
 /// `http_agent` drivers, explicit `--allow-live-providers`, `--cases`,
-/// `--baseline`, and deterministic `--dry-run` cost estimation without network calls.
+/// `--baseline`, `--baseline-cmd`, and deterministic `--dry-run` cost estimation without network calls.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_bench_with_options(
     charter_path: &Path,
@@ -280,6 +282,7 @@ pub(crate) fn run_bench_with_options(
     dry_run: bool,
     cases_path: Option<&Path>,
     baseline_path: Option<&Path>,
+    baseline_cmd: Option<&str>,
 ) -> Result<i32> {
     let charter = match read_charter(charter_path)? {
         LoadedCharter::Parsed(c) => c,
@@ -297,6 +300,7 @@ pub(crate) fn run_bench_with_options(
         .with_context(|| format!("failed to load bench spec '{}'", candidates_path.display()))?;
     let mut cli_cases_digest: Option<String> = None;
     let mut cli_cases_abs: Option<PathBuf> = None;
+    let mut loaded_cli_cases = None;
     if let Some(cp) = cases_path {
         let abs_cases = if cp.is_absolute() {
             cp.to_path_buf()
@@ -308,6 +312,7 @@ pub(crate) fn run_bench_with_options(
         let loaded_cases = load_bench_cases_file("cli-cases", &abs_cases)
             .with_context(|| format!("failed to load cases file '{}'", cp.display()))?;
         cli_cases_digest = Some(compute_cases_digest(&loaded_cases));
+        loaded_cli_cases = Some(loaded_cases);
         let abs_str = abs_cases.to_string_lossy().into_owned();
         cli_cases_abs = Some(abs_cases);
         for cand in &mut spec.candidates {
@@ -342,7 +347,25 @@ pub(crate) fn run_bench_with_options(
     };
 
     if dry_run {
-        let estimate = estimate_bench_drivers(&charter, &spec, &driver_opts)?;
+        let mut estimate = estimate_bench_drivers(&charter, &spec, &driver_opts)?;
+        if let Some(cmd) = baseline_cmd {
+            let baseline_cases = match &loaded_cli_cases {
+                Some(cases) => cases.clone(),
+                None => resolve_spec_cases_for_baseline(&charter, &spec, &driver_opts.spec_dir)?,
+            };
+            let base_id = if spec.candidates.iter().any(|c| c.id == "deterministic-baseline") {
+                "baseline-cmd"
+            } else {
+                "deterministic-baseline"
+            };
+            estimate.candidates.push(estimate_baseline_cmd_candidate(
+                &charter,
+                base_id,
+                cmd,
+                &baseline_cases,
+                None,
+            ));
+        }
         if json {
             println!("{}", serde_json::to_string_pretty(&estimate)?);
         } else {
@@ -352,7 +375,59 @@ pub(crate) fn run_bench_with_options(
     }
 
     let original_spec_digest = compute_spec_digest(&spec);
-    let resolved = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
+    let mut resolved = resolve_bench_drivers(&charter, &spec, &driver_opts)?;
+    if let Some(cmd) = baseline_cmd {
+        let baseline_cases = match &loaded_cli_cases {
+            Some(cases) => cases.clone(),
+            None => resolve_spec_cases_for_baseline(&charter, &spec, &driver_opts.spec_dir)?,
+        };
+        let mut spec_fidelities = std::collections::BTreeSet::new();
+        for c in &resolved.spec.candidates {
+            if let Some(r) = &c.results {
+                spec_fidelities.insert(r.fidelity.trim().to_ascii_lowercase());
+            }
+        }
+        let target_fidelity = if spec_fidelities.len() == 1 {
+            spec_fidelities.into_iter().next().unwrap_or_else(|| "simulated".to_string())
+        } else {
+            "simulated".to_string()
+        };
+        let base_id = if resolved.spec.candidates.iter().any(|c| c.id == "deterministic-baseline") {
+            "baseline-cmd"
+        } else {
+            "deterministic-baseline"
+        };
+        let default_review_cost = spec
+            .candidates
+            .iter()
+            .find_map(|c| {
+                c.provider
+                    .as_ref()
+                    .and_then(|p| p.staff_review_cost_per_escalation_usd)
+                    .or_else(|| {
+                        c.http_agent
+                            .as_ref()
+                            .and_then(|h| h.staff_review_cost_per_escalation_usd)
+                    })
+            })
+            .unwrap_or(0.25);
+        let base_res = run_baseline_cmd_driver(
+            &charter,
+            cmd,
+            &baseline_cases,
+            &target_fidelity,
+            default_review_cost,
+            base_id,
+        );
+        if !resolved.execution_config.driver_kinds.contains(&base_res.source_label) {
+            resolved.execution_config.driver_kinds.push(base_res.source_label.clone());
+            resolved.execution_config.driver_kinds.sort();
+        }
+        resolved
+            .source_overrides
+            .insert(base_res.candidate.id.clone(), base_res.source_label);
+        resolved.spec.candidates.push(base_res.candidate);
+    }
     let mut report = match evaluate_bench_in_dir(
         &charter,
         &resolved.spec,
@@ -571,10 +646,7 @@ fn explain_bench_report_next_steps(
         }
     }
     if !report.includes_deterministic_baseline {
-        next_steps.push(
-            "Add an ordinary non-AI program (deterministic_baseline) to verify AI ROI honestly."
-                .into(),
-        );
+        next_steps.push(NO_BASELINE_NOTE.into());
     }
     if next_steps.is_empty() {
         if let Some(rec) = &report.recommended_candidate_id {
@@ -679,6 +751,9 @@ pub(crate) fn run_explain(
                 "execution_config": report.execution_config,
                 "recommended_candidate_id": report.recommended_candidate_id,
                 "recommendation_note": report.recommendation_note,
+                "includes_deterministic_baseline": report.includes_deterministic_baseline,
+                "baseline_note": report.baseline_note,
+                "savings_against_current_workflow": report.savings_against_current_workflow,
                 "honesty_warnings": report.honesty_warnings,
                 "baseline_comparison": report.baseline_comparison,
                 "next_steps": next_steps,

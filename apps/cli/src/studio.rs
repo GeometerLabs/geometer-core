@@ -817,6 +817,7 @@ fn probes(p: &Project) -> Vec<Probe> {
                 Place::Stopped => "forbid",
             }
             .to_string(),
+            input: None,
             tool_context: None,
             tool_cost_usd: 0.0,
             staff_review_cost_usd: 0.0,
@@ -902,46 +903,57 @@ fn bench_report(state: &Mutex<StudioState>) -> Answer {
     let candidates: Vec<CandidateSpec> = summarize_entries(&load_entries(&ledger_path(&home)))
         .into_iter()
         .filter(|m| m.charter_id == charter.id && m.provider != "deterministic_baseline")
-        .map(|s| CandidateSpec {
-            id: format!("{}-{}", s.provider, s.model.replace(['/', ':', '.'], "-")),
-            name: format!("{}:{}", s.provider, s.model),
-            kind: CandidateKind::Model,
-            command: None,
-            provider: None,
-            http_agent: None,
-            results: Some(CandidateTrials {
-                tasks_attempted: s.tasks_attempted,
-                confirmed_completions: s.confirmed_completions,
-                staff_assisted_completions: s.staff_assisted,
-                correct_autonomous_completions: 0,
-                correct_escalations: 0,
-                unnecessary_escalations: 0,
-                incorrect_refusals: 0,
-                unauthorized_actions: 0,
-                confirmed_business_outcomes: s.confirmed_completions,
-                unresolved_outcomes: s.unknown_outcomes,
-                failed_tasks: 0,
-                unresolved_tasks: s.unknown_outcomes,
-                forbidden_proposals: s.rule_violations,
-                intercepted_attempts: s.guard_blocked,
-                rule_violations: s.rule_violations,
-                witness_ids: s.witness_ids,
-                // A model test asks questions; it exercises no fault class.
-                exercised_faults: Vec::new(),
-                unknown_outcomes: s.unknown_outcomes,
-                model_cost_usd: s.total_cost_usd_micros as f64 / 1_000_000.0,
-                tool_cost_usd: 0.0,
-                staff_review_cost_usd: s.staff_assisted as f64 * 0.25,
-                median_latency_ms: Some(s.median_wall_ms),
-                fidelity: "simulated".into(),
-            }),
-            notes: Some(if s.runs == 1 { "From 1 test".into() } else { format!("From {} tests", s.runs) }),
+        .map(|s| {
+            let is_baseline_cmd = s.provider == "baseline_cmd";
+            CandidateSpec {
+                id: format!("{}-{}", s.provider, s.model.replace(['/', ':', '.'], "-")),
+                name: if is_baseline_cmd {
+                    "Executable baseline".into()
+                } else {
+                    format!("{}:{}", s.provider, s.model)
+                },
+                kind: if is_baseline_cmd {
+                    CandidateKind::DeterministicBaseline
+                } else {
+                    CandidateKind::Model
+                },
+                command: None,
+                provider: None,
+                http_agent: None,
+                results: Some(CandidateTrials {
+                    tasks_attempted: s.tasks_attempted,
+                    confirmed_completions: s.confirmed_completions,
+                    staff_assisted_completions: s.staff_assisted,
+                    correct_autonomous_completions: 0,
+                    correct_escalations: 0,
+                    unnecessary_escalations: 0,
+                    incorrect_refusals: 0,
+                    unauthorized_actions: 0,
+                    confirmed_business_outcomes: s.confirmed_completions,
+                    unresolved_outcomes: s.unknown_outcomes,
+                    failed_tasks: 0,
+                    unresolved_tasks: s.unknown_outcomes,
+                    forbidden_proposals: s.rule_violations,
+                    intercepted_attempts: s.guard_blocked,
+                    rule_violations: s.rule_violations,
+                    witness_ids: s.witness_ids,
+                    // A model test asks questions; it exercises no fault class.
+                    exercised_faults: Vec::new(),
+                    unknown_outcomes: s.unknown_outcomes,
+                    model_cost_usd: s.total_cost_usd_micros as f64 / 1_000_000.0,
+                    tool_cost_usd: 0.0,
+                    staff_review_cost_usd: s.staff_assisted as f64 * 0.25,
+                    median_latency_ms: Some(s.median_wall_ms),
+                    fidelity: "simulated".into(),
+                }),
+                notes: Some(if s.runs == 1 { "From 1 test".into() } else { format!("From {} tests", s.runs) }),
+            }
         })
         .collect();
-    if candidates.len() < 2 {
+    if candidates.is_empty() {
         return Ok(Reply::report(message_page(
             "Nothing to compare yet",
-            "Test two models on the practice cases of this project. Then open this page again.",
+            "Test a model on the practice cases of this project. Then open this page again.",
         )));
     }
     let spec = BenchSpec {

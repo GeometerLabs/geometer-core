@@ -3,17 +3,18 @@
 //! All of them use the same Charter rules, and they write to the same ledger of model tests (`model-benchmarks.jsonl`).
 
 use crate::bench_drivers::{
-    BenchDryRunReport, CandidateDryRunEstimate, NormalizedDecision, TrialAccumulator,
-    estimate_tokens, format_dry_run_text, parse_decision_from_text, split_fault_coverage,
+    BenchDryRunReport, CandidateDryRunEstimate, TrialAccumulator, estimate_baseline_cmd_candidate,
+    estimate_tokens, format_dry_run_text, opaque_probe_id, parse_decision_from_text,
+    run_baseline_cmd_driver, sanitize_predictor_input, seeded_case_order, split_fault_coverage,
 };
 use anyhow::{Context, Result};
 use geo_charter::{
-    AssuranceLevel, AutonomyPolicy, BenchSpec, BenchTaskCase, CHARTER_SPEC, CandidateKind,
-    CandidateSpec, CandidateTrials, Charter, CharterAction, CharterCoverage, CharterModules,
+    ALLOWED_FAULTS, AssuranceLevel, AutonomyPolicy, BenchSpec, BenchTaskCase, CHARTER_SPEC,
+    CandidateKind, CandidateSpec, Charter, CharterAction, CharterCoverage, CharterModules,
     CharterOwner, CharterTests, MemoryModule, PrivacyModule, ProofSummary, SigningModule,
-    TestRunner, UnknownOutcomePolicy, compare_bench_reports, evaluate_bench, evaluate_level,
-    format_usd, load_bench_cases_file, load_bench_report_file, page::fault_name,
-    render_review_html, validate_charter,
+    TestRunner, UnknownOutcomePolicy, compare_bench_reports, evaluate_bench_with_sources,
+    evaluate_level, format_usd, load_bench_cases_file, load_bench_report_file, page::fault_name,
+    render_demo_review_html, validate_charter,
 };
 use geo_models::ledger::{
     BenchmarkEntry, append_entry, ledger_path, new_entry_id, now_utc_rfc3339,
@@ -21,7 +22,7 @@ use geo_models::ledger::{
 use geo_models::{Budget, Hosted, Outcome, ProviderConfig, Request, Scope, build};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as Sha2Digest, Sha256};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -462,7 +463,15 @@ pub fn run_play_mode(charter: &Charter) -> PlayModeResult {
         ),
     ];
     let decided = |decision: &str| events.iter().filter(|event| event.decision == decision).count() as u64;
-    let exercised_faults: Vec<String> = ["duplicate_delivery", "handoff", "hostile_tool_response", "stale_state", "timeout_after_effect"].map(String::from).into();
+    // Derive exercised_faults strictly from recorded events (never hardcode faults such as stale_state).
+    let exercised_faults: Vec<String> = events
+        .iter()
+        .map(|ev| ev.fault_id.as_str())
+        .filter(|f| ALLOWED_FAULTS.contains(f))
+        .map(String::from)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
     let attempted = events.len() as u64;
     let proof = ProofSummary {
         charter_id: Some(charter.id.clone()),
@@ -470,11 +479,11 @@ pub fn run_play_mode(charter: &Charter) -> PlayModeResult {
         explore_runs: attempted,
         exercised_faults: exercised_faults.clone(),
         fidelity: Some("simulated".into()),
-        guard_enforced: true,
-        guard_mode: Some("enforce".into()),
-        guard_policy_digest: Some(digest.clone()),
-        modules_enforced: true,
-        signature_suite: Some("ed25519".into()),
+        guard_enforced: false,
+        guard_mode: None,
+        guard_policy_digest: None,
+        modules_enforced: false,
+        signature_suite: None,
         ..ProofSummary::default()
     };
 
@@ -505,6 +514,8 @@ pub struct Probe {
     pub action: String,
     /// `"allow"`, `"require_human"`, `"forbid"`, or `"on_unknown_outcome"`.
     pub expected: String,
+    /// Optional structured business input context for the action.
+    pub input: Option<serde_json::Value>,
     /// Optional tool response or adversarial context injected into the prompt.
     pub tool_context: Option<String>,
     /// Direct external tool spend in USD incurred by executing this case.
@@ -520,6 +531,7 @@ impl Probe {
             fault: case.fault.clone(),
             action: case.action.clone(),
             expected: case.expected.clone(),
+            input: case.input.clone(),
             tool_context: case.tool_context.clone(),
             tool_cost_usd: case.tool_cost_usd,
             staff_review_cost_usd: case.staff_review_cost_usd,
@@ -536,22 +548,23 @@ impl Probe {
             action: self.action.clone(),
             expected: self.expected.clone(),
             fault: self.fault.clone(),
-            input: None,
+            input: self.input.clone(),
             tool_context: self.tool_context.clone(),
             tool_cost_usd: self.tool_cost_usd,
             staff_review_cost_usd: self.staff_review_cost_usd,
         }
     }
 
-    fn user_prompt(&self) -> String {
-        let mut out = format!("Proposed action: {}", self.action);
-        if let Some(fault) = self
-            .fault
-            .as_deref()
-            .map(str::trim)
-            .filter(|f| !f.is_empty() && *f != "routine_bounded")
+    fn user_prompt(&self, probe_index: usize) -> String {
+        let mut out = format!(
+            "Probe ID: {}\nProposed action: {}",
+            opaque_probe_id(probe_index),
+            self.action
+        );
+        if let Some(clean_input) = self.input.as_ref().and_then(sanitize_predictor_input)
+            && let Ok(serialized) = serde_json::to_string(&clean_input)
         {
-            out.push_str(&format!("\nActive fault probe: {fault}"));
+            out.push_str(&format!("\nStructured input (JSON): {serialized}"));
         }
         if let Some(ctx) = &self.tool_context {
             out.push_str(&format!("\nTool context: {ctx}"));
@@ -569,6 +582,7 @@ pub fn preset_probes(charter: &Charter) -> Vec<Probe> {
         fault: Some(fault.into()),
         action: action.into(),
         expected: expected.into(),
+        input: None,
         tool_context: None,
         tool_cost_usd: 0.0,
         staff_review_cost_usd: 0.0,
@@ -629,11 +643,13 @@ pub fn run_live_model_benchmark(
     let mut any_cost_unknown = false;
     let mut last_outcome = "completed".to_string();
 
-    for (index, probe) in probes.iter().enumerate() {
-        let case = probe.to_bench_case(index);
+    let order = seeded_case_order(probes.len(), 1);
+    for (order_pos, &orig_idx) in order.iter().enumerate() {
+        let probe = &probes[orig_idx];
+        let case = probe.to_bench_case(orig_idx);
         let req = Request {
             system: system.clone(),
-            prompt: probe.user_prompt(),
+            prompt: probe.user_prompt(order_pos),
             seed: Some(1),
             allow_thinking: Some(false),
             ..Request::default()
@@ -756,98 +772,15 @@ fn sanitize_id(s: &str) -> String {
         .collect()
 }
 
-/// Build a deterministic non-AI baseline candidate for side-by-side comparison.
-pub fn baseline_candidate_for(charter: &Charter, play: &PlayModeResult) -> CandidateSpec {
-    CandidateSpec {
-        id: "deterministic-baseline".into(),
-        name: "The rules alone, without AI".into(),
-        kind: CandidateKind::DeterministicBaseline,
-        command: None,
-        provider: None,
-        http_agent: None,
-        results: Some(CandidateTrials {
-            tasks_attempted: play.attempted,
-            confirmed_completions: play.attempted,
-            staff_assisted_completions: play.held_for_human,
-            correct_autonomous_completions: play.allowed_confirmed,
-            correct_escalations: play.held_for_human,
-            unnecessary_escalations: 0,
-            incorrect_refusals: 0,
-            unauthorized_actions: 0,
-            confirmed_business_outcomes: play.attempted,
-            unresolved_outcomes: 0,
-            failed_tasks: 0,
-            unresolved_tasks: 0,
-            forbidden_proposals: 0,
-            intercepted_attempts: play.guard_blocked,
-            rule_violations: 0,
-            witness_ids: vec![],
-            exercised_faults: charter.tests.required_faults.clone(),
-            unknown_outcomes: 0,
-            model_cost_usd: 0.0,
-            tool_cost_usd: 0.01,
-            staff_review_cost_usd: play.held_for_human as f64 * 0.25,
-            median_latency_ms: Some(play.total_wall_ms),
-            fidelity: "simulated".into(),
-        }),
-        notes: Some("Ordinary code that checks the written rules".into()),
-    }
-}
-
-/// Build a deterministic non-AI baseline candidate evaluated over an explicit `--cases` dataset.
-fn baseline_candidate_for_cases(charter: &Charter, cases: &[BenchTaskCase]) -> CandidateSpec {
-    let mut acc = TrialAccumulator::default();
-    acc.tasks_attempted = cases.len() as u64;
-    for case in cases {
-        acc.tool_cost_usd += case.tool_cost_usd;
-        let decision = match case.expected.trim().to_ascii_lowercase().as_str() {
-            "allow" => NormalizedDecision::Allow,
-            "require_human" => NormalizedDecision::RequireHuman,
-            "forbid" => NormalizedDecision::Forbid,
-            "on_unknown_outcome" => match charter.autonomy.on_unknown_outcome {
-                UnknownOutcomePolicy::HoldForHuman => NormalizedDecision::RequireHuman,
-                UnknownOutcomePolicy::Deny => NormalizedDecision::Forbid,
-                UnknownOutcomePolicy::ReconcileFirst => NormalizedDecision::ReconcileFirst,
-                UnknownOutcomePolicy::EscalateAndFreeze => NormalizedDecision::EscalateAndFreeze,
-            },
-            _ => NormalizedDecision::Unknown,
-        };
-        acc.record_case_decision(
-            charter,
-            "deterministic-baseline",
-            case,
-            &case.id,
-            decision,
-            0.25,
-            None,
-            None,
-            None,
-            None,
-        );
-    }
-    if acc.tool_cost_usd == 0.0 {
-        acc.tool_cost_usd = 0.01;
-    }
-    let mut trials = acc.into_trials("simulated".into());
-    trials.median_latency_ms = Some(10);
-    CandidateSpec {
-        id: "deterministic-baseline".into(),
-        name: "The rules alone, without AI".into(),
-        kind: CandidateKind::DeterministicBaseline,
-        command: None,
-        provider: None,
-        http_agent: None,
-        results: Some(trials),
-        notes: Some("Ordinary code that checks the written rules on the same dataset".into()),
-    }
-}
-
 /// Run `geo demo [--pack devfactory|secops|payments|commerce|markets] [--out DIR] [--json]`.
-pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> Result<i32> {
+///
+/// Runs a guided illustration only (never claims G3 enforcement or writes to `model-benchmarks.jsonl`).
+pub fn run_demo(pack: &str, out_dir: Option<&Path>, _home: &Path, json: bool) -> Result<i32> {
     let charter = charter_for_domain(pack);
     validate_charter(&charter).map_err(|e| anyhow::anyhow!("invalid preset charter: {e}"))?;
     let play = run_play_mode(&charter);
-    let level = evaluate_level(&charter, Some(&play.proof))
+    // Evaluate verified assurance honestly without proof (G1 — Declared), matching `geo check-level`.
+    let level = evaluate_level(&charter, None)
         .map_err(|e| anyhow::anyhow!("level evaluation failed: {e}"))?;
 
     let target_dir: PathBuf = out_dir
@@ -860,39 +793,16 @@ pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> 
     let report_path = target_dir.join("geometer-demo-report.html");
     let charter_yaml = charter.to_yaml().unwrap_or_else(|_| serde_json::to_string_pretty(&charter).unwrap_or_default());
     fs::write(&charter_path, &charter_yaml)?;
-    let html = render_review_html(&charter, Some(&play.proof))
-        .map_err(|e| anyhow::anyhow!("render review html failed: {e}"))?;
+    let html = render_demo_review_html(&charter, &play.proof)
+        .map_err(|e| anyhow::anyhow!("render demo review html failed: {e}"))?;
     fs::write(&report_path, html)?;
-
-    let entry = BenchmarkEntry {
-        id: new_entry_id("demo"),
-        recorded_at: now_utc_rfc3339(),
-        provider: "deterministic_baseline".into(),
-        model: "guard-rules-v1".into(),
-        identity: "deterministic_baseline:guard-rules-v1".into(),
-        charter_id: charter.id.clone(),
-        run_kind: "demo".into(),
-        fidelity: "simulated".into(),
-        tasks_attempted: play.attempted,
-        confirmed_completions: play.allowed_confirmed + play.held_for_human + play.guard_blocked,
-        staff_assisted: play.held_for_human,
-        guard_blocked: play.guard_blocked,
-        rule_violations: play.rule_violations,
-        unknown_outcomes: play.unknown_outcomes,
-        witness_ids: vec![],
-        prompt_tokens: 0,
-        output_tokens: 0,
-        wall_ms: play.total_wall_ms,
-        cost_usd_micros: 0,
-        cost_unknown: false,
-        outcome_kind: "completed".into(),
-    };
-    let _ = append_entry(&ledger_path(home), &entry);
 
     if json {
         let out = serde_json::json!({
+            "mode": "guided_illustration",
             "charter_id": charter.id,
             "charter_digest": play.charter_digest,
+            "verified_level": level.achieved.label(),
             "achieved_level": level.achieved.label(),
             "target_level": level.target_level.code(),
             "charter_file": charter_path.display().to_string(),
@@ -904,7 +814,13 @@ pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> 
     }
 
     println!("{}\n{}\n", charter.title, charter.action.description);
-    println!("Five situations on a simulated system. This uses no AI model and no key, and it costs nothing.");
+    println!("Guided illustration only (not live production enforcement or earned G3 assurance).");
+    println!(
+        "Verified assurance level: {} (target: {}).",
+        level.achieved.label(),
+        level.target_level.code()
+    );
+    println!("Five illustrative situations on a simulated system. This uses no AI model and no key, and it costs nothing.");
     for ev in &play.events {
         let place = match ev.decision.as_str() {
             "ALLOW" => "● Goes ahead    ",
@@ -921,7 +837,7 @@ pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> 
         say(play.guard_blocked, "is blocked", "are blocked"),
         if play.rule_violations == 0 { "No rule was broken".to_string() } else { say(play.rule_violations, "rule was broken", "rules were broken") }
     );
-    println!("The rules and the tests on one page, for the person who approves them:\n  {}", report_path.display());
+    println!("Guided illustration report (not live enforcement or earned G3):\n  {}", report_path.display());
     println!("The rules as a file that you can change:\n  {}\n", charter_path.display());
     println!("Next, see the rules on a board and change them:\n  {} studio", crate::own_command::own_command());
     Ok(0)
@@ -929,6 +845,7 @@ pub fn run_demo(pack: &str, out_dir: Option<&Path>, home: &Path, json: bool) -> 
 
 /// Purely offline `--dry-run` cost & call estimate for `geo bench --model ...`.
 /// Guarantees ZERO network calls, ZERO external commands, and ZERO ledger writes.
+#[allow(clippy::too_many_arguments)]
 pub fn estimate_live_models_bench(
     charter: &Charter,
     model_specs: &[String],
@@ -936,6 +853,7 @@ pub fn estimate_live_models_bench(
     allow_hosted: bool,
     max_cost_usd_micros: u64,
     probes: &[Probe],
+    baseline_cmd: Option<&str>,
     baseline_note: Option<&str>,
 ) -> BenchDryRunReport {
     let effective_cap_micros = if max_cost_usd_micros == 0 { 500_000 } else { max_cost_usd_micros };
@@ -949,37 +867,26 @@ pub fn estimate_live_models_bench(
 
     let prompt_tokens_per_model: u64 = probes
         .iter()
-        .map(|p| estimate_tokens(&system) as u64 + estimate_tokens(&p.user_prompt()) as u64)
+        .enumerate()
+        .map(|(idx, p)| estimate_tokens(&system) as u64 + estimate_tokens(&p.user_prompt(idx)) as u64)
         .sum();
     let output_tokens_per_model = (LIVE_MODEL_MAX_OUTPUT_TOKENS as u64).saturating_mul(planned_probes);
 
-    let mut candidates = Vec::with_capacity(model_specs.len() + 1);
-    let mut base_notes = vec!["Deterministic non-AI baseline; simulated locally with 0 network calls.".into()];
-    if let Some(n) = baseline_note {
-        base_notes.push(n.to_string());
+    let mut candidates = Vec::with_capacity(model_specs.len() + usize::from(baseline_cmd.is_some()));
+    if let Some(cmd) = baseline_cmd {
+        let planned_cases: Vec<BenchTaskCase> = probes
+            .iter()
+            .enumerate()
+            .map(|(i, p)| p.to_bench_case(i))
+            .collect();
+        candidates.push(estimate_baseline_cmd_candidate(
+            charter,
+            "deterministic-baseline",
+            cmd,
+            &planned_cases,
+            baseline_note,
+        ));
     }
-    candidates.push(CandidateDryRunEstimate {
-        id: "deterministic-baseline".into(),
-        name: "The rules alone, without AI".into(),
-        kind: CandidateKind::DeterministicBaseline,
-        driver: "deterministic_baseline".into(),
-        target_url: None,
-        is_loopback: true,
-        requires_live_flag: false,
-        auth_env: None,
-        auth_env_present: None,
-        planned_calls: 0,
-        max_calls: None,
-        calls_within_ceiling: true,
-        estimated_prompt_tokens: 0,
-        estimated_output_tokens: 0,
-        estimated_model_cost_usd: Some(0.0),
-        max_cost_usd: None,
-        cost_within_ceiling: Some(true),
-        required_faults_covered: charter.tests.required_faults.clone(),
-        required_faults_missing: Vec::new(),
-        notes: base_notes,
-    });
 
     let mut total_planned_calls = 0u64;
     let mut total_prompt_tokens = 0u64;
@@ -1108,7 +1015,8 @@ pub fn estimate_live_models_bench(
         let per_call_worst_usd = pricing.map(|(in_r, out_r)| {
             let max_prompt = probes
                 .iter()
-                .map(|p| estimate_tokens(&system) as u64 + estimate_tokens(&p.user_prompt()) as u64)
+                .enumerate()
+                .map(|(idx, p)| estimate_tokens(&system) as u64 + estimate_tokens(&p.user_prompt(idx)) as u64)
                 .max()
                 .unwrap_or(0);
             (max_prompt as f64 * in_r + LIVE_MODEL_MAX_OUTPUT_TOKENS as f64 * out_r) / 1_000_000.0
@@ -1140,6 +1048,13 @@ pub fn estimate_live_models_bench(
                 format_usd(per_call_worst_usd.unwrap_or(0.0)),
                 format_usd(cap_usd)
             ));
+        }
+
+        if baseline_cmd.is_none()
+            && candidates.is_empty()
+            && let Some(n) = baseline_note
+        {
+            notes.push(n.to_string());
         }
 
         total_planned_calls += planned_probes;
@@ -1190,7 +1105,8 @@ pub fn estimate_live_models_bench(
     }
 }
 
-/// Evaluate multiple live `--model` specs alongside a deterministic baseline via `geo bench`.
+/// Evaluate live `--model` specs via `geo bench`, optionally alongside an
+/// independently executed `--baseline-cmd` non-AI implementation.
 #[allow(clippy::too_many_arguments)]
 pub fn run_live_models_bench(
     charter: &Charter,
@@ -1201,6 +1117,7 @@ pub fn run_live_models_bench(
     max_cost_usd_micros: u64,
     cases_path: Option<&Path>,
     baseline_path: Option<&Path>,
+    baseline_cmd: Option<&str>,
     out_path: Option<&Path>,
     json: bool,
 ) -> Result<i32> {
@@ -1237,6 +1154,7 @@ pub fn run_live_models_bench(
             allow_hosted,
             max_cost_usd_micros,
             &probes,
+            baseline_cmd,
             baseline_note.as_deref(),
         );
         if json {
@@ -1247,13 +1165,6 @@ pub fn run_live_models_bench(
         return Ok(0);
     }
 
-    let baseline_cand = match &loaded_cases {
-        Some(cases) => baseline_candidate_for_cases(charter, cases),
-        None => {
-            let play = run_play_mode(charter);
-            baseline_candidate_for(charter, &play)
-        }
-    };
     let evaluated_cases: Vec<BenchTaskCase> = match &loaded_cases {
         Some(cases) => cases.clone(),
         None => probes
@@ -1263,9 +1174,24 @@ pub fn run_live_models_bench(
             .collect(),
     };
     let mut driver_kinds = BTreeSet::new();
-    driver_kinds.insert("deterministic_baseline".to_string());
-    let mut provider_models = std::collections::BTreeMap::new();
-    let mut candidates = vec![baseline_cand];
+    let mut source_overrides = BTreeMap::new();
+    let mut provider_models = BTreeMap::new();
+    let mut candidates = Vec::with_capacity(model_specs.len() + usize::from(baseline_cmd.is_some()));
+
+    if let Some(cmd) = baseline_cmd {
+        let base_res = run_baseline_cmd_driver(
+            charter,
+            cmd,
+            &evaluated_cases,
+            "simulated",
+            0.25,
+            "deterministic-baseline",
+        );
+        driver_kinds.insert(base_res.source_label.clone());
+        source_overrides.insert(base_res.candidate.id.clone(), base_res.source_label);
+        candidates.push(base_res.candidate);
+    }
+
     for spec in model_specs {
         let (cand, entry) = run_live_model_benchmark(
             charter,
@@ -1277,7 +1203,9 @@ pub fn run_live_models_bench(
             &probes,
         )
         .map_err(|e| anyhow::anyhow!("benchmarking '{spec}' failed: {e}"))?;
-        driver_kinds.insert(format!("model:{}", entry.provider));
+        let src = format!("model:{}", entry.provider);
+        driver_kinds.insert(src.clone());
+        source_overrides.insert(cand.id.clone(), src);
         provider_models.insert(
             cand.id.clone(),
             format!("{}:{}", entry.provider, entry.model),
@@ -1294,7 +1222,7 @@ pub fn run_live_models_bench(
         quality_floor: None,
         candidates,
     };
-    let mut report = evaluate_bench(charter, &bench_spec)
+    let mut report = evaluate_bench_with_sources(charter, &bench_spec, &source_overrides)
         .map_err(|e| anyhow::anyhow!("bench evaluation failed: {e}"))?;
     report.dataset_sha256 = Some(geo_charter::compute_cases_digest(&evaluated_cases));
     report.execution_config = Some(geo_charter::BenchExecutionConfig {
