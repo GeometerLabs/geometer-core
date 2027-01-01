@@ -112,8 +112,8 @@ target_level: G3
 ## 5. Validation Commands & Common Errors
 
 ```sh
+# Checks the file, and prints its level and its SHA-256 digest
 geo charter validate geometer.charter.yaml
-geo charter digest geometer.charter.yaml
 geo check-level geometer.charter.yaml --json
 ```
 
