@@ -1,10 +1,10 @@
 ---
 name: geometer
 description: Inspect AI agent architectures and side effects, author geometer.charter/1 rules, run deterministic fault checks and replays, verify fixes, benchmark models honestly, and wire geo-guard and CI checks with Geometer CLI or MCP.
-version: "0.2.6"
+version: "0.3.0"
 ---
 
-# Geometer Coding Assistant Skill (`v0.2.6`)
+# Geometer Coding Assistant Skill (`v0.3.0`)
 
 Use Geometer to bound what an AI agent may do on its own, what requires human approval, and what is blocked; test consequential actions under injected faults; verify fixes; compare models without synthetic grades; and enforce policy outside the model with `geo-guard`.
 

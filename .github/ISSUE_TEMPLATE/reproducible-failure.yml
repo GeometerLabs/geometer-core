@@ -15,7 +15,7 @@ body:
     attributes:
       label: Geometer version & commit
       description: Output of `geo --version` (and `git rev-parse --short HEAD` if built from source).
-      placeholder: "geo 0.2.6"
+      placeholder: "geo 0.3.0"
     validations:
       required: true
 
