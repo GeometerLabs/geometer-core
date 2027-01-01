@@ -1262,9 +1262,9 @@ source_receipt_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         let raw_report: serde_json::Value = serde_json::from_str(
             r#"{
             "schema": "geometer.bench-report/1",
-            "run_id": "bench-cybershooter-001",
-            "charter_id": "cybershooter.ops-agent",
-            "charter_title": "Cybershooter Operations",
+            "run_id": "bench-ops-agent-001",
+            "charter_id": "example.ops-agent",
+            "charter_title": "Example operations",
             "charter_version": "1.0.0",
             "charter_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "target_level": "G3",

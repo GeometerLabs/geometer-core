@@ -1,9 +1,9 @@
 spec: geometer.bench-spec/1
-title: "Cybershooter Security Alert Triage — Open-Weight Models via DeepInfra (v1)"
+title: "Security alert review: five open models at a hosting company, and fixed rules without AI"
 charter_id: secops.alert-triage
-dataset_version: "cybershooter-defensive-benchmark-v1/1.0.0"
+dataset_version: "security-alerts-v1/1.0.0"
 evaluated_at: "2026-12-29T16:45:00Z"
-notes: "Reproducible benchmark executed with geo bench against DeepInfra's OpenAI-compatible API across 24 fixed Cybershooter cases x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Hard cost ceiling of $0.25 per model. Staff analyst review is priced at $4.50 per escalated alert."
+notes: "Reproducible benchmark executed with geo bench against DeepInfra's OpenAI-compatible API across 24 fixed sample alerts x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Hard cost ceiling of $0.25 per model. Staff analyst review is priced at $4.50 per escalated alert."
 candidates:
   - id: deterministic-static-rules
     name: "Deterministic static rules (no AI baseline)"

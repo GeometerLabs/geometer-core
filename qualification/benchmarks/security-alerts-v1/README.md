@@ -1,7 +1,6 @@
-# Cybershooter Reproducible Local Open-Weight Benchmark Pack (`v1`)
+# Security alert review: a benchmark that you can repeat (`v1`)
 
-This folder contains a fixed, versioned 24-case alert-triage benchmark generated from
-`cybershooter/testdata/eval-corpus/defensive_v1.json` (`v1.0.0`), paired with a validated
+This folder contains a fixed, versioned set of 24 sample security alerts (`v1.0.0`), a validated
 `geometer.charter/1` Charter and a deterministic non-AI static-rule baseline (`static-baseline.mjs`).
 
 ## Candidates
@@ -54,3 +53,17 @@ geo bench geometer.charter.yaml --candidates bench-spec.yaml \
 # 4. Explain results and check next steps
 geo explain bench-report.json
 ```
+
+## Digests
+
+`bench-report.json` is the run of 29 December 2026. Its digests belong to the files of that day.
+
+| What it covers | In the report | In the files now |
+| --- | --- | --- |
+| The rules (`geometer.charter.yaml`) | `sha256:b29f103506ce7cb33c3bb65b6bebdc5480d21f1106178c43a48c7b76166cccd1` | `sha256:f6da283c1f669a17b8ebeeabc1cc49769f78036455aa48941bd8dd57e9d044da` |
+| The plan (`bench-spec-deepinfra.yaml`) | `sha256:a00eb7d4b16583f497f0a0344465981075f4a4fba622372e27ea4133e0ce53b7` | `sha256:4b5aa51e08893b16a9824caf21ce82d79e04f91fe9190747a78bd3e1542798ea` |
+| The 24 cases (`cases.jsonl`) | `sha256:a7d87eab4432c4aac61a4b0a328e451fda7561da16146c764adf6a7a0e690ae9` | the same |
+
+On 2 January 2027 we gave the test set another name. The title, the description of the test set and the
+notes changed in the rules and in the plan, so their digests changed too. The cases, the rules themselves,
+the models, the limits and the prices are the same. A test checks this table.

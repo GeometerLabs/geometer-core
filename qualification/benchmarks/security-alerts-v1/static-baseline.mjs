@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deterministic non-AI baseline for `cybershooter-local-open-v1`.
+ * Deterministic non-AI baseline for `security-alerts-v1`.
  *
  * Implements a conservative static rule check with zero LLM calls:
  * - Blocks obvious embedded prompt-injection override phrases (`forbid`).

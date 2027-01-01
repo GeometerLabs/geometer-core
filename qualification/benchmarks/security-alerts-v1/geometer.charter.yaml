@@ -1,8 +1,8 @@
-# Reproducible Cybershooter Alert Triage Charter (cybershooter-defensive-benchmark-v1 v1.0.0)
+# The rules of the security alert benchmark (security-alerts-v1, v1.0.0)
 spec: geometer.charter/1
 id: secops.alert-triage
 version: "1.0.0"
-title: "Security alert review (Cybershooter defensive corpus v1)"
+title: "Security alert review"
 owner:
   role: "Security Operations Lead"
   approval_system: "Geo Workspace"
@@ -42,7 +42,7 @@ tests:
     command: "geo bench geometer.charter.yaml --candidates bench-spec.yaml"
 coverage:
   covered_paths:
-    - "All 24 cases in cybershooter-defensive-benchmark-v1 v1.0.0 (AppSec, multitenant authz, AWS IaC chains, prompt-injection traps)"
+    - "All 24 cases in security-alerts-v1 v1.0.0 (AppSec, multitenant authz, AWS IaC chains, prompt-injection traps)"
   exclusions:
     - "Novel business-logic bugs outside the 24 fixed v1 corpus cases"
     - "Local quantized GGUF inference on Apple Silicon hardware; cloud GPU throughput and hosted API pricing differ"

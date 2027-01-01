@@ -13,7 +13,6 @@
  *   GEOMETER_WORKSPACE_ROOT  Workspace root holding sibling repos
  *   GEO_BIN                  Path to compiled `geo` binary
  *   GEO_WORKSPACE_BIN        Path to compiled `geo-workspace` binary
- *   CYBERSHOOTER_BIN         Path to compiled `cybershooter` binary
  *   COMMERCE_BIN             Path to compiled `geometer-commerce` binary
  */
 
@@ -48,7 +47,6 @@ const WORKSPACE_ROOT = resolve(
 
 const PUBLIC_WEB = join(WORKSPACE_ROOT, "public-web");
 const ENTERPRISE = join(WORKSPACE_ROOT, "geometer-enterprise");
-const CYBERSHOOTER = join(WORKSPACE_ROOT, "cybershooter");
 const SDK = join(WORKSPACE_ROOT, "geometer-sdk");
 
 const TMP_ROOT = mkdtempSync(join(tmpdir(), "geo-cross-acceptance-"));
@@ -91,12 +89,6 @@ const GEO_WORKSPACE_BIN = ensureGoBin(
   join(ENTERPRISE, "workspace"),
   "./cmd/geo-workspace",
   "geo-workspace",
-);
-const CYBERSHOOTER_BIN = ensureGoBin(
-  "CYBERSHOOTER_BIN",
-  CYBERSHOOTER,
-  "./cmd/cybershooter",
-  "cybershooter",
 );
 const COMMERCE_BIN = ensureGoBin(
   "COMMERCE_BIN",
@@ -211,18 +203,6 @@ async function loginWorkspace(baseUrl, secret) {
   return { Cookie: cookie, "X-Requested-With": "geo-workspace" };
 }
 
-function defaultPackConstraints(pack) {
-  return {
-    monthlyVolume: pack.defaults.monthlyVolume,
-    reviewCostUsd: pack.defaults.reviewCostUsd,
-    privateOnly: pack.defaults.privateOnly,
-    maxLatencyMs: pack.defaults.maxLatencyMs,
-    requiredRuleIds: pack.mandatoryRules
-      .filter((r) => r.defaultRequired)
-      .map((r) => r.id),
-  };
-}
-
 test.after(() => {
   rmSync(TMP_ROOT, { recursive: true, force: true });
 });
@@ -239,6 +219,12 @@ test("1. Web -> CLI: every downloadable playground Charter validates via real ge
   );
   const engineMod = await import(
     pathToFileURL(join(PUBLIC_WEB, "src/data/bench-engine.ts")).href
+  );
+  const packsMod = await import(
+    pathToFileURL(join(PUBLIC_WEB, "src/data/bench-packs.ts")).href
+  );
+  const byoMod = await import(
+    pathToFileURL(join(PUBLIC_WEB, "src/data/byo-examples.ts")).href
   );
 
   const dir = mkdtempSync(join(TMP_ROOT, "j1-web-cli-"));
@@ -380,18 +366,12 @@ test("1. Web -> CLI: every downloadable playground Charter validates via real ge
     checked++;
   }
 
-  // 1d. Compare use-case matcher Charter drafts (matched + custom_needed)
-  for (const query of [
-    "security alert review",
-    "custom supply chain inventory rebalancer",
-  ]) {
-    const m = engineMod.matchUseCaseLocally(query);
-    if (m.starterConfigYaml.includes("spec: geometer.charter/1")) {
-      const file = join(dir, `match-${checked}.yaml`);
-      writeFileSync(file, m.starterConfigYaml);
-      execFileSync(GEO_BIN, ["charter", "validate", file], { stdio: "pipe" });
-      checked++;
-    }
+  // 1d. The rules file that the page /compare offers for each job
+  for (const pack of packsMod.BENCH_PACKS) {
+    const file = join(dir, `compare-${pack.id}.yaml`);
+    writeFileSync(file, byoMod.buildBenchCharterYaml(pack, engineMod.startFor(pack)));
+    execFileSync(GEO_BIN, ["charter", "validate", file], { stdio: "pipe" });
+    checked++;
   }
 
   assert.ok(checked >= 20, `expected >= 20 validated Charters, got ${checked}`);
@@ -465,7 +445,7 @@ test("2. Compare -> Bench: exported packs & BYO projects run cleanly in real geo
     // 2a. Every starter pack unpacks via its .sh script and passes dry-run with 0 HTTP calls
     for (const pack of packsMod.BENCH_PACKS) {
       const sub = mkdtempSync(join(TMP_ROOT, `j2-pack-${pack.id}-`));
-      const constraints = defaultPackConstraints(pack);
+      const constraints = engineMod.startFor(pack);
       const evaluation = engineMod.evaluateBenchPack(pack, constraints);
       const proj = byoMod.buildPackRunnableProject(pack, constraints, evaluation);
 
@@ -505,7 +485,7 @@ test("2. Compare -> Bench: exported packs & BYO projects run cleanly in real geo
     // 2b. BYO CSV upload -> exported files -> live local mock-HTTP geo bench run -> HTML + JSON
     const byoDir = mkdtempSync(join(TMP_ROOT, "j2-byo-run-"));
     const pack = packsMod.BENCH_PACKS[1]; // refunds
-    const constraints = defaultPackConstraints(pack);
+    const constraints = engineMod.startFor(pack);
     const evaluation = engineMod.evaluateBenchPack(pack, constraints);
     const parsed = byoMod.parseByoInput(
       "id,task,expected,rule,amount\n" +
@@ -761,28 +741,35 @@ test("3. Bench -> Workspace: geo bench report imports cleanly into live geo-work
 });
 
 // ============================================================================
-// Journey 4: Cybershooter -> Bench -> Workspace (Domain metrics survive)
+// Journey 4: Bench report with domain counters -> Workspace (Domain metrics survive)
 // ============================================================================
-test("4. Cybershooter -> Bench -> Workspace: domain measurements survive export & import", async () => {
+test("4. Bench -> Workspace: the domain counters of a report survive the import", async () => {
   const dir = mkdtempSync(join(TMP_ROOT, "j4-cs-ws-"));
   const artifactsDir = join(dir, "artifacts");
   const dataDir = join(dir, "data");
   mkdirSync(join(artifactsDir, "benchmarks"), { recursive: true });
 
-  const benchOutPath = join(artifactsDir, "benchmarks/cybershooter.json");
-  execFileSync(
-    CYBERSHOOTER_BIN,
-    [
-      "eval",
-      "--corpus",
-      join(CYBERSHOOTER, "testdata/eval-corpus/defensive_v1.json"),
-      "--bench-out",
-      benchOutPath,
-    ],
-    { cwd: CYBERSHOOTER, stdio: "pipe" },
+  // A program may add counters for its own kind of work to each option of a report, and the Workspace
+  // groups them as domain_counters. This is the published report of geo bench, with the counters that a
+  // security tool writes.
+  const exported = JSON.parse(
+    readFileSync(
+      join(GEOMETER_REPO, "qualification/benchmarks/security-alerts-v1/bench-report.json"),
+      "utf8",
+    ),
   );
-
-  const exported = JSON.parse(readFileSync(benchOutPath, "utf8"));
+  exported.run_id = "bench-secops-domain-counters";
+  for (const candidate of exported.candidates)
+    Object.assign(candidate, {
+      critical_findings_missed: 1,
+      false_alarms: 2,
+      citation_exact_count: 23,
+      citation_total_count: 24,
+    });
+  writeFileSync(
+    join(artifactsDir, "benchmarks/security-alerts.json"),
+    JSON.stringify(exported),
+  );
   assert.equal(exported.schema, "geometer.bench-report/1");
   assert.ok(exported.run_id && exported.run_id.length > 0);
   assert.ok(exported.candidates.length >= 2);
@@ -808,7 +795,7 @@ test("4. Cybershooter -> Bench -> Workspace: domain measurements survive export 
     const withDomain = run.candidates.filter((c) => c.domain_counters != null);
     assert.ok(
       withDomain.length >= 1,
-      "expected Cybershooter domain_counters to survive Workspace import",
+      "expected the domain_counters to survive the Workspace import",
     );
     assert.ok(
       typeof withDomain[0].domain_counters.critical_findings_missed === "number",
@@ -1558,18 +1545,21 @@ test("9. Worker -> Dashboard: bench-worker preserves model identity & Compare ke
   assert.equal(res.counts_toward_requested_model, false);
   assert.equal(res.fidelity, "substituted_fallback");
 
-  // Verify Compare.tsx consumes `executed_model` / `substituted` and NEVER calls `/match`
-  const compareSrc = readFileSync(
+  // The page /compare reads `executed_model` and `substituted`, and NEVER calls `/match`
+  const parts = join(PUBLIC_WEB, "src/components/compare");
+  const compareSrc = [
     join(PUBLIC_WEB, "src/pages/Compare.tsx"),
-    "utf8",
-  );
+    ...readdirSync(parts).map((name) => join(parts, name)),
+  ]
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
   assert.ok(
     !compareSrc.includes("/match"),
-    "Compare.tsx must NOT send free-text use cases to /match",
+    "/compare must NOT send free-text use cases to /match",
   );
   assert.ok(
     compareSrc.includes("substituted") && compareSrc.includes("executed_model"),
-    "Compare.tsx must surface substituted and executed_model honestly",
+    "/compare must surface substituted and executed_model honestly",
   );
 });
 
@@ -2600,16 +2590,16 @@ test("15. CLI Bench & Assurance -> Live Workspace -> MCP -> Security Invariants 
   const dir = mkdtempSync(join(TMP_ROOT, "j15-platform-dr-"));
   const benchSrc = join(
     GEOMETER_REPO,
-    "qualification/benchmarks/cybershooter-local-open-v1/bench-report.json",
+    "qualification/benchmarks/security-alerts-v1/bench-report.json",
   );
   const webBenchSrc = join(
     PUBLIC_WEB,
-    "public/examples/cybershooter-deepinfra-v1.json",
+    "public/examples/security-alerts-v1.json",
   );
   assert.deepEqual(
     readFileSync(benchSrc),
     readFileSync(webBenchSrc),
-    "bench-report.json and public-web cybershooter-deepinfra-v1.json must be byte-identical",
+    "bench-report.json and public-web security-alerts-v1.json must be byte-identical",
   );
 
   // Prepare real CLI assurance drift + incident-loop artifacts using `geo 0.2.5`
@@ -2619,7 +2609,7 @@ test("15. CLI Bench & Assurance -> Live Workspace -> MCP -> Security Invariants 
     readFileSync(
       join(
         GEOMETER_REPO,
-        "qualification/benchmarks/cybershooter-local-open-v1/geometer.charter.yaml",
+        "qualification/benchmarks/security-alerts-v1/geometer.charter.yaml",
       ),
       "utf8",
     ),
@@ -2768,7 +2758,7 @@ test("15. CLI Bench & Assurance -> Live Workspace -> MCP -> Security Invariants 
     readFileSync(charterPath),
   );
   writeFileSync(
-    join(artifactsDir, "benchmarks/cybershooter-deepinfra-v1.json"),
+    join(artifactsDir, "benchmarks/security-alerts-v1.json"),
     readFileSync(benchSrc),
   );
   const usersPath = join(dir, "users.json");
@@ -3081,20 +3071,18 @@ test("16. Governance -> Live Guard Runtime Enforcement (4-state + reconcile), Pr
   const secPack = packsMod.BENCH_PACKS.find((p) => p.id === "cybersecurity");
   assert.ok(secPack, "expected cybersecurity pack");
   const privEval = engineMod.evaluateBenchPack(secPack, {
-    ...defaultPackConstraints(secPack),
+    ...engineMod.startFor(secPack),
     privateOnly: true,
   });
   assert.equal(
-    privEval.recommended,
+    privEval.best,
     null,
     "privateOnly cybersecurity pack must not recommend hosted DeepInfra measurement as verified private",
   );
-  assert.equal(privEval.eligibleForLocalEvalCount, 2);
-  const privGemma = privEval.candidates.find(
-    (c) => (c.id ?? c.record?.id) === "deepinfra-gemma-3-27b",
-  );
-  assert.equal(privGemma?.status, "eligible_for_local_eval");
-  assert.equal(privGemma?.privateVerificationPending, true);
+  assert.equal(privEval.onOwnServer.length, 2);
+  const privGemma = privEval.options.find((o) => o.option.id === "deepinfra-gemma-3-27b");
+  assert.equal(privGemma?.standing, "own-server");
+  assert.equal(privGemma?.measureYourself, true);
 
   // 16b. Pinned CLI version in `geo assurance schedule --format github-actions`
   const charterPath = join(dir, "geometer.charter.yaml");
@@ -3104,7 +3092,7 @@ test("16. Governance -> Live Guard Runtime Enforcement (4-state + reconcile), Pr
     readFileSync(
       join(
         GEOMETER_REPO,
-        "qualification/benchmarks/cybershooter-local-open-v1/geometer.charter.yaml",
+        "qualification/benchmarks/security-alerts-v1/geometer.charter.yaml",
       ),
       "utf8",
     ),
@@ -3127,8 +3115,8 @@ test("16. Governance -> Live Guard Runtime Enforcement (4-state + reconcile), Pr
     { encoding: "utf8" },
   );
   assert.ok(
-    schedOut.includes("npm install -g @geometer/cli@0.2.5"),
-    "generated GitHub Actions workflow must pin @geometer/cli@0.2.5",
+    schedOut.includes("npm install -g @geometer/cli@0.3.0"),
+    "generated GitHub Actions workflow must pin @geometer/cli@0.3.0",
   );
 
   // 16c. Live geo-workspace <-> mock geo-guard runtime enforcement lifecycle + reconcile

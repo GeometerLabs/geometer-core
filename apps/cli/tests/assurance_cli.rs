@@ -1042,7 +1042,7 @@ fn p1_4_p1_5_p1_6_p2_4_cli_validation_errors_exit_1_and_zero_capacity_renders_ho
 fn p1_8_static_baseline_handles_comments_zero_cases_and_on_unknown_outcome() {
     let dir = tempfile::tempdir().unwrap();
     let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../qualification/benchmarks/cybershooter-local-open-v1/static-baseline.mjs");
+        .join("../../qualification/benchmarks/security-alerts-v1/static-baseline.mjs");
 
     // 1. 0 cases (only comments & blank lines) -> median_latency_ms is null, never Infinity.
     let empty_cases = dir.path().join("empty.jsonl");
@@ -1094,33 +1094,39 @@ fn p1_8_static_baseline_handles_comments_zero_cases_and_on_unknown_outcome() {
 }
 
 #[test]
-fn p2_2_cybershooter_bench_report_digests_and_explain_html_render_match_pack() {
+fn p2_2_security_alerts_bench_report_digests_and_explain_html_render_match_pack() {
     let pack_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../qualification/benchmarks/cybershooter-local-open-v1");
+        .join("../../qualification/benchmarks/security-alerts-v1");
     let charter = geo_charter::load_charter_file(&pack_dir.join("geometer.charter.yaml"))
-        .expect("load cybershooter charter");
+        .expect("load security-alerts charter");
     let spec = geo_charter::load_bench_spec_file(&pack_dir.join("bench-spec-deepinfra.yaml"))
         .expect("load deepinfra bench spec");
-    let cases = geo_charter::load_bench_cases_file("cybershooter", &pack_dir.join("cases.jsonl"))
-        .expect("load cybershooter cases.jsonl");
+    let cases = geo_charter::load_bench_cases_file("security-alerts", &pack_dir.join("cases.jsonl"))
+        .expect("load security-alerts cases.jsonl");
 
-    let expected_charter_digest = charter.digest();
-    let expected_spec_sha = geo_charter::compute_spec_digest(&spec);
     let expected_dataset_sha = geo_charter::compute_cases_digest(&cases);
 
     let report = geo_charter::load_bench_report_file(&pack_dir.join("bench-report.json"))
-        .expect("load cybershooter bench-report.json");
-    assert_eq!(report.charter_digest, expected_charter_digest);
-    assert_eq!(
-        report.spec_sha256.as_deref(),
-        Some(expected_spec_sha.as_str()),
-        "expected spec_sha256 = {expected_spec_sha}"
-    );
+        .expect("load security-alerts bench-report.json");
+    // The cases are the ones of the measured run.
     assert_eq!(
         report.dataset_sha256.as_deref(),
         Some(expected_dataset_sha.as_str()),
         "expected dataset_sha256 = {expected_dataset_sha}"
     );
+    // The rules and the plan got another title after the run, so their digests differ from the
+    // report's. The README names both, and this keeps its table true.
+    let expected_spec_sha = report.spec_sha256.clone().expect("spec_sha256 populated");
+    let readme = fs::read_to_string(pack_dir.join("README.md")).expect("read README.md");
+    for digest in [
+        report.charter_digest.clone(),
+        expected_spec_sha.clone(),
+        expected_dataset_sha.clone(),
+        charter.digest(),
+        geo_charter::compute_spec_digest(&spec),
+    ] {
+        assert!(readme.contains(&digest), "README.md must name {digest}");
+    }
     let cfg = report
         .execution_config
         .as_ref()

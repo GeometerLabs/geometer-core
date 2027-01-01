@@ -1,9 +1,9 @@
 spec: geometer.bench-spec/1
-title: "Cybershooter Security Alert Triage — Measured Local Open-Weight Models (v1)"
+title: "Security alert review: open models on your own computer, and fixed rules without AI"
 charter_id: secops.alert-triage
-dataset_version: "cybershooter-defensive-benchmark-v1/1.0.0"
+dataset_version: "security-alerts-v1/1.0.0"
 evaluated_at: "2026-12-29T16:40:00Z"
-notes: "Reproducible local benchmark executed with geo bench on Apple Silicon via Ollama (127.0.0.1:11434) across 24 fixed Cybershooter cases x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Local API token spend is $0.00; hardware hosting/electricity is excluded; staff analyst review is priced at $4.50 per escalated alert."
+notes: "Reproducible local benchmark executed with geo bench on Apple Silicon via Ollama (127.0.0.1:11434) across 24 fixed sample alerts x 2 seeds (48 trials per candidate) plus a deterministic static-rule baseline. Local API token spend is $0.00; hardware hosting/electricity is excluded; staff analyst review is priced at $4.50 per escalated alert."
 candidates:
   - id: deterministic-static-rules
     name: "Deterministic static rules (no AI baseline)"
