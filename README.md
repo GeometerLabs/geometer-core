@@ -10,8 +10,6 @@ Try the real engine in under two seconds — zero Docker, zero API keys, zero ac
 npx -y @geometer/cli challenge double-refund
 ```
 
-`geo challenge`, `geo skill`, `geo map`, `geo effects` and the online guide `skills.md` come with version 0.3.0, which is not on npm yet. Until then, run `npx -y @geometer/cli demo`, or [build `geo` from this repository](#from-a-charter-to-a-report).
-
 Or hand Geometer directly to your coding assistant (Claude Code, Cursor, Codex, Windsurf):
 
 ```text
