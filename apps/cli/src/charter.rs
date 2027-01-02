@@ -35,6 +35,9 @@ pub(crate) enum CharterCmd {
         /// Path to the charter YAML or JSON file.
         #[arg(value_name = "FILE")]
         file: PathBuf,
+        /// Emit the validation result as JSON.
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -152,10 +155,59 @@ fn print_schema_error(format: &str, message: &str) {
     eprintln!("  - charter schema mismatch ({format}): {message}");
 }
 
+/// Build the machine-readable JSON result for `geo charter validate --json`.
+fn validate_charter_result(file: &Path) -> Result<(i32, serde_json::Value)> {
+    match read_charter(file)? {
+        LoadedCharter::Parsed(charter) => match validate_charter(&charter) {
+            Ok(()) => Ok((
+                0,
+                serde_json::json!({
+                    "valid": true,
+                    "path": file.display().to_string(),
+                    "charter_id": charter.id,
+                    "spec": charter.spec,
+                    "version": charter.version,
+                    "title": charter.title,
+                    "target_level": charter.target_level.code(),
+                    "digest": charter.digest(),
+                    "errors": Vec::<String>::new(),
+                }),
+            )),
+            Err(err) => {
+                let errors: Vec<String> = err.errors().iter().map(ToString::to_string).collect();
+                Ok((
+                    1,
+                    serde_json::json!({
+                        "valid": false,
+                        "path": file.display().to_string(),
+                        "charter_id": charter.id,
+                        "spec": charter.spec,
+                        "errors": errors,
+                    }),
+                ))
+            }
+        },
+        LoadedCharter::SchemaInvalid { format, message } => Ok((
+            1,
+            serde_json::json!({
+                "valid": false,
+                "path": file.display().to_string(),
+                "format": format,
+                "errors": [format!("charter schema mismatch ({format}): {message}")],
+            }),
+        )),
+    }
+}
+
 /// Dispatch `geo charter ...`.
 pub(crate) fn run_charter(cmd: CharterCmd) -> Result<i32> {
     match cmd {
-        CharterCmd::Validate { file } => {
+        CharterCmd::Validate { file, json } => {
+            if json {
+                let (code, payload) = validate_charter_result(&file)?;
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+                return Ok(code);
+            }
             let charter = match read_charter(&file)? {
                 LoadedCharter::Parsed(c) => c,
                 LoadedCharter::SchemaInvalid { format, message } => {
@@ -1423,5 +1475,141 @@ source_receipt_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         let rp = dir.path().join("bench-report.json");
         fs::write(&rp, serde_json::to_string_pretty(&raw_report).unwrap()).unwrap();
         assert_eq!(run_explain(&rp, dir.path(), None, None, true).unwrap(), 0);
+    }
+
+    #[test]
+    fn charter_validate_json_reports_valid_invalid_and_schema_errors() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let valid_path = dir.path().join("valid.charter.yaml");
+        fs::write(
+            &valid_path,
+            r#"spec: geometer.charter/1
+id: payments.refund-smoke
+version: "1.0.0"
+title: "Refund smoke charter"
+owner:
+  role: "Payments Lead"
+  approval_system: "Geo Workspace"
+  contact: "owner@example.com"
+action:
+  name: "payments.refund"
+  target: "payments-gateway"
+  system_of_record: "Payment Ledger"
+  description: "Refund within bounded limits."
+autonomy:
+  allow:
+    - "Refund up to $50 within 30 days"
+  require_human:
+    - "Refund above $50"
+  forbid:
+    - "Issue duplicate refund for the same order"
+  on_unknown_outcome: reconcile_first
+modules:
+  memory:
+    enabled: false
+  privacy:
+    enabled: true
+    redact_fields:
+      - "customer_email"
+    evidence_visibility: "private"
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: "ed25519"
+    profile: "core"
+tests:
+  required_faults:
+    - timeout_after_effect
+  runner:
+    kind: "geometer-explore"
+    command: "geo check"
+coverage:
+  covered_paths:
+    - "Bounded refund flow"
+  exclusions:
+    - "Manual refunds outside Guard"
+target_level: G3
+"#,
+        )
+        .unwrap();
+
+        let (code, payload) = validate_charter_result(&valid_path).unwrap();
+        assert_eq!(code, 0, "valid charter failed: {payload}");
+        assert_eq!(payload["valid"], true);
+        assert_eq!(payload["charter_id"], "payments.refund-smoke");
+        assert_eq!(payload["spec"], "geometer.charter/1");
+        assert_eq!(payload["target_level"], "G3");
+        assert!(payload["digest"].as_str().unwrap().starts_with("sha256:"));
+        assert_eq!(payload["errors"].as_array().unwrap().len(), 0);
+        assert_eq!(
+            run_charter(CharterCmd::Validate {
+                file: valid_path.clone(),
+                json: true,
+            })
+            .unwrap(),
+            0
+        );
+
+        let invalid_path = dir.path().join("invalid.charter.yaml");
+        fs::write(
+            &invalid_path,
+            r#"spec: geometer.charter/1
+id: payments.invalid
+version: "1.0.0"
+title: "Missing exclusions"
+owner:
+  role: "Payments Lead"
+  approval_system: "Geo Workspace"
+  contact: "owner@example.com"
+action:
+  name: "payments.refund"
+  target: "payments-gateway"
+  system_of_record: "Payment Ledger"
+  description: "Invalid charter with empty exclusions."
+autonomy:
+  allow:
+    - "Refund up to $50"
+  require_human: []
+  forbid:
+    - "Issue duplicate refund"
+  on_unknown_outcome: reconcile_first
+modules:
+  memory:
+    enabled: false
+  privacy:
+    enabled: false
+  signing:
+    enabled: false
+tests:
+  required_faults:
+    - timeout_after_effect
+  runner:
+    kind: "geometer-explore"
+    command: "geo check"
+coverage:
+  covered_paths:
+    - "Bounded refund flow"
+  exclusions: []
+target_level: G3
+"#,
+        )
+        .unwrap();
+
+        let (code, payload) = validate_charter_result(&invalid_path).unwrap();
+        assert_eq!(code, 1, "invalid charter should fail: {payload}");
+        assert_eq!(payload["valid"], false);
+        assert_eq!(payload["charter_id"], "payments.invalid");
+        assert!(!payload["errors"].as_array().unwrap().is_empty());
+
+        let bad_schema_path = dir.path().join("bad-schema.yaml");
+        fs::write(&bad_schema_path, "not_a_charter: true\n").unwrap();
+        let (code, payload) = validate_charter_result(&bad_schema_path).unwrap();
+        assert_eq!(code, 1);
+        assert_eq!(payload["valid"], false);
+        assert!(payload["errors"][0]
+            .as_str()
+            .unwrap()
+            .contains("charter schema mismatch"));
     }
 }
